@@ -170,8 +170,8 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns }: 
 
   return (
     <main className={styles.page} style={theme}>
+      <ColumnHeader content={content} variant="overlay" page="home" />
       <div className={styles.heroFrame}>
-        <ColumnHeader content={content} variant="overlay" page="home" />
         <TreatmentHero hero={hero} categoryName={categoryName} categoryPath={categoryPath} accent={treatment.accent} accentLight={treatment.accentLight} showReview={showReview} kakaoUrl={kakaoUrl} />
       </div>
 

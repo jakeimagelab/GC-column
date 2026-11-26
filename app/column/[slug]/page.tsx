@@ -169,6 +169,7 @@ export default async function ColumnDetailPage({ params }: ColumnDetailPageProps
 
   return (
     <main className={styles.page} style={articleStyle} data-column-detail-page data-column-slug={column.slug}>
+      <ColumnHeader content={content} variant="overlay" page="detail" />
       <ColumnDetailMotion />
       <ArticleProgress />
       <JsonLd value={structured} />
@@ -176,7 +177,6 @@ export default async function ColumnDetailPage({ params }: ColumnDetailPageProps
 
       <section className={styles.articleCover} data-detail-hero>
         <div className={styles.articleCoverMedia} aria-hidden="true" />
-        <ColumnHeader content={content} variant="overlay" page="detail" />
         <div className={styles.articleCoverInner}>
           <nav className={styles.breadcrumb} aria-label="현재 위치" data-detail-entry="breadcrumb">
             <Link href="/column">원장 칼럼</Link><span>›</span><span>{category.name}</span><span>›</span><span aria-current="page">{column.title}</span>

@@ -82,7 +82,7 @@
 
 .stickySearch {
   z-index: 60;
-  top: 0;
+  top: 64px;
   display: flex;
   align-items: center;
   height: 54px;
@@ -92,11 +92,18 @@
   background: rgba(255, 255, 255, .96);
   box-shadow: 0 6px 18px rgba(43, 43, 43, .08);
   transform: translateY(-110%);
-  transition: transform .35s ease;
+  visibility: hidden;
+  transition: transform .35s ease, visibility .35s;
   backdrop-filter: blur(8px);
 }
 
-.stickySearchVisible { transform: none; }
+.stickySearchVisible { transform: none; visibility: visible; }
+
+@media (max-width: 640px) {
+  .stickySearch { top: 56px; }
+}
+
+.questionCard { scroll-margin-top: 124px; }
 
 .stickySearch svg {
   width: 16px;

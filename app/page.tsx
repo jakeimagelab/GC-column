@@ -102,7 +102,8 @@ export default async function HomePage() {
   const pageGraph = graph(content, [{ "@type": "WebPage", "@id": `${SITE_URL}/#webpage`, url: SITE_URL, name: getText(content, "seo.home.title"), description: getText(content, "seo.home.description"), inLanguage: "ko-KR", isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": `${SITE_URL}/#clinic` } }]);
 
   return (
-    <main className="pageFrame" data-home-navigation-scope>
+    <main className={`pageFrame ${styles.page}`} data-home-navigation-scope>
+      <ColumnHeader content={content} variant="overlay" page="home" />
       <HomeInternalLinkGate />
       <HomeMobile
         content={content}
@@ -121,7 +122,6 @@ export default async function HomePage() {
       <div className={styles.desktopHome}>
       <section className={styles.hero} id="home-hero" data-scroll-world-scene>
         <HomeHero slides={slides} />
-        <ColumnHeader content={content} variant="overlay" page="home" />
       </section>
 
       <HomeQuestionSearch columns={searchColumns} content={content} />

@@ -1,4 +1,4 @@
-.page { --cover:#3a3028; --questions:#6e6157; --paper:#fbfaf7; --line:#ddd7ce; --muted:#766e66; min-height:100vh; background:var(--paper); color:#3a3028; word-break:keep-all; overflow-wrap:break-word; }
+.page { position:relative; --cover:#3a3028; --questions:#6e6157; --paper:#fbfaf7; --line:#ddd7ce; --muted:#766e66; min-height:100vh; background:var(--paper); color:#3a3028; word-break:keep-all; overflow-wrap:break-word; }
 .page h1,.page h2,.page h3,.page p { text-wrap:pretty; }
 .mobileHeroTitle,.mobileTranscript,.mobileQuestionForm,.mobileCareer,.mobileBottomBar,.mobileConsultBreak { display:none; }
 .desktopConsultSpace { display:inline; }
