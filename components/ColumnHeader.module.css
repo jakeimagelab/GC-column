@@ -53,3 +53,11 @@
 @media(max-width:1023px){.mobileActions{display:flex;align-items:center;gap:8px}.mobileSearch{width:36px;height:36px;display:grid;place-items:center;color:inherit}.mobileSearch svg{width:20px;height:20px}.menuButton svg{width:28px;height:28px}}
 @media(max-width:640px){.shell{height:56px}.surface,.surface.scrolled{position:fixed;inset:0 0 auto;height:56px;background:#3a3028;color:#fff;box-shadow:none;backdrop-filter:none}.surface.open,.surface.scrolled.open{height:100svh;background:transparent;color:#fff;box-shadow:none}.header,.main .header{width:100%;height:56px;padding-inline:18px;background:#3a3028;border-color:rgb(255 255 255 / 16%);grid-template-columns:minmax(0,1fr) auto;gap:8px}.brand{gap:8px}.badge{display:inline-flex;padding:3px 7px;font-size:9px}.mobileActions{gap:4px}.mobileSearch,.menuButton{width:32px;height:40px}.mobileSearch svg{width:18px;height:18px}.menuButton svg{width:26px;height:26px}.mobileMenu{top:56px;height:calc(100svh - 56px);padding-inline:22px}.mobileMenuVisible{max-height:calc(100svh - 56px)}}
 @media(prefers-reduced-motion:reduce){.surface,.megaMenu,.menuButton span,.mobileMenu{transition-duration:.01ms}}
+
+@media (max-width: 767px) {
+  :global([data-home-navigation-scope]) .home.shell, .home .header { height: 64px; }
+  :global([data-home-navigation-scope]) .home .header { padding-inline: 24px; background: #3a342e; }
+  :global([data-home-navigation-scope]) .home .surface:not(.open) { height: 64px; background: #3a342e; }
+  :global([data-home-navigation-scope]) .home .mobileMenu { top: 64px; }
+  :global([data-home-navigation-scope]) .home .mobileMenuVisible { max-height: calc(100svh - 64px); }
+}
