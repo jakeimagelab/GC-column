@@ -9,7 +9,7 @@ import { getConcernItems, getImage, getText, textEditProps, type SiteContent } f
 import { categories, getTreatmentCategoryPath, megaMenuTreatmentOrder, treatments } from "@/content/treatments";
 import styles from "./ColumnHeader.module.css";
 
-type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail"; content: SiteContent };
+type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail"; content: SiteContent; mobileClinicNavigation?: boolean };
 type Panel = "concerns" | (typeof categories)[number]["slug"] | null;
 
 const menuGroups = categories.map((category) => ({
@@ -27,7 +27,7 @@ function Flag({ locale }: { locale: "us" | "cn" | "jp" }) {
   return <svg viewBox="0 0 28 18" aria-hidden="true"><rect width="28" height="18" fill="#fff"/><circle cx="14" cy="9" r="5" fill="#bc002d"/></svg>;
 }
 
-export function ColumnHeader({ content, variant = "taupe", page = "detail" }: ColumnHeaderProps) {
+export function ColumnHeader({ content, variant = "taupe", page = "detail", mobileClinicNavigation = false }: ColumnHeaderProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [panelPinned, setPanelPinned] = useState(false);
@@ -127,7 +127,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail" }: Co
           </div>
 
           <div className={styles.mobileActions}>
-            <Link className={styles.mobileSearch} href="/column#search" aria-label="칼럼 검색">
+            <Link className={styles.mobileSearch} href={mobileClinicNavigation ? "#mobile-question" : "/column#search"} aria-label={mobileClinicNavigation ? "질문 검색" : "칼럼 검색"} onClick={() => setMobileOpen(false)}>
               <MagnifyingGlassIcon aria-hidden="true" />
             </Link>
             <button type="button" className={styles.menuButton} aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={mobileOpen} onClick={() => { closePanel(); setMobileOpen((value) => !value); }}>
@@ -177,6 +177,15 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail" }: Co
         </div>
 
         <div className={`${styles.mobileMenu} ${mobileOpen ? styles.mobileMenuVisible : ""}`} aria-hidden={!mobileOpen}>
+          {mobileClinicNavigation ? (
+            <>
+              <a className={styles.mobileCategoryLink} href="#mobile-director" onClick={() => setMobileOpen(false)}>원장 소개</a>
+              <a className={styles.mobileCategoryLink} href="#mobile-vision" onClick={() => setMobileOpen(false)}>진료 원칙</a>
+              <a className={styles.mobileCategoryLink} href="#mobile-equipment" onClick={() => setMobileOpen(false)}>보유 장비</a>
+              <a className={styles.mobileCategoryLink} href="#mobile-facility" onClick={() => setMobileOpen(false)}>시설 안내</a>
+              <a className={styles.mobileCategoryLink} href="#mobile-location" onClick={() => setMobileOpen(false)}>오시는 길</a>
+            </>
+          ) : <>
           <section>
             <button type="button" aria-expanded={mobileCategory === "concerns"} onClick={() => setMobileCategory(mobileCategory === "concerns" ? null : "concerns")}><span>피부 고민</span><span>{mobileCategory === "concerns" ? "−" : "+"}</span></button>
             {mobileCategory === "concerns" ? <div>{concerns.map((concern) => <Link href={concern.link} key={concern.num} onClick={() => setMobileOpen(false)}><b>{concern.name}</b><small>{concern.desc}</small></Link>)}</div> : null}
@@ -189,6 +198,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail" }: Co
             })}</div> : null}</section> : <Link className={styles.mobileCategoryLink} key={group.slug} href={`/column/category/${group.slug}`} onClick={() => setMobileOpen(false)}>{group.name}</Link>;
           })}
           <Link className={styles.mobileLastLink} href={lastHref} onClick={() => setMobileOpen(false)}>{lastLabel}</Link>
+          </>}
           <div className={styles.mobileLocales} aria-label="언어 선택">
             <Link href="/?locale=en" aria-label="English"><Flag locale="us" /></Link>
             <Link href="/?locale=zh" aria-label="中文"><Flag locale="cn" /></Link>
