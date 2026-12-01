@@ -39,11 +39,25 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   const concerns = getConcernItems(content);
 
   useEffect(() => {
+    const mobileHome = isHome && mobileClinicNavigation ? window.matchMedia("(max-width: 767px)") : null;
     const onScroll = () => setScrolled(window.scrollY > 0);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const sync = () => {
+      window.removeEventListener("scroll", onScroll);
+      if (mobileHome?.matches) {
+        setScrolled(false);
+        return;
+      }
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+    };
+
+    sync();
+    mobileHome?.addEventListener("change", sync);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      mobileHome?.removeEventListener("change", sync);
+    };
+  }, [isHome, mobileClinicNavigation]);
 
   useEffect(() => {
     const closeOnOutsidePress = (event: PointerEvent) => {

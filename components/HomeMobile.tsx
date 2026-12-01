@@ -3,25 +3,35 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, KeyboardEvent, type UIEvent, useEffect, useMemo, useRef, useState } from "react";
-import { getEquipmentItems, getHeroSlides, getImage, getText, getTypingExamples, getVisionPrinciples, textEditProps, type SiteContent } from "@/content/site-content-types";
+import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { getConcernItems, getEquipmentItems, getHeroSlides, getImage, getText, getTypingExamples, getVisionPrinciples, type SiteContent } from "@/content/site-content-types";
 import { getTreatment, isTreatmentPageVisible } from "@/content/treatments";
 import { getTreatmentDetail } from "@/content/treatments/index";
-import { MapPinIcon, PhoneIcon } from "@heroicons/react/24/outline";
-import type { Column } from "@/content/types";
-import { getColumnCover } from "@/lib/column-cover";
-import { getClinicAddress } from "@/lib/site-info";
-import { EditableRichText } from "./EditableRichText";
-import { ImageSlot } from "./ImageSlot";
+import { HomeMobileMap } from "./HomeMobileMap";
 import { FooterPolicyLinks } from "./FooterPolicyLinks";
 import { getSuggestions, SearchAutocomplete, type SearchSuggestion } from "./SearchAutocomplete";
 import type { HomeSearchColumn } from "./HomeQuestionSearch";
 import styles from "./HomeMobile.module.css";
 
+export type MobileHomeFeature = {
+  slug: string;
+  category: string;
+  title: string;
+  image: string;
+};
+
+export type MobileHomeQuestion = {
+  q: string;
+  a: string;
+  href: string;
+};
+
 type HomeMobileProps = {
   content: SiteContent;
   columns: HomeSearchColumn[];
-  latestColumns: Pick<Column, "slug" | "title" | "categorySlug" | "listImage" | "heroImage">[];
+  feature: MobileHomeFeature | null;
+  questions: MobileHomeQuestion[];
+  answerCount: number;
   naverUrl: string;
   kakaoMapUrl: string;
   googleUrl: string;
@@ -30,29 +40,23 @@ type HomeMobileProps = {
   saturdayHours: string;
 };
 
-const equipmentOrder = ["onda", "thermage-flx", "ulthera-prime", "titanium", "xerf", "tuneface", "shurink", "oligio"];
+const categoryCards = [
+  { name: "리프팅", count: "9", description: "써마지FLX · 울쎄라피프라임 · 온다 외", href: "/column/category/lifting" },
+  { name: "색소·모공", count: "5", description: "큐어젯 · 레블라이트SI · 셀렉IPL 외", href: "/column/category/pigment" },
+  { name: "주사시술", count: "4", description: "줄기세포주사 · 보톡스 · 필러 외", href: "/column/category/injection" },
+  { name: "스페셜필러", count: "4", description: "목주름 · 손등 · 눈위·눈밑 · 귓볼", href: "/column/category/filler" },
+];
 
-const equipmentKinds: Record<string, string> = {
-  onda: "MICROWAVE", "thermage-flx": "RADIO FREQUENCY", "ulthera-prime": "ULTRASOUND",
-  titanium: "LASER", tuneface: "RF · ULTRASOUND", xerf: "RADIO FREQUENCY",
-  shurink: "ULTRASOUND", oligio: "RADIO FREQUENCY",
+const equipmentLabels = {
+  onda: ["온다", "지방층까지 리프팅"],
+  "thermage-flx": ["써마지FLX", "고주파(RF) 리프팅"],
+  "ulthera-prime": ["울쎄라피프라임", "초음파 리프팅"],
+  titanium: ["티타늄레이저", "3파장 리프팅"],
+  xerf: ["세르프", "고주파 + 깊은 층 모드"],
+  tuneface: ["튠페이스", "고주파·입체초음파"],
+  shurink: ["슈링크유니버스", "초음파 리프팅"],
+  oligio: ["올리지오", "고주파(RF) 리프팅"],
 };
-
-const deviceColors: Record<string, string> = { xerf: "#F2B6A6", "thermage-flx": "#4A2C6A", "ulthera-prime": "#F2C94C" };
-
-function formatIndex(value: number) {
-  return String(value).padStart(2, "0");
-}
-
-function scrollFraction(event: UIEvent<HTMLDivElement>) {
-  const { scrollWidth, clientWidth, scrollLeft } = event.currentTarget;
-  return Math.max(0, Math.min(1, scrollLeft / Math.max(1, scrollWidth - clientWidth)));
-}
-
-function RailProgress({ value, count }: { value: number; count: number }) {
-  const width = 100 / Math.max(1, count);
-  return <span className={styles.railProgress} aria-hidden="true"><i style={{ width: `${width}%`, left: `${value * (100 - width)}%` }} /></span>;
-}
 
 function lines(value: string) {
   return value.split("\n").map((line, index, list) => <span key={`${line}-${index}`}>{line}{index < list.length - 1 ? <br /> : null}</span>);
@@ -61,7 +65,9 @@ function lines(value: string) {
 export function HomeMobile({
   content,
   columns,
-  latestColumns,
+  feature,
+  questions,
+  answerCount,
   naverUrl,
   kakaoMapUrl,
   googleUrl,
@@ -73,21 +79,23 @@ export function HomeMobile({
   const questionInputRef = useRef<HTMLInputElement>(null);
   const composingRef = useRef(false);
   const [query, setQuery] = useState("");
+  const [facilityIndex, setFacilityIndex] = useState(0);
   const [typingText, setTypingText] = useState("");
   const [inputFocused, setInputFocused] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  const [careersOpen, setCareersOpen] = useState(false);
 
-  const hero = getHeroSlides(content)[0];
-  const heroEditId = hero ? `home.hero.slides.${hero.id}` : "";
-  const [principleProgress, setPrincipleProgress] = useState(0);
-  const [equipmentProgress, setEquipmentProgress] = useState(0);
-  const [roomIndex, setRoomIndex] = useState(0);
-  const [mapZoom, setMapZoom] = useState(1);
+  const slides = getHeroSlides(content);
+  const hero = slides[0];
+  const concernItems = getConcernItems(content);
   const principles = getVisionPrinciples(content);
   const careers = [0, 1, 2, 3, 4, 5].map((index) => getText(content, `home.doctor.career.${index}`));
   const equipment = useMemo(() => {
     const items = getEquipmentItems(content);
-    return equipmentOrder.map((id) => items.find((item) => item.id === id)).filter((item): item is NonNullable<typeof item> => Boolean(item));
+    return Object.entries(equipmentLabels).flatMap(([id, [name, description]]) => {
+      const item = items.find((entry) => entry.id === id);
+      return item ? [{ ...item, name, description }] : [];
+    });
   }, [content]);
   const typingExamples = useMemo(() => getTypingExamples(content), [content]);
   const popularQuestions = [0, 1, 2].map((index) => getText(content, `home.question.popular.${index}`));
@@ -106,8 +114,6 @@ export function HomeMobile({
     { key: "treatment", name: "원장실" },
     { key: "exterior", name: "건물 외관" },
   ].map((item) => ({ ...item, image: getImage(content, `home.gallery.${item.key}`) }));
-  const room = gallery[roomIndex];
-  const signature = getImage(content, "home.vision.signatureImage");
   const mapImage = getImage(content, "home.location.map");
   const phone = getText(content, "common.clinic.phone");
   const phoneHref = `tel:${phone.replace(/[^0-9+]/g, "")}`;
@@ -186,22 +192,23 @@ export function HomeMobile({
 
   return (
     <div className={styles.mobileHome} data-home-mobile>
-      {hero ? <section className={styles.hero} id="mobile-hero" aria-labelledby="mobile-hero-title">
-        <ImageSlot className={styles.heroImage} image={hero.bgImage} label="" alt={hero.bgImage.alt} editId={`${heroEditId}.bgImage`} priority sizes="100vw" />
-        <div className={styles.heroCopy}>
-          <span {...textEditProps(`${heroEditId}.eyebrow`)}>{hero.eyebrow}</span>
-          <h1 id="mobile-hero-title"><span {...textEditProps(`${heroEditId}.title`)}>{hero.title}</span><br /><b {...textEditProps(`${heroEditId}.titleStrong`)}>{hero.titleStrong}</b></h1>
-          <p {...textEditProps(`${heroEditId}.description`)}>{hero.description}</p>
+      <section className={styles.hero} aria-labelledby="mobile-home-title">
+        <div className={styles.heroImage}>
+          <Image src={hero?.bgImage.src || "/uploads/glory-home-hero-director.jpg"} alt={hero?.bgImage.alt || "글로리의원 이호 대표원장이 고객을 진료하는 모습"} fill priority sizes="(max-width: 430px) 100vw, 430px" />
         </div>
-      </section> : null}
+        <div className={styles.heroOverlay} aria-hidden="true" />
+        <div className={styles.heroCopy}>
+          <span>{hero?.eyebrow || "NATURAL · PERSONAL · BY THE DIRECTOR"}</span>
+          <h1 id="mobile-home-title">{hero?.title || "자연스러운 아름다움,"}<br /><b>{hero?.titleStrong || "대표원장이 직접 진행합니다"}</b></h1>
+        </div>
+      </section>
 
       <section className={styles.questionCard} id="mobile-question" aria-labelledby="mobile-question-title">
-        <span className={styles.eyebrow} {...textEditProps("home.question.eyebrow")}>{getText(content, "home.question.eyebrow")}</span>
-        <b id="mobile-question-title"><EditableRichText id="home.question.title" value={getText(content, "home.question.title")} /></b>
-        <p><EditableRichText id="home.question.description" value={getText(content, "home.question.description")} /></p>
+        <span className={styles.eyebrow}>Ask before treatment</span>
+        <b id="mobile-question-title">시술 이름보다,<br />지금의 고민을 들려주세요</b>
         <form className={styles.questionForm} role="search" onSubmit={submitQuestion}>
           <div className={styles.questionField}>
-            {!query ? <span className={styles.typedGhost} aria-hidden="true">{typingText}<i className={styles.caret} /></span> : null}
+            {!query && !inputFocused ? <span className={styles.typedGhost} aria-hidden="true">{typingText}<i className={styles.caret} /></span> : null}
             <input
               ref={questionInputRef}
               className={styles.questionInput}
@@ -225,113 +232,123 @@ export function HomeMobile({
           <button className={styles.questionSubmit} type="submit">질문하기</button>
           {suggestionsOpen ? <div className={styles.autocomplete}><SearchAutocomplete id="mobile-home-suggestions" items={suggestions} query={query} activeIndex={activeSuggestion} onActive={setActiveSuggestion} onSelect={selectSuggestion} /></div> : null}
         </form>
-        <span className={styles.popularLabel} {...textEditProps("home.question.popularLabel")}>{getText(content, "home.question.popularLabel")}</span>
         <div className={`${styles.horizontalRow} ${styles.popularRow}`}>
           {popularQuestions.map((question) => <button type="button" className={styles.chip} key={question} onClick={() => { setQuery(question); questionInputRef.current?.focus(); }}>{question}</button>)}
         </div>
       </section>
 
+      <section className={`${styles.section} ${styles.finder}`} id="mobile-finder">
+        <span className={styles.eyebrow}>Find by concern</span>
+        <h2 className={styles.sectionTitle}>고민으로 <b>찾기</b></h2>
+        <div className={`${styles.horizontalRow} ${styles.concernRow}`}>
+          {concernItems.map((item) => <Link className={styles.pill} href={item.link} key={item.num}>{item.name}</Link>)}
+        </div>
+        <div className={styles.treatmentHeading}><span className={styles.eyebrow}>Find by treatment</span><h2 className={styles.sectionTitle}>시술로 <b>찾기</b></h2></div>
+        <div className={styles.categoryGrid}>
+          {categoryCards.map((card) => <Link href={card.href} className={styles.categoryCard} key={card.name}>
+            <span className={styles.categoryTitle}><b>{card.name}</b><i>{card.count}</i></span>
+            <span className={styles.categoryDescription}>{card.description}</span>
+            <span className={styles.categoryArrow}>→</span>
+          </Link>)}
+        </div>
+      </section>
+
+      <section className={`${styles.section} ${styles.column}`} id="mobile-column">
+        <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>Doctor&apos;s column</span><h2 className={styles.sectionTitle}>진료실 질문에<br /><b>원장이 직접 답합니다</b></h2></div><Link href="/column/all">전체 보기 →</Link></div>
+        {feature ? <Link href={`/column/${feature.slug}`} className={styles.featureLink}>
+          <span className={styles.featureImage}><Image src={feature.image} alt={`${feature.title} 대표 이미지`} fill sizes="calc(100vw - 40px)" /></span>
+          <span className={styles.featureCategory}>{feature.category} · 비교</span>
+          <b className={styles.featureTitle}>세르프와 써마지,<br />무엇이 다르고 누구에게 맞나요?</b>
+          <span className={styles.featureDescription}>세르프는 써마지처럼 진피층에 에너지를 넣고,<br />DEEP 모드로 조금 더 깊은 층까지 전달하는 고주파 장비입니다.</span>
+        </Link> : null}
+        <div className={styles.questionListHeading}><b>원장이 답한 질문</b><span>지금까지 <b>{answerCount}</b>개 답변</span></div>
+        {questions.slice(0, 3).map((question, index) => <details className={styles.answerQuestion} key={question.q}>
+          <summary><small>Q{index + 1}</small><b>{index === 0 ? lines(question.q.replace(", ", ",\n")) : question.q}</b><i aria-hidden="true">→</i></summary>
+          <div className={styles.answerPanel}><p className={styles.answerText}>{lines(question.a)}</p><Link href={question.href}>칼럼에서 자세히 보기 →</Link></div>
+        </details>)}
+        <a href="#mobile-question" className={`${styles.primaryButton} ${styles.questionAction}`}>원장님께 질문 남기기</a>
+      </section>
+
       <section className={`${styles.section} ${styles.director}`} id="mobile-director">
-        <div className={styles.directorHeading}><span className={styles.eyebrow} {...textEditProps("home.doctor.eyebrow")}>{getText(content, "home.doctor.eyebrow")}</span><h2 className={styles.sectionTitle}><EditableRichText id="home.doctor.title" value={getText(content, "home.doctor.title")} /></h2></div>
         <div className={styles.directorIntro}>
-          <ImageSlot className={styles.directorPhoto} image={getImage(content, "home.doctor.photo")} label="" alt={getImage(content, "home.doctor.photo").alt} editId="home.doctor.photo" sizes="150px" />
-          <p className={styles.years}><EditableRichText id="home.doctor.years" value={getText(content, "home.doctor.years")} /></p>
+          <div className={styles.directorPhoto}><Image src={getImage(content, "home.doctor.photo").src || "/uploads/glory-director-lee-ho-profile.jpg"} alt={getImage(content, "home.doctor.photo").alt} fill sizes="132px" /></div>
+          <div><span className={styles.eyebrow}>About the director</span><h2 className={`${styles.sectionTitle} ${styles.directorTitle}`}>대표원장 <b>이호</b></h2><p className={styles.years}><b>{getText(content, "home.doctor.years").match(/\d+/)?.[0]}</b>년 피부 진료</p></div>
         </div>
         <div className={styles.careerList}>
-          {careers.map((career, index) => <div key={index} {...textEditProps(`home.doctor.career.${index}`)}>{career}</div>)}
+          {careers.slice(0, 3).map((career) => <div key={career}>{career}</div>)}
+          {careersOpen ? careers.slice(3).map((career) => <div key={career}>{career}</div>) : null}
+          <button type="button" className={styles.careerToggle} aria-expanded={careersOpen} onClick={() => setCareersOpen((value) => !value)}>{careersOpen ? "접기 −" : "경력 더 보기 +"}</button>
         </div>
-        <div className={styles.directorButtons}><Link className={styles.outlineButton} href="/doctor/lee-ho" {...textEditProps("home.doctor.profileAction")}>{getText(content, "home.doctor.profileAction")}</Link></div>
+        <div id="mobile-vision" className={styles.visionCopy}><span className={styles.eyebrow}>Our vision</span><p>가족에게 할 수 있는 시술만<br /><b>권해드립니다</b></p><span className={styles.signature}><Image src="/uploads/glory-director-lee-ho-signature.png" alt="이호 대표원장 서명" fill sizes="82px" /></span></div>
+        <div className={`${styles.horizontalRow} ${styles.principleTrack}`} aria-label="진료 철학">
+          {principles.map((principle) => <article className={styles.principleCard} key={principle.num}><small>{principle.num}</small><b>{principle.title}</b><p>{lines(principle.desc)}</p></article>)}
+        </div>
+        <div className={styles.directorButtons}><Link className={styles.primaryButton} href="/doctor/lee-ho">원장 프로필</Link><Link className={styles.outlineButton} href="/column">원장 칼럼 →</Link></div>
       </section>
 
-      <section className={styles.vision} id="mobile-vision">
-        <div className={styles.visionPhoto}><Image src="/uploads/glory-treatment-pigment-1.webp" alt="" fill sizes="100vw" /></div>
-        <div className={styles.visionCopy}>
-          <span className={styles.eyebrow} {...textEditProps("home.vision.eyebrow")}>{getText(content, "home.vision.eyebrow")}</span>
-          <h2 className={styles.sectionTitle}><EditableRichText id="home.vision.title" value={getText(content, "home.vision.title")} /></h2>
-          <p><EditableRichText id="home.vision.description" value={getText(content, "home.vision.description")} /></p>
-          <div className={styles.visionSignature}><span {...textEditProps("home.vision.signatureTitle")}>{getText(content, "home.vision.signatureTitle")}</span><ImageSlot className={styles.signature} image={{ ...signature, src: signature.src || "/uploads/glory-director-lee-ho-signature.png" }} label="" alt={signature.alt} editId="home.vision.signatureImage" sizes="110px" /></div>
+      <section className={`${styles.section} ${styles.equipment}`} id="mobile-equipment">
+        <div className={styles.sectionHeading}>
+          <div><span className={styles.equipmentLabel}>보유 장비</span><h2 className={styles.equipmentTitle}>직접 다루는,<br />여덟 가지 장비</h2></div>
+          <span className={styles.equipmentHint}>옆으로 넘기기 →</span>
         </div>
-        <div className={`${styles.horizontalRow} ${styles.principleTrack}`} aria-label="진료 철학" onScroll={(event) => setPrincipleProgress(scrollFraction(event))}>
-          {principles.map((principle) => <article className={styles.principleCard} key={principle.num}><small {...textEditProps(`home.vision.principles.${principle.num}.num`)}>{principle.num}</small><h3 {...textEditProps(`home.vision.principles.${principle.num}.title`)}>{principle.title}</h3><p {...textEditProps(`home.vision.principles.${principle.num}.desc`)}>{lines(principle.desc)}</p></article>)}
-        </div>
-        <RailProgress value={principleProgress} count={principles.length} />
-      </section>
-
-      <section className={`${styles.section} ${styles.equipmentSection}`} id="mobile-equipment">
-        <div className={styles.sectionHeading}><div><span className={styles.eyebrow} {...textEditProps("home.equipment.eyebrow")}>{getText(content, "home.equipment.eyebrow")}</span><h2 className={styles.sectionTitle}><EditableRichText id="home.equipment.title" value={getText(content, "home.equipment.title")} /></h2></div><span className={styles.equipmentHint}>옆으로 넘겨보세요 →</span></div>
-        <div className={`${styles.horizontalRow} ${styles.equipmentRow}`} onScroll={(event) => setEquipmentProgress(scrollFraction(event))}>
+        <div className={`${styles.horizontalRow} ${styles.equipmentRow}`} aria-label="보유 장비 사진">
           {equipment.map((item) => {
             const treatment = getTreatment(item.id);
             const detail = treatment && isTreatmentPageVisible(treatment.slug) && getTreatmentDetail(treatment.categorySlug, treatment.slug);
-            return <article className={styles.equipmentCard} key={item.id} style={{ borderTopColor: deviceColors[item.id] ?? "#D9CFC4" }}>
-              <ImageSlot className={styles.equipmentImage} image={item.image} label="" alt={item.image.alt || item.name} editId={`home.equipment.items.${item.id}.image`} sizes="182px" />
-              <div className={styles.equipmentCopy}><small>{equipmentKinds[item.id]}</small><b {...textEditProps(`home.equipment.items.${item.id}.name`)}>{item.name}</b><EditableRichText id={`home.equipment.items.${item.id}.desc`} value={item.desc} />
-              {treatment && detail ? <Link className={styles.equipmentAction} href={treatment.detailPath}>시술 안내 보기 →</Link> : null}
-              </div>
-            </article>;
+            const card = <>
+              <span className={styles.equipmentImage}><span className={styles.equipmentCutout}><Image src={item.image.src || `/uploads/glory-equipment-${item.id}.png`} alt="" fill sizes="150px" /></span></span>
+              <b>{item.name}</b><span>{item.description}</span>
+            </>;
+            return treatment && detail
+              ? <Link className={styles.equipmentCard} key={item.id} href={treatment.detailPath}>{card}</Link>
+              : <article className={styles.equipmentCard} key={item.id}>{card}</article>;
           })}
         </div>
-        <RailProgress value={equipmentProgress} count={4} />
       </section>
 
       <section className={`${styles.section} ${styles.facility}`} id="mobile-facility">
-        <div className={styles.sectionHeading}><div><span className={styles.eyebrow} {...textEditProps("home.gallery.eyebrow")}>{getText(content, "home.gallery.eyebrow")}</span><h2 className={styles.sectionTitle}><EditableRichText id="home.gallery.title" value={getText(content, "home.gallery.title")} /></h2></div></div>
-        <div className={`${styles.horizontalRow} ${styles.roomTabs}`} role="group" aria-label="시설 공간 선택">
-          {gallery.map((item, index) => <button key={item.key} type="button" aria-pressed={index === roomIndex} onClick={() => setRoomIndex(index)}>{item.name}</button>)}
+        <div className={styles.sectionHeading}>
+          <div><span className={styles.eyebrow}>Facility</span><h2 className={styles.sectionTitle}>쾌적한 시술 환경을 위한<br /><b>시설과 장비</b></h2></div>
+          <span className={styles.facilityCount}>{String(facilityIndex + 1).padStart(2, "0")} / {String(gallery.length).padStart(2, "0")}</span>
         </div>
-        <figure className={styles.facilityFigure}>
-          <ImageSlot className={styles.facilityPhoto} image={room.image} label="" alt={room.image.alt} editId={`home.gallery.${room.key}`} sizes="100vw" />
-          <figcaption aria-live="polite"><span>{room.name}</span><div><span>{formatIndex(roomIndex + 1)} / {formatIndex(gallery.length)}</span><button type="button" aria-label="이전 공간" onClick={() => setRoomIndex((roomIndex + gallery.length - 1) % gallery.length)}>‹</button><button type="button" aria-label="다음 공간" onClick={() => setRoomIndex((roomIndex + 1) % gallery.length)}>›</button></div></figcaption>
-        </figure>
+        <div className={`${styles.horizontalRow} ${styles.facilityTrack}`} onScroll={(event) => {
+          const track = event.currentTarget;
+          const [first, second] = track.children;
+          if (first && second) {
+            const stride = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+            if (stride <= 0) return;
+            setFacilityIndex(Math.min(gallery.length - 1, Math.max(0, Math.round(track.scrollLeft / stride))));
+          }
+        }}>
+          {gallery.map((item) => <div className={styles.facilitySlide} key={item.key}><div className={styles.facilityPhoto}><Image src={item.image.src || "/uploads/glory-gallery-overview.webp"} alt={item.image.alt} fill sizes="(max-width: 430px) calc(100vw - 40px), 390px" /></div><b>{item.name}</b></div>)}
+        </div>
+        <HomeMobileMap src={mapImage.src || "/uploads/gloryclinic-location-map.svg"} alt={mapImage.alt} />
       </section>
 
       <section className={`${styles.section} ${styles.visit}`} id="mobile-location">
-        <span className={styles.eyebrow} {...textEditProps("home.location.eyebrow")}>{getText(content, "home.location.eyebrow")}</span>
-        <h2 className={styles.sectionTitle}><EditableRichText id="home.location.title" value={getText(content, "home.location.title")} /></h2>
-        <p className={styles.distance}>언주역 4번 출구에서 도보<strong>30m</strong></p>
-        <div className={styles.facilityMap}>
-          <Image src={mapImage.src || "/uploads/gloryclinic-location-map.svg"} alt={mapImage.alt} fill unoptimized sizes="100vw" style={{ transform: `scale(${mapZoom})` }} />
-          <div className={styles.mapZoom} role="group" aria-label="지도 확대 축소"><button type="button" disabled={mapZoom >= 2.5} onClick={() => setMapZoom((value) => Math.min(2.5, value + .5))} aria-label="지도 확대">+</button><button type="button" disabled={mapZoom <= 1} onClick={() => setMapZoom((value) => Math.max(1, value - .5))} aria-label="지도 축소">−</button></div>
-          <output className={styles.mapScale}>× {mapZoom.toFixed(1)}</output>
-        </div>
+        <span className={styles.eyebrow}>Visit &amp; Consultation</span><h2 className={styles.sectionTitle}>진료 안내와 <b>상담</b></h2>
         <dl className={styles.locationList}>
-          <div><dt {...textEditProps("home.location.addressLabel")}>{getText(content, "home.location.addressLabel")}</dt><dd>{getClinicAddress(content)}</dd></div>
-          {["subway", "hours", "parking"].map((key) => <div key={key}><dt {...textEditProps(`home.location.${key}Label`)}>{getText(content, `home.location.${key}Label`)}</dt><dd {...textEditProps(`home.location.${key}`)}>{getText(content, `home.location.${key}`)}</dd></div>)}
-          <div><dt {...textEditProps("home.location.phoneLabel")}>{getText(content, "home.location.phoneLabel")}</dt><dd><a href={phoneHref}><b>{phone}</b></a></dd></div>
+          <div><dt>주소</dt><dd>서울 강남구 봉은사로 207, KJ빌딩 3층</dd></div>
+          <div><dt>지하철</dt><dd>언주역(9호선) 4번 출구에서 30m</dd></div>
+          <div><dt>진료</dt><dd>월–금 {weekdayHours} · 토 {saturdayHours}<br />일·공휴일 휴무</dd></div>
+          <div><dt>전화</dt><dd><a href={phoneHref}><b>{phone}</b></a></dd></div>
         </dl>
         <div className={styles.mapButtons}><a className={styles.outlineButton} href={naverUrl} target="_blank" rel="noopener noreferrer">네이버 지도</a><a className={styles.outlineButton} href={kakaoMapUrl} target="_blank" rel="noopener noreferrer">카카오맵</a><a className={styles.outlineButton} href={googleUrl} target="_blank" rel="noopener noreferrer">구글 지도</a></div>
-      </section>
-      <section className={`${styles.section} ${styles.mobileConsult}`}>
-        <span className={styles.eyebrow} {...textEditProps("home.consult.eyebrow")}>{getText(content, "home.consult.eyebrow")}</span>
-        <h2 className={styles.consultPromise}><EditableRichText id="home.consult.title" value={getText(content, "home.consult.title")} /></h2>
-        <p>{getText(content, "home.consult.weekdayLabel")} {weekdayHours} · {getText(content, "home.consult.saturdayLabel")} {saturdayHours}</p>
-        {consultKakaoUrl ? <a className={`${styles.primaryButton} ${styles.consultButton}`} href={consultKakaoUrl} target="_blank" rel="noopener noreferrer">카카오톡 상담</a> : null}
-      </section>
-
-      <section className={`${styles.section} ${styles.latestSection}`} id="mobile-column">
-        <div className={styles.sectionHeading}>
-          <div><span className={styles.eyebrow} {...textEditProps("home.latest.eyebrow")}>{getText(content, "home.latest.eyebrow")}</span><h2 className={styles.sectionTitle}><EditableRichText id="home.latest.title" value={getText(content, "home.latest.title")} /></h2></div>
-        </div>
-        <div className={styles.columnRows}>
-          {latestColumns.map((column) => <Link className={styles.columnRow} href={`/column/${column.slug}`} key={column.slug}>
-            <span className={styles.articleThumb}><Image src={getColumnCover(column)} alt="" fill sizes="72px" /></span>
-            <span className={styles.columnRowText}><b>{column.title}</b></span><span aria-hidden="true">→</span>
-          </Link>)}
-        </div>
-        <Link className={styles.allColumns} href="/column/all" {...textEditProps("home.latest.all")}>{getText(content, "home.latest.all")}</Link>
+        <p className={styles.consultPromise}>상담부터 시술까지,<br /><b>대표원장이 직접 진행합니다</b></p>
+        {consultKakaoUrl ? <a className={`${styles.primaryButton} ${styles.consultButton}`} href={consultKakaoUrl} target="_blank" rel="noopener noreferrer">카카오톡으로 상담하기</a> : null}
       </section>
 
       <footer className={styles.footer}>
         <b>G 글로리의원</b>
         <p>서울 강남구 봉은사로 207, KJ빌딩 3층 · 대표원장 이호 · {phone}</p>
-        <FooterPolicyLinks content={content} />
+        <FooterPolicyLinks content={content} includePatientRights={false}><Link href="/column">원장 칼럼</Link></FooterPolicyLinks>
         <p className={styles.notice}>시술 결과는 개인에 따라 다를 수 있으며,<br />부작용이 발생할 수 있습니다.</p>
       </footer>
 
       <nav className={`${styles.fixedBar} ${styles.bottomBar}`} aria-label="모바일 빠른 상담" data-mobile-bottom-bar="phone">
-        <a className={styles.phoneLink} href={phoneHref}><PhoneIcon aria-hidden="true" /><span>전화</span></a>
-        <a href="#mobile-location"><MapPinIcon aria-hidden="true" />오시는 길</a>
-        {consultKakaoUrl ? <a href={consultKakaoUrl} target="_blank" rel="noopener noreferrer">카카오톡 상담</a> : <a href="#mobile-question">질문하기</a>}
+        <a href={phoneHref}>전화</a>
+        <a href="#mobile-location">오시는길</a>
+        {consultKakaoUrl ? <a href={consultKakaoUrl} target="_blank" rel="noopener noreferrer">카톡 상담</a> : <a href="#mobile-question">질문하기</a>}
       </nav>
     </div>
   );

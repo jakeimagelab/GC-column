@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowUpIcon } from "@heroicons/react/24/outline";
 import styles from "./ScrollToTopButton.module.css";
 
 export function ScrollToTopButton() {
+  const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const visibleRef = useRef(false);
 
   useEffect(() => {
+    const mobileHome = pathname === "/" ? window.matchMedia("(max-width: 767px)") : null;
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -21,15 +24,30 @@ export function ScrollToTopButton() {
       if (frame) return;
       frame = requestAnimationFrame(update);
     };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
+    const stop = () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
+      frame = 0;
     };
-  }, []);
+    const sync = () => {
+      stop();
+      if (mobileHome?.matches) {
+        visibleRef.current = false;
+        setVisible(false);
+        return;
+      }
+      update();
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+    };
+    sync();
+    mobileHome?.addEventListener("change", sync);
+    return () => {
+      stop();
+      mobileHome?.removeEventListener("change", sync);
+    };
+  }, [pathname]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "auto" });

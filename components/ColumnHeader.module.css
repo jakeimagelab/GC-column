@@ -55,9 +55,20 @@
 @media(prefers-reduced-motion:reduce){.surface,.megaMenu,.menuButton span,.mobileMenu{transition-duration:.01ms}}
 
 @media (max-width: 767px) {
-  :global([data-home-navigation-scope]) .home.shell, .home .header { height: 64px; }
-  :global([data-home-navigation-scope]) .home .header { padding-inline: 24px; background: #3a342e; }
-  :global([data-home-navigation-scope]) .home .surface:not(.open) { height: 64px; background: #3a342e; }
-  :global([data-home-navigation-scope]) .home .mobileMenu { top: 64px; }
-  :global([data-home-navigation-scope]) .home .mobileMenuVisible { max-height: calc(100svh - 64px); }
+  :global([data-home-navigation-scope]) .home .header {
+    width: min(100%, 430px);
+    height: 60px;
+    padding-inline: 20px;
+    border: 0;
+    background: transparent;
+  }
+  :global([data-home-navigation-scope]) .home .surface:not(.open) {
+    position: absolute;
+    height: 60px;
+    background: transparent;
+  }
+  :global([data-home-navigation-scope]) .home .mobileSearch { display: none; }
+  :global([data-home-navigation-scope]) .home .menuButton { width: 44px; margin-right: -11px; }
+  :global([data-home-navigation-scope]) .home .mobileMenu { top: 60px; height: calc(100svh - 60px); }
+  :global([data-home-navigation-scope]) .home .mobileMenuVisible { max-height: calc(100svh - 60px); }
 }

@@ -15,7 +15,7 @@ import { HomeAnsweredQuestions } from "@/components/HomeAnsweredQuestions";
 import { HomeQuestionSearch, type HomeSearchColumn } from "@/components/HomeQuestionSearch";
 import { HomeHero } from "@/components/HomeHero";
 import { HomeInternalLinkGate } from "@/components/HomeInternalLinkGate";
-import { HomeMobile } from "@/components/HomeMobile";
+import { HomeMobile, type MobileHomeFeature, type MobileHomeQuestion } from "@/components/HomeMobile";
 import { HomeQuestionTrigger } from "@/components/HomeQuestionTrigger";
 import { ImageSlot } from "@/components/ImageSlot";
 import { KakaoMap } from "@/components/KakaoMap";
@@ -24,7 +24,7 @@ import { DoctorReveal } from "@/components/motion/DoctorReveal";
 import { MotionGroup } from "@/components/motion/MotionGroup";
 import { OutlineWord } from "@/components/motion/OutlineWord";
 import { SignatureMotion } from "@/components/motion/SignatureMotion";
-import { getPublishedColumns } from "@/content/columns";
+import { getColumns, getPublishedColumns } from "@/content/columns";
 import { getEquipmentItems, getHeroSlides, getImage, getText, getVisionPrinciples, textEditProps } from "@/content/site-content-types";
 import { columnExcerpts, SITE_URL } from "@/content/site";
 import { getCategory } from "@/content/treatments";
@@ -57,6 +57,19 @@ export default async function HomePage() {
   }));
   const publishedColumns = getPublishedColumns().sort(byPublication);
   const featuredColumn = publishedColumns[0];
+  const mobileFeatureColumn = getColumns(["xerf-vs-thermage"])[0];
+  const mobileQuestionColumns = getColumns(["xerf-vs-thermage", "ulthera-low-volume-face"]);
+  const mobileFeature: MobileHomeFeature | null = mobileFeatureColumn ? {
+    slug: mobileFeatureColumn.slug,
+    category: getCategory(mobileFeatureColumn.categorySlug)?.name ?? "리프팅",
+    title: mobileFeatureColumn.title,
+    image: getImage(content, "home.latest.featureImage").src || "/uploads/glory-home-column-doctor-consultation-02.webp",
+  } : null;
+  const mobileQuestions: MobileHomeQuestion[] = [
+    mobileQuestionColumns[0]?.faqs[0] ? { ...mobileQuestionColumns[0].faqs[0], href: `/column/${mobileQuestionColumns[0].slug}#faq-1` } : null,
+    mobileQuestionColumns[0]?.faqs[1] ? { ...mobileQuestionColumns[0].faqs[1], href: `/column/${mobileQuestionColumns[0].slug}#faq-2` } : null,
+    mobileQuestionColumns[1]?.faqs[0] ? { ...mobileQuestionColumns[1].faqs[0], q: "볼륨이 적은 얼굴도 울쎄라 괜찮나요?", href: `/column/${mobileQuestionColumns[1].slug}#faq-1` } : null,
+  ].filter((question): question is MobileHomeQuestion => Boolean(question?.a.trim() && !question.needsReview && !question.a.includes("[원장 확인]")));
   const answeredQuestions = publishedColumns.flatMap((column) => column.faqs.map((faq, index) => ({
     ...faq,
     columnSlug: column.slug,
@@ -95,7 +108,9 @@ export default async function HomePage() {
       <HomeMobile
         content={content}
         columns={searchColumns}
-        latestColumns={publishedColumns.slice(0, 3)}
+        feature={mobileFeature}
+        questions={mobileQuestions}
+        answerCount={answeredQuestions.length}
         naverUrl={naverUrl}
         kakaoMapUrl={mapKakaoUrl}
         googleUrl={googleUrl}
