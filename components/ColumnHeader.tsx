@@ -198,6 +198,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
               <a className={styles.mobileCategoryLink} href="#mobile-equipment" onClick={() => setMobileOpen(false)}>보유 장비</a>
               <a className={styles.mobileCategoryLink} href="#mobile-facility" onClick={() => setMobileOpen(false)}>시설 안내</a>
               <a className={styles.mobileCategoryLink} href="#mobile-location" onClick={() => setMobileOpen(false)}>오시는 길</a>
+              <Link className={styles.mobileLastLink} href={lastHref} onClick={() => setMobileOpen(false)}>{lastLabel}</Link>
             </>
           ) : <>
           <section>
