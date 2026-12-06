@@ -75,7 +75,7 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
   const concernNames = new Map<string, string>(concernKeys.map((key, index) => [key, concernItems[index]?.name ?? ""]));
   const consultTitle = getText(content, "column.consult.title");
   const consultLocation = consultTitle.split("·").slice(1).join("·").trim();
-  const mobileConsultTitle = getText(content, "column.detail.related.consult");
+  const mobileConsultTitle = getText(content, "column.consult.mobileTitle");
   const mobileConsultBreak = mobileConsultTitle.indexOf("대표원장이");
   const mobileConsultLead = mobileConsultBreak >= 0 ? mobileConsultTitle.slice(0, mobileConsultBreak).trim() : mobileConsultTitle;
   const mobileConsultRest = mobileConsultBreak >= 0 ? mobileConsultTitle.slice(mobileConsultBreak).trim() : "";
@@ -269,7 +269,7 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
         <div>
           <span {...textEditProps("column.consult.eyebrow")}>{getText(content, "column.consult.eyebrow")}</span>
           <h2 className={styles.desktopConsultTitle} {...textEditProps("column.consult.title")}>{consultTitle}</h2>
-          <h2 className={styles.mobileConsultTitle}>
+          <h2 className={styles.mobileConsultTitle} {...textEditProps("column.consult.mobileTitle")}>
             {mobileConsultLead}
             {mobileConsultRest ? <><br />{mobileConsultRest}</> : null}
           </h2>

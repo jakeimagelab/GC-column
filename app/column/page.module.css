@@ -161,14 +161,20 @@
   .treatmentGrid a,.treatmentGrid a+a{position:relative;width:150px;min-width:150px;min-height:272px;padding:0 0 8px;border:0;border-top:3px solid var(--treatment-color);display:flex;gap:8px}
   .treatmentVisual{width:150px;height:auto;aspect-ratio:4/5;background:#f3eee8;display:block;overflow:hidden}
   .treatmentVisual>*{width:100%!important;height:100%!important}
-  .treatmentVisual img{object-fit:cover!important}
+  .treatmentVisual img {
+    box-sizing: border-box;
+    padding: 14px;
+    object-fit: contain;
+    object-position: center;
+    transform: none;
+  }
   .treatmentGrid b{font-size:14px;line-height:1.4}
   .treatmentGrid>a>span:last-child{font-size:12px;line-height:1.45}
   .archive{width:auto;margin:0;padding:20px 22px 76px;display:block}
   .archive header h2{margin:10px 0 0;font-size:31px}
   .archive header{display:flex;flex-direction:column-reverse}
   .archiveList{margin-top:24px}
-  .archiveList a{min-height:140px;padding:24px 0;display:flex;align-items:flex-start;flex-direction:column;gap:10px}
+  .archiveList a{min-height:0;padding:14px 0;display:flex;align-items:flex-start;flex-direction:column;gap:6px}
   .archiveMeta{gap:5px}
   .archiveMeta time,.archiveMeta span,.archiveMeta i{padding:0;background:transparent;font-size:11px}
   .archiveList b{font-size:18px;line-height:1.55}
@@ -176,7 +182,15 @@
   .archiveList .mobileArchiveTitle{padding:0;background:transparent;color:#3a3028;display:flex;flex-direction:column;font-family:var(--font-magazine);font-size:18px;line-height:1.55;text-align:left}
   .archiveList .mobileArchiveTitle span{padding:0;background:transparent;color:inherit;font-size:inherit;text-align:left}
   .archiveList small{display:none}
-  .consult{min-height:280px;padding:48px 22px;background:#3a3028;display:block}
+  .consult{min-height:280px;padding:48px 22px;background:#3a3028;display:block;position:relative;isolation:isolate}
+  .consult::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("/uploads/columns/thermage-vs-ulthera/director-treatment.jpg") center / cover no-repeat;
+    opacity: .4;
+  }
   .consult>div:first-child>span{font-size:9px}
   .desktopConsultTitle,.consultActions{display:none}
   .mobileConsultTitle{display:block;margin:20px 0 18px;font-family:var(--font-magazine);font-size:25px!important;line-height:1.55!important;white-space:pre-line}

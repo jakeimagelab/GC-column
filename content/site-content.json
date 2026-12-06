@@ -922,6 +922,10 @@
     "type": "text",
     "value": "대표원장이 직접 상담합니다 · 언주역 4번 출구 30m"
   },
+  "column.consult.mobileTitle": {
+    "type": "text",
+    "value": "나에게 맞는 시술은 대표원장이 직접 상담합니다"
+  },
   "column.consult.kakao": {
     "type": "text",
     "value": "카카오톡 상담"
