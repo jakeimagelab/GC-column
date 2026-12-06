@@ -1,3 +1,6 @@
+export const COLUMN_TRANSITION_ENABLED = false;
+export const SCROLL_WORLD_ENABLED = false;
+
 export const MOTION_EASE = "cubic-bezier(.2,.8,.2,1)";
 export const MOTION_DRAW_EASE = "cubic-bezier(.77,0,.18,1)";
 

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { ContentBoardPreviewBridge } from "@/components/ContentBoardPreviewBridge";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
+import { COLUMN_TRANSITION_ENABLED, SCROLL_WORLD_ENABLED } from "@/lib/motion";
 import { SITE_URL } from "@/content/site";
 import { cormorantGaramond, montserrat, nanumPenScript, notoSansKr, notoSerifKr } from "./fonts";
 import "./globals.css";
@@ -22,8 +23,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ko" className={`${notoSansKr.variable} ${montserrat.variable} ${nanumPenScript.variable} ${notoSerifKr.variable} ${cormorantGaramond.variable}`}>
       <body>
         {children}
-        <Suspense fallback={null}><ColumnTransitionOverlay /></Suspense>
-        <ScrollWorldJourney />
+        {COLUMN_TRANSITION_ENABLED && <Suspense fallback={null}><ColumnTransitionOverlay /></Suspense>}
+        {SCROLL_WORLD_ENABLED && <ScrollWorldJourney />}
         <ScrollToTopButton />
         {process.env.NODE_ENV === "development" ? <ContentBoardPreviewBridge /> : null}
         {process.env.NEXT_PUBLIC_GA_ID ? <SiteAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} /> : null}

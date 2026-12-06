@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { isVisualEditingMode } from "@/lib/motion";
+import { COLUMN_TRANSITION_ENABLED, isVisualEditingMode } from "@/lib/motion";
 import { attributeEditProps, getConcernItems, getText, getTypingExamples, textEditProps, type SiteContent } from "@/content/site-content-types";
 import { useMotionOnce } from "./motion/useMotionOnce";
 import { MotionGroup } from "./motion/MotionGroup";
@@ -137,7 +137,7 @@ export function HomeQuestionSearch({ columns, content }: HomeQuestionSearchProps
   };
   const selectSuggestion = (suggestion: SearchSuggestion) => {
     setInputFocused(false);
-    if (suggestion.href.startsWith("/column")) {
+    if (COLUMN_TRANSITION_ENABLED && suggestion.href.startsWith("/column")) {
       const transitionEvent = new CustomEvent("glory:column-navigate", { cancelable: true, detail: { href: suggestion.href } });
       if (!window.dispatchEvent(transitionEvent)) return;
     }

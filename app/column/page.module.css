@@ -124,7 +124,7 @@
   .featureMeta span:last-child{display:none}
   .featureVisual{height:460px;overflow:hidden;contain:paint;isolation:isolate}
   .featureImageParallax{inset:-48px 0}
-  .featureImage img{object-position:46% center}
+  .featureImage img{object-position:var(--image-mobile-focus-x) var(--image-mobile-focus-y)}
   .featureShade{background:linear-gradient(180deg,rgba(20,16,13,.04) 35%,rgba(24,18,14,.82) 100%)}
   .featureTitle{left:22px;bottom:76px}
   .featureTitle>span{font-size:52px;line-height:.9}
