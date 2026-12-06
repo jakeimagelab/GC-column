@@ -831,13 +831,13 @@
   },
   "column.feature.image": {
     "type": "image",
-    "src": "/uploads/glory-column-reading-skin.webp",
+    "src": "/uploads/glory-column-feature-director-0068.webp",
     "label": "칼럼 메인 특집 배경",
-    "alt": "피부 결 위로 따뜻한 빛이 스치는 얼굴 클로즈업",
+    "alt": "진료실에서 상담하는 글로리의원 이호 대표원장",
     "zoom": 100,
     "focusX": 50,
     "focusY": 50,
-    "mobile": { "x": 90, "y": 50, "zoom": 100 }
+    "mobile": { "x": 34, "y": 50, "zoom": 100 }
   },
   "column.concerns.eyebrow": {
     "type": "text",
