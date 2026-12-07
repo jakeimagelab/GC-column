@@ -29,6 +29,16 @@
   gap: 58px;
 }
 .concernRail { min-width: 0; }
+@media (width > 900px) {
+  .concernRail {
+    --concern-rail-top: calc(var(--column-main-header-height, 72px) + 24px);
+    position: sticky;
+    top: var(--concern-rail-top);
+    align-self: start;
+    max-height: calc(100dvh - var(--concern-rail-top) - 24px);
+    overflow-y: auto;
+  }
+}
 .eyebrow { color: #766e66; font-family: var(--font-en); font-size: 10px; font-weight: 500; letter-spacing: .28em; white-space: nowrap; }
 .concernRail h2 { margin: 14px 0 34px; font-family: var(--font-magazine); font-size: 38px; font-weight: 400; letter-spacing: -.03em; line-height: 1.25; }
 .concernButtons { border-top: 1px solid #ddd7ce; }

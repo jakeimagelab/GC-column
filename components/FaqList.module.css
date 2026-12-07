@@ -21,14 +21,16 @@
 .magazine .open .number { color: #fff; -webkit-text-stroke: 0; }
 .magazine .question { font-size: 32px; }
 .magazine .issueItem .summary { min-height: 96px; grid-template-columns: 72px minmax(0, 1fr) 44px; }
-.magazine .issueItem .number { font-size: 40px; }
-.magazine .issueItem .question { font-size: 23px; word-break: keep-all; overflow-wrap: anywhere; }
+.magazine .issueItem .number { color: #d9cfc4; font-size: 36px; -webkit-text-stroke: 0; }
+.magazine .issueItem.open .number { color: #fff; }
+.magazine .issueItem .question { color: #fff; font-size: 22px; font-weight: 500; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
 .magazine .issueItem .answerWrap { padding-left: 90px; }
 .magazine .toggle { width: 44px; height: 44px; border-color: rgb(255 255 255 / 60%); }
 .magazine .answerWrap { padding-left:144px; padding-right:72px; }
 .magazine .open .answerWrap { padding-bottom:40px; }
 .magazine .answer > span { background: #fff; color: #6e6157; }
 .magazine .answer p { max-width: 900px; font-size: 17px; }
+.magazine .issueItem .answer p { max-width: 640px; font-size: 17px; line-height: 1.85; }
 
 @media (max-width: 720px) {
   .summary { min-height: 72px; grid-template-columns: 38px minmax(0, 1fr) 34px; gap: 10px; }
@@ -46,16 +48,13 @@
   .magazine .answer p { font-size: 15px; }
   .magazine .firstSentence { font-weight: 700; }
   .magazine .answerRest { font-weight: 400; }
-  .magazine .issueItem .summary { min-height: 78px; grid-template-columns: 18px minmax(0, 1fr) 16px; gap: 10px; }
-  .magazine .issueItem .number { color: rgb(255 255 255 / 72%); font-size: 0; -webkit-text-stroke: 0; }
-  .magazine .issueItem .number::after { font-family: var(--font-en); font-size: 13px; font-weight: 500; content: "Q"; }
-  .magazine .issueItem .question { font-family: var(--font-sans); font-size: 16px; font-weight: 500; letter-spacing: -.02em; line-height: 1.55; }
+  .magazine .issueItem .summary { min-height: 78px; grid-template-columns: 48px minmax(0, 1fr) 16px; gap: 10px; }
+  .magazine .issueItem .question { font-family: var(--font-sans); letter-spacing: -.02em; }
   .magazine .issueItem .toggle { width: 16px; height: 16px; border: 0; font-size: 16px; transition: transform .2s ease; }
-  .magazine .issueItem .answerWrap { padding-left:28px; padding-right:16px; }
+  .magazine .issueItem .answerWrap { padding-left:58px; padding-right:16px; }
   .magazine .issueItem.open .answerWrap { padding-bottom:30px; }
   .magazine .issueItem .answer { gap: 12px; }
   .magazine .issueItem .answer > span { display: none; }
-  .magazine .issueItem .answer p { font-size: 14px; line-height: 1.85; }
   .magazine .issueItem:nth-child(n+4) { display: none; }
 }
 
