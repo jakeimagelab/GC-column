@@ -10,15 +10,13 @@
 .heading button { width: 36px; height: 36px; border: 1px solid var(--line); background: #fff; color: var(--muted-2); font-size: 14px; cursor: pointer; }
 .heading button:disabled { cursor: default; opacity: 0.42; }
 .viewport { position: absolute; top: 150px; left: var(--home-gutter); right: var(--home-gutter); overflow-x: auto; overflow-y: hidden; cursor: grab; scroll-behavior: smooth; scroll-padding-inline-start: 0; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x pan-y; }
-.viewportAuto { scroll-behavior: auto; scroll-snap-type: none; }
 .viewport::-webkit-scrollbar { display: none; }
 .viewportDragging { cursor: grabbing; scroll-behavior: auto; scroll-snap-type: none; user-select: none; }
-.track { width: max-content; padding-inline-start: 0; display: flex; gap: var(--equipment-gap); }
+.track { width: 100%; padding-inline-start: 0; display: flex; gap: var(--equipment-gap); }
 .manualTrack .card { scroll-snap-align: start; }
-.viewportAuto .manualTrack .card { scroll-snap-align: none; }
 .editTrack { gap: var(--equipment-gap); transform: translate3d(var(--equipment-x), 0, 0); }
 .moving { transition: transform 0.6s ease; }
-.card { position: relative; width: calc((100vw - var(--home-gutter) - var(--home-gutter) - (var(--equipment-gap) * 4)) / 5); flex: 0 0 auto; outline: none; }
+.card { position: relative; width: calc((100% - (var(--equipment-gap) * 4)) / 5); flex: 0 0 auto; outline: none; }
 .card:focus-visible { outline: 1px solid rgba(255,255,255,.84); outline-offset: -1px; }
 .card > a, .disabledCard { color: #fff; display: flex; flex-direction: column; gap: 12px; }
 .card > a, .disabledCard { cursor: inherit; }
@@ -53,14 +51,14 @@
   .heading { padding: 0 var(--home-gutter); }
   .heading > div:last-child > span { display: none; }
   .viewport { position: relative; inset: auto; margin: 40px var(--home-gutter) 0; }
-  .card { width: calc((100vw - var(--home-gutter) - var(--home-gutter) - (var(--equipment-gap) * 2)) / 3); }
+  .card { width: calc((100% - (var(--equipment-gap) * 2)) / 3); }
 }
 @media (max-width: 640px) {
   .section { --equipment-gap: 20px; }
   .heading { padding: 0 24px; align-items: flex-start; flex-direction: column; gap: 20px; }
   .heading h2 { font-size: 28px; }
   .viewport { margin-inline: 24px; }
-  .card { width: calc((100vw - 48px - var(--equipment-gap)) / 2); }
+  .card { width: calc((100% - var(--equipment-gap)) / 2); }
   .equipmentSlot { width: 100% !important; }
   .page { right: 24px; }
 }
@@ -90,7 +88,7 @@
   .heading { padding: 0 var(--home-gutter); }
   .heading > div:last-child > span { display: none; }
   .viewport { position: relative; inset: auto; margin: 40px var(--home-gutter) 0; }
-  .card { width: calc((100vw - var(--home-gutter) - var(--home-gutter) - (var(--equipment-gap) * 2)) / 3); }
+  .card { width: calc((100% - (var(--equipment-gap) * 2)) / 3); }
 }
 
 }
