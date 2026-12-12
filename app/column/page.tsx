@@ -66,6 +66,8 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
   const answeredThisWeek = faqRecords.filter((faq) => faq.answeredAt && new Date(`${faq.answeredAt}T23:59:59+09:00`) >= sevenDaysAgo).length;
   const latestFaq = latestFaqs[0];
+  const coverTitleTop = getText(content, "column.cover.titleTop");
+  const coverTitleBottom = getText(content, "column.cover.titleBottom");
   const coverDescription = getText(content, "column.cover.description");
   const coverDescriptionBreak = coverDescription.indexOf(". ");
   const coverDescriptionLead = coverDescriptionBreak >= 0 ? coverDescription.slice(0, coverDescriptionBreak + 1) : coverDescription;
@@ -104,12 +106,12 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
               <span {...textEditProps("column.cover.issue")}>{getText(content, "column.cover.issue")}</span>
             </div>
             <h1 className={`${styles.masthead} ${styles.desktopMasthead}`}>
-              <span className={styles.mastheadLine}><span data-column-entry="title-top" {...textEditProps("column.cover.titleTop")}>{getText(content, "column.cover.titleTop")}</span></span>
-              <span className={styles.mastheadLine}><span data-column-entry="title-bottom" {...textEditProps("column.cover.titleBottom")}>{getText(content, "column.cover.titleBottom")}</span></span>
+              <span className={styles.mastheadLine}><span data-column-entry="title-top" {...textEditProps("column.cover.titleTop")}>{coverTitleTop}</span></span>
+              <span className={styles.mastheadLine}><span data-column-entry="title-bottom" {...textEditProps("column.cover.titleBottom")}>{coverTitleBottom}</span></span>
             </h1>
-            <h1 className={styles.mobileMasthead} aria-label="Glory's Column">
-              <span className={styles.mastheadLine}><span data-column-entry="title-top" {...textEditProps("column.cover.titleTop")}>{getText(content, "column.cover.titleTop")}</span></span>
-              <span className={styles.mastheadLine}><span data-column-entry="title-bottom" {...textEditProps("column.cover.titleBottom")}>{getText(content, "column.cover.titleBottom")}</span></span>
+            <h1 className={styles.mobileMasthead} aria-label={`${coverTitleTop} ${coverTitleBottom}`}>
+              <span className={styles.mastheadLine}><span data-column-entry="title-top" {...textEditProps("column.cover.titleTop")}>{coverTitleTop}</span></span>
+              <span className={styles.mastheadLine}><span data-column-entry="title-bottom" {...textEditProps("column.cover.titleBottom")}>{coverTitleBottom}</span></span>
             </h1>
             <div className={styles.descriptionFade}>
               <p data-column-entry="description" {...textEditProps("column.cover.description")}>

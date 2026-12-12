@@ -775,7 +775,7 @@
   },
   "column.cover.vertical": {
     "type": "text",
-    "value": "01 / GLORY'S COLUMN"
+    "value": "01 / GLORY COLUMN"
   },
   "column.cover.kicker": {
     "type": "text",
@@ -791,7 +791,7 @@
   },
   "column.cover.titleTop": {
     "type": "text",
-    "value": "Glory's"
+    "value": "Glory"
   },
   "column.cover.titleBottom": {
     "type": "text",
