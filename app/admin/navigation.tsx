@@ -8,7 +8,6 @@ import styles from "./admin.module.css";
 const links = [
   { href: "/admin", label: "대시보드" },
   { href: "/admin/columns", label: "칼럼" },
-  { href: "/admin/columns/new", label: "새 글 쓰기" },
   { href: "/admin/promotions", label: "프로모션" },
   { href: "/admin/popups", label: "메인 팝업" },
   { href: "/admin/settings", label: "사이트 설정" },
