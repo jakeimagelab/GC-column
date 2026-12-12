@@ -1887,7 +1887,7 @@
   },
   "treatments.inmode.thumbnail": {
     "type": "image",
-    "src": null,
+    "src": "/uploads/glory-equipment-inmode.webp",
     "label": "인모드 썸네일",
     "alt": "인모드",
     "zoom": 100,
