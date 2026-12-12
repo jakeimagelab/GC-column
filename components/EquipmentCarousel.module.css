@@ -9,7 +9,18 @@
 .heading > div:last-child > span { color: var(--muted); font-size: 13px; }
 .heading button { width: 36px; height: 36px; border: 1px solid var(--line); background: #fff; color: var(--muted-2); font-size: 14px; cursor: pointer; }
 .heading button:disabled { cursor: default; opacity: 0.42; }
+@property --equipment-edge-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 .viewport { position: absolute; top: 150px; left: var(--home-gutter); right: var(--home-gutter); overflow-x: auto; overflow-y: hidden; cursor: grab; scroll-behavior: smooth; scroll-padding-inline-start: 0; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x pan-y; }
+.viewport {
+  --equipment-edge-fade: 0px;
+  mask-image: linear-gradient(to right, transparent, #000 var(--equipment-edge-fade), #000 calc(100% - var(--equipment-edge-fade)), transparent);
+  transition: --equipment-edge-fade .16s ease-out;
+}
+.viewportScrolling { --equipment-edge-fade: clamp(20px, 4vw, 52px); }
 .viewport::-webkit-scrollbar { display: none; }
 .viewportDragging { cursor: grabbing; scroll-behavior: auto; scroll-snap-type: none; user-select: none; }
 .track { width: 100%; padding-inline-start: 0; display: flex; gap: var(--equipment-gap); }
@@ -36,7 +47,7 @@
 .relatedLink { display:inline-flex; align-items:center; min-height:44px; font-size:13px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .viewport { scroll-behavior: auto; }
+  .viewport { scroll-behavior: auto; transition: none; }
   .moving, .equipmentSlot { transition: none; }
 }
 :global(.devEditActive) .equipmentSlot,

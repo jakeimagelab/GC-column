@@ -73,6 +73,7 @@ export function EquipmentCarousel({ items, content }: EquipmentCarouselProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const autoPauseUntilRef = useRef(0);
+  const scrollEndTimer = useRef<number | undefined>(undefined);
   const dragState = useRef({ active: false, startX: 0, startScrollLeft: 0, moved: false });
   const preventClick = useRef(false);
   const [virtualIndex, setVirtualIndex] = useState(canRotate ? items.length : 0);
@@ -82,6 +83,7 @@ export function EquipmentCarousel({ items, content }: EquipmentCarouselProps) {
   const [revealing, setRevealing] = useState(false);
   const [displayIndex, setDisplayIndex] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [scrolling, setScrolling] = useState(false);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
 
@@ -151,6 +153,16 @@ export function EquipmentCarousel({ items, content }: EquipmentCarouselProps) {
     setCanScrollNext(end > 2 && (canRotate || viewport.scrollLeft < end - 2));
   }, [canRotate, editMode]);
 
+  const handleScroll = () => {
+    if (editMode) return;
+    updateManualPosition();
+    setScrolling(true);
+    window.clearTimeout(scrollEndTimer.current);
+    scrollEndTimer.current = window.setTimeout(() => setScrolling(false), 120);
+  };
+
+  useEffect(() => () => window.clearTimeout(scrollEndTimer.current), []);
+
   useEffect(() => {
     if (editMode) return;
     const viewport = viewportRef.current;
@@ -180,7 +192,7 @@ export function EquipmentCarousel({ items, content }: EquipmentCarouselProps) {
       return;
     }
     const left = (Math.round(position / distance) + delta) * distance;
-    viewport.scrollTo({ left, behavior: automatic || reducedMotion ? "instant" : "smooth" });
+    viewport.scrollTo({ left, behavior: reducedMotion ? "instant" : "smooth" });
   }, [canRotate, reducedMotion]);
 
   useEffect(() => {
@@ -279,10 +291,10 @@ export function EquipmentCarousel({ items, content }: EquipmentCarouselProps) {
         </div>
       </div>
       <div
-        className={`${styles.viewport} ${dragging ? styles.viewportDragging : ""}`}
+        className={`${styles.viewport} ${dragging ? styles.viewportDragging : ""} ${scrolling && !editMode ? styles.viewportScrolling : ""}`}
         ref={viewportRef}
         data-scroll-world-layer="depth"
-        onScroll={updateManualPosition}
+        onScroll={handleScroll}
         onPointerLeave={handlePointerLeave}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
