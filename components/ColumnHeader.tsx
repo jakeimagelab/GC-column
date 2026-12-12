@@ -5,11 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { Bars3Icon, MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { BrandMark } from "./BrandMark";
 import { ImageSlot } from "./ImageSlot";
+import { useHeaderScrolled } from "./useHeaderScrolled";
 import { getConcernItems, getImage, getText, textEditProps, type SiteContent } from "@/content/site-content-types";
 import { categories, getTreatmentCategoryPath, megaMenuTreatmentOrder, treatments } from "@/content/treatments";
 import styles from "./ColumnHeader.module.css";
 
-type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail" | "promotion"; content: SiteContent; mobileClinicNavigation?: boolean; bookingUrl?: string };
+type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail" | "promotion"; content: SiteContent; mobileClinicNavigation?: boolean; bookingUrl?: string; lightOnScroll?: boolean };
 type Panel = "concerns" | (typeof categories)[number]["slug"] | null;
 
 const menuGroups = categories.map((category) => ({
@@ -28,38 +29,18 @@ function Flag({ locale }: { locale: "us" | "cn" | "jp" }) {
   return <svg viewBox="0 0 28 18" aria-hidden="true"><rect width="28" height="18" fill="#fff"/><circle cx="14" cy="9" r="5" fill="#bc002d"/></svg>;
 }
 
-export function ColumnHeader({ content, variant = "taupe", page = "detail", mobileClinicNavigation = false, bookingUrl }: ColumnHeaderProps) {
+export function ColumnHeader({ content, variant = "taupe", page = "detail", mobileClinicNavigation = false, bookingUrl, lightOnScroll = false }: ColumnHeaderProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [panelPinned, setPanelPinned] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileCategory, setMobileCategory] = useState<Panel>(null);
-  const [scrolled, setScrolled] = useState(false);
   const isHome = page === "home";
   const isPromotion = page === "promotion";
   const isColumnMain = page === "main";
+  const scrolled = useHeaderScrolled(isHome && mobileClinicNavigation ? "(max-width: 767px)" : undefined);
+  const lightScrolled = lightOnScroll && scrolled;
   const concerns = getConcernItems(content);
-
-  useEffect(() => {
-    const mobileHome = isHome && mobileClinicNavigation ? window.matchMedia("(max-width: 767px)") : null;
-    const onScroll = () => setScrolled(window.scrollY > 0);
-    const sync = () => {
-      window.removeEventListener("scroll", onScroll);
-      if (mobileHome?.matches) {
-        setScrolled(false);
-        return;
-      }
-      onScroll();
-      window.addEventListener("scroll", onScroll, { passive: true });
-    };
-
-    sync();
-    mobileHome?.addEventListener("change", sync);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      mobileHome?.removeEventListener("change", sync);
-    };
-  }, [isHome, mobileClinicNavigation]);
 
   useEffect(() => {
     const closeOnOutsidePress = (event: PointerEvent) => {
@@ -116,13 +97,13 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
     <div className={`${styles.shell} ${styles[variant]} ${isHome ? styles.home : ""} ${isColumnMain ? styles.main : ""} ${isPromotion ? styles.promotion : ""}`}>
       <div
         ref={surfaceRef}
-        className={`${styles.surface} ${panel || mobileOpen ? styles.open : ""} ${scrolled ? styles.scrolled : ""}`}
+        className={`${styles.surface} ${panel || mobileOpen ? styles.open : ""} ${scrolled ? styles.scrolled : ""} ${lightScrolled ? styles.lightScrolled : ""}`}
         onMouseLeave={() => { if (!panelPinned) setPanel(null); }}
         onBlur={(event) => { if (!panelPinned && !event.currentTarget.contains(event.relatedTarget)) setPanel(null); }}
       >
         <header className={styles.header}>
           <Link className={styles.brand} href={isHome || isPromotion ? "/" : "/column"} onMouseEnter={closePanel}>
-            <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} compact plain />
+            <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} compact plain onLightBackground={lightScrolled} />
             {!isHome && !isPromotion ? <span className={styles.badge} {...textEditProps("common.header.columnBadge")}>{getText(content, "common.header.columnBadge")}</span> : null}
           </Link>
 

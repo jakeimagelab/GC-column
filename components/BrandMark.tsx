@@ -4,6 +4,7 @@ import { desktopTransform, getImagePlacementMeta, mobileTransform } from "@/lib/
 import styles from "./BrandMark.module.css";
 
 const officialLogo = "/brand/glory-logo-korean-beige.png";
+const officialBlackLogo = "/brand/glory-logo-korean-black.png";
 
 type BrandMarkProps = {
   image: ImageContentEntry;
@@ -12,6 +13,7 @@ type BrandMarkProps = {
   compact?: boolean;
   plain?: boolean;
   footer?: boolean;
+  onLightBackground?: boolean;
 };
 
 export function BrandMonogram({ className }: { className?: string }) {
@@ -26,11 +28,12 @@ export function BrandMonogram({ className }: { className?: string }) {
   );
 }
 
-export function BrandMark({ image, name, compact = false, plain = false, footer = false }: BrandMarkProps) {
+export function BrandMark({ image, name, compact = false, plain = false, footer = false, onLightBackground = false }: BrandMarkProps) {
   const desktop = desktopTransform(image);
   const mobile = mobileTransform(image);
   const placement = getImagePlacementMeta("common.header.logo", image.label);
-  const source = image.src || officialLogo;
+  const configuredLogo = image.src || officialLogo;
+  const source = onLightBackground && configuredLogo === officialLogo ? officialBlackLogo : configuredLogo;
   return (
     <span
       className={`${styles.mark} ${compact ? styles.compact : ""} ${plain ? styles.plainMark : ""} ${footer ? styles.footerMark : ""}`}

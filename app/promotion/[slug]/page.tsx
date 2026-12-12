@@ -76,7 +76,7 @@ export default async function PromotionDetailPage({ params, searchParams }: Prop
     </div>
   </div>;
 
-  return <PromotionFrame content={content} sticky={sticky}>
+  return <PromotionFrame content={content} sticky={sticky} lightOnScroll>
     <JsonLd value={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs }} />
     <nav className={`${styles.wrap} ${styles.breadcrumb}`} aria-label="현재 위치">
       <Link href="/">홈</Link><span aria-hidden="true">›</span><Link href="/promotion">프로모션</Link>

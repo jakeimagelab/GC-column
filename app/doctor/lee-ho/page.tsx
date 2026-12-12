@@ -42,7 +42,7 @@ export default async function DoctorProfilePage() {
 
   return (
     <main className="pageFrame">
-      <ColumnHeader content={content} />
+      <ColumnHeader content={content} lightOnScroll />
       <JsonLd value={pageGraph} />
       <div className={styles.content}>
         <section className={styles.profile} data-scroll-world-scene data-scroll-world-strength="subtle">

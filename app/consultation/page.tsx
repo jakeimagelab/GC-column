@@ -28,7 +28,7 @@ export default async function ConsultationPage() {
 
   return (
     <main className="pageFrame">
-      <ColumnHeader content={content} page="detail" />
+      <ColumnHeader content={content} page="detail" lightOnScroll />
       <section className={styles.hero}>
         <span>PRE-VISIT GUIDE</span>
         <h1>{getText(content, "consultation.hero.title")}</h1>

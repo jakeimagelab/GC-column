@@ -15,13 +15,13 @@ export function PromotionBooking({ url, className = "" }: { url: string; classNa
     data-contact-type="reservation"><span aria-hidden="true">N</span>네이버 예약하기</a>;
 }
 
-export function PromotionFrame({ content, children, sticky }: { content: SiteContent; children: ReactNode; sticky?: ReactNode }) {
+export function PromotionFrame({ content, children, sticky, lightOnScroll = false }: { content: SiteContent; children: ReactNode; sticky?: ReactNode; lightOnScroll?: boolean }) {
   const bookingUrl = getText(content, "common.quick.reserveUrl").trim();
   const social = [["youtube", "유튜브"], ["instagram", "인스타그램"], ["blog", "블로그"]]
     .map(([key, title]) => ({ title, url: getText(content, `clinic.sameAs.${key}`).trim() }))
     .filter(({ url }) => url);
   return <div className={`pageFrame ${styles.page} ${sticky ? styles.withSticky : ""}`}>
-    <ColumnHeader content={content} page="promotion" bookingUrl={bookingUrl} />
+    <ColumnHeader content={content} page="promotion" bookingUrl={bookingUrl} lightOnScroll={lightOnScroll} />
     <main>{children}</main>
     <footer className={styles.footer}>
       <div>

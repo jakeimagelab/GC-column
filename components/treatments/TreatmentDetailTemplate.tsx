@@ -174,7 +174,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns }: 
 
   return (
     <main className={styles.page} style={theme}>
-      <ColumnHeader content={content} variant="overlay" page="home" />
+      <ColumnHeader content={content} variant="overlay" page="home" lightOnScroll />
       <div className={styles.heroFrame}>
         <TreatmentHero hero={hero} categoryName={categoryName} categoryPath={categoryPath} accent={treatment.accent} accentLight={treatment.accentLight} showReview={showReview} kakaoUrl={kakaoUrl} reviewer={reviewedAt ? { name: `${treatment.doctor.title} ${treatment.doctor.name}`, date: reviewedAt } : undefined} />
       </div>

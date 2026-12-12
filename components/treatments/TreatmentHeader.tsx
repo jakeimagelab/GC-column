@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
+import { useHeaderScrolled } from "@/components/useHeaderScrolled";
 import { getImage, getText, type SiteContent } from "@/content/site-content-types";
 import { categories, getTreatmentCategoryPath } from "@/content/treatments";
 import styles from "./TreatmentDetailTemplate.module.css";
 
 export function TreatmentHeader({ content }: { content: SiteContent }) {
   const [open, setOpen] = useState(false);
+  const scrolled = useHeaderScrolled();
 
   return (
-    <header className={styles.siteHeader}>
+    <header className={`${styles.siteHeader} ${scrolled ? styles.siteHeaderScrolled : ""}`}>
       <div className={styles.headerInner}>
         <Link className={styles.headerBrand} href="/">
-          <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} nameEn={getText(content, "common.brand.nameEn")} plain />
+          <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} plain onLightBackground />
         </Link>
         <nav className={styles.headerNav} aria-label="시술 카테고리">
           {categories.map((category) => <Link href={getTreatmentCategoryPath(category.slug)} key={category.slug}>{category.name}</Link>)}

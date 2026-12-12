@@ -98,3 +98,11 @@
   .promotion .mobileMenu { top: 72px; height: calc(100svh - 72px); }
   .promotion .mobileMenuVisible { max-height: calc(100svh - 72px); }
 }
+
+.shell .surface.lightScrolled {
+  background: rgb(255 255 255 / 70%);
+  color: #251d17;
+  backdrop-filter: blur(12px);
+}
+.shell .lightScrolled .header { background: transparent; border-color: rgb(58 48 40 / 12%); }
+.lightScrolled .locales a { box-shadow: 0 0 0 1px #ddd7ce; }
