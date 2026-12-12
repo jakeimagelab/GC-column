@@ -1,11 +1,14 @@
 .listControls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 24px; }
 .columnFilters {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 180px) auto;
+  align-items: end;
   gap: 10px;
-  width: min(100%, 200px);
+  width: min(100%, 520px);
   margin: 0;
 }
+.columnFilters > label { min-width: 0; }
+.columnFilters > button { white-space: nowrap; }
 .columnTable { min-width: 650px; }
 .columnTable tbody tr { position: relative; }
 .columnTable tbody th { width: 48%; }
@@ -297,7 +300,13 @@
   .editorCanvas :global(#ans), .editorCanvas :global(#a30) { padding: 18px; }
   .editorCanvas :global([data-article-body] > nav) { gap: 8px; flex-wrap: wrap; }
   .editorCanvas :global([data-article-body] > nav > div) { flex-wrap: wrap; }
-  .columnFilters { width: 100%; }
+  .columnFilters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto;
+    gap: 8px;
+    width: 100%;
+  }
+  .columnFilters :is(input[type="search"], select) { padding-inline: 8px; font-size: 13px; }
+  .columnFilters > button { padding-inline: 12px; }
 
   .sectionHandle {
     position: relative;
