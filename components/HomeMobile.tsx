@@ -8,6 +8,7 @@ import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "
 import { getConcernItems, getEquipmentItems, getHeroSlides, getImage, getText, getTypingExamples, getVisionPrinciples, type SiteContent } from "@/content/site-content-types";
 import { getTreatment, isTreatmentPageVisible } from "@/content/treatments";
 import { getTreatmentDetail } from "@/content/treatments/index";
+import { BrandMark } from "./BrandMark";
 import { HomeMobileMap } from "./HomeMobileMap";
 import { FooterPolicyLinks } from "./FooterPolicyLinks";
 import { getSuggestions, SearchAutocomplete, type SearchSuggestion } from "./SearchAutocomplete";
@@ -346,7 +347,7 @@ export function HomeMobile({
       </section>
 
       <footer className={styles.footer}>
-        <b>G 글로리의원</b>
+        <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} footer />
         <p>서울 강남구 봉은사로 207, KJ빌딩 3층 · 대표원장 이호 · {phone}</p>
         <FooterPolicyLinks content={content} includePatientRights={false}>
           <Link href="/column">원장 칼럼</Link>

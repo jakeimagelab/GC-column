@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ColumnFooter } from "@/components/ColumnFooter";
-import { ColumnHeader } from "@/components/ColumnHeader";
+import { ColumnHomeLink } from "@/components/ColumnHomeLink";
 import { ColumnList } from "@/components/ColumnList";
 import { JsonLd } from "@/components/JsonLd";
 import { getPublishedColumns } from "@/lib/columnsRepo";
@@ -38,7 +38,7 @@ export default async function AllColumnsPage({ searchParams }: { searchParams: P
 
   return (
     <main className="pageFrame">
-      <ColumnHeader content={content} />
+      <ColumnHomeLink content={content} />
       <JsonLd value={pageGraph} />
       <section className={styles.hero} data-scroll-world-scene data-scroll-world-strength="subtle"><span className={styles.eyebrow} data-scroll-world-layer="counter">ALL COLUMNS</span><h1 data-scroll-world-layer="copy">원장 칼럼 전체 보기</h1><p data-scroll-world-layer="copy">{getText(content, "seo.all.description")}</p></section>
       <div className={styles.content}>

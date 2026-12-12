@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ColumnFooter } from "@/components/ColumnFooter";
-import { ColumnHeader } from "@/components/ColumnHeader";
+import { ColumnHomeLink } from "@/components/ColumnHomeLink";
 import { ColumnList } from "@/components/ColumnList";
 import { JsonLd } from "@/components/JsonLd";
 import { containsPlaceholder } from "@/content/columns";
@@ -44,7 +44,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   return (
     <main className="pageFrame">
-      <ColumnHeader content={content} />
+      <ColumnHomeLink content={content} />
       <JsonLd value={pageGraph} />
       <section className={styles.hero} data-scroll-world-scene data-scroll-world-strength="subtle"><span className={styles.eyebrow} data-scroll-world-layer="counter">{category.nameEn}</span><h1 data-scroll-world-layer="copy">{category.name} 칼럼</h1><p data-scroll-world-layer="copy">{description}</p></section>
       <div className={styles.content}>

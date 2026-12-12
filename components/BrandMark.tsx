@@ -3,12 +3,15 @@ import type { ImageContentEntry } from "@/content/site-content-types";
 import { desktopTransform, getImagePlacementMeta, mobileTransform } from "@/lib/imagePlacement";
 import styles from "./BrandMark.module.css";
 
+const officialLogo = "/brand/glory-logo-korean-beige.png";
+
 type BrandMarkProps = {
   image: ImageContentEntry;
   name: string;
   nameEn?: string;
   compact?: boolean;
   plain?: boolean;
+  footer?: boolean;
 };
 
 export function BrandMonogram({ className }: { className?: string }) {
@@ -23,13 +26,14 @@ export function BrandMonogram({ className }: { className?: string }) {
   );
 }
 
-export function BrandMark({ image, name, compact = false, plain = false }: BrandMarkProps) {
+export function BrandMark({ image, name, compact = false, plain = false, footer = false }: BrandMarkProps) {
   const desktop = desktopTransform(image);
   const mobile = mobileTransform(image);
   const placement = getImagePlacementMeta("common.header.logo", image.label);
+  const source = image.src || officialLogo;
   return (
     <span
-      className={`${styles.mark} ${compact ? styles.compact : ""} ${plain ? styles.plainMark : ""}`}
+      className={`${styles.mark} ${compact ? styles.compact : ""} ${plain ? styles.plainMark : ""} ${footer ? styles.footerMark : ""}`}
       data-edit-id="common.header.logo"
       data-edit-type="image"
       data-placement-page={placement.page}
@@ -45,16 +49,8 @@ export function BrandMark({ image, name, compact = false, plain = false }: Brand
         "--image-mobile-focus-y": `${mobile.y}%`,
       } as React.CSSProperties}
     >
-      {image.src ? (
-        <Image className={styles.image} src={image.src} alt={image.alt} fill sizes="150px" unoptimized />
-      ) : (
-        <span className={styles.wordmark}>
-          <span className={styles.monogram}>
-            <BrandMonogram />
-          </span>
-          <b data-edit-id="common.brand.name" data-edit-type="text">{name}</b>
-        </span>
-      )}
+      <Image className={styles.image} src={source} alt={image.alt || name} fill sizes={footer ? "128px" : "150px"}
+        data-official-logo={source === officialLogo ? "" : undefined} unoptimized />
     </span>
   );
 }

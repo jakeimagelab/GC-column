@@ -72,8 +72,7 @@
 .footer a { color: inherit; }
 .footer a:hover { color: #fff; }
 .footer p { margin: 0; }
-.footer .brand { display: inline-flex; align-items: center; gap: 10px; color: white; font-weight: 500; letter-spacing: .12em; margin-bottom: 14px; }
-.brand svg { width: 28px; height: 28px; }
+.footer .brand { display: inline-flex; align-items: center; margin-bottom: 14px; }
 .footer nav { display: grid; gap: 8px; justify-items: end; align-content: start; }
 .footer nav div { display: flex; gap: 14px; flex-wrap: wrap; }
 .footer .footerNotice { color: #9e968c; }

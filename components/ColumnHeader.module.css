@@ -14,6 +14,12 @@
 .open .header { border-color:#e5ded5; }
 .brand { min-width:0; display:flex; align-items:center; gap:10px; color:inherit; }
 .brand :global(.BrandMark_mark__0) { color:inherit; }
+@media (min-width: 1024px) {
+  .surface.open .brand [data-official-logo] { filter: brightness(.37) saturate(.85); }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  .shell:not(.promotion) .surface.open .brand [data-official-logo] { filter: brightness(.37) saturate(.85); }
+}
 .badge { padding:4px 10px; border:1px solid currentColor; border-radius:999px; font-size:11px; white-space:nowrap; }
 .nav { min-width:0; display:flex; align-items:center; justify-content:center; gap:clamp(20px,2.4vw,38px); }
 .nav a,.nav button { min-height:44px; padding:0; border:0; background:transparent; color:inherit; display:inline-flex; align-items:center; font-size:14px; font-weight:600; white-space:nowrap; cursor:pointer; }

@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BrandMonogram } from "@/components/BrandMark";
+import { BrandMark } from "@/components/BrandMark";
 import { ColumnHeader } from "@/components/ColumnHeader";
 import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
 import { FooterPolicyLinks } from "@/components/FooterPolicyLinks";
-import { getText, type SiteContent } from "@/content/site-content-types";
+import { getImage, getText, type SiteContent } from "@/content/site-content-types";
 import { getClinicAddress } from "@/lib/site-info";
 import styles from "./promotion.module.css";
 
@@ -25,7 +25,7 @@ export function PromotionFrame({ content, children, sticky }: { content: SiteCon
     <main>{children}</main>
     <footer className={styles.footer}>
       <div>
-        <Link href="/" className={styles.brand}><BrandMonogram />{getText(content, "common.brand.name")}</Link>
+        <Link href="/" className={styles.brand}><BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} footer /></Link>
         <p>{getClinicAddress(content)} · 대표원장 {getText(content, "doctor.name")} · {getText(content, "common.clinic.phone")}</p>
         <FooterPolicyLinks content={content} />
         <p className={styles.footerNotice}>{treatmentNotice} © {getText(content, "common.brand.name")}</p>

@@ -10,7 +10,7 @@ import { notFound } from "next/navigation";
 import { ArticleProgress } from "@/components/ArticleProgress";
 import { ArticleToc, type TocItem } from "@/components/ArticleToc";
 import { ColumnFooter } from "@/components/ColumnFooter";
-import { ColumnHeader } from "@/components/ColumnHeader";
+import { ColumnHomeLink } from "@/components/ColumnHomeLink";
 import { DevEditorMount } from "@/components/DevEditorMount";
 import { FaqList, type FaqListItem, type FaqEditor } from "@/components/FaqList";
 import { ImageSlot } from "@/components/ImageSlot";
@@ -168,7 +168,7 @@ export function ColumnArticle({
 
   return (
     <main className={styles.page} style={articleStyle} data-column-detail-page data-column-slug={column.slug}>
-      <ColumnHeader content={content} variant="overlay" page="detail" />
+      <ColumnHomeLink content={content} overlay />
       {editor ? null : <ColumnDetailMotion />}
       <ArticleProgress />
       {structured ? <JsonLd value={structured} /> : null}

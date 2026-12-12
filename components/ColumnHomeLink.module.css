@@ -1,0 +1,17 @@
+.row {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px clamp(20px, 4vw, 42px);
+}
+
+.row .link { min-height: 44px; padding: 8px 14px; font-size: 13px; }
+.overlay { height: 0; padding: 0; }
+.overlay .link {
+  position: absolute;
+  top: 10px;
+  right: clamp(20px, 4vw, 42px);
+  border-color: rgba(255, 255, 255, .56);
+  background: #3a3028;
+}

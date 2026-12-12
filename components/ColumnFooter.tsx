@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SiteContent } from "@/content/site-content-types";
-import { getText, textEditProps } from "@/content/site-content-types";
+import { getImage, getText, textEditProps } from "@/content/site-content-types";
+import { BrandMark } from "./BrandMark";
 import { FooterPolicyLinks } from "./FooterPolicyLinks";
 import styles from "./ColumnFooter.module.css";
 
@@ -8,7 +9,7 @@ export function ColumnFooter({ content, legal }: { content: SiteContent; legal?:
   return (
     <footer className={`${styles.footer} ${legal ? styles.detail : ""}`}>
       <div>
-        <p><b {...textEditProps("column.footer.brand")}>{getText(content, "column.footer.brand")}</b><span> | 원장 칼럼</span></p>
+        <p className={styles.brand}><BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} footer /><span>원장 칼럼</span></p>
         {!legal ? <p {...textEditProps("column.footer.intro")}>{getText(content, "column.footer.intro")}</p> : null}
         {legal ? <p>{legal}</p> : null}
         <small>© 2026 글로리의원</small>

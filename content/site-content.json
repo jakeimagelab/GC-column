@@ -831,13 +831,13 @@
   },
   "column.feature.image": {
     "type": "image",
-    "src": "/uploads/glory-column-feature-director-0068.webp",
+    "src": "/uploads/glory-home-hero-director.jpg",
     "label": "칼럼 메인 특집 배경",
-    "alt": "진료실에서 상담하는 글로리의원 이호 대표원장",
+    "alt": "환자의 얼굴을 살피는 글로리의원 이호 대표원장",
     "zoom": 100,
     "focusX": 50,
-    "focusY": 50,
-    "mobile": { "x": 34, "y": 50, "zoom": 100 }
+    "focusY": 27,
+    "mobile": { "x": 61, "y": 50, "zoom": 100 }
   },
   "column.concerns.eyebrow": {
     "type": "text",
@@ -1366,7 +1366,7 @@
   },
   "common.header.logo": {
     "type": "image",
-    "src": null,
+    "src": "/brand/glory-logo-korean-beige.png",
     "label": "글로리의원 로고",
     "alt": "글로리의원",
     "zoom": 100,

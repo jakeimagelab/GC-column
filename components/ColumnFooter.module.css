@@ -1,7 +1,8 @@
 .footer { min-height:188px; padding:42px max(48px,calc((100vw - 1180px)/2)); background:#fbfaf7; color:#766e66; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:40px; font-size:12px; line-height:1.7; }
 .footer>div { display:flex; flex-direction:column; gap:2px; }
 .footer p { margin:0; }
-.footer b { color:#3a3028; font-size:13px; }
+.brand { display:flex; align-items:center; gap:10px; }
+.brand [data-official-logo] { filter:brightness(.37) saturate(.85); }
 .footer small { margin-top:2px; }
 .footer nav { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:18px; color:#3a3028; font-size:12px; text-decoration:underline; text-underline-offset:3px; }
 .footer nav>div { display:contents; }

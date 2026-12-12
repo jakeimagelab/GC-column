@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnBookmark } from "@/components/ColumnBookmark";
-import { ColumnHeader } from "@/components/ColumnHeader";
+import { ColumnHomeLink } from "@/components/ColumnHomeLink";
 import { ColumnList } from "@/components/ColumnList";
 import { ColumnSearch, type SearchColumn } from "@/components/ColumnSearch";
 import { DevEditorMount } from "@/components/DevEditorMount";
@@ -94,7 +94,7 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
     <main className={styles.page} data-column-page>
       <ColumnMainMotion />
       <ColumnBookmark columns={searchColumns} content={content} faqIndex={faqIndex} treatments={columnTreatmentSearchNames} />
-      <ColumnHeader content={content} variant="overlay" page="main" />
+      <ColumnHomeLink content={content} overlay />
       <div className={styles.heroStage} data-column-hero>
         <section className={styles.cover}>
           <span className={styles.verticalLabel} data-column-bookmark-fade>
