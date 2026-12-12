@@ -1,6 +1,6 @@
 import "server-only";
 
-import { BetaAnalyticsDataClient, type protos } from "@google-analytics/data";
+import type { BetaAnalyticsDataClient, protos } from "@google-analytics/data";
 import { unstable_cache } from "next/cache";
 import { ga4DateRanges, shiftDay, type Ga4Period } from "./ga4Periods";
 import { classifyAiGa4Source, classifyGa4Source, type AiGa4Source, type Ga4Source } from "./ga4Sources";
@@ -30,7 +30,7 @@ export function isGa4Configured() {
   return Boolean(process.env.GA4_PROPERTY_ID?.trim() && process.env.GA4_SERVICE_ACCOUNT_JSON?.trim());
 }
 
-function getGa4Client() {
+async function getGa4Client() {
   const encoded = process.env.GA4_SERVICE_ACCOUNT_JSON?.trim();
   if (!encoded) return null;
   if (client) return client;
@@ -45,7 +45,8 @@ function getGa4Client() {
       typeof credentials.private_key !== "string" || !credentials.private_key.startsWith("-----BEGIN PRIVATE KEY-----")) {
     throw new Error("Invalid GA4 service account credentials");
   }
-  client = new BetaAnalyticsDataClient({ credentials: {
+  const { BetaAnalyticsDataClient } = await import("@google-analytics/data");
+  client ??= new BetaAnalyticsDataClient({ credentials: {
     client_email: credentials.client_email,
     private_key: credentials.private_key,
   } });
@@ -151,7 +152,7 @@ function readDaily(report: Report, range: Range): Ga4Day[] {
 
 async function fetchSnapshot(propertyId: string, ranges: ReturnType<typeof ga4DateRanges>): Promise<Ga4Snapshot> {
   if (!/^\d+$/.test(propertyId)) throw new Error("GA4 property ID must be numeric");
-  const sdk = getGa4Client();
+  const sdk = await getGa4Client();
   if (!sdk) throw new Error("GA4 client is missing");
   const requestedAt = new Date().toISOString();
   const property = `properties/${propertyId}`;

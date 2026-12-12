@@ -3,7 +3,7 @@ import Link from "next/link";
 import { readAdminColumns, requireAdminPage } from "@/lib/adminColumnStore";
 import { previewGa4 } from "@/lib/adminPreviewData";
 import { readSiteContent } from "@/lib/contentStore";
-import { getGa4Report } from "@/lib/ga4";
+import { getGa4Report, isGa4Configured } from "@/lib/ga4";
 import { ga4Periods } from "@/lib/ga4Periods";
 import { aiGa4Sources } from "@/lib/ga4Sources";
 import { getSiteSettings, readGeoProfile } from "@/lib/siteSettings";
@@ -31,7 +31,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const period = ga4Periods.find(({ key }) => key === params.period)?.key ?? "7d";
   const [report, columns, questions, settings, content] = await Promise.all([
     client ? getGa4Report(period) : previewGa4(period),
-    readAdminColumns(client).catch(() => null),
+    client && !isGa4Configured() ? [] : readAdminColumns(client).catch(() => null),
     client ? client.from("reader_questions").select("id", { count: "exact", head: true }).eq("status", "pending")
       : { count: 2, error: null },
     getSiteSettings(),

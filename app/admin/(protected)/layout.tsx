@@ -1,25 +1,13 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { BrandMonogram } from "@/components/BrandMark";
-import { isAdminPreview } from "@/lib/adminPreview";
-import { findAdminAccount } from "@/lib/supabase/membership";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireAdminPage } from "@/lib/adminColumnStore";
 import { logout } from "../actions";
 import styles from "../admin.module.css";
 import { AdminNavigation } from "../navigation";
 
 export default async function ProtectedAdminLayout({ children }: { children: ReactNode }) {
-  if (!isAdminPreview()) {
-    const client = await createSupabaseServerClient();
-    if (!client) redirect("/admin/login");
-
-    const { data, error } = await client.auth.getUser();
-    if (error || !data.user) redirect("/admin/login");
-    const membership = await findAdminAccount(client, data.user.id);
-    if (membership.error) redirect("/admin/login?error=unavailable");
-    if (!membership.account) redirect("/admin/login?error=denied");
-  }
+  await requireAdminPage();
 
   return (
     <div className={styles.shell}>

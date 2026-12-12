@@ -22,22 +22,28 @@ export type ColumnRow = {
 
 export type ColumnListRow = Omit<ColumnRow, "data" | "published_at">;
 
+async function readAdminAccess() {
+  const client = await createSupabaseServerClient();
+  if (!client) return { error: "unauthenticated" } as const;
+  const { data, error } = await client.auth.getUser();
+  if (error || !data.user) return { error: "unauthenticated" } as const;
+  const membership = await findAdminAccount(client, data.user.id);
+  if (membership.error) return { error: "unavailable" } as const;
+  if (!membership.account) return { error: "denied" } as const;
+  return { session: { client, account: membership.account } } as const;
+}
+
 export async function adminSession() {
   if (isAdminPreview()) return null;
-  const client = await createSupabaseServerClient();
-  if (!client) return null;
-  const { data, error } = await client.auth.getUser();
-  if (error || !data.user) return null;
-  const membership = await findAdminAccount(client, data.user.id);
-  if (membership.error || !membership.account) return null;
-  return { client, account: membership.account };
+  const access = await readAdminAccess();
+  return access.session ?? null;
 }
 
 export const requireAdminPage = cache(async () => {
   if (isAdminPreview()) return { client: null, account: null };
-  const session = await adminSession();
-  if (!session) redirect("/admin/login");
-  return session;
+  const access = await readAdminAccess();
+  if (access.session) return access.session;
+  redirect(access.error === "unauthenticated" ? "/admin/login" : `/admin/login?error=${access.error}`);
 });
 
 export async function readAdminColumns(client: SupabaseClient | null): Promise<ColumnListRow[]> {
