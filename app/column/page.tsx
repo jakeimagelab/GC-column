@@ -121,11 +121,15 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
             </div>
           </div>
         </section>
+      </div>
 
+      <div className={styles.searchAnchor} data-column-search-anchor aria-hidden="true" />
+      <header className={styles.searchDock} data-column-search-dock>
         <div className={styles.searchShell} data-column-entry="search">
           <ColumnSearch columns={searchColumns} content={content} faqIndex={faqIndex} treatments={columnTreatmentSearchNames} />
         </div>
-      </div>
+      </header>
+      <div className={styles.searchGutter} aria-hidden="true" />
 
       <div className={styles.issueBar} aria-label="발행 정보" data-column-section-motion="issue">
         <span {...textEditProps("column.cover.issueShort")}>{getText(content, "column.cover.issueShort")}</span>

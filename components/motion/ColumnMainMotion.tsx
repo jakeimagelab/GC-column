@@ -9,6 +9,26 @@ const clamp = (value:number) => Math.min(1,Math.max(0,value));
 export function ColumnMainMotion() {
   const desktop = useDesktopMotion();
   useEffect(() => {
+    const anchor = document.querySelector<HTMLElement>("[data-column-search-anchor]");
+    const dock = document.querySelector<HTMLElement>("[data-column-search-dock]");
+    if (!anchor || !dock) return;
+
+    const updateDock = (anchorBottom: number) => {
+      dock.toggleAttribute("data-column-search-docked", anchorBottom <= 0);
+    };
+
+    updateDock(anchor.getBoundingClientRect().bottom);
+    const observer = new IntersectionObserver(([entry]) => updateDock(entry.boundingClientRect.bottom), {
+      rootMargin: "0px 0px 100% 0px",
+    });
+    observer.observe(anchor);
+    return () => {
+      observer.disconnect();
+      dock.removeAttribute("data-column-search-docked");
+    };
+  }, []);
+
+  useEffect(() => {
     if (!desktop) return;
     const page = document.querySelector<HTMLElement>("[data-column-page]");
     const hero = document.querySelector<HTMLElement>("[data-column-hero]");
@@ -84,7 +104,7 @@ export function ColumnMainMotion() {
         lastHeroProgress = progressValue;
       }
       if (easedValue !== lastHeroEased) {
-        hero.style.setProperty("--column-hero-eased",easedValue);
+        page.style.setProperty("--column-hero-eased",easedValue);
         lastHeroEased = easedValue;
       }
       if (!hero.hasAttribute("data-column-hero-ready")) hero.setAttribute("data-column-hero-ready","");
@@ -180,7 +200,8 @@ export function ColumnMainMotion() {
       hero.removeAttribute("data-column-entry-armed");
       hero.removeAttribute("data-column-entry-ready");
       hero.removeAttribute("data-column-hero-ready");
-      ["--column-hero-progress","--column-hero-eased"].forEach((property) => hero.style.removeProperty(property));
+      hero.style.removeProperty("--column-hero-progress");
+      page.style.removeProperty("--column-hero-eased");
       parallaxNodes.forEach((node) => {
         const listener = parallaxRevealListeners.get(node);
         if (listener) node.removeEventListener("animationend",listener);

@@ -113,6 +113,22 @@
 .bookmark .resultContent { padding: 20px; }
 .bookmark .empty { align-items: stretch; flex-direction: column; }
 
+:global([data-column-search-dock]) .inputRow { transition: height .22s ease, box-shadow .22s ease; }
+:global([data-column-search-dock]) .submit { transition: height .22s ease; }
+:global([data-column-search-docked]) .inputRow { box-shadow: none; }
+:global([data-column-search-docked]) .popular { visibility: hidden; }
+:global([data-column-search-docked]) :is(.results, .empty) {
+  top: calc(var(--column-search-height) - var(--column-search-inset, 0px) + 1px);
+  max-height: calc(100dvh - var(--column-search-height) - 16px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+@media (min-width: 641px) {
+  :global([data-column-search-docked]) .inputRow { height: 64px; }
+  :global([data-column-search-docked]) .submit { height: 44px; }
+}
+
 @media (max-width: 640px) {
   .inputRow { height: 56px; padding: 6px 6px 6px 16px; gap: 9px; }
   .inputRow label { display: none; }
@@ -128,4 +144,7 @@
   .popular button { min-height: 34px; padding: 0 10px; font-size: 12px; flex: 0 1 auto; }
 }
 
-@media (prefers-reduced-motion: reduce) { .resultRegion { transition-duration: .01ms; } }
+@media (prefers-reduced-motion: reduce) {
+  .resultRegion { transition-duration: .01ms; }
+  :global([data-column-search-dock]) :is(.inputRow, .submit) { transition: none; }
+}
