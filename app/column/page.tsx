@@ -5,7 +5,6 @@ import { byPublication, concernKeys } from "@/lib/column-filters";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ColumnFooter } from "@/components/ColumnFooter";
-import { ColumnBookmark } from "@/components/ColumnBookmark";
 import { ColumnHomeLink } from "@/components/ColumnHomeLink";
 import { ColumnList } from "@/components/ColumnList";
 import { ColumnSearch, type SearchColumn } from "@/components/ColumnSearch";
@@ -93,11 +92,10 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
   return (
     <main className={styles.page} data-column-page>
       <ColumnMainMotion />
-      <ColumnBookmark columns={searchColumns} content={content} faqIndex={faqIndex} treatments={columnTreatmentSearchNames} />
       <ColumnHomeLink content={content} overlay />
       <div className={styles.heroStage} data-column-hero>
         <section className={styles.cover}>
-          <span className={styles.verticalLabel} data-column-bookmark-fade>
+          <span className={styles.verticalLabel}>
             <span data-column-entry="meta" {...textEditProps("column.cover.vertical")}>{getText(content, "column.cover.vertical")}</span>
           </span>
           <div className={styles.coverInner}>
@@ -105,7 +103,7 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
               <span {...textEditProps("column.cover.kicker")}>{getText(content, "column.cover.kicker")}</span>
               <span {...textEditProps("column.cover.issue")}>{getText(content, "column.cover.issue")}</span>
             </div>
-            <h1 className={`${styles.masthead} ${styles.desktopMasthead}`} data-column-bookmark-title>
+            <h1 className={`${styles.masthead} ${styles.desktopMasthead}`}>
               <span className={styles.mastheadLine}><span data-column-entry="title-top" {...textEditProps("column.cover.titleTop")}>{getText(content, "column.cover.titleTop")}</span></span>
               <span className={styles.mastheadLine}><span data-column-entry="title-bottom" {...textEditProps("column.cover.titleBottom")}>{getText(content, "column.cover.titleBottom")}</span></span>
             </h1>
@@ -113,7 +111,7 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
               <span className={styles.mastheadLine}><span data-column-entry="title-top" {...textEditProps("column.cover.titleTop")}>{getText(content, "column.cover.titleTop")}</span></span>
               <span className={styles.mastheadLine}><span data-column-entry="title-bottom" {...textEditProps("column.cover.titleBottom")}>{getText(content, "column.cover.titleBottom")}</span></span>
             </h1>
-            <div className={styles.descriptionFade} data-column-bookmark-fade>
+            <div className={styles.descriptionFade}>
               <p data-column-entry="description" {...textEditProps("column.cover.description")}>
                 {coverDescriptionLead}
                 {coverDescriptionRest ? <><br className={styles.mobileBreak} /><span className={styles.desktopSpace}> </span>{coverDescriptionRest}</> : null}
@@ -122,7 +120,7 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
           </div>
         </section>
 
-        <div className={styles.searchShell} data-column-entry="search" data-column-bookmark-search>
+        <div className={styles.searchShell} data-column-entry="search">
           <ColumnSearch columns={searchColumns} content={content} faqIndex={faqIndex} treatments={columnTreatmentSearchNames} />
         </div>
       </div>
