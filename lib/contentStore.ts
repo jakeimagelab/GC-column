@@ -19,6 +19,7 @@ import {
   type SiteContentEntry,
   type VisionPrincipleContentItem,
 } from "@/content/site-content-types";
+import { applyPublicProfile, getSiteSettings } from "@/lib/siteSettings";
 import { normalizePlacementTransform } from "@/lib/imagePlacement";
 
 const contentPath = path.join(process.cwd(), "content", "site-content.json");
@@ -26,6 +27,11 @@ const uploadsPath = path.join(process.cwd(), "public", "uploads");
 
 export async function readSiteContent(): Promise<SiteContent> {
   return JSON.parse(await readFile(contentPath, "utf8")) as SiteContent;
+}
+
+export async function readPublicSiteContent(): Promise<SiteContent> {
+  const [content, settings] = await Promise.all([readSiteContent(), getSiteSettings()]);
+  return applyPublicProfile(content, settings);
 }
 
 async function writeSiteContent(content: SiteContent) {

@@ -6,12 +6,12 @@ import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
 import { getText } from "@/content/site-content-types";
 import { readConsultationGuide } from "@/lib/consultationStore";
 import { readSiteContent } from "@/lib/contentStore";
-import { buildMetadata } from "@/lib/seo";
+import { buildPublicMetadata } from "@/lib/seoSettings";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await readSiteContent();
-  return buildMetadata(content, {
+  return buildPublicMetadata(content, {
     title: getText(content, "consultation.seo.title"),
     description: getText(content, "consultation.seo.description"),
     pathname: "/consultation",

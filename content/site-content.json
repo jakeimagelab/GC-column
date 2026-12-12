@@ -1296,6 +1296,10 @@
     "type": "text",
     "value": ""
   },
+  "clinic.sameAs.blog": {
+    "type": "text",
+    "value": ""
+  },
   "clinic.sameAs.instagram": {
     "type": "text",
     "value": ""

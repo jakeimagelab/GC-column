@@ -9,7 +9,7 @@ import { getConcernItems, getImage, getText, textEditProps, type SiteContent } f
 import { categories, getTreatmentCategoryPath, megaMenuTreatmentOrder, treatments } from "@/content/treatments";
 import styles from "./ColumnHeader.module.css";
 
-type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail"; content: SiteContent; mobileClinicNavigation?: boolean };
+type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail" | "promotion"; content: SiteContent; mobileClinicNavigation?: boolean; bookingUrl?: string };
 type Panel = "concerns" | (typeof categories)[number]["slug"] | null;
 
 const menuGroups = categories.map((category) => ({
@@ -27,7 +27,7 @@ function Flag({ locale }: { locale: "us" | "cn" | "jp" }) {
   return <svg viewBox="0 0 28 18" aria-hidden="true"><rect width="28" height="18" fill="#fff"/><circle cx="14" cy="9" r="5" fill="#bc002d"/></svg>;
 }
 
-export function ColumnHeader({ content, variant = "taupe", page = "detail", mobileClinicNavigation = false }: ColumnHeaderProps) {
+export function ColumnHeader({ content, variant = "taupe", page = "detail", mobileClinicNavigation = false, bookingUrl }: ColumnHeaderProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [panelPinned, setPanelPinned] = useState(false);
@@ -35,6 +35,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   const [mobileCategory, setMobileCategory] = useState<Panel>(null);
   const [scrolled, setScrolled] = useState(false);
   const isHome = page === "home";
+  const isPromotion = page === "promotion";
   const isColumnMain = page === "main";
   const concerns = getConcernItems(content);
 
@@ -90,8 +91,8 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   }, []);
 
   const selectedGroup = panel && panel !== "concerns" ? menuGroups.find((group) => group.slug === panel) : undefined;
-  const lastHref = isHome ? "/column" : "/";
-  const lastLabel = isHome ? getText(content, "home.header.column") : getText(content, "common.header.homepage");
+  const lastHref = isHome || isPromotion ? "/column" : "/";
+  const lastLabel = isHome || isPromotion ? getText(content, "home.header.column") : getText(content, "common.header.homepage");
   const showPanel = (next: Exclude<Panel, null>) => {
     setPanel(next);
     setPanelPinned(false);
@@ -111,7 +112,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   };
 
   return (
-    <div className={`${styles.shell} ${styles[variant]} ${isHome ? styles.home : ""} ${isColumnMain ? styles.main : ""}`}>
+    <div className={`${styles.shell} ${styles[variant]} ${isHome ? styles.home : ""} ${isColumnMain ? styles.main : ""} ${isPromotion ? styles.promotion : ""}`}>
       <div
         ref={surfaceRef}
         className={`${styles.surface} ${panel || mobileOpen ? styles.open : ""} ${scrolled ? styles.scrolled : ""}`}
@@ -119,9 +120,9 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
         onBlur={(event) => { if (!panelPinned && !event.currentTarget.contains(event.relatedTarget)) setPanel(null); }}
       >
         <header className={styles.header}>
-          <Link className={styles.brand} href={isHome ? "/" : "/column"} onMouseEnter={closePanel}>
+          <Link className={styles.brand} href={isHome || isPromotion ? "/" : "/column"} onMouseEnter={closePanel}>
             <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} compact plain />
-            {!isHome ? <span className={styles.badge} {...textEditProps("common.header.columnBadge")}>{getText(content, "common.header.columnBadge")}</span> : null}
+            {!isHome && !isPromotion ? <span className={styles.badge} {...textEditProps("common.header.columnBadge")}>{getText(content, "common.header.columnBadge")}</span> : null}
           </Link>
 
           <nav className={styles.nav} aria-label="주 메뉴">
@@ -132,13 +133,16 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
               <Link key={group.slug} href={`/column/category/${group.slug}`} onMouseEnter={closePanel}>{group.name}</Link>
             ))}
             <Link href={lastHref} onMouseEnter={closePanel}>{lastLabel}</Link>
+            <Link href="/promotion" onMouseEnter={closePanel} aria-current={isPromotion ? "page" : undefined}>프로모션</Link>
           </nav>
 
-          <div className={styles.locales} aria-label="언어 선택">
+          {isPromotion ? <div className={styles.promotionAction}>
+            {bookingUrl ? <a href={bookingUrl} target="_blank" rel="noopener noreferrer" data-contact-type="reservation"><span aria-hidden="true">N</span>네이버 예약</a> : null}
+          </div> : <div className={styles.locales} aria-label="언어 선택">
             <Link href="/?locale=en" aria-label="English"><Flag locale="us" /></Link>
             <Link href="/?locale=zh" aria-label="中文"><Flag locale="cn" /></Link>
             <Link href="/?locale=ja" aria-label="日本語"><Flag locale="jp" /></Link>
-          </div>
+          </div>}
 
           <div className={styles.mobileActions}>
             <Link className={styles.mobileSearch} href={mobileClinicNavigation ? "#mobile-question" : "/column#search"} aria-label={mobileClinicNavigation ? "질문 검색" : "칼럼 검색"} onClick={() => setMobileOpen(false)}>
@@ -214,6 +218,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
           })}
           <Link className={styles.mobileLastLink} href={lastHref} onClick={() => setMobileOpen(false)}>{lastLabel}</Link>
           </>}
+          <Link className={styles.mobileLastLink} href="/promotion" aria-current={isPromotion ? "page" : undefined} onClick={() => setMobileOpen(false)}>프로모션</Link>
           <div className={styles.mobileLocales} aria-label="언어 선택">
             <Link href="/?locale=en" aria-label="English"><Flag locale="us" /></Link>
             <Link href="/?locale=zh" aria-label="中文"><Flag locale="cn" /></Link>

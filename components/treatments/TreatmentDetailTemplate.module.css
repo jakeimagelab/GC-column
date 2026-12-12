@@ -445,3 +445,28 @@
 }
 
 }
+
+.shortAnswer p { margin: 0; font-size: 19px; line-height: 1.8; }
+
+.nearbyColumns {
+  width: min(100% - 40px, 1240px);
+  margin-inline: auto;
+  padding: 40px 0;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.nearbyColumns h2 { margin: 10px 0 0; color: var(--tx-accent); font-size: 18px; }
+.nearbyColumns ul { margin: 0; padding: 0; list-style: none; }
+.nearbyColumns li { border-bottom: 1px solid var(--tx-line); }
+.nearbyColumns a { min-height: 46px; padding: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 15px; }
+.nearbyColumns a span { color: var(--tx-accent); }
+
+.tableScroll caption { padding: 0 0 12px; color: var(--tx-ink); font-size: 14px; font-weight: 600; text-align: start; }
+
+.faqAnswer p { white-space: pre-line; }
+
+@media (max-width: 767px) {
+  .nearbyColumns { grid-template-columns: 1fr; gap: 12px; padding-block: 26px; }
+}

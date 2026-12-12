@@ -12,6 +12,15 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
   accent: "#4B2D73",
   accentSoft: "#F3EFF8",
   accentLight: "#C9B6E4",
+  updatedAt: "2026-12-12",
+  shortAnswer: {
+    question: "써마지FLX, 어떤 분께 맞는 시술인가요?",
+    answer: "[원장 확인]",
+  },
+  directorPhoto: {
+    src: "/uploads/glory-home-hero-direct-care.webp",
+    alt: "글로리의원 대표원장 이호가 직접 시술하는 모습",
+  },
   hero: {
     eyebrow: "LIFTING · RADIOFREQUENCY",
     title: "써마지FLX",
@@ -56,6 +65,11 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
     },
   },
   compare: {
+    caption: "써마지FLX · 울쎄라 · 세르프 비교",
+    illustration: {
+      src: "/uploads/treatments/thermage-flx/compare-depth.webp",
+      alt: "써마지FLX, 울쎄라, 세르프의 에너지가 닿는 피부층 깊이 비교 그림",
+    },
     columns: ["구분", "써마지FLX", "울쎄라피프라임", "세르프"],
     highlightColumn: 1,
     rows: [

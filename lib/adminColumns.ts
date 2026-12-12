@@ -1,0 +1,127 @@
+import type { Column, ColumnArticleSection } from "@/content/types";
+import { containsPlaceholder, isPublishable } from "@/content/columns";
+import { findAdRuleWarnings } from "@/lib/adRules";
+import { stripMotionMarkup } from "@/lib/motion";
+
+export const inlineColumnImage = /^!\[([^\]]*)\]\(([^)]+)\)$/;
+
+export type EditorField = {
+  path: string;
+  label: string;
+  value: string;
+};
+type PublishCheck = { label: string; ok: boolean; path: string };
+
+export function newArticleSection(): ColumnArticleSection {
+  return { id: `section-${crypto.randomUUID()}`, no: "01", heading: "", body: [""] };
+}
+
+export function numberArticleSections(sections: Column["sections"]) {
+  let index = 0;
+  return sections.map((section) =>
+    section.kind === "image" ? section : { ...section, no: String(++index).padStart(2, "0") });
+}
+
+export function newColumn(title: string, slug: string, categorySlug: Column["categorySlug"], treatmentSlugs: string[], concerns: string[]): Column {
+  return {
+    title, slug, categorySlug, treatmentSlugs, concerns, status: "draft",
+    primaryTreatment: treatmentSlugs[0],
+    summary: "", keyPoints: [""],
+    shortAnswer: { eyebrow: "핵심 답변", title: "", body: [""] },
+    photo: { label: "원장 진료 사진", caption: "글로리의원 대표원장 이호", alt: "글로리의원 대표원장 이호" },
+    sections: [newArticleSection()],
+    judgement: { recommend: [], notRecommend: [] }, precautions: [],
+    faqs: [{ q: "", a: "" }],
+    references: [], keywords: [], author: "대표원장 이호", readMinutes: 1,
+  };
+}
+
+export function columnSlug(title: string) {
+  return title.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "").slice(0, 72).replace(/-+$/g, "") || "column";
+}
+
+export function koreanDate() {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
+}
+
+export function normalizeForPublication(value: Column, date: string): Column {
+  const clean = structuredClone(value);
+  clean.title = clean.title.trim();
+  clean.keyPoints = clean.keyPoints.filter((point) => point.trim());
+  clean.summary = clean.summary.trim() || clean.keyPoints[0] || clean.shortAnswer?.body.find((line) => line.trim()) || "";
+  clean.shortAnswer = clean.shortAnswer && { ...clean.shortAnswer, body: clean.shortAnswer.body.filter((line) => line.trim()) };
+  clean.sections = numberArticleSections(clean.sections.map((section) =>
+    section.kind === "image" ? section : { ...section, body: section.body.filter((paragraph) => paragraph.trim()) }));
+  clean.faqs = clean.faqs.filter((faq) => faq.q.trim() || faq.a.trim() || faq.summary?.trim());
+  clean.judgement.recommend = clean.judgement.recommend.filter((line) => line.trim());
+  clean.judgement.notRecommend = clean.judgement.notRecommend.filter((line) => line.trim());
+  clean.precautions = clean.precautions.filter((line) => line.trim());
+  clean.metaTitle = clean.metaTitle?.trim() || undefined;
+  clean.metaDescription = clean.metaDescription?.trim() || undefined;
+  clean.status = "published";
+  clean.publishedAt ??= date;
+  clean.updatedAt = date;
+  const bodyLength = clean.sections.reduce((size, section) => size + (section.kind === "image" ? 0 : section.body.join(" ").length), 0);
+  clean.readMinutes = Math.max(1, Math.ceil(bodyLength / 500));
+  return clean;
+}
+
+function textFields(value: unknown, path: string, label: string): EditorField[] {
+  if (typeof value === "string") return [{ path, label, value }];
+  if (Array.isArray(value)) return value.flatMap((item, i) => textFields(item, `${path}.${i}`, label));
+  if (value && typeof value === "object") {
+    return Object.entries(value).flatMap(([key, item]) => textFields(item, `${path}.${key}`, label));
+  }
+  return [];
+}
+
+export function assessColumn(value: Column, date: string) {
+  const column = normalizeForPublication(value, date);
+  const fields = [
+    ...["title", "summary", "shortAnswer", "keyPoints", "judgement", "precautions", "faqs", "metaTitle", "metaDescription", "authorGreeting"]
+      .flatMap((key) => textFields(value[key as keyof Column], key, ({
+        title: "제목", summary: "요약", shortAnswer: "핵심 답변", keyPoints: "핵심 요약",
+        judgement: "원장 판단", precautions: "주의사항", faqs: "자주 묻는 질문",
+        metaTitle: "검색 제목", metaDescription: "검색 설명", authorGreeting: "원장 인사",
+      })[key] ?? key)),
+    ...value.sections.flatMap((section, index) => textFields(section, `sections.${index}`, `본문 ${index + 1}`)),
+  ].filter((field) => !/\.(?:id|kind|no|src|ratio|answeredAt)$/.test(field.path));
+  const warnings = fields.flatMap((field) => {
+    const text = inlineColumnImage.exec(field.value)?.[1] ?? field.value;
+    return findAdRuleWarnings(stripMotionMarkup(text)).map((warning) => ({ ...field, ...warning }));
+  });
+  const placeholders = fields.filter((field) =>
+    /\[(?:원장 확인|광고 검토|핵심 답변[^\]]*)\]/.test(field.value) || containsPlaceholder(field.value));
+  const imageIssues = column.sections.flatMap((section, index) => {
+    const path = `sections.${index}`;
+    if (section.kind === "image") {
+      return !section.src || !section.alt.trim() ? [`${path}.alt`] : !section.caption.trim() ? [`${path}.caption`] : [];
+    }
+    const figure = section.figure;
+    const issues = figure?.kind === "image" && (!figure.alt.trim() || !figure.caption.trim())
+      ? [`${path}.figure.${!figure.alt.trim() ? "alt" : "caption"}`] : [];
+    const original = value.sections[index];
+    if (original.kind === "image") return issues;
+    return [...issues, ...original.body.flatMap((paragraph, line) => {
+      const image = inlineColumnImage.exec(paragraph.trim());
+      return image && !image[1].trim() ? [`${path}.body.${line}`] : [];
+    })];
+  });
+  const imagesOk = (!column.photo.src || Boolean(column.photo.alt.trim() && column.photo.caption.trim())) && !imageIssues.length;
+  const articles = column.sections.filter((section) => section.kind !== "image");
+  const checks: PublishCheck[] = [
+    { label: "제목", ok: Boolean(column.title), path: "title" },
+    { label: "핵심 답변", ok: Boolean(column.shortAnswer?.title.trim() && column.shortAnswer.body.length), path: "shortAnswer.title" },
+    { label: "본문 1개 이상", ok: articles.length > 0 && articles.every((section) =>
+      section.heading.trim() && section.body.some((line) => !inlineColumnImage.test(line) && !line.startsWith("### "))), path: "sections" },
+    { label: "FAQ 1개 이상", ok: column.faqs.length > 0 && column.faqs.every((faq) =>
+      faq.q.trim() && faq.a.trim() && !faq.needsReview && !faq.summaryNeedsReview), path: "faqs" },
+    { label: "감수일", ok: Boolean(column.reviewedAt && /^\d{4}-\d{2}-\d{2}$/.test(column.reviewedAt) &&
+      !Number.isNaN(Date.parse(column.reviewedAt)) && new Date(column.reviewedAt).toISOString().slice(0, 10) === column.reviewedAt), path: "reviewedAt" },
+    { label: "이미지 대체텍스트·캡션", ok: imagesOk, path: imageIssues[0] ?? "sections" },
+    { label: "자리 표시 제거", ok: !placeholders.length && !containsPlaceholder(column), path: placeholders[0]?.path ?? "sections" },
+    { label: "의료광고 표현 점검", ok: !warnings.length, path: warnings[0]?.path ?? "sections" },
+  ];
+  return { column, checks, warnings, imageIssues, ready: checks.every((check) => check.ok) && isPublishable(column) };
+}

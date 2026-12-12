@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { ColumnFaq } from "@/content/types";
 import { InlineRichText } from "./motion/HighlightedText";
 import styles from "./FaqList.module.css";
@@ -11,8 +11,16 @@ export type FaqListItem = ColumnFaq & {
   href?: string;
 };
 
+export type FaqEditor = {
+  field: (path: string, value: string, placeholder: string) => ReactNode;
+  add: () => ReactNode;
+  remove: (index: number) => ReactNode;
+  review: (index: number) => ReactNode;
+};
+
 type FaqListProps = {
   items: FaqListItem[];
+  edit?: FaqEditor;
   variant?: "default" | "magazine";
   firstOpen?: boolean;
   answerLabel?: string;
@@ -30,6 +38,7 @@ function answerParts(value: string) {
 
 export function FaqList({
   items,
+  edit,
   variant = "default",
   firstOpen = false,
   answerLabel = "결론부터",
@@ -40,6 +49,29 @@ export function FaqList({
   desktopBreaks = false,
 }: FaqListProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(firstOpen && items.length ? 0 : null);
+
+  if (edit) return (
+    <div className={`${styles.list} ${styles.magazine}`}>
+      {items.map((item, index) => (
+        <article className={`${styles.item} ${styles.open}`} key={index}>
+          <div className={styles.summary}>
+            <span className={styles.number}>{String(index + 1).padStart(2, "0")}</span>
+            <span className={styles.question}>{edit.field(`faqs.${index}.q`, item.q, "질문을 입력하세요.")}</span>
+            {edit.remove(index)}
+          </div>
+          <div className={styles.answerWrap}>
+            <div className={styles.answer}>
+              <span>{answerLabel}</span>
+              {item.summary !== undefined ? <p>{edit.field(`faqs.${index}.summary`, item.summary, "답변 요약을 입력하세요.")}</p> : null}
+              <p>{edit.field(`faqs.${index}.a`, item.a, "답변을 입력하세요.")}</p>
+              {item.needsReview || item.summaryNeedsReview ? edit.review(index) : null}
+            </div>
+          </div>
+        </article>
+      ))}
+      {edit.add()}
+    </div>
+  );
 
   return (
     <div className={`${styles.list} ${variant === "magazine" ? styles.magazine : ""}`}>

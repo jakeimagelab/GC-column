@@ -16,6 +16,7 @@ import { HomeQuestionSearch, type HomeSearchColumn } from "@/components/HomeQues
 import { HomeHero } from "@/components/HomeHero";
 import { HomeInternalLinkGate } from "@/components/HomeInternalLinkGate";
 import { HomeMobile, type MobileHomeFeature, type MobileHomeQuestion } from "@/components/HomeMobile";
+import { HomePopups } from "@/components/HomePopups";
 import { HomeQuestionTrigger } from "@/components/HomeQuestionTrigger";
 import { ImageSlot } from "@/components/ImageSlot";
 import { KakaoMap } from "@/components/KakaoMap";
@@ -24,21 +25,25 @@ import { DoctorReveal } from "@/components/motion/DoctorReveal";
 import { MotionGroup } from "@/components/motion/MotionGroup";
 import { OutlineWord } from "@/components/motion/OutlineWord";
 import { SignatureMotion } from "@/components/motion/SignatureMotion";
-import { getColumns, getPublishedColumns } from "@/content/columns";
+import { getPublishedColumns } from "@/lib/columnsRepo";
+import { getActiveHomePopups } from "@/lib/popupsRepo";
 import { getEquipmentItems, getHeroSlides, getImage, getText, getVisionPrinciples, textEditProps } from "@/content/site-content-types";
+import { editorialSlug } from "@/lib/column-display";
 import { columnExcerpts, SITE_URL } from "@/content/site";
 import { getCategory } from "@/content/treatments";
-import { readSiteContent } from "@/lib/contentStore";
-import { buildMetadata, formatDateKo, graph } from "@/lib/seo";
+import { readPublicSiteContent } from "@/lib/contentStore";
+import { formatDateKo, graph } from "@/lib/seo";
+import { buildPublicMetadata } from "@/lib/seoSettings";
 import { getClinicAddress, getDisplayedHours, getMapUrls } from "@/lib/site-info";
+import { getSiteSettings } from "@/lib/siteSettings";
 import { byPublication } from "@/lib/column-filters";
 import { extractFirstNumber } from "@/lib/motion";
 import { nanumPenScript } from "./fonts";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const content = await readSiteContent();
-  return buildMetadata(content, { title: getText(content, "seo.home.title"), description: getText(content, "seo.home.description"), pathname: "/" });
+  const content = await readPublicSiteContent();
+  return buildPublicMetadata(content, { title: getText(content, "seo.home.title"), description: getText(content, "seo.home.description"), pathname: "/" });
 }
 
 function primaryHours(value: string) {
@@ -46,23 +51,24 @@ function primaryHours(value: string) {
 }
 
 export default async function HomePage() {
-  const content = await readSiteContent();
-  const searchColumns: HomeSearchColumn[] = getPublishedColumns().map((column) => ({
+  const [content, columns, popups, { geo }] = await Promise.all([readPublicSiteContent(), getPublishedColumns(), getActiveHomePopups(), getSiteSettings()]);
+  const searchColumns: HomeSearchColumn[] = columns.map((column) => ({
     slug: column.slug,
     category: getCategory(column.categorySlug)?.name ?? "",
     title: column.title,
-    answer: columnExcerpts.home[column.slug] ?? column.summary,
+    answer: columnExcerpts.home[editorialSlug(column)] ?? column.summary,
     keywords: column.keywords,
     faqs: column.faqs.flatMap((faq, index) => faq.a.trim() && !faq.needsReview && !faq.a.includes("[원장 확인]") ? [{ q: faq.q, id: `faq-${index + 1}` }] : []),
   }));
-  const publishedColumns = getPublishedColumns().sort(byPublication);
+  const publishedColumns = columns.toSorted(byPublication);
   const featuredColumn = publishedColumns[0];
-  const mobileFeatureColumn = getColumns(["xerf-vs-thermage"])[0];
-  const mobileQuestionColumns = getColumns(["xerf-vs-thermage", "ulthera-low-volume-face"]);
+  const mobileFeatureColumn = columns.find((column) => editorialSlug(column) === "xerf-vs-thermage");
+  const mobileQuestionColumns = [mobileFeatureColumn, columns.find((column) => column.slug === "ulthera-low-volume-face")];
   const mobileFeature: MobileHomeFeature | null = mobileFeatureColumn ? {
     slug: mobileFeatureColumn.slug,
     category: getCategory(mobileFeatureColumn.categorySlug)?.name ?? "리프팅",
     title: mobileFeatureColumn.title,
+    summary: mobileFeatureColumn.summary,
     image: getImage(content, "home.latest.featureImage").src || "/uploads/glory-home-column-doctor-consultation-02.webp",
   } : null;
   const mobileQuestions: MobileHomeQuestion[] = [
@@ -90,6 +96,7 @@ export default async function HomePage() {
   const { naver: naverUrl, kakao: mapKakaoUrl, google: googleUrl } = getMapUrls(content);
   const instagramUrl = getText(content, "clinic.sameAs.instagram");
   const youtubeUrl = getText(content, "clinic.sameAs.youtube");
+  const blogUrl = getText(content, "clinic.sameAs.blog");
   const consultKakaoUrl = "https://pf.kakao.com/_xkRRPG";
   const featuredOverride = getImage(content, "home.latest.featureImage");
   const featuredImage = featuredOverride.src
@@ -99,9 +106,10 @@ export default async function HomePage() {
       : featuredOverride;
   const weekdayHours = primaryHours(getText(content, "clinic.hours.monday"));
   const saturdayHours = primaryHours(getText(content, "clinic.hours.saturday"));
+  const customHours = geo.hours ? getDisplayedHours(content) : undefined;
   const pageGraph = graph(content, [{ "@type": "WebPage", "@id": `${SITE_URL}/#webpage`, url: SITE_URL, name: getText(content, "seo.home.title"), description: getText(content, "seo.home.description"), inLanguage: "ko-KR", isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": `${SITE_URL}/#clinic` } }]);
 
-  return (
+  return (<>
     <main className={`pageFrame ${styles.page}`} data-home-navigation-scope>
       <ColumnHeader content={content} variant="overlay" page="home" mobileClinicNavigation />
       <HomeInternalLinkGate />
@@ -117,6 +125,7 @@ export default async function HomePage() {
         consultKakaoUrl={consultKakaoUrl}
         weekdayHours={weekdayHours}
         saturdayHours={saturdayHours}
+        customHours={customHours}
       />
 
       <div className={styles.desktopHome}>
@@ -168,7 +177,7 @@ export default async function HomePage() {
               <ImageSlot className={styles.latestPhoto} label="" alt="" align="end" editId="home.latest.featureImage" image={featuredImage} sizes="(max-width: 900px) 100vw, 56vw" transitionOrigin />
               <span>{getCategory(featuredColumn.categorySlug)?.name}</span>
               <b>{featuredColumn.title}</b>
-              <p>{columnExcerpts.home[featuredColumn.slug] ?? featuredColumn.summary}</p>
+              <p>{columnExcerpts.home[editorialSlug(featuredColumn)] ?? featuredColumn.summary}</p>
             </Link>
             <small><Link href="/doctor/lee-ho">{featuredColumn.author}</Link>{featuredColumn.publishedAt ? <> · <time dateTime={featuredColumn.publishedAt}>{formatDateKo(featuredColumn.publishedAt)}</time></> : null}</small>
           </article> : null}
@@ -199,7 +208,7 @@ export default async function HomePage() {
         </div>
       </MotionGroup>
 
-      <footer className={styles.footer} data-scroll-world-scene data-scroll-world-strength="soft"><div data-scroll-world-layer="copy"><div className={styles.footerLogo}><span>G</span><b {...textEditProps("common.brand.name")}>{getText(content, "common.brand.name")}</b></div><p><EditableRichText id="home.footer.businessInfo" value={getText(content, "home.footer.businessInfo")} /></p><FooterPolicyLinks content={content} /><p {...textEditProps("home.footer.notice")}>{getText(content, "home.footer.notice")}</p></div><nav aria-label="푸터 메뉴" data-scroll-world-layer="counter"><div><Link href="/column">원장 칼럼</Link>{instagramUrl ? <a href={instagramUrl} target="_blank" rel="noopener noreferrer">인스타그램</a> : null}{youtubeUrl ? <a href={youtubeUrl} target="_blank" rel="noopener noreferrer">유튜브</a> : null}</div><div><a href="/rss.xml">RSS</a><a href="/sitemap.xml">사이트맵</a></div></nav></footer>
+      <footer className={styles.footer} data-scroll-world-scene data-scroll-world-strength="soft"><div data-scroll-world-layer="copy"><div className={styles.footerLogo}><span>G</span><b {...textEditProps("common.brand.name")}>{getText(content, "common.brand.name")}</b></div><p><EditableRichText id="home.footer.businessInfo" value={getText(content, "home.footer.businessInfo")} /></p><FooterPolicyLinks content={content} /><p {...textEditProps("home.footer.notice")}>{getText(content, "home.footer.notice")}</p></div><nav aria-label="푸터 메뉴" data-scroll-world-layer="counter"><div><Link href="/column">원장 칼럼</Link>{instagramUrl ? <a href={instagramUrl} target="_blank" rel="noopener noreferrer">인스타그램</a> : null}{youtubeUrl ? <a href={youtubeUrl} target="_blank" rel="noopener noreferrer">유튜브</a> : null}{blogUrl ? <a href={blogUrl} target="_blank" rel="noopener noreferrer">블로그</a> : null}</div><div><a href="/rss.xml">RSS</a><a href="/sitemap.xml">사이트맵</a></div></nav></footer>
 
       <FloatingQuickMenu content={content} />
       </div>
@@ -207,5 +216,6 @@ export default async function HomePage() {
       <JsonLd value={pageGraph} />
       <DevEditorMount page="home" content={content} />
     </main>
-  );
+    {popups.length ? <HomePopups popups={popups} /> : null}
+  </>);
 }

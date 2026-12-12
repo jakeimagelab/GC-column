@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnHeader } from "@/components/ColumnHeader";
@@ -7,29 +6,38 @@ import { ColumnList } from "@/components/ColumnList";
 import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
 import { ImageSlot } from "@/components/ImageSlot";
 import { JsonLd } from "@/components/JsonLd";
-import { getVisibleColumns } from "@/content/columns";
+import { getPublishedColumns } from "@/lib/columnsRepo";
 import { getImage, getText } from "@/content/site-content-types";
 import { SITE_URL } from "@/content/site";
-import { readSiteContent } from "@/lib/contentStore";
-import { buildMetadata, graph } from "@/lib/seo";
+import { readPublicSiteContent } from "@/lib/contentStore";
+import { graph } from "@/lib/seo";
+import { buildPublicMetadata } from "@/lib/seoSettings";
 import { getClinicAddress, splitLines } from "@/lib/site-info";
 import styles from "@/app/seo-pages.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const content = await readSiteContent();
-  return buildMetadata(content, { title: getText(content, "seo.doctor.title"), description: getText(content, "seo.doctor.description"), pathname: "/doctor/lee-ho" });
+  const content = await readPublicSiteContent();
+  return buildPublicMetadata(content, { title: getText(content, "seo.doctor.title"), description: getText(content, "seo.doctor.description"), pathname: "/doctor/lee-ho" });
 }
 
 export default async function DoctorProfilePage() {
-  const content = await readSiteContent();
+  const content = await readPublicSiteContent();
   const phone = getText(content, "common.clinic.phone");
   const phoneHref = `tel:${phone.replace(/[^0-9+]/g, "")}`;
-  const columns = getVisibleColumns().filter((column) => column.author.includes(getText(content, "doctor.name")));
+  const columns = (await getPublishedColumns()).filter((column) => column.author.includes(getText(content, "doctor.name")));
   const careers = splitLines(getText(content, "doctor.careers"));
   const education = splitLines(getText(content, "doctor.education"));
   const associations = splitLines(getText(content, "doctor.associations"));
   const licenses = splitLines(getText(content, "doctor.licenses"));
   const specialties = splitLines(getText(content, "doctor.specialties"));
+  const profiles = splitLines(getText(content, "doctor.sameAs")).flatMap(value => {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" ? [url] : [];
+    } catch {
+      return [];
+    }
+  });
   const pageGraph = graph(content, [{ "@type": "ProfilePage", "@id": `${SITE_URL}/doctor/lee-ho#profile`, name: getText(content, "seo.doctor.title"), description: getText(content, "seo.doctor.description"), url: `${SITE_URL}/doctor/lee-ho`, inLanguage: "ko-KR", mainEntity: { "@id": `${SITE_URL}/doctor/lee-ho#physician` }, isPartOf: { "@id": `${SITE_URL}/#website` } }]);
 
   return (
@@ -43,6 +51,7 @@ export default async function DoctorProfilePage() {
             <span className={styles.eyebrow}>ABOUT THE DIRECTOR</span>
             <h1><small>{getText(content, "doctor.jobTitle")}</small>{getText(content, "doctor.name")}</h1>
             <p>{getText(content, "doctor.philosophy")}</p>
+            {profiles.length ? <ul aria-label="외부 프로필">{profiles.map(url => <li key={url.href}><a href={url.href} target="_blank" rel="noreferrer">{url.hostname} ↗</a></li>)}</ul> : null}
             <div className={styles.infoGrid}>
               <div><h2>주요 경력</h2><ul>{careers.map((item) => <li key={item}>{item}</li>)}</ul></div>
               <div><h2>학력</h2><ul>{education.map((item) => <li key={item}>{item}</li>)}</ul></div>

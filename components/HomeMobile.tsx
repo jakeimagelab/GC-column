@@ -1,5 +1,6 @@
 "use client";
 
+import { hasOriginalFeatureSummary, hasOriginalFeatureTitle } from "@/lib/column-display";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,6 +19,7 @@ export type MobileHomeFeature = {
   category: string;
   title: string;
   image: string;
+  summary: string;
 };
 
 export type MobileHomeQuestion = {
@@ -38,6 +40,7 @@ type HomeMobileProps = {
   consultKakaoUrl: string;
   weekdayHours: string;
   saturdayHours: string;
+  customHours?: string;
 };
 
 const categoryCards = [
@@ -74,6 +77,7 @@ export function HomeMobile({
   consultKakaoUrl,
   weekdayHours,
   saturdayHours,
+  customHours,
 }: HomeMobileProps) {
   const router = useRouter();
   const questionInputRef = useRef<HTMLInputElement>(null);
@@ -116,7 +120,10 @@ export function HomeMobile({
   ].map((item) => ({ ...item, image: getImage(content, `home.gallery.${item.key}`) }));
   const mapImage = getImage(content, "home.location.map");
   const phone = getText(content, "common.clinic.phone");
-  const phoneHref = `tel:${phone.replace(/[^0-9+]/g, "")}`;
+  const phoneNumber = phone.replace(/[^0-9+]/g, "");
+  const phoneHref = `tel:${phoneNumber}`;
+  const quickKakaoUrl = getText(content, "common.quick.kakaoUrl").trim();
+  const reserveUrl = getText(content, "common.quick.reserveUrl").trim();
 
   const selectSuggestion = (suggestion: SearchSuggestion) => {
     setInputFocused(false);
@@ -258,8 +265,8 @@ export function HomeMobile({
         {feature ? <Link href={`/column/${feature.slug}`} className={styles.featureLink}>
           <span className={styles.featureImage}><Image src={feature.image} alt={`${feature.title} 대표 이미지`} fill sizes="calc(100vw - 40px)" /></span>
           <span className={styles.featureCategory}>{feature.category} · 비교</span>
-          <b className={styles.featureTitle}>세르프와 써마지,<br />무엇이 다르고 누구에게 맞나요?</b>
-          <span className={styles.featureDescription}>세르프는 써마지처럼 진피층에 에너지를 넣고,<br />DEEP 모드로 조금 더 깊은 층까지 전달하는 고주파 장비입니다.</span>
+          <b className={styles.featureTitle}>{hasOriginalFeatureTitle(feature) ? <>세르프와 써마지,<br />무엇이 다르고 누구에게 맞나요?</> : feature.title}</b>
+          <span className={styles.featureDescription}>{hasOriginalFeatureSummary(feature) ? <>세르프는 써마지처럼 진피층에 에너지를 넣고,<br />DEEP 모드로 조금 더 깊은 층까지 전달하는 고주파 장비입니다.</> : feature.summary}</span>
         </Link> : null}
         <div className={styles.questionListHeading}><b>원장이 답한 질문</b><span>지금까지 <b>{answerCount}</b>개 답변</span></div>
         {questions.slice(0, 3).map((question, index) => <details className={styles.answerQuestion} key={question.q}>
@@ -330,7 +337,7 @@ export function HomeMobile({
         <dl className={styles.locationList}>
           <div><dt>주소</dt><dd>서울 강남구 봉은사로 207, KJ빌딩 3층</dd></div>
           <div><dt>지하철</dt><dd>언주역(9호선) 4번 출구에서 30m</dd></div>
-          <div><dt>진료</dt><dd>월–금 {weekdayHours} · 토 {saturdayHours}<br />일·공휴일 휴무</dd></div>
+          <div><dt>진료</dt><dd>{customHours ?? <>월–금 {weekdayHours} · 토 {saturdayHours}<br />일·공휴일 휴무</>}</dd></div>
           <div><dt>전화</dt><dd><a href={phoneHref}><b>{phone}</b></a></dd></div>
         </dl>
         <div className={styles.mapButtons}><a className={styles.outlineButton} href={naverUrl} target="_blank" rel="noopener noreferrer">네이버 지도</a><a className={styles.outlineButton} href={kakaoMapUrl} target="_blank" rel="noopener noreferrer">카카오맵</a><a className={styles.outlineButton} href={googleUrl} target="_blank" rel="noopener noreferrer">구글 지도</a></div>
@@ -341,15 +348,22 @@ export function HomeMobile({
       <footer className={styles.footer}>
         <b>G 글로리의원</b>
         <p>서울 강남구 봉은사로 207, KJ빌딩 3층 · 대표원장 이호 · {phone}</p>
-        <FooterPolicyLinks content={content} includePatientRights={false}><Link href="/column">원장 칼럼</Link></FooterPolicyLinks>
+        <FooterPolicyLinks content={content} includePatientRights={false}>
+          <Link href="/column">원장 칼럼</Link>
+          {getText(content, "clinic.sameAs.instagram") ? <a href={getText(content, "clinic.sameAs.instagram")} target="_blank" rel="noreferrer">인스타그램</a> : null}
+          {getText(content, "clinic.sameAs.youtube") ? <a href={getText(content, "clinic.sameAs.youtube")} target="_blank" rel="noreferrer">유튜브</a> : null}
+          {getText(content, "clinic.sameAs.blog") ? <a href={getText(content, "clinic.sameAs.blog")} target="_blank" rel="noreferrer">블로그</a> : null}
+        </FooterPolicyLinks>
         <p className={styles.notice}>시술 결과는 개인에 따라 다를 수 있으며,<br />부작용이 발생할 수 있습니다.</p>
       </footer>
 
-      <nav className={`${styles.fixedBar} ${styles.bottomBar}`} aria-label="모바일 빠른 상담" data-mobile-bottom-bar="phone">
-        <a href={phoneHref}>전화</a>
-        <a href="#mobile-location">오시는길</a>
-        {consultKakaoUrl ? <a href={consultKakaoUrl} target="_blank" rel="noopener noreferrer">카톡 상담</a> : <a href="#mobile-question">질문하기</a>}
-      </nav>
+      {phoneNumber || quickKakaoUrl || reserveUrl ? (
+        <nav className={`${styles.fixedBar} ${styles.bottomBar}`} aria-label="모바일 빠른 상담" data-mobile-bottom-bar="phone">
+          {phoneNumber ? <a href={phoneHref} data-contact-type="phone">전화</a> : null}
+          {quickKakaoUrl ? <a href={quickKakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao">카톡 상담</a> : null}
+          {reserveUrl ? <a className={styles.reservation} href={reserveUrl} target="_blank" rel="noopener noreferrer" data-contact-type="reservation">네이버 예약</a> : null}
+        </nav>
+      ) : null}
     </div>
   );
 }

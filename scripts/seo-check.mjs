@@ -1,9 +1,9 @@
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
+import { SITE_URL as SITE } from "./site-url.mjs";
 
 const PORT = Number(process.env.SEO_CHECK_PORT || 3100);
 const LOCAL = process.env.SEO_CHECK_BASE_URL || `http://127.0.0.1:${PORT}`;
-const SITE = "https://blog.gloryclinic.co.kr";
 const REPORT = "docs/compare/report-seo.md";
 const PLACEHOLDER = /(^|\s)\[[^\]]+\](?!\()/;
 const ALLOWED_VISIBLE_PLACEHOLDER = "[개인정보 수집 동의 문구 확인 필요]";

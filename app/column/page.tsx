@@ -1,9 +1,9 @@
+import { editorialSlug, hasOriginalFeatureTitle, hasOriginalFeatureSummary } from "@/lib/column-display";
 import { ColumnMainMotion } from "@/components/motion/ColumnMainMotion";
 import type { CSSProperties } from "react";
 import { byPublication, concernKeys } from "@/lib/column-filters";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChatBubbleLeftEllipsisIcon } from "@heroicons/react/24/solid";
 import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnBookmark } from "@/components/ColumnBookmark";
 import { ColumnHeader } from "@/components/ColumnHeader";
@@ -14,17 +14,18 @@ import { FaqList, type FaqListItem } from "@/components/FaqList";
 import { ImageSlot } from "@/components/ImageSlot";
 import { JsonLd } from "@/components/JsonLd";
 import { MotionGroup } from "@/components/motion/MotionGroup";
-import { getPublishedColumns } from "@/content/columns";
+import { getPublishedColumns } from "@/lib/columnsRepo";
 import { columnExcerpts, columnTreatmentSearchNames } from "@/content/site";
 import { getConcernItems, getImage, getText, textEditProps } from "@/content/site-content-types";
 import { getCategory, getTreatment, isTreatmentPageVisible } from "@/content/treatments";
-import { readSiteContent } from "@/lib/contentStore";
-import { buildMetadata, collectionNodes, formatDateKo, graph } from "@/lib/seo";
+import { readPublicSiteContent } from "@/lib/contentStore";
+import { collectionNodes, formatDateKo, graph } from "@/lib/seo";
+import { buildPublicMetadata } from "@/lib/seoSettings";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const content = await readSiteContent();
-  return buildMetadata(content, {
+  const content = await readPublicSiteContent();
+  return buildPublicMetadata(content, {
     title: getText(content, "seo.column.title"),
     description: getText(content, "seo.column.description"),
     pathname: "/column",
@@ -32,18 +33,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ColumnMainPage({ searchParams }: { searchParams: Promise<{ concern?: string | string[] }> }) {
-  const [content, params] = await Promise.all([readSiteContent(), searchParams]);
+  const [content, params] = await Promise.all([readPublicSiteContent(), searchParams]);
   const activeConcern = concernKeys.find((key) => key === params.concern);
   const showReview = process.env.NEXT_PUBLIC_SHOW_REVIEW === "true";
-  const published = getPublishedColumns().sort(byPublication);
+  const published = (await getPublishedColumns()).sort(byPublication);
   const featureSlug = getText(content, "column.feature.slug");
-  const feature = published.find((column) => column.slug === featureSlug) ?? published[0];
+  const feature = published.find((column) => editorialSlug(column) === featureSlug) ?? published[0];
   const featureImage = getImage(content, "column.feature.image");
   const searchColumns: SearchColumn[] = published.map((column) => ({
     slug: column.slug,
     category: getCategory(column.categorySlug)?.name ?? "",
     title: column.title,
-    answer: columnExcerpts.main[column.slug] ?? column.summary,
+    answer: columnExcerpts.main[editorialSlug(column)] ?? column.summary,
     keywords: column.keywords,
     summary: column.summary,
     concerns: column.concerns,
@@ -158,10 +159,10 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
             <MotionGroup className={styles.featureCardMotion} scrollWorldLayer="depth">
               <article data-motion-item>
                 <span className={styles.featureCardMeta} {...textEditProps("column.feature.readMeta")}>{getText(content, "column.feature.readMeta")}</span>
-                <h3><Link href={`/column/${feature.slug}`}><span className={styles.desktopFeatureTitle}>{feature.title} →</span><span className={styles.mobileFeatureTitle}>{feature.slug === "xerf-vs-thermage" ? <><span>세르프(XERF)와</span><span>써마지FLX의 차이,</span><span>누구에게 맞을까요? →</span></> : feature.title}</span></Link></h3>
+                <h3><Link href={`/column/${feature.slug}`}><span className={styles.desktopFeatureTitle}>{feature.title} →</span><span className={styles.mobileFeatureTitle}>{hasOriginalFeatureTitle(feature) ? <><span>세르프(XERF)와</span><span>써마지FLX의 차이,</span><span>누구에게 맞을까요? →</span></> : feature.title}</span></Link></h3>
                 <i aria-hidden="true" />
                 <b {...textEditProps("column.feature.conclusion")}>{getText(content, "column.feature.conclusion")}</b>
-                <p>{feature.slug === "xerf-vs-thermage" ? <>
+                <p>{hasOriginalFeatureSummary(feature) ? <>
                   세르프는 울쎄라·써마지를 합친 효과를<br className={styles.mobileBreak} /><span className={styles.desktopSpace}> </span>
                   어느 정도는 내줄 수 있지만,<br className={styles.mobileBreak} /><span className={styles.desktopSpace}> </span>
                   울쎄라의 효과를 완벽하게 따라갈 순 없습니다.
@@ -258,7 +259,7 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
                 <i aria-hidden="true">·</i>
                 <span>{column.concerns.map((concern) => concernNames.get(concern)).filter(Boolean).join(" · ") || getCategory(column.categorySlug)?.name}</span>
               </div>
-              <b><span className={styles.desktopArchiveTitle}>{column.title}</span><span className={styles.mobileArchiveTitle}>{column.slug === "xerf-vs-thermage" ? <><span>세르프(XERF)와</span><span>써마지FLX의 차이,</span><span>누구에게 맞을까요?</span></> : column.title}</span></b>
+              <b><span className={styles.desktopArchiveTitle}>{column.title}</span><span className={styles.mobileArchiveTitle}>{hasOriginalFeatureTitle(column) ? <><span>세르프(XERF)와</span><span>써마지FLX의 차이,</span><span>누구에게 맞을까요?</span></> : column.title}</span></b>
               <small>READ {String(column.readMinutes).padStart(2, "0")} MIN</small>
             </Link>
           ))}
@@ -282,10 +283,6 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
       </section>
 
       <ColumnFooter content={content} />
-      <nav className={styles.mobileBottomBar} aria-label="빠른 상담" data-mobile-bottom-bar="phone">
-        <a href={"https://pf.kakao.com/_xkRRPG"} target="_blank" rel="noopener noreferrer"><ChatBubbleLeftEllipsisIcon aria-hidden="true" />카카오톡 상담</a>
-        <a href="tel:0269587525">전화 02-6958-7525</a>
-      </nav>
       <DevEditorMount page="column" content={content} />
       <JsonLd value={pageGraph} />
     </main>

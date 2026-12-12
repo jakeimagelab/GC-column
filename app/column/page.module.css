@@ -1,6 +1,6 @@
 .page { --cover:#3a3028; --questions:#6e6157; --paper:#fbfaf7; --line:#ddd7ce; --muted:#766e66; --accent:#8c7b6b; min-height:100vh; background:var(--paper); color:#3a3028; word-break:keep-all; overflow-wrap:break-word; }
 .page h1,.page h2,.page h3,.page p { text-wrap:pretty; }
-.mobileMasthead,.featureCardMeta,.mobileFeatureTitle,.mobileQuestionsHeader,.mobileQuestionStats,.treatmentVisual,.mobileArchiveTitle,.mobileConsultTitle,.mobileConsultLocation,.mobileBottomBar,.mobileBreak { display:none; }
+.mobileMasthead,.featureCardMeta,.mobileFeatureTitle,.mobileQuestionsHeader,.mobileQuestionStats,.treatmentVisual,.mobileArchiveTitle,.mobileConsultTitle,.mobileConsultLocation,.mobileBreak { display:none; }
 .desktopSpace { display:inline; }
 .heroStage { position:relative; background:var(--paper); }
 .cover { position:relative; min-height:634px; padding-top:78px; background:var(--cover); color:#fff; overflow:hidden; }
@@ -197,10 +197,6 @@
   .mobileConsultLocation{display:block;margin:0;color:rgba(255,255,255,.68);font-size:12px}
   .mobileBreak{display:inline}
   .desktopSpace{display:none}
-  .mobileBottomBar{position:sticky;z-index:1250;bottom:0;width:100%;height:56px;background:#fff;box-shadow:0 -6px 20px rgba(31,24,19,.12);display:grid;grid-template-columns:1fr 1fr}
-  .mobileBottomBar a{min-width:0;color:#3a3028;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:700;white-space:nowrap}
-  .mobileBottomBar a:first-child{background:#3a3028;color:#fff}
-  .mobileBottomBar svg{width:16px;height:14px;flex:none}
 }
 
 .cover { min-height: 0; padding: 48px 0 52px; }

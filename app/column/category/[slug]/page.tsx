@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnHeader } from "@/components/ColumnHeader";
 import { ColumnList } from "@/components/ColumnList";
-import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
 import { JsonLd } from "@/components/JsonLd";
-import { containsPlaceholder, getVisibleColumns } from "@/content/columns";
+import { containsPlaceholder } from "@/content/columns";
+import { getPublishedColumns } from "@/lib/columnsRepo";
 import { getText } from "@/content/site-content-types";
 import { categories, getCategory, getTreatment, isTreatmentPageVisible, treatments } from "@/content/treatments";
-import { readSiteContent } from "@/lib/contentStore";
-import { buildMetadata, collectionNodes, graph } from "@/lib/seo";
+import { readPublicSiteContent } from "@/lib/contentStore";
+import { collectionNodes, graph } from "@/lib/seo";
+import { buildPublicMetadata } from "@/lib/seoSettings";
 import { filterColumns } from "@/lib/column-filters";
 import styles from "@/app/seo-pages.module.css";
 
@@ -23,20 +24,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const category = categories.find((item) => item.slug === slug);
   if (!category) return {};
-  const content = await readSiteContent();
+  const content = await readPublicSiteContent();
   const description = getText(content, `column.category.${category.slug}.intro`);
-  return buildMetadata(content, { title: `${category.name} 칼럼 | 언주역 글로리의원`, description, pathname: `/column/category/${category.slug}` });
+  return buildPublicMetadata(content, { title: `${category.name} 칼럼 | 언주역 글로리의원`, description, pathname: `/column/category/${category.slug}` });
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const category = getCategory(slug as (typeof categories)[number]["slug"]);
   if (!category) notFound();
-  const content = await readSiteContent();
+  const content = await readPublicSiteContent();
   const description = getText(content, `column.category.${category.slug}.intro`);
   const { treatment } = await searchParams;
   const selected = typeof treatment === "string" ? treatment : "";
-  const columns = filterColumns(getVisibleColumns().filter((column) => column.categorySlug === category.slug), "", "", selected);
+  const columns = filterColumns((await getPublishedColumns()).filter((column) => column.categorySlug === category.slug), "", "", selected);
   const relatedTreatments = treatments.filter((treatment) => treatment.categorySlug === category.slug && isTreatmentPageVisible(treatment.slug) && !containsPlaceholder(treatment));
   const faqs = columns.flatMap((column) => column.faqs.filter((faq) => !faq.needsReview && !faq.a.includes("[원장 확인]") && faq.a.trim()));
   const pageGraph = graph(content, collectionNodes(`/column/category/${category.slug}`, `${category.name} 칼럼`, description, columns));
@@ -57,7 +58,6 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         {faqs.length ? <section data-scroll-world-scene data-scroll-world-strength="soft"><h2 data-scroll-world-layer="copy">자주 묻는 질문</h2><div className={styles.faqList} data-scroll-world-layer="depth">{faqs.map((faq, index) => <article id={`faq-${index + 1}`} key={`${faq.q}-${index}`}><h3>{faq.q}</h3><p>{faq.a}</p></article>)}</div></section> : null}
       </div>
       <ColumnFooter content={content} />
-      <FloatingQuickMenu content={content} compact />
     </main>
   );
 }

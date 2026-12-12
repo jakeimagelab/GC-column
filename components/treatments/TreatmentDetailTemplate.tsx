@@ -7,6 +7,7 @@ import type { SiteContent } from "@/content/site-content-types";
 import { getText } from "@/content/site-content-types";
 import type { Column } from "@/content/types";
 import { getCategory, getTreatmentCategoryPath } from "@/content/treatments";
+import { getPublicTreatmentFaqs, getTreatmentReviewDate, getTreatmentShortAnswer, isTreatmentTextPublic } from "@/content/treatments/public";
 import type { ReviewableValue, TreatmentDetail, TreatmentFaq } from "@/content/treatments/types";
 import { getDisplayedHours } from "@/lib/site-info";
 import { TreatmentHero } from "./TreatmentHero";
@@ -75,18 +76,16 @@ function SectionHeading({ eyebrow, title, description }: { eyebrow: string; titl
 }
 
 function VisibleFaqs({ faqs }: { faqs: TreatmentFaq[] }) {
-  const visibleFaqs = faqs.filter((faq) => showReview || (!faq.needsReview && !faq.a.includes("[원장 확인]")));
-  if (!visibleFaqs.length) return null;
   return (
     <div className={styles.faqList}>
-      {visibleFaqs.map((faq, index) => (
+      {faqs.map((faq, index) => (
         <details key={faq.q} open={index === 0}>
           <summary>
             <span className={styles.faqNumber}>Q {String(index + 1).padStart(2, "0")}</span>
             <b>{faq.q}</b>
             <span className={styles.faqToggle} aria-hidden="true">+</span>
           </summary>
-          <div className={styles.faqAnswer}><p><Lines text={faq.a} /></p>{faq.needsReview ? <ReviewMark /> : null}</div>
+          <div className={styles.faqAnswer}><p>{showReview ? cleanReviewText(faq.a) : faq.a}</p>{faq.needsReview ? <ReviewMark /> : null}</div>
         </details>
       ))}
     </div>
@@ -95,7 +94,7 @@ function VisibleFaqs({ faqs }: { faqs: TreatmentFaq[] }) {
 
 function CompareTable({ treatment }: { treatment: Extract<TreatmentDetail, { kind: "device" }> }) {
   if (!treatment.compare) return null;
-  const rows = treatment.compare.rows.filter((row) => showReview || !row.needsReview);
+  const rows = treatment.compare.rows.filter((row) => showReview || (!row.needsReview && row.values.every(isTreatmentTextPublic)));
   if (!rows.length) return null;
   return (
     <>
@@ -103,6 +102,7 @@ function CompareTable({ treatment }: { treatment: Extract<TreatmentDetail, { kin
       <div className={styles.tableFrame}>
         <div className={styles.tableScroll} tabIndex={0} aria-label={`${treatment.name} 리프팅 장비 비교표`}>
           <table>
+            {treatment.compare.caption ? <caption>{treatment.compare.caption}</caption> : null}
             <thead><tr>{treatment.compare.columns.map((column, index) => <th className={index === treatment.compare?.highlightColumn ? styles.highlightHead : ""} scope="col" key={column}>{column}</th>)}</tr></thead>
             <tbody>
               {rows.map((row) => <tr key={row.label}>
@@ -149,6 +149,10 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns }: 
   const visibleResult = treatment.painResult && (showReview || !treatment.painResult.result.needsReview);
   const showPainResult = visiblePain || visibleResult;
   const showCare = treatment.care && (showReview || !treatment.care.needsReview) && (treatment.care.before.length || treatment.care.after.length);
+  const thermage = treatment.slug === "thermage-flx";
+  const shortAnswer = getTreatmentShortAnswer(treatment);
+  const reviewedAt = getTreatmentReviewDate(treatment);
+  const visibleFaqs = showReview ? treatment.faq : getPublicTreatmentFaqs(treatment.faq);
   const relatedColumn = treatment.relatedColumnSlug ? relatedColumns.find((column) => column.slug === treatment.relatedColumnSlug) : relatedColumns[0];
   const theme = {
     "--tx-accent": treatment.accent,
@@ -162,7 +166,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns }: 
 
   const device = treatment.kind === "device" ? treatment : null;
   const mechanism = device?.mechanism && (showReview || !device.mechanism.needsReview) ? device.mechanism : undefined;
-  const compareRows = device?.compare?.rows.filter((row) => showReview || !row.needsReview) ?? [];
+  const compareRows = device?.compare?.rows.filter((row) => showReview || (!row.needsReview && row.values.every(isTreatmentTextPublic))) ?? [];
   const genuine = device?.genuine
     ?.map((item, index) => ({ item, index }))
     .filter(({ item }) => showReview || !item.needsReview) ?? [];
@@ -172,12 +176,22 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns }: 
     <main className={styles.page} style={theme}>
       <ColumnHeader content={content} variant="overlay" page="home" />
       <div className={styles.heroFrame}>
-        <TreatmentHero hero={hero} categoryName={categoryName} categoryPath={categoryPath} accent={treatment.accent} accentLight={treatment.accentLight} showReview={showReview} kakaoUrl={kakaoUrl} />
+        <TreatmentHero hero={hero} categoryName={categoryName} categoryPath={categoryPath} accent={treatment.accent} accentLight={treatment.accentLight} showReview={showReview} kakaoUrl={kakaoUrl} reviewer={reviewedAt ? { name: `${treatment.doctor.title} ${treatment.doctor.name}`, date: reviewedAt } : undefined} />
       </div>
+
+      {shortAnswer ? <section className={`${styles.sectionRow} ${styles.shortAnswer}`} aria-label="핵심 답변">
+        <SectionHeading eyebrow="핵심 답변" title={shortAnswer.question} />
+        <p><Lines text={shortAnswer.answer} /></p>
+      </section> : null}
+
+      {thermage && relatedColumns.length ? <section className={styles.nearbyColumns} aria-labelledby="thermage-columns">
+        <h2 id="thermage-columns">써마지 관련 원장 칼럼</h2>
+        <ul>{relatedColumns.map((column) => <li key={column.slug}><Link href={`/column/${column.slug}`}>{column.title}<span aria-hidden="true">→</span></Link></li>)}</ul>
+      </section> : null}
 
       <TreatmentReveal className={styles.section}>
         <section className={`${styles.sectionRow} ${styles.glanceSection}`} aria-labelledby="glance-title">
-          <SectionHeading eyebrow="AT A GLANCE" title={<>{treatment.name},<br /><b>한눈에 보기</b></>} description={"결론부터 읽고,\n필요한 만큼 내려가 보세요."} />
+          <SectionHeading eyebrow="AT A GLANCE" title={<>{treatment.name},<br /><b>{thermage ? "어떤 시술인가요?" : "한눈에 보기"}</b></>} description={thermage ? undefined : "결론부터 읽고,\n필요한 만큼 내려가 보세요."} />
           <div className={`${styles.glanceBody} ${showGlanceVideo ? styles.glanceBodyWithVideo : ""}`}>
             <div className={styles.glanceContent}>
               <div className={styles.glanceLead} id="glance-title"><GlanceLines text={treatment.glance.lead} /></div>
@@ -219,7 +233,10 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns }: 
       {device?.compare && compareRows.length ? <TreatmentReveal className={styles.section}>
         <section className={styles.sectionRow} aria-labelledby="compare-title">
           <SectionHeading eyebrow="COMPARE" title={<>다른 리프팅 장비와<br /><b>무엇이 다른가요?</b></>} />
-          <div id="compare-title"><CompareTable treatment={device} />{device.compare.columnLink ? <Link className={styles.textLink} href={device.compare.columnLink.href}>{device.compare.columnLink.label}</Link> : null}</div>
+          <div id="compare-title">
+            <CompareTable treatment={device} />
+            {device.compare.columnLink ? <Link className={styles.textLink} href={device.compare.columnLink.href}>{device.compare.columnLink.label}</Link> : null}
+          </div>
         </section>
       </TreatmentReveal> : null}
 
@@ -230,7 +247,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns }: 
         <div className={styles.deviceInner}>
           <div className={styles.deviceHeader}>
             <p className={styles.darkEyebrow}>HANDPIECE · TIPS</p>
-            <h2 id="device-title">{device.handpieceTips ? <>하나의 핸드피스,<br /><b>부위에 맞춘 정품 팁</b></> : <>정품 장비와,<br /><b>확인 절차</b></>}</h2>
+            <h2 id="device-title">{thermage ? <>어떤 핸드피스와<br /><b>정품 팁을 쓰나요?</b></> : device.handpieceTips ? <>하나의 핸드피스,<br /><b>부위에 맞춘 정품 팁</b></> : <>정품 장비와,<br /><b>확인 절차</b></>}</h2>
             {device.handpieceTips ? <p className={styles.deviceIntro}>써마지FLX는 핸드피스 하나로 얼굴부터 바디까지 시술하고,<br />부위에 따라 크기가 다른 일회용 팁을 끼워 사용합니다.</p> : null}
           </div>
           {device.handpieceTips ? <div className={styles.handpieceLayout}>
@@ -239,7 +256,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns }: 
               <h3>{device.handpieceTips.handpiece.title}</h3><p><Lines text={device.handpieceTips.handpiece.desc} /></p>
             </TreatmentReveal>
             <div className={styles.tipGrid}>{device.handpieceTips.tips.map((tip, index) => <TreatmentReveal mode="clip" delay={index * .08} className={styles.tipCard} key={`${tip.name}-${tip.size}`}>
-              <div>{tip.src ? <Image src={tip.src} alt={`${tip.name} ${tip.size}`} width={210} height={190} /> : null}</div><h3>{tip.name}</h3><b>{tip.size}</b><p>{tip.area}</p>
+              <div>{tip.src ? <Image src={tip.src} alt={`${device.name} ${tip.name} ${tip.size}`} width={210} height={190} /> : null}</div><h3>{tip.name}</h3><b>{tip.size}</b><p>{tip.area}</p>
             </TreatmentReveal>)}</div>
           </div> : null}
           {device.handpieceTips?.note && (showReview || !device.handpieceTips.noteNeedsReview) ? <p className={styles.deviceNote}>{cleanReviewText(device.handpieceTips.note)}{device.handpieceTips.noteNeedsReview ? <ReviewMark dark /> : null}</p> : null}
@@ -259,7 +276,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns }: 
 
       {showPainResult && treatment.painResult ? <TreatmentReveal className={`${styles.section} ${styles.softSection}`}>
         <section className={styles.sectionRow} aria-labelledby="pain-title">
-          <SectionHeading eyebrow="PAIN · RESULT" title={<>가장 많이<br /><b>묻는 두 가지</b></>} />
+          <SectionHeading eyebrow="PAIN · RESULT" title={thermage ? <>통증과 효과는<br /><b>어떤가요?</b></> : <>가장 많이<br /><b>묻는 두 가지</b></>} />
           <div className={styles.painGrid} id="pain-title">
             {visiblePain ? <article><h3><Lines text={treatment.painResult.pain.label} /></h3><p><ReviewValue item={treatment.painResult.pain} /></p></article> : null}
             {visibleResult ? <article><h3><Lines text={treatment.painResult.result.label} /></h3><p><ReviewValue item={treatment.painResult.result} /></p></article> : null}
@@ -286,10 +303,10 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns }: 
         </section>
       </TreatmentReveal> : null}
 
-      {treatment.faq.some((faq) => showReview || (!faq.needsReview && !faq.a.includes("[원장 확인]"))) ? <TreatmentReveal className={styles.section}>
+      {visibleFaqs.length ? <TreatmentReveal className={styles.section}>
         <section className={styles.sectionRow} aria-labelledby="faq-title">
-          <SectionHeading eyebrow="FAQ" title={<>{treatment.name},<br /><b>자주 묻는 질문</b></>} />
-          <div id="faq-title"><VisibleFaqs faqs={treatment.faq} /></div>
+          <SectionHeading eyebrow="FAQ" title={<>{treatment.name},<br /><b>{thermage ? "무엇을 자주 묻나요?" : "자주 묻는 질문"}</b></>} />
+          <div id="faq-title"><VisibleFaqs faqs={visibleFaqs} /></div>
         </section>
       </TreatmentReveal> : null}
 

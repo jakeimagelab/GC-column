@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
-import { getVisibleColumn } from "@/content/columns";
+import { getColumnBySlug } from "@/lib/columnsRepo";
 import { SITE_URL } from "@/content/site";
 
 export const alt = "글로리의원 대표원장 이호 칼럼";
@@ -9,7 +9,7 @@ export const contentType = "image/png";
 
 export default async function ColumnOpenGraphImage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const column = getVisibleColumn(slug);
+  const column = await getColumnBySlug(slug);
   if (!column) notFound();
   const image = column.listImage ?? column.heroImage ?? column.photo.src;
   const background = image ? (image.startsWith("http") ? image : `${SITE_URL}${image}`) : undefined;

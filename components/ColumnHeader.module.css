@@ -72,3 +72,21 @@
   :global([data-home-navigation-scope]) .home .mobileMenu { top: 60px; height: calc(100svh - 60px); }
   :global([data-home-navigation-scope]) .home .mobileMenuVisible { max-height: calc(100svh - 60px); }
 }
+
+.nav [aria-current="page"], .mobileMenu [aria-current="page"] { text-underline-offset: .35em; text-decoration: underline; }
+.promotion .surface:not(.open) { background: #3a342e; }
+.promotionAction { display: flex; justify-content: flex-end; }
+.promotionAction a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding-inline: 12px; border: 1px solid currentColor; color: inherit; font-size: 13px; white-space: nowrap; }
+.promotionAction span { display: grid; place-items: center; width: 18px; height: 18px; background: #03c75a; color: white; font: 700 11px var(--font-en); }
+@media (min-width: 1024px) {
+  .nav { gap: clamp(12px, 1.85vw, 32px); }
+  .promotion .header { width: min(1176px, calc(100% - 64px)); grid-template-columns: minmax(145px, 1fr) auto minmax(132px, 1fr); gap: 24px; border: 0; }
+  .promotion .nav :is(a, button) { font-weight: 400; }
+}
+@media (max-width: 1023px) {
+  .promotionAction { display: none; }
+  .shell.promotion, .promotion .header, .promotion .surface:not(.open) { height: 72px; }
+  .promotion .header { padding-inline: 32px; background: #3a342e; border: 0; }
+  .promotion .mobileMenu { top: 72px; height: calc(100svh - 72px); }
+  .promotion .mobileMenuVisible { max-height: calc(100svh - 72px); }
+}

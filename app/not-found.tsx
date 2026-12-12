@@ -4,17 +4,17 @@ import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnHeader } from "@/components/ColumnHeader";
 import { JsonLd } from "@/components/JsonLd";
 import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
-import { getPublishedColumns } from "@/content/columns";
+import { getPublishedColumns } from "@/lib/columnsRepo";
 import { SITE_URL } from "@/content/site";
-import { readSiteContent } from "@/lib/contentStore";
+import { readPublicSiteContent } from "@/lib/contentStore";
 import { graph } from "@/lib/seo";
 import styles from "./seo-pages.module.css";
 
-export const metadata: Metadata = { title: "페이지를 찾을 수 없습니다 | 글로리의원", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "페이지를 찾을 수 없습니다", robots: { index: false, follow: false } };
 
 export default async function NotFound() {
-  const content = await readSiteContent();
-  const popular = getPublishedColumns().slice(0, 3);
+  const content = await readPublicSiteContent();
+  const popular = (await getPublishedColumns()).slice(0, 3);
   const pageGraph = graph(content, [{ "@type": "WebPage", "@id": `${SITE_URL}/404#webpage`, name: "페이지를 찾을 수 없습니다", url: `${SITE_URL}/404`, inLanguage: "ko-KR" }]);
   return (
     <main className="pageFrame">

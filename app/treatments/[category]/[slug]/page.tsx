@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
 import { JsonLd } from "@/components/JsonLd";
 import { TreatmentDetailTemplate } from "@/components/treatments/TreatmentDetailTemplate";
 import { TreatmentPreviewPage } from "@/components/treatments/TreatmentPreviewPage";
-import { getPublishedColumns } from "@/content/columns";
+import { getPublishedColumns } from "@/lib/columnsRepo";
 import { SITE_URL } from "@/content/site";
 import {
   getCategory,
@@ -13,9 +14,11 @@ import {
   treatments as treatmentSummaries,
 } from "@/content/treatments";
 import { getTreatmentDetail } from "@/content/treatments/index";
+import { getPublicTreatmentFaqs, getTreatmentReviewDate, getTreatmentShortAnswer, isTreatmentTextPublic } from "@/content/treatments/public";
 import type { TreatmentDetail } from "@/content/treatments/types";
-import { readSiteContent } from "@/lib/contentStore";
-import { buildMetadata, graph } from "@/lib/seo";
+import { readPublicSiteContent } from "@/lib/contentStore";
+import { graph } from "@/lib/seo";
+import { buildPublicMetadata } from "@/lib/seoSettings";
 
 type TreatmentPageProps = { params: Promise<{ category: string; slug: string }> };
 
@@ -26,8 +29,7 @@ function plainText(value: string) {
 }
 
 function absoluteAsset(path?: string) {
-  if (!path) return undefined;
-  return path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  return path ? new URL(path, SITE_URL).href : undefined;
 }
 
 function withSummaryAccent(treatment: TreatmentDetail) {
@@ -35,9 +37,15 @@ function withSummaryAccent(treatment: TreatmentDetail) {
   return summary?.brandColor ? { ...treatment, accent: summary.brandColor } : treatment;
 }
 
-function relatedColumnsFor(treatment: TreatmentDetail) {
+async function relatedColumnsFor(treatment: TreatmentDetail) {
+  if (treatment.slug === "thermage-flx") {
+    return (await getPublishedColumns())
+      .filter((column) => column.treatmentSlugs.includes(treatment.slug))
+      .sort((first, second) => (second.publishedAt ?? "").localeCompare(first.publishedAt ?? ""))
+      .slice(0, 3);
+  }
   if (!treatment.relatedColumnSlug) return [];
-  return getPublishedColumns().filter((column) => column.slug === treatment.relatedColumnSlug);
+  return (await getPublishedColumns()).filter((column) => column.slug === treatment.relatedColumnSlug);
 }
 
 export function generateStaticParams() {
@@ -50,12 +58,12 @@ export async function generateMetadata({ params }: TreatmentPageProps): Promise<
   const { category, slug } = await params;
   if (!isTreatmentPageVisible(slug)) return {};
   const treatment = getTreatmentDetail(category, slug);
-  const content = await readSiteContent();
+  const content = await readPublicSiteContent();
 
   if (!treatment) {
     const summary = getTreatment(slug);
     if (!summary || summary.categorySlug !== category) return {};
-    return buildMetadata(content, {
+    return buildPublicMetadata(content, {
       title: `${summary.name} | 글로리의원 언주역`,
       description: summary.desc,
       pathname: summary.detailPath,
@@ -63,7 +71,7 @@ export async function generateMetadata({ params }: TreatmentPageProps): Promise<
     });
   }
 
-  return buildMetadata(content, {
+  return buildPublicMetadata(content, {
     title: `${treatment.name} | 글로리의원 언주역`,
     description: plainText(treatment.hero.oneLiner),
     pathname: `/treatments/${treatment.category}/${treatment.slug}`,
@@ -77,73 +85,94 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
   if (!isTreatmentPageVisible(slug)) notFound();
 
   const detail = getTreatmentDetail(category, slug);
-  const content = await readSiteContent();
+  const content = await readPublicSiteContent();
   if (!detail) {
     const summary = getTreatment(slug);
     if (!summary || summary.categorySlug !== category) notFound();
     return (
-      <TreatmentPreviewPage
-        treatment={summary}
-        categoryName={getCategory(summary.categorySlug)?.name ?? summary.categorySlug}
-        content={content}
-      />
+      <div className="pageFrame">
+        <TreatmentPreviewPage
+          treatment={summary}
+          categoryName={getCategory(summary.categorySlug)?.name ?? summary.categorySlug}
+          content={content}
+        />
+        <FloatingQuickMenu content={content} />
+      </div>
     );
   }
 
   const treatment = withSummaryAccent(detail);
   const url = `${SITE_URL}/treatments/${treatment.category}/${treatment.slug}`;
-  const relatedColumns = relatedColumnsFor(treatment);
-  const faqEntities = treatment.faq.flatMap((faq, index) => (faq.needsReview || faq.a.includes("[원장 확인]")) ? [] : [{
+  const relatedColumns = await relatedColumnsFor(treatment);
+  const physician = { "@id": `${SITE_URL}/doctor/lee-ho#physician` };
+  const shortAnswer = getTreatmentShortAnswer(treatment);
+  const reviewedAt = getTreatmentReviewDate(treatment);
+  const faqEntities = getPublicTreatmentFaqs(treatment.faq).map((faq, index) => ({
     "@type": "Question",
     "@id": `${url}#faq-${index + 1}`,
     name: faq.q,
     acceptedAnswer: {
       "@type": "Answer",
       text: faq.a,
-      author: { "@id": `${SITE_URL}/doctor/lee-ho#physician` },
+      author: physician,
     },
-  }]);
+  }));
   const procedureId = `${url}#procedure`;
+  const pageId = `${url}#webpage`;
   const faqId = `${url}#faq`;
-  const relatedColumnUrl = treatment.relatedColumnSlug
-    ? `${SITE_URL}/column/${treatment.relatedColumnSlug}`
-    : undefined;
+  const compareImage = treatment.kind === "device" ? treatment.compare?.illustration : undefined;
+  const images = [treatment.hero.image, treatment.directorPhoto, compareImage].flatMap((image, index) =>
+    image?.src ? [{
+      "@type": "ImageObject",
+      "@id": `${url}#image-${index + 1}`,
+      contentUrl: absoluteAsset(image.src),
+      caption: image.alt,
+    }] : []
+  );
+  const tipAreas = treatment.kind === "device" ? treatment.handpieceTips?.tips
+    .flatMap((tip) => tip.area.split(" · "))
+    .filter(isTreatmentTextPublic) : undefined;
+  const bodyLocation = tipAreas?.length ? [...new Set(tipAreas)]
+    : treatment.bodyLocation && !treatment.bodyLocation.needsReview && isTreatmentTextPublic(treatment.bodyLocation.value)
+      ? treatment.bodyLocation.value : undefined;
   const structured = graph(content, [
+    ...images,
     {
       "@type": "MedicalProcedure",
       "@id": procedureId,
       name: treatment.name,
       alternateName: treatment.nameEn,
-      procedureType: "NoninvasiveProcedure",
-      bodyLocation: treatment.bodyLocation && !treatment.bodyLocation.needsReview
-        ? treatment.bodyLocation.value
-        : undefined,
+      procedureType: treatment.kind === "device" ? { "@id": "https://schema.org/NoninvasiveProcedure" } : undefined,
+      bodyLocation,
       description: plainText(treatment.hero.oneLiner),
       url,
-      author: { "@id": `${SITE_URL}/doctor/lee-ho#physician` },
-      reviewedBy: { "@id": `${SITE_URL}/doctor/lee-ho#physician` },
+      mainEntityOfPage: { "@id": pageId },
       image: absoluteAsset(treatment.hero.image.src),
     },
     {
       "@type": "MedicalWebPage",
-      "@id": `${url}#webpage`,
+      "@id": pageId,
       name: treatment.name,
       headline: treatment.name,
       description: plainText(treatment.hero.oneLiner),
       url,
       inLanguage: "ko-KR",
-      author: { "@id": `${SITE_URL}/doctor/lee-ho#physician` },
-      reviewedBy: { "@id": `${SITE_URL}/doctor/lee-ho#physician` },
+      author: physician,
+      reviewedBy: reviewedAt ? physician : undefined,
+      lastReviewed: reviewedAt,
+      abstract: shortAnswer ? plainText(shortAnswer.answer) : undefined,
       publisher: { "@id": `${SITE_URL}/#clinic` },
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": procedureId },
-      image: absoluteAsset(treatment.hero.image.src),
-      relatedLink: relatedColumnUrl,
-      mainEntity: faqEntities.length ? { "@id": faqId } : undefined,
+      image: images.map((image) => ({ "@id": image["@id"] })),
+      relatedLink: relatedColumns.length ? relatedColumns.map((column) => `${SITE_URL}/column/${column.slug}`) : undefined,
+      mainEntity: { "@id": procedureId },
+      mainEntityOfPage: url,
     },
     faqEntities.length ? {
       "@type": "FAQPage",
       "@id": faqId,
+      isPartOf: { "@id": pageId },
       mainEntity: faqEntities,
     } : undefined,
     {
@@ -163,9 +192,10 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
   ]);
 
   return (
-    <>
+    <div className="pageFrame">
       <JsonLd value={structured} />
       <TreatmentDetailTemplate treatment={treatment} content={content} relatedColumns={relatedColumns} />
-    </>
+      <FloatingQuickMenu content={content} />
+    </div>
   );
 }

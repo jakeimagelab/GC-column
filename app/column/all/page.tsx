@@ -3,12 +3,12 @@ import Link from "next/link";
 import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnHeader } from "@/components/ColumnHeader";
 import { ColumnList } from "@/components/ColumnList";
-import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
 import { JsonLd } from "@/components/JsonLd";
-import { getVisibleColumns } from "@/content/columns";
+import { getPublishedColumns } from "@/lib/columnsRepo";
 import { getText } from "@/content/site-content-types";
-import { readSiteContent } from "@/lib/contentStore";
-import { buildMetadata, collectionNodes, graph } from "@/lib/seo";
+import { readPublicSiteContent } from "@/lib/contentStore";
+import { collectionNodes, graph } from "@/lib/seo";
+import { buildPublicMetadata } from "@/lib/seoSettings";
 import { filterColumns } from "@/lib/column-filters";
 import { getTreatment } from "@/content/treatments";
 import styles from "@/app/seo-pages.module.css";
@@ -16,18 +16,18 @@ import styles from "@/app/seo-pages.module.css";
 const PER_PAGE = 6;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const content = await readSiteContent();
-  return buildMetadata(content, { title: getText(content, "seo.all.title"), description: getText(content, "seo.all.description"), pathname: "/column/all" });
+  const content = await readPublicSiteContent();
+  return buildPublicMetadata(content, { title: getText(content, "seo.all.title"), description: getText(content, "seo.all.description"), pathname: "/column/all" });
 }
 
 export default async function AllColumnsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const content = await readSiteContent();
+  const content = await readPublicSiteContent();
   const params = await searchParams;
   const read = (key: string) => typeof params[key] === "string" ? params[key].trim() : "";
   const q = read("q");
   const concern = read("concern");
   const treatment = read("treatment");
-  const allColumns = filterColumns(getVisibleColumns(), q, concern, treatment);
+  const allColumns = filterColumns(await getPublishedColumns(), q, concern, treatment);
   const requestedPage = Number(read("page") || "1");
   const conditions = [q, read("label") || concern, getTreatment(treatment)?.name ?? treatment].filter(Boolean);
   const pageHref = (page: number) => `/column/all?${new URLSearchParams({ ...(q && { q }), ...(concern && { concern }), ...(read("label") && { label: read("label") }), ...(treatment && { treatment }), page: String(page) })}`;
@@ -50,7 +50,6 @@ export default async function AllColumnsPage({ searchParams }: { searchParams: P
         </section>
       </div>
       <ColumnFooter content={content} />
-      <FloatingQuickMenu content={content} compact />
     </main>
   );
 }

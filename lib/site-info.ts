@@ -19,6 +19,7 @@ export const sameAsIds = [
   "clinic.sameAs.website",
   "clinic.sameAs.youtube",
   "clinic.sameAs.instagram",
+  "clinic.sameAs.blog",
   "clinic.sameAs.modoodoc",
 ] as const;
 
@@ -60,7 +61,7 @@ export function getDisplayedHours(content: SiteContent) {
 
 export function absoluteAsset(src?: string | null) {
   if (!src) return undefined;
-  return src.startsWith("http") ? src : `${SITE_URL}${src.startsWith("/") ? src : `/${src}`}`;
+  return src.startsWith("http") || src.startsWith("data:image/") ? src : `${SITE_URL}${src.startsWith("/") ? src : `/${src}`}`;
 }
 
 export function getClinicImage(content: SiteContent) {

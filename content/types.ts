@@ -76,7 +76,9 @@ export type ColumnImageSection = {
   src: string;
   alt: string;
   caption: string;
-  ratio?: "16/9" | "4/5";
+  ratio?: "16/9" | "4/5" | "original";
+  width?: number;
+  height?: number;
 };
 
 export type ColumnSection = ColumnArticleSection | ColumnImageSection;
@@ -84,6 +86,7 @@ export type ColumnSection = ColumnArticleSection | ColumnImageSection;
 export type Column = {
   status: "draft" | "published";
   slug: string;
+  originalSlug?: string;
   categorySlug: Category["slug"];
   treatmentSlugs: string[];
   concerns: string[];
@@ -94,6 +97,8 @@ export type Column = {
   title: string;
   metaTitle?: string;
   metaDescription?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
   legacyUrl?: string;
   questionSource?: string;
   summary: string;

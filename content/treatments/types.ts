@@ -11,6 +11,11 @@ export type TreatmentFaq = {
   needsReview?: boolean;
 };
 
+export type TreatmentImage = {
+  src: string;
+  alt: string;
+};
+
 export type TreatmentHeroData = {
   eyebrow: string;
   title: string;
@@ -57,6 +62,8 @@ export type TreatmentMechanism = {
 };
 
 export type TreatmentCompare = {
+  caption?: string;
+  illustration?: TreatmentImage;
   columns: string[];
   rows: Array<{
     label: string;
@@ -128,6 +135,9 @@ type TreatmentDetailBase = {
   accentSoft: string;
   accentLight: string;
   hero: TreatmentHeroData;
+  shortAnswer?: { question: string; answer: string };
+  updatedAt?: string;
+  directorPhoto?: TreatmentImage;
   glance: TreatmentGlance;
   forYou?: TreatmentForYou;
   process: TreatmentStep[];

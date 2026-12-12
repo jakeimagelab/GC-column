@@ -4,6 +4,7 @@ import type { ReaderQuestion } from "@/content/question-types";
 import type { SiteContent } from "@/content/site-content-types";
 import { getText } from "@/content/site-content-types";
 import { getTreatment } from "@/content/treatments";
+import { categories } from "@/content/treatments";
 import { SITE_URL } from "@/content/site";
 import { localizedAlternates } from "./i18n";
 import { stripMotionMarkup } from "./motion";
@@ -39,9 +40,13 @@ export function formatDateKo(value?: string) {
 export function sentenceDescription(value: string, maxLength = 150) {
   const clean = publicText(value) ?? "";
   if (clean.length <= maxLength) return clean;
+  let sentenceEnd = 0;
+  for (const match of clean.matchAll(/[.!?。！？](?=\s|$)/g)) {
+    if (match.index >= maxLength) break;
+    sentenceEnd = match.index + 1;
+  }
+  if (sentenceEnd > 50) return clean.slice(0, sentenceEnd);
   const candidate = clean.slice(0, maxLength + 1);
-  const sentenceEnd = Math.max(candidate.lastIndexOf("."), candidate.lastIndexOf("?"), candidate.lastIndexOf("!"));
-  if (sentenceEnd >= 50) return candidate.slice(0, sentenceEnd + 1);
   const wordEnd = candidate.lastIndexOf(" ");
   return `${candidate.slice(0, wordEnd > 50 ? wordEnd : maxLength).trim()}…`;
 }
@@ -51,27 +56,48 @@ export function canonical(pathname: string) {
   return `${SITE_URL}${path}`;
 }
 
-type MetadataInput = {
+export const DEFAULT_TITLE_SUFFIX = "강남 피부과 글로리의원";
+
+export function automaticColumnSeo(column: Pick<Column, "title" | "shortAnswer" | "summary">, suffix = DEFAULT_TITLE_SUFFIX) {
+  const answer = column.shortAnswer;
+  const description = answer && [answer.title, ...answer.body].map(publicText).filter(Boolean).join(" ");
+  return {
+    title: [publicText(column.title), suffix].filter(Boolean).join(" | "),
+    description: sentenceDescription(description || column.summary),
+  };
+}
+
+export function columnShareImage(column: Column) {
+  return column.ogImage || column.heroImage || null;
+}
+
+export type MetadataInput = {
   title: string;
   description: string;
   pathname: string;
   type?: "website" | "article";
   imagePath?: string;
+  imageAlt?: string;
+  keywords?: string[];
   publishedAt?: string;
   updatedAt?: string;
   authorUrl?: string;
   noIndex?: boolean;
 };
 
-export function buildMetadata(content: SiteContent, input: MetadataInput): Metadata {
+export function buildMetadata(content: SiteContent, input: MetadataInput, settings: {
+  defaultOgImage?: string;
+  titleSuffix?: string;
+  defaultDescription?: string;
+  searchAllowed?: boolean;
+} = {}): Metadata {
   const url = canonical(input.pathname);
-  const image = canonical(input.imagePath ?? "/opengraph-image");
-  const verificationOther: Record<string, string> = {};
-  const naver = getText(content, "seo.verification.naver").trim();
-  const bing = getText(content, "seo.verification.bing").trim();
-  if (naver) verificationOther["naver-site-verification"] = naver;
-  if (bing) verificationOther["msvalidate.01"] = bing;
-  const noIndex = process.env.NODE_ENV === "development" || input.noIndex;
+  const image = absoluteAsset(input.imagePath || settings.defaultOgImage || "/opengraph-image")!;
+  const suffix = settings.titleSuffix || DEFAULT_TITLE_SUFFIX;
+  const cleanTitle = input.title.replace(/\s+\|\s+(언주역 글로리의원|글로리의원 언주역|글로리의원 원장 칼럼|강남 피부과 글로리의원)$/, "");
+  const title = cleanTitle === suffix || cleanTitle.endsWith(` | ${suffix}`) ? cleanTitle : `${cleanTitle} | ${suffix}`;
+  const description = input.description || settings.defaultDescription || "";
+  const noIndex = process.env.NODE_ENV === "development" || input.noIndex || settings.searchAllowed === false;
   const article = input.type === "article" ? {
     type: "article" as const,
     publishedTime: input.publishedAt,
@@ -80,8 +106,9 @@ export function buildMetadata(content: SiteContent, input: MetadataInput): Metad
   } : { type: "website" as const };
 
   return {
-    title: input.title,
-    description: input.description,
+    title,
+    description,
+    keywords: input.keywords,
     alternates: {
       canonical: url,
       languages: localizedAlternates(input.pathname),
@@ -89,18 +116,14 @@ export function buildMetadata(content: SiteContent, input: MetadataInput): Metad
     },
     openGraph: {
       ...article,
-      title: input.title,
-      description: input.description,
+      title,
+      description,
       url,
       siteName: getText(content, "common.brand.name"),
       locale: "ko_KR",
-      images: [{ url: image, width: 1200, height: 630, alt: input.title }],
+      images: [{ url: image, alt: input.imageAlt || title }],
     },
-    twitter: { card: "summary_large_image", title: input.title, description: input.description, images: [image] },
-    verification: {
-      google: getText(content, "seo.verification.google").trim() || undefined,
-      other: Object.keys(verificationOther).length ? verificationOther : undefined,
-    },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
     robots: noIndex ? { index: false, follow: false } : { index: true, follow: true },
   };
 }
@@ -126,7 +149,7 @@ export function commonGraph(content: SiteContent) {
   const lat = Number(getText(content, "home.location.lat"));
   const lng = Number(getText(content, "home.location.lng"));
   const hasGeo = Number.isFinite(lat) && Number.isFinite(lng) && getText(content, "home.location.lat").trim() && getText(content, "home.location.lng").trim();
-  const specialty = getText(content, "clinic.showSpecialty") === "true" ? "Dermatology" : undefined;
+  const specialty = getText(content, "clinic.showSpecialty") === "true" ? { "@id": "https://schema.org/Dermatology" } : undefined;
   const openingHours = getOpeningHoursSpecification(content);
   const mapUrls = getMapUrls(content);
   const clinicImage = getClinicImage(content);
@@ -157,6 +180,7 @@ export function commonGraph(content: SiteContent) {
       logo,
       sameAs: getSameAs(content),
       hasMap: mapUrls.kakao,
+      availableService: categories.map(({ name }) => ({ "@type": "MedicalProcedure", name })),
     }),
     compact({
       "@type": "WebSite",
@@ -172,12 +196,16 @@ export function commonGraph(content: SiteContent) {
       },
     }),
     compact({
-      "@type": "Physician",
+      "@type": ["Physician", "Person"],
       "@id": `${SITE_URL}/doctor/lee-ho#physician`,
       name: getText(content, "doctor.name"),
       jobTitle: getText(content, "doctor.jobTitle"),
       worksFor: { "@id": `${SITE_URL}/#clinic` },
       alumniOf: splitLines(getText(content, "doctor.alumniOf")).map((name) => ({ "@type": "EducationalOrganization", name })),
+      description: publicText(getText(content, "doctor.careers")),
+      hasCredential: ["doctor.associations", "doctor.licenses"].flatMap(id =>
+        splitLines(getText(content, id)).filter(line => publicText(line)).map(name => ({ "@type": "EducationalOccupationalCredential", name })),
+      ),
       image: physicianImage,
       url: `${SITE_URL}/doctor/lee-ho`,
       sameAs: splitLines(getText(content, "doctor.sameAs")),

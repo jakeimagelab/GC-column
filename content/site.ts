@@ -1,6 +1,8 @@
 import type { Doctor } from "./types";
 
-export const SITE_URL = "https://blog.gloryclinic.co.kr";
+import { resolveSiteUrl } from "../lib/site-url.mjs";
+
+export const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL);
 
 export const doctor: Doctor = {
   name: "이호",

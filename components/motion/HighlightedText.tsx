@@ -13,17 +13,17 @@ function textWithDesktopBreaks(value: string, keyPrefix: string): ReactNode[] {
   ]);
 }
 
-function inlineParts(value: string, showReview: boolean, desktopBreaks: boolean): ReactNode[] {
+function inlineParts(value: string, showReview: boolean, desktopBreaks: boolean, renderText?: (value: string) => ReactNode): ReactNode[] {
   const nodes: ReactNode[] = [];
 
   value.split(INLINE_TOKEN).forEach((part, index) => {
     if (!part) return;
     if (part.startsWith("==") && part.endsWith("==")) {
-      nodes.push(<mark key={`${index}-${part}`}>{part.slice(2, -2)}</mark>);
+      nodes.push(<mark key={`${index}-${part}`}>{renderText ? renderText(part.slice(2, -2)) : part.slice(2, -2)}</mark>);
       return;
     }
     if (part.startsWith("**") && part.endsWith("**")) {
-      nodes.push(<strong key={`${index}-${part}`}>{part.slice(2, -2)}</strong>);
+      nodes.push(<strong key={`${index}-${part}`}>{renderText ? renderText(part.slice(2, -2)) : part.slice(2, -2)}</strong>);
       return;
     }
     if (part === "[광고 검토]" || part === "[원장 확인]") {
@@ -36,14 +36,16 @@ function inlineParts(value: string, showReview: boolean, desktopBreaks: boolean)
       nodes.push(...textWithDesktopBreaks(part, `${index}-${part}`));
       return;
     }
-    nodes.push(<Fragment key={`${index}-${part}`}>{part}</Fragment>);
+    nodes.push(<Fragment key={`${index}-${part}`}>{renderText ? renderText(part) : part}</Fragment>);
   });
 
   return nodes;
 }
 
-export function InlineRichText({ value, showReview = false, desktopBreaks = false }: { value: string; showReview?: boolean; desktopBreaks?: boolean }) {
-  return <>{inlineParts(value, showReview, desktopBreaks)}</>;
+export function InlineRichText({ value, showReview = false, desktopBreaks = false, renderText }: {
+  value: string; showReview?: boolean; desktopBreaks?: boolean; renderText?: (value: string) => ReactNode;
+}) {
+  return <>{inlineParts(value, showReview, desktopBreaks, renderText)}</>;
 }
 
 export function HighlightedParagraph({ value, lead, showReview = false, desktopBreaks = false, className }: { value: string; lead?: string; showReview?: boolean; desktopBreaks?: boolean; className?: string }) {

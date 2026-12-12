@@ -15,6 +15,7 @@ type TreatmentHeroProps = {
   accentLight: string;
   showReview: boolean;
   kakaoUrl: string;
+  reviewer?: { name: string; date: string };
 };
 
 const HERO_CENTER_X = 1660;
@@ -44,7 +45,7 @@ function HeroTitle({ title }: { title: string }) {
   return <>{match[1]}<strong>{match[2]}</strong></>;
 }
 
-export function TreatmentHero({ hero, categoryName, categoryPath, accent, accentLight, showReview, kakaoUrl }: TreatmentHeroProps) {
+export function TreatmentHero({ hero, categoryName, categoryPath, accent, accentLight, showReview, kakaoUrl, reviewer }: TreatmentHeroProps) {
   const heroRef = useRef<HTMLElement>(null);
   const patternRef = useRef<SVGSVGElement>(null);
   const rawId = useId().replace(/:/g, "");
@@ -122,6 +123,7 @@ export function TreatmentHero({ hero, categoryName, categoryPath, accent, accent
           <p className={styles.eyebrow} data-hero-item style={{ "--hero-delay": ".16s" } as CSSProperties}>{hero.eyebrow}</p>
           <h1 data-hero-item style={{ "--hero-delay": ".28s" } as CSSProperties}><HeroTitle title={hero.title} /></h1>
           <p className={styles.oneLiner} data-hero-item style={{ "--hero-delay": ".4s" } as CSSProperties}><Lines text={hero.oneLiner} /></p>
+          {reviewer ? <p className={styles.reviewDate}>{reviewer.name} 감수 · <time dateTime={reviewer.date}>{reviewer.date.replaceAll("-", ". ")}.</time></p> : null}
           {chips.length ? <div className={styles.chips} data-hero-item style={{ "--hero-delay": ".52s" } as CSSProperties}>
             {chips.map((chip) => <span key={chip.label}><b>{chip.label}</b>{chip.needsReview ? <i>[원장 확인]</i> : <i>{chip.value}</i>}</span>)}
           </div> : null}

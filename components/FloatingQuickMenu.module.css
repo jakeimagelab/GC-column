@@ -1,10 +1,70 @@
-.menu { position: fixed; top: 260px; right: 0; z-index: 60; width: 96px; background: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .14); text-align: center; font-size: 12px; }
-.compact { width: 104px; }
-.head { padding: 12px 6px; background: var(--taupe); color: #fff; display: flex; flex-direction: column; gap: 4px; }
-.head > span { justify-content: center; color: #fff; font-size: 10px; }
-.head > span::before { background: #fff; }
-.menu a { padding: 13px 6px; border-bottom: 1px solid #eee; display: block; }
-.menu a:last-child { border-bottom: 0; }
+.menu {
+  position: fixed;
+  top: 200px;
+  right: 0;
+  z-index: 60;
+  width: 96px;
+  max-height: calc(100dvh - 200px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(31, 24, 19, .10);
+  text-align: center;
+}
+
+.menu > a {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee8e1;
+  color: #3a342e;
+  font-size: 12px;
+  line-height: 1.46;
+  text-decoration: none;
+}
+
+.menu > a:hover { color: #8c5a3c; }
+.menu a:focus-visible { outline-offset: -3px; }
+.menu > .reservation, .menu > .reservation:hover {
+  background: #b5a595;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.reservation .reservationStatus {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 400;
+}
+.reservationStatus::before { width: 9px; height: 9px; background: #fff; }
+.menu > .promotion { color: #8c5a3c; font-weight: 700; }
+
+.social {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 0 12px;
+  background: #f6f2ec;
+}
+.social a {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 0;
+  box-sizing: border-box;
+  color: #5e554c;
+  font-size: 10px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.social a:hover { background: #efe8df; color: #3a342e; }
+
 .mobileBar { display: none; }
 @media (max-width: 1024px) {
   .menu { display: none; }

@@ -1,0 +1,44 @@
+.radar { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 14px; }
+.radar > header p { margin: 4px 0 0; font-size: 14px; }
+.accent { color: var(--admin-muted); }
+.tools, .tools > div, .controls, .filters { display: flex; flex-wrap: wrap; align-items: center; }
+.tools { gap: 6px 18px; padding: 6px 10px; border: 1px solid var(--admin-border); border-radius: var(--admin-card-radius); background: var(--admin-card); }
+.tools > div { gap: 4px; }
+.tools small { margin-inline-end: 4px; color: var(--admin-muted); font-size: 12px; }
+.tools button { min-height: 30px; padding-inline: 9px; font-size: 13px; }
+.tools button:disabled { background: transparent; color: var(--admin-muted); opacity: 1; }
+.tools .client:disabled { background: #f3ebe0; color: var(--admin-text); }
+
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.metric { display: grid; gap: 2px; padding: 12px 14px; }
+.metric span, .metric small { color: var(--admin-muted); font-size: 13px; }
+.metric strong { font-size: 22px; line-height: 1.35; font-weight: 500; }
+.metric:last-child strong { font-size: 18px; }
+.controls { justify-content: space-between; gap: 8px; }
+.tabs button { min-height: 32px; padding-inline: 10px; font-size: 13px; }
+.filters { gap: 6px 12px; }
+.filters label { display: flex; align-items: center; gap: 6px; color: var(--admin-muted); font-size: 13px; }
+.filters select { width: auto; height: 34px; padding-inline: 9px; font-size: 13px; }
+
+.results { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.results > section { padding: 14px 16px; }
+.results p { margin: 0; color: var(--admin-muted); font-size: 14px; }
+.table th, .table td { padding: 6px; }
+.table th[scope="row"] { font-weight: 500; }
+.table thead th, .table tbody tr { height: 36px; }
+.table td:nth-child(3) { min-width: 44px; }
+.bar { display: block; height: 5px; border-radius: 4px; background: var(--admin-divider); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--admin-gold); }
+.clinic { background: #fbf2ea; }
+.clinic .bar i { background: var(--admin-accent); }
+
+@media (max-width: 900px) {
+  .results { grid-template-columns: minmax(0, 1fr); }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .tools small { margin-inline-end: 0; }
+  .tools button { padding-inline: 5px; }
+  .results > section { padding-inline: 10px; }
+  .table th, .table td { padding-inline: 4px; }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { hasOriginalFeatureTitle } from "@/lib/column-display";
 import Image from "next/image";
 import Link from "next/link";
 import { getConcernItems, getText, textEditProps, type SiteContent } from "@/content/site-content-types";
@@ -12,7 +13,7 @@ import styles from "./ColumnList.module.css";
 
 function ArticleCard({ column, editorial = false }: { column: Column; editorial?: boolean }) {
   const category = getCategory(column.categorySlug);
-  const mobileTitle = column.slug === "xerf-vs-thermage"
+  const mobileTitle = hasOriginalFeatureTitle(column)
     ? ["세르프(XERF)와", "써마지FLX의 차이,", "누구에게 맞을까요?"]
     : [column.title];
   return (

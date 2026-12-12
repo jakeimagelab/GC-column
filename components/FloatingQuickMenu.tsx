@@ -1,34 +1,73 @@
-"use client";
-
 import Link from "next/link";
 import { ClinicOpenStatus } from "./ClinicOpenStatus";
 import { getText, textEditProps, type SiteContent } from "@/content/site-content-types";
 import styles from "./FloatingQuickMenu.module.css";
 
-type FloatingQuickMenuProps = { compact?: boolean; content: SiteContent };
+type FloatingQuickMenuProps = { compact?: boolean; content: SiteContent; hideMobile?: boolean };
 
-export function FloatingQuickMenu({ content, compact = false }: FloatingQuickMenuProps) {
-  const phone = getText(content, "common.clinic.phone");
-  const phoneHref = `tel:${phone.replace(/[^0-9+]/g, "")}`;
-  const kakaoUrl = "https://pf.kakao.com/_xkRRPG";
-  const reserveUrl = getText(content, "common.quick.reserveUrl");
+const PROMOTION_ENABLED = true;
+
+const socialItems = [
+  {
+    key: "youtube",
+    label: "유튜브",
+    icon: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#E62117" /><path d="M10 9l5 3-5 3z" fill="#FFFFFF" /></svg>,
+  },
+  {
+    key: "instagram",
+    label: "인스타그램",
+    icon: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#C13584" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="#C13584" stroke="none" /></svg>,
+  },
+  {
+    key: "blog",
+    label: "블로그",
+    icon: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 5h18v11H9l-4 3v-3H3z" fill="#03C75A" /><text x="12" y="13.6" textAnchor="middle" fontFamily="Montserrat,sans-serif" fontSize="6.6" fontWeight="700" fill="#FFFFFF">blog</text></svg>,
+  },
+] as const;
+
+export function FloatingQuickMenu({ content, compact = false, hideMobile = false }: FloatingQuickMenuProps) {
+  const phone = getText(content, "common.clinic.phone").replace(/[^0-9+]/g, "");
+  const phoneHref = phone ? `tel:${phone}` : "";
+  const kakaoUrl = getText(content, "common.quick.kakaoUrl").trim();
+  const reserveUrl = getText(content, "common.quick.reserveUrl").trim();
+  const lastLabel = compact ? "common.quick.homepage" : "common.quick.column";
+  const social = socialItems.map((item) => ({
+    ...item,
+    href: getText(content, `clinic.sameAs.${item.key}`).trim(),
+  })).filter((item) => item.href);
 
   return (
     <>
-      <aside className={`${styles.menu} ${compact ? styles.compact : ""}`} aria-label="빠른 상담 메뉴">
-        <div className={styles.head}><b {...textEditProps("common.quick.title")}>{getText(content, "common.quick.title")}</b><ClinicOpenStatus content={content} /></div>
-        <Link href={phoneHref} data-contact-type="phone" {...textEditProps("common.quick.phone")}>{getText(content, "common.quick.phone")}</Link>
-        {kakaoUrl ? <Link href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao" {...textEditProps("common.quick.kakao")}>{getText(content, "common.quick.kakao")}</Link> : null}
+      <nav className={styles.menu} aria-label="빠른 상담 메뉴">
+        {reserveUrl ? (
+          <a className={styles.reservation} href={reserveUrl} target="_blank" rel="noopener noreferrer" data-contact-type="reservation">
+            네이버 예약
+            <ClinicOpenStatus content={content} className={styles.reservationStatus} openLabel="진료 중" />
+          </a>
+        ) : null}
+        {phoneHref ? <a href={phoneHref} data-contact-type="phone">전화</a> : null}
+        {kakaoUrl ? <a href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao">카톡상담</a> : null}
         <Link href="/#location" {...textEditProps("common.quick.location")}>{getText(content, "common.quick.location")}</Link>
-        <Link href={compact ? "/" : "/column"} {...textEditProps(compact ? "common.quick.homepage" : "common.quick.column")}>{getText(content, compact ? "common.quick.homepage" : "common.quick.column")}</Link>
-      </aside>
-
-      <nav className={styles.mobileBar} aria-label="모바일 빠른 상담" data-mobile-bottom-bar="tablet">
-        <Link href={phoneHref} data-contact-type="phone"><ClinicOpenStatus content={content} /><b {...textEditProps("common.quick.phone")}>{getText(content, "common.quick.phone")}</b></Link>
-        {kakaoUrl ? <Link href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao"><b {...textEditProps("common.quick.kakao")}>{getText(content, "common.quick.kakao")}</b></Link> : null}
-        {reserveUrl ? <Link href={reserveUrl} target="_blank" rel="noopener noreferrer" data-contact-type="reservation"><b {...textEditProps("common.quick.reserve")}>{getText(content, "common.quick.reserve")}</b></Link> : null}
+        {PROMOTION_ENABLED ? <Link href="/promotion" className={styles.promotion}>프로모션</Link> : null}
+        <Link href={compact ? "/" : "/column"} {...textEditProps(lastLabel)}>{getText(content, lastLabel)}</Link>
+        {social.length ? (
+          <div className={styles.social}>
+            {social.map(({ key, label, icon, href }) => (
+              <a key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={`글로리의원 ${label}`}>
+                {icon}<span>{label}</span>
+              </a>
+            ))}
+          </div>
+        ) : null}
       </nav>
 
+      {!hideMobile && (phoneHref || kakaoUrl || reserveUrl) ? (
+        <nav className={styles.mobileBar} aria-label="모바일 빠른 상담" data-mobile-bottom-bar="tablet">
+          {phoneHref ? <a href={phoneHref} data-contact-type="phone"><ClinicOpenStatus content={content} /><b {...textEditProps("common.quick.phone")}>{getText(content, "common.quick.phone")}</b></a> : null}
+          {kakaoUrl ? <a href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao"><b {...textEditProps("common.quick.kakao")}>{getText(content, "common.quick.kakao")}</b></a> : null}
+          {reserveUrl ? <a href={reserveUrl} target="_blank" rel="noopener noreferrer" data-contact-type="reservation"><b>네이버 예약</b></a> : null}
+        </nav>
+      ) : null}
     </>
   );
 }

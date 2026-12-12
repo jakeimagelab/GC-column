@@ -1,6 +1,6 @@
 .page { position:relative; --cover:#3a3028; --questions:#6e6157; --paper:#fbfaf7; --line:#ddd7ce; --muted:#766e66; min-height:100vh; background:var(--paper); color:#3a3028; word-break:keep-all; overflow-wrap:break-word; }
 .page h1,.page h2,.page h3,.page p { text-wrap:pretty; }
-.mobileHeroTitle,.mobileTranscript,.mobileQuestionForm,.mobileCareer,.mobileBottomBar,.mobileConsultBreak { display:none; }
+.mobileHeroTitle,.mobileTranscript,.mobileQuestionForm,.mobileCareer,.mobileConsultBreak { display:none; }
 .desktopConsultSpace { display:inline; }
 .articleCover { position:relative; min-height:540px; padding-top:72px; background:var(--cover); color:#fff; overflow:hidden; }
 .articleCoverMedia { position:absolute; z-index:0; inset:0; background:var(--article-overlay),var(--article-cover-image) 70% 42% / cover no-repeat,var(--cover); transform-origin:center; }
@@ -335,10 +335,6 @@
   .desktopConsultSpace{display:none}
   .comparisonGraphic{width:100vw;margin:40px 0 0 calc(50% - 50vw)}
   .comparisonGraphic figcaption{padding:0 22px}
-  .mobileBottomBar{position:sticky;z-index:1250;bottom:0;width:100%;height:56px;background:#fff;box-shadow:0 -6px 20px rgba(31,24,19,.12);display:grid;grid-template-columns:1fr 1fr 1fr}
-  .mobileBottomBar a{min-width:0;border-right:1px solid #eee7df;color:#3a3028;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}
-  .mobileBottomBar a:last-child{border:0;background:#3a3028;color:#fff}
-  .mobileBottomBar svg{width:16px;height:14px}
 }
 
 /* Detail-page entrance and once-only scroll reveals. Paragraphs retain their
