@@ -11,11 +11,14 @@ import { concernKeys, filterColumns } from "@/lib/column-filters";
 import { MotionGroup } from "./motion/MotionGroup";
 import styles from "./ColumnList.module.css";
 
+const cardCovers = new Map([
+  ["ulthera-low-volume-face", "/uploads/columns/ulthera-low-volume-face/ulthera-front.webp"],
+  ["lifting-cold-compress", "/uploads/columns/lifting-cold-compress/ice-pack.webp"],
+]);
+
 function ArticleCard({ column, editorial = false }: { column: Column; editorial?: boolean }) {
   const category = getCategory(column.categorySlug);
-  const cover = editorialSlug(column) === "ulthera-low-volume-face"
-    ? "/uploads/columns/ulthera-low-volume-face/ulthera-front.webp"
-    : getColumnCover(column);
+  const cover = cardCovers.get(editorialSlug(column)) ?? getColumnCover(column);
   const mobileTitle = hasOriginalFeatureTitle(column)
     ? ["세르프(XERF)와", "써마지FLX의 차이,", "누구에게 맞을까요?"]
     : [column.title];
