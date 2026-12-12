@@ -1,6 +1,6 @@
 "use client";
 
-import { hasOriginalFeatureTitle } from "@/lib/column-display";
+import { editorialSlug, hasOriginalFeatureTitle } from "@/lib/column-display";
 import Image from "next/image";
 import Link from "next/link";
 import { getConcernItems, getText, textEditProps, type SiteContent } from "@/content/site-content-types";
@@ -13,13 +13,16 @@ import styles from "./ColumnList.module.css";
 
 function ArticleCard({ column, editorial = false }: { column: Column; editorial?: boolean }) {
   const category = getCategory(column.categorySlug);
+  const cover = editorialSlug(column) === "ulthera-low-volume-face"
+    ? "/uploads/columns/ulthera-low-volume-face/ulthera-front.webp"
+    : getColumnCover(column);
   const mobileTitle = hasOriginalFeatureTitle(column)
     ? ["세르프(XERF)와", "써마지FLX의 차이,", "누구에게 맞을까요?"]
     : [column.title];
   return (
     <article className={editorial ? styles.editorialCard : styles.card} data-motion-item>
       <Link href={`/column/${column.slug}`} className={styles.imageLink}>
-        <Image src={getColumnCover(column)} alt={`${column.title} 대표 이미지`} fill sizes={editorial ? "200px" : "(max-width: 720px) 100vw, 33vw"} />
+        <Image src={cover} alt={`${column.title} 대표 이미지`} fill sizes={editorial ? "200px" : "(max-width: 720px) 100vw, 33vw"} />
       </Link>
       <div className={styles.cardCopy}>
         <span className={styles.category}>{category?.name ?? "칼럼"} · 비교</span>
