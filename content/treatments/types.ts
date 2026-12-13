@@ -147,6 +147,7 @@ type TreatmentDetailBase = {
     result: ReviewableValue & { label: string };
   };
   promise: {
+    backgroundImage?: string;
     quote: string;
     signature: string;
     items: [string, string, string];

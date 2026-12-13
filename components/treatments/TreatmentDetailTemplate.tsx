@@ -284,7 +284,12 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns }: 
         </section>
       </TreatmentReveal> : null}
 
-      <TreatmentReveal className={styles.promiseSection}>
+      <TreatmentReveal className={`${styles.promiseSection}${treatment.promise.backgroundImage ? ` ${styles.promiseWithPhoto}` : ""}`}>
+        {treatment.promise.backgroundImage ? (
+          <div className={styles.promiseBackdrop} aria-hidden="true">
+            <Image src={treatment.promise.backgroundImage} alt="" fill sizes="100vw" loading="lazy" />
+          </div>
+        ) : null}
         <section className={styles.promiseInner} aria-labelledby="promise-title">
           <span className={styles.quoteMark} aria-hidden="true">“</span>
           <h2 id="promise-title"><PromiseQuote text={treatment.promise.quote} /></h2>

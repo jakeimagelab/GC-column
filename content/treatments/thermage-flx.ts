@@ -117,6 +117,7 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
     result: { label: "언제부터 달라지나요?\n몇 번 받나요?", value: "변화 시점과 권장 횟수 [원장 확인]", needsReview: true },
   },
   promise: {
+    backgroundImage: "/uploads/glory-treatment-pigment-1.webp",
     quote: "가족에게 권하지 못하는 시술이라면,\n환자에게도 권하지 않겠습니다.",
     signature: "대표원장 이호",
     items: [

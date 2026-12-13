@@ -210,6 +210,23 @@
 .painGrid p { min-height: 28px; margin: 16px 0 0; font-size: 13px; }
 
 .promiseSection { border-top: 1px solid var(--tx-line); background: #fff; }
+.promiseWithPhoto {
+  --tx-line: rgb(255 255 255 / 32%);
+  --tx-muted: rgb(255 255 255 / 90%);
+  position: relative;
+  isolation: isolate;
+  background: #1c1428;
+  color: #fff;
+}
+.promiseBackdrop { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.promiseBackdrop img { object-fit: cover; object-position: 42% 32%; }
+.promiseBackdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(28 20 40 / 68%), rgb(28 20 40 / 66%) 45%, rgb(28 20 40 / 83%));
+}
+.promiseWithPhoto .promiseGrid small { color: #e9ddf5; }
 .promiseInner { width: min(100% - 80px, 1080px); margin-inline: auto; padding: 120px 0; text-align: center; }
 .quoteMark { display: block; height: 85px; color: var(--tx-accent-light); font-family: Georgia, serif; font-size: 120px; line-height: 1; }
 .promiseInner h2 { margin: 18px 0 24px; font-size: 36px; font-weight: 300; line-height: 1.55; letter-spacing: 0; }
