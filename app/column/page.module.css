@@ -201,8 +201,8 @@
 .cover { min-height: 0; padding: 48px 0 52px; }
 .coverInner { margin: 0 auto; }
 .masthead { margin: 20px 0 16px; font-size: clamp(46px, 7vw, 88px); line-height: .98; }
-.page { --column-search-height:80px; --column-main-header-height:var(--column-search-height); }
-.searchAnchor { height:1px; margin-block:-20px -1px; }
+.page { --column-search-height:80px; --column-search-gap:16px; --column-main-header-height:var(--column-search-height); }
+.searchAnchor { height:1px; margin-block:var(--column-search-gap) -1px; }
 .searchDock {
   position:sticky;
   z-index:20;
@@ -261,7 +261,10 @@
 @media(min-width:1024px){
   .page {
     --column-stage-height:max(1020px,calc(100svh + 320px));
-    --column-search-start:calc(100svh - 132px + var(--column-hero-eased,0) * 88px);
+    --column-cover-exit:32svh;
+    --column-search-initial:calc(100svh - 132px);
+    --column-search-end:max(calc(100svh - 44px),calc(var(--column-stage-height) - var(--column-cover-exit) + var(--column-search-gap)));
+    --column-search-start:calc(var(--column-search-initial) + var(--column-hero-eased,0) * (var(--column-search-end) - var(--column-search-initial)));
   }
   .heroStage{
     position:relative;
@@ -276,7 +279,7 @@
     height:100svh;
     min-height:700px;
     padding-top:60px;
-    transform:translate3d(0,calc(var(--column-hero-eased,0) * -32svh),0);
+    transform:translate3d(0,calc(-1 * var(--column-hero-eased,0) * var(--column-cover-exit)),0);
     backface-visibility:hidden;
     contain:paint;
     will-change:transform;
@@ -396,6 +399,8 @@
 @keyframes featureImageSettle { from { transform:scale(1.2); } to { transform:scale(1.04); } }
 
 @media(prefers-reduced-motion:reduce) {
+  .page { --column-stage-height:max(700px,100svh); --column-search-start:calc(var(--column-stage-height) + var(--column-search-gap)); }
+  .searchGutter { height:58px; }
   .page [data-column-entry],.page [data-column-section-motion] * { opacity:1!important; transform:none!important; clip-path:none!important; animation:none!important; transition:none!important; }
 }
 :global(body.devEditActive) .page [data-column-entry],
