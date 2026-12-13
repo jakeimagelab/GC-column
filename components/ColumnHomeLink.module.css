@@ -15,3 +15,13 @@
   border-color: rgba(255, 255, 255, .56);
   background: #3a3028;
 }
+
+@media (max-width: 1023px) {
+  .overlay {
+    height: auto;
+    padding: 10px clamp(20px, 4vw, 42px) 0;
+    background: var(--cover, #3a3028);
+  }
+
+  .overlay .link { position: static; }
+}
