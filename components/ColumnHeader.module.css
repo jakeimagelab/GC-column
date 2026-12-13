@@ -92,6 +92,10 @@
   .promotion .nav :is(a, button) { font-weight: 400; }
 }
 @media (max-width: 1023px) {
+  :global([data-home-navigation-scope]) .home .brand > [data-edit-id="common.header.logo"] {
+    transform: scale(.75);
+    transform-origin: left center;
+  }
   .home .surface.open {
     background: #fff;
     color: #3a3028;
