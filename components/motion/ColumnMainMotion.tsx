@@ -5,6 +5,7 @@ import { useDesktopMotion } from "./useDesktopMotion";
 import { isVisualEditingMode } from "@/lib/motion";
 
 const clamp = (value:number) => Math.min(1,Math.max(0,value));
+const SEARCH_DOCK_DISTANCE = 120;
 
 export function ColumnMainMotion() {
   const desktop = useDesktopMotion();
@@ -13,17 +14,41 @@ export function ColumnMainMotion() {
     const dock = document.querySelector<HTMLElement>("[data-column-search-dock]");
     if (!anchor || !dock) return;
 
-    const updateDock = (anchorBottom: number) => {
-      dock.toggleAttribute("data-column-search-docked", anchorBottom <= 0);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let lastProgress = "";
+    let wasDocked = false;
+
+    const updateDock = () => {
+      frame = 0;
+      const distance = anchor.getBoundingClientRect().bottom;
+      const docked = distance <= 0;
+      const progress = reducedMotion.matches ? Number(docked) : clamp(1 - distance / SEARCH_DOCK_DISTANCE);
+      const eased = (progress * progress * (3 - 2 * progress)).toFixed(4);
+
+      if (eased !== lastProgress) {
+        dock.style.setProperty("--column-dock-progress", eased);
+        lastProgress = eased;
+      }
+      if (docked !== wasDocked) {
+        dock.toggleAttribute("data-column-search-docked", docked);
+        wasDocked = docked;
+      }
+    };
+    const scheduleDock = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateDock);
     };
 
-    updateDock(anchor.getBoundingClientRect().bottom);
-    const observer = new IntersectionObserver(([entry]) => updateDock(entry.boundingClientRect.bottom), {
-      rootMargin: "0px 0px 100% 0px",
-    });
-    observer.observe(anchor);
+    updateDock();
+    window.addEventListener("scroll", scheduleDock, { passive: true });
+    window.addEventListener("resize", scheduleDock);
+    reducedMotion.addEventListener("change", scheduleDock);
     return () => {
-      observer.disconnect();
+      window.removeEventListener("scroll", scheduleDock);
+      window.removeEventListener("resize", scheduleDock);
+      reducedMotion.removeEventListener("change", scheduleDock);
+      if (frame) window.cancelAnimationFrame(frame);
+      dock.style.removeProperty("--column-dock-progress");
       dock.removeAttribute("data-column-search-docked");
     };
   }, []);
