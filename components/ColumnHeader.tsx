@@ -103,7 +103,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
       >
         <header className={styles.header}>
           <Link className={styles.brand} href={isHome || isPromotion ? "/" : "/column"} onMouseEnter={closePanel}>
-            <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} compact plain onLightBackground={lightScrolled} />
+            <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} compact plain onLightBackground={lightScrolled || (isHome && mobileOpen)} />
             {!isHome && !isPromotion ? <span className={styles.badge} {...textEditProps("common.header.columnBadge")}>{getText(content, "common.header.columnBadge")}</span> : null}
           </Link>
 
@@ -179,28 +179,18 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
         </div>
 
         <div className={`${styles.mobileMenu} ${mobileOpen ? styles.mobileMenuVisible : ""}`} aria-hidden={!mobileOpen}>
-          {mobileClinicNavigation ? (
-            <>
-              <a className={styles.mobileCategoryLink} href="#mobile-director" onClick={() => setMobileOpen(false)}>원장 소개</a>
-              <a className={styles.mobileCategoryLink} href="#mobile-vision" onClick={() => setMobileOpen(false)}>진료 원칙</a>
-              <a className={styles.mobileCategoryLink} href="#mobile-equipment" onClick={() => setMobileOpen(false)}>보유 장비</a>
-              <a className={styles.mobileCategoryLink} href="#mobile-facility" onClick={() => setMobileOpen(false)}>시설 안내</a>
-              <a className={styles.mobileCategoryLink} href="#mobile-location" onClick={() => setMobileOpen(false)}>오시는 길</a>
-            </>
-          ) : <>
           <section>
             <button type="button" aria-expanded={mobileCategory === "concerns"} onClick={() => setMobileCategory(mobileCategory === "concerns" ? null : "concerns")}><span>피부 고민</span><span>{mobileCategory === "concerns" ? "−" : "+"}</span></button>
             {mobileCategory === "concerns" ? <div>{concerns.map((concern) => <Link href={concern.link} key={concern.num} onClick={() => setMobileOpen(false)}><b>{concern.name}</b><small>{concern.desc}</small></Link>)}</div> : null}
           </section>
           {menuGroups.map((group) => {
-            if (!group.enabled) return <section key={group.slug}><button type="button" disabled>{group.name}</button></section>;
+            if (!group.enabled && !(isHome && mobileClinicNavigation)) return <section key={group.slug}><button type="button" disabled>{group.name}</button></section>;
             const expanded = mobileCategory === group.slug;
             return group.items.length ? <section key={group.slug}><button type="button" aria-expanded={expanded} onClick={() => setMobileCategory(expanded ? null : group.slug)}><span>{group.name}</span><span>{expanded ? "−" : "+"}</span></button>{expanded ? <div>{group.items.map((item) => {
               const menuNameId = `treatments.${item.slug}.menuName`;
               return <Link href={item.detailPath} key={item.slug} onClick={() => { setMobileOpen(false); setMobileCategory(null); }}><b {...textEditProps(menuNameId)}>{getText(content, menuNameId)}</b>{item.menuDesc ? <small>{item.menuDesc}</small> : null}</Link>;
             })}</div> : null}</section> : <Link className={styles.mobileCategoryLink} key={group.slug} href={`/column/category/${group.slug}`} onClick={() => setMobileOpen(false)}>{group.name}</Link>;
           })}
-          </>}
           <Link className={styles.mobileLastLink} href="/promotion" aria-current={isPromotion ? "page" : undefined} onClick={() => setMobileOpen(false)}>프로모션</Link>
           <Link className={styles.mobileLastLink} href={lastHref} onClick={() => setMobileOpen(false)}>{lastLabel}</Link>
           <div className={styles.mobileLocales} aria-label="언어 선택">

@@ -92,6 +92,12 @@
   .promotion .nav :is(a, button) { font-weight: 400; }
 }
 @media (max-width: 1023px) {
+  .home .surface.open {
+    background: #fff;
+    color: #3a3028;
+    backdrop-filter: none;
+  }
+  .home .surface.open .header { background: #fff; }
   .promotionAction { display: none; }
   .shell.promotion, .promotion .header, .promotion .surface:not(.open) { height: 72px; }
   .promotion .header { padding-inline: 32px; background: #3a342e; border: 0; }
