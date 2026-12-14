@@ -90,8 +90,20 @@ export type TreatmentHandpieceTips = {
     area: string;
     src?: string;
   }>;
+  scrollTips?: TreatmentTipStep[];
+  imageCredit?: string;
   note: string;
   noteNeedsReview?: boolean;
+};
+
+export type TreatmentTipStep = {
+  name: string;
+  size: string;
+  areas: string[];
+  desc: string;
+  productImage?: string;
+  handpieceImage: string;
+  glow: string;
 };
 
 export type TreatmentGenuineItem = {

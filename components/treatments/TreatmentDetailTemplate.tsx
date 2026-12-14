@@ -12,6 +12,7 @@ import type { ReviewableValue, TreatmentDetail, TreatmentFaq } from "@/content/t
 import { getDisplayedHours } from "@/lib/site-info";
 import { TreatmentHero } from "./TreatmentHero";
 import { TreatmentReveal } from "./TreatmentReveal";
+import { TreatmentTipScroll } from "./TreatmentTipScroll";
 import styles from "./TreatmentDetailTemplate.module.css";
 
 export type RelatedTreatmentColumn = Pick<Column, "slug" | "categorySlug" | "title" | "publishedAt" | "updatedAt">;
@@ -170,7 +171,12 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns }: 
   const genuine = device?.genuine
     ?.map((item, index) => ({ item, index }))
     .filter(({ item }) => showReview || !item.needsReview) ?? [];
-  const showDeviceDark = Boolean(device?.handpieceTips || genuine.length);
+  const handpieceTips = device?.handpieceTips;
+  const scrollTips = handpieceTips?.scrollTips;
+  const tipNote = handpieceTips?.note && (showReview || !handpieceTips.noteNeedsReview)
+    ? <>{cleanReviewText(handpieceTips.note)}{handpieceTips.noteNeedsReview ? <ReviewMark dark /> : null}</>
+    : null;
+  const showDeviceDark = Boolean(handpieceTips || genuine.length);
 
   return (
     <main className={styles.page} style={theme}>
@@ -242,24 +248,28 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns }: 
 
       {treatment.kind === "injection" ? <InjectionSections treatment={treatment} /> : null}
 
-      {device && showDeviceDark ? <section className={styles.deviceSection} aria-labelledby="device-title">
+      {device && showDeviceDark ? <section className={`${styles.deviceSection}${scrollTips?.length ? ` ${styles.scrollTipSection}` : ""}`} aria-labelledby="device-title">
         <span className={styles.genuineBackdrop} aria-hidden="true">GENUINE</span>
         <div className={styles.deviceInner}>
           <div className={styles.deviceHeader}>
             <p className={styles.darkEyebrow}>HANDPIECE · TIPS</p>
-            <h2 id="device-title">{thermage ? <>어떤 핸드피스와<br /><b>정품 팁을 쓰나요?</b></> : device.handpieceTips ? <>하나의 핸드피스,<br /><b>부위에 맞춘 정품 팁</b></> : <>정품 장비와,<br /><b>확인 절차</b></>}</h2>
-            {device.handpieceTips ? <p className={styles.deviceIntro}>써마지FLX는 핸드피스 하나로 얼굴부터 바디까지 시술하고,<br />부위에 따라 크기가 다른 일회용 팁을 끼워 사용합니다.</p> : null}
+            <h2 id="device-title">{handpieceTips ? <>하나의 핸드피스,<br /><b>부위에 맞춘 정품 팁</b></> : <>정품 장비와,<br /><b>확인 절차</b></>}</h2>
+            {scrollTips?.length ? <p className={styles.deviceIntro}>핸드피스는 그대로,<br />부위에 따라 크기가 다른 일회용 정품 팁만 바꿔 끼웁니다.</p> : handpieceTips ? <p className={styles.deviceIntro}>써마지FLX는 핸드피스 하나로 얼굴부터 바디까지 시술하고,<br />부위에 따라 크기가 다른 일회용 팁을 끼워 사용합니다.</p> : null}
           </div>
-          {device.handpieceTips ? <div className={styles.handpieceLayout}>
+          {scrollTips?.length ? (
+            <TreatmentTipScroll name={device.name} tips={scrollTips} note={tipNote || handpieceTips?.imageCredit ? (
+              <p className={styles.tipScrollNote}>{tipNote}{tipNote && handpieceTips?.imageCredit ? " · " : null}{handpieceTips?.imageCredit}</p>
+            ) : undefined} />
+          ) : handpieceTips ? <div className={styles.handpieceLayout}>
             <TreatmentReveal mode="clip" className={styles.handpieceFeature}>
-              <div className={styles.handpieceGlow}>{device.handpieceTips.handpiece.src ? <Image src={device.handpieceTips.handpiece.src} alt={device.handpieceTips.handpiece.alt} width={230} height={355} /> : null}</div>
-              <h3>{device.handpieceTips.handpiece.title}</h3><p><Lines text={device.handpieceTips.handpiece.desc} /></p>
+              <div className={styles.handpieceGlow}>{handpieceTips.handpiece.src ? <Image src={handpieceTips.handpiece.src} alt={handpieceTips.handpiece.alt} width={230} height={355} /> : null}</div>
+              <h3>{handpieceTips.handpiece.title}</h3><p><Lines text={handpieceTips.handpiece.desc} /></p>
             </TreatmentReveal>
-            <div className={styles.tipGrid}>{device.handpieceTips.tips.map((tip, index) => <TreatmentReveal mode="clip" delay={index * .08} className={styles.tipCard} key={`${tip.name}-${tip.size}`}>
+            <div className={styles.tipGrid}>{handpieceTips.tips.map((tip, index) => <TreatmentReveal mode="clip" delay={index * .08} className={styles.tipCard} key={`${tip.name}-${tip.size}`}>
               <div>{tip.src ? <Image src={tip.src} alt={`${device.name} ${tip.name} ${tip.size}`} width={210} height={190} /> : null}</div><h3>{tip.name}</h3><b>{tip.size}</b><p>{tip.area}</p>
             </TreatmentReveal>)}</div>
           </div> : null}
-          {device.handpieceTips?.note && (showReview || !device.handpieceTips.noteNeedsReview) ? <p className={styles.deviceNote}>{cleanReviewText(device.handpieceTips.note)}{device.handpieceTips.noteNeedsReview ? <ReviewMark dark /> : null}</p> : null}
+          {!scrollTips?.length && tipNote ? <p className={styles.deviceNote}>{tipNote}</p> : null}
           {genuine.length ? <div className={styles.genuineGrid}>{genuine.map(({ item, index }) => <article key={item.title}><small>{["GENUINE", "ONE TIP", "CERTIFICATE"][index] ?? `CHECK ${index + 1}`}</small><h3>{item.title}</h3><p>{cleanReviewText(item.desc)}</p>{item.needsReview ? <ReviewMark dark /> : null}</article>)}</div> : null}
         </div>
       </section> : null}

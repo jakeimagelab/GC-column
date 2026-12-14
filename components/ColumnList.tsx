@@ -12,7 +12,7 @@ import { MotionGroup } from "./motion/MotionGroup";
 import styles from "./ColumnList.module.css";
 
 const cardCovers = new Map([
-  ["ulthera-low-volume-face", "/uploads/columns/ulthera-low-volume-face/ulthera-front.webp"],
+  ["ulthera-low-volume-face", "/uploads/columns/ulthera-low-volume-face/ulthera-transducer-cheek.webp"],
   ["lifting-cold-compress", "/uploads/columns/lifting-cold-compress/ice-pack.webp"],
 ]);
 

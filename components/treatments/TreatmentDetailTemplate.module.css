@@ -484,6 +484,117 @@
 
 .tableScroll caption { padding: 0 0 12px; color: var(--tx-ink); font-size: 14px; font-weight: 600; text-align: start; }
 
+.scrollTipSection {
+  --tip-stage-width: min(36.1111vw, 520px);
+  --tip-edge: clamp(32px, 8.3333vw, 120px);
+  --tip-indent: calc(var(--tip-stage-width) + 40px);
+  overflow: clip visible;
+}
+.scrollTipSection .deviceInner { width: min(100%, 1440px); padding-block: 140px 120px; }
+.scrollTipSection .deviceHeader { max-width: none; padding: 0 var(--tip-edge) 20px var(--tip-indent); }
+.scrollTipSection .deviceHeader h2 { margin-top: 18px; line-height: 1.4; }
+.scrollTipSection .deviceIntro { margin-top: 22px; font-size: 16px; line-height: 1.9; }
+.scrollTipSection .genuineGrid { margin-inline: var(--tip-edge); }
+.tipScroll { display: grid; grid-template-columns: var(--tip-stage-width) minmax(0, 1fr); }
+.tipStage {
+  --tip-stage-height: min(100svh, 900px);
+  position: sticky;
+  z-index: 1;
+  top: calc((100svh - var(--tip-stage-height)) / 2);
+  height: var(--tip-stage-height);
+  align-self: start;
+  display: grid;
+  place-items: center;
+}
+.tipProgress {
+  position: absolute;
+  top: 50%;
+  left: clamp(20px, 3.8889vw, 56px);
+  translate: 0 -50%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: #9c8fb0;
+  font: 12px var(--font-en);
+  letter-spacing: 2px;
+}
+.tipProgress b { color: #fff; font-size: 14px; font-weight: 600; }
+.tipProgressBar { width: 2px; height: 160px; background: rgb(255 255 255 / 15%); }
+.tipProgressBar > span { display: block; width: 100%; transition: height .6s ease, background-color .8s ease; }
+.tipHandpiece {
+  position: relative;
+  height: min(80svh, 720px);
+  aspect-ratio: 170 / 920;
+}
+.tipHandpiece img.tipHandpieceImage {
+  opacity: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 36px rgb(0 0 0 / 55%));
+  transition: opacity .8s ease;
+}
+.tipHandpiece img[data-tip-active="true"] { opacity: 1; }
+.tipGlow {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  left: 50%;
+  bottom: -50px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  opacity: .55;
+  filter: blur(32px);
+  transition: background-color .8s ease;
+}
+.tipStageLabel {
+  position: absolute;
+  bottom: 36px;
+  left: calc(50% + 96px);
+  display: grid;
+  gap: 4px;
+  white-space: nowrap;
+  transition: opacity .35s ease, transform .35s ease;
+}
+.tipStageLabel[data-tip-fading] { opacity: 0; transform: translateY(8px); }
+.tipStageLabel b { font-size: 18px; font-weight: 600; }
+.tipStageLabel span { color: var(--tx-accent-light); font: 13px var(--font-en); letter-spacing: 1px; }
+.tipStep { min-height: 760px; display: grid; align-items: center; padding: 0 var(--tip-edge) 0 40px; }
+.tipStepCard { max-width: 520px; transition: opacity .7s ease, transform .7s ease, filter .7s ease; }
+.tipStepCard small { color: var(--tx-accent-light); font: 12px var(--font-en); letter-spacing: 3px; }
+.tipStepCard h3 { margin: 16px 0 0; color: #fff; font-size: 44px; font-weight: 700; line-height: 1.3; }
+.tipStepCard p { margin: 22px 0 0; color: #cfc6d8; font-size: 17px; line-height: 1.85; }
+.tipSize { display: inline-block; margin-top: 18px; padding: 6px 14px; border: 1px solid rgb(201 182 228 / 50%); font: 15px var(--font-en); letter-spacing: 1px; }
+.tipAreas { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
+.tipAreas li { padding: 8px 14px; background: rgb(255 255 255 / 10%); font-size: 15px; }
+.tipProduct { display: flex; align-items: center; gap: 16px; margin-top: 28px; color: #a99bbc; font-size: 13px; }
+.tipProduct > span { position: relative; width: 100px; height: 94px; }
+.tipProduct img { object-fit: contain; filter: drop-shadow(0 10px 14px rgb(0 0 0 / 40%)); }
+.tipScrollNote { margin: 16px 0 0; padding: 0 var(--tip-edge) 0 40px; color: #9c8fb0; font-size: 12px; }
+
+.tipScroll[data-tip-live] .tipStep:not([data-tip-active]) .tipStepCard { opacity: .1; transform: translateY(40px); filter: blur(2px); }
+
+@media (max-width: 900px) {
+  .scrollTipSection { --tip-edge: 20px; --tip-indent: var(--tip-edge); }
+  .scrollTipSection .deviceInner { padding-block: 78px; }
+  .tipScroll { grid-template-columns: minmax(0, 1fr); }
+  .tipStage { top: 0; height: 60svh; padding-top: 56px; background: #1c1428; }
+  .tipProgress { top: calc(50% + 28px); }
+  .tipProgressBar { height: 96px; }
+  .tipHandpiece { height: min(45svh, 492px); }
+  .tipGlow { width: min(30vw, 200px); height: min(30vw, 200px); bottom: -20px; }
+  .tipStageLabel { left: calc(50% + 54px); bottom: 16px; }
+  .tipStep { min-height: max(400px, 65svh); padding: 64px var(--tip-edge) 42px; }
+  .tipStepCard h3 { font-size: 34px; }
+  .tipStepCard p { margin-top: 16px; font-size: 15px; }
+  .tipAreas { margin-top: 16px; }
+  .tipProduct { margin-top: 16px; }
+  .tipScrollNote { padding-inline: var(--tip-edge); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tipHandpiece img.tipHandpieceImage, .tipGlow, .tipStageLabel, .tipProgressBar > span, .tipStepCard { transition: none; }
+  .tipScroll[data-tip-live] .tipStep:not([data-tip-active]) .tipStepCard { transform: none; }
+}
+
 .faqAnswer p { white-space: pre-line; }
 
 @media (max-width: 767px) {
