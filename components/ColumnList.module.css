@@ -8,7 +8,7 @@
 .card h3,
 .editorialCard h3 { margin: 0; font-family: var(--font-magazine); font-size: 22px; font-weight: 400; letter-spacing: -.03em; line-height: 1.55; }
 .card p,
-.editorialCard p { margin: 0; color: #5e5e5e; font-size: 14px; line-height: 1.8; }
+.editorialCard p { max-width: 46em; margin: 0; color: #5e5e5e; font-size: 14px; line-height: 1.8; word-break: keep-all; text-wrap: pretty; }
 .card p b,
 .editorialCard p b { color: #3a3028; }
 .card small,

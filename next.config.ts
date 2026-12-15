@@ -9,7 +9,7 @@ const columnImages = supabaseUrl
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || (process.env.UI_TEST_MODE === "1" ? ".next-qa" : ".next"),
   reactStrictMode: true,
-  env: { NEXT_PUBLIC_SITE_URL: resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL) },
+  env: { NEXT_PUBLIC_SITE_URL: resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL) },
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
   devIndicators: false,
   skipTrailingSlashRedirect: true,

@@ -1,1 +1,2 @@
-export function resolveSiteUrl(siteUrl?: string, vercelProductionUrl?: string): string;
+export function resolveSiteUrl(siteUrl?: string): string;
+export function isProductionSiteHost(hostname: string): boolean;

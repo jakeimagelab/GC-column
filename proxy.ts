@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { isAdminPreview } from "@/lib/adminPreview";
 import { resolveRedirect } from "@/lib/redirectLookup";
 import { normalizeRedirectPath } from "@/lib/redirectPaths";
+import { isProductionSiteHost } from "@/lib/site-url.mjs";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
 async function protectAdmin(request: NextRequest) {
@@ -32,7 +33,7 @@ async function protectAdmin(request: NextRequest) {
   return response;
 }
 
-export async function proxy(request: NextRequest) {
+async function resolveResponse(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const indexNowKey = process.env.INDEXNOW_KEY?.trim();
 
@@ -68,6 +69,15 @@ export async function proxy(request: NextRequest) {
     }
   }
   return NextResponse.next();
+}
+
+export async function proxy(request: NextRequest) {
+  const hostname = (request.headers.get("host") ?? request.nextUrl.hostname).toLowerCase().split(":")[0];
+  const response = await resolveResponse(request);
+  if (!isProductionSiteHost(hostname) && !response.headers.has("X-Robots-Tag")) {
+    response.headers.set("X-Robots-Tag", "noindex");
+  }
+  return response;
 }
 
 export const config = {

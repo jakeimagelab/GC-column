@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { ColumnEditor } from "@/app/admin/ColumnEditor";
 import { isAdminPreview } from "@/lib/adminPreview";
+import { previewColumns } from "@/lib/adminPreviewData";
+import { getRelatedColumns } from "@/lib/column-display";
+import { getPublishedColumns } from "@/lib/columnsRepo";
 import { newArticleSection, newColumn } from "@/lib/adminColumns";
 import { getAdminColumn } from "@/lib/adminColumnStore";
 import { readSiteContent } from "@/lib/contentStore";
@@ -12,7 +15,10 @@ export default async function EditColumn({ params, searchParams }: {
   searchParams: Promise<{ example?: string }>;
 }) {
   const [{ id }, { example }] = await Promise.all([params, searchParams]);
-  const [{ row, workingCopy }, content] = await Promise.all([getAdminColumn(id), readSiteContent()]);
+  const [{ row, workingCopy }, content, related] = await Promise.all([
+    getAdminColumn(id), readSiteContent(),
+    isAdminPreview() ? previewColumns.map(({ data }) => data) : getPublishedColumns(),
+  ]);
   let column = workingCopy;
   if (isAdminPreview() && example === "blank") {
     column = newColumn(workingCopy.title, workingCopy.slug, workingCopy.categorySlug, workingCopy.treatmentSlugs, workingCopy.concerns ?? []);
@@ -23,5 +29,5 @@ export default async function EditColumn({ params, searchParams }: {
       { kind: "image", src: "/uploads/columns/thermage-vs-ulthera/figure-1.png", alt: "", caption: "원리 그림" },
     ] };
   }
-  return <ColumnEditor row={row} initialColumn={column} content={content} />;
+  return <ColumnEditor row={row} initialColumn={column} content={content} relatedColumns={getRelatedColumns(column, related)} />;
 }

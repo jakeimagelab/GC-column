@@ -1,4 +1,5 @@
 import { SITE_URL } from "./site-url.mjs";
+import { isProductionSiteHost } from "../lib/site-url.mjs";
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
@@ -12,7 +13,7 @@ if (!urls.length || urls.some((url) => new URL(url).origin !== site.origin)) {
 } else if (dryRun) {
   const exampleKey = "<INDEXNOW_KEY>";
   console.log(JSON.stringify({ host: site.host, key: exampleKey, keyLocation: `${SITE_URL}/${exampleKey}.txt`, urlList: urls }, null, 2));
-} else if (site.hostname.endsWith(".vercel.app") || !/^[a-zA-Z0-9-]{8,128}$/.test(key ?? "")) {
+} else if (!isProductionSiteHost(site.hostname) || !/^[a-zA-Z0-9-]{8,128}$/.test(key ?? "")) {
   console.log("IndexNow 요청을 건너뛰었습니다. 운영 도메인과 INDEXNOW_KEY를 확인하세요.");
 } else {
   for (let start = 0; start < urls.length; start += 10000) {

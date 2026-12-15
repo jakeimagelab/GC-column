@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { columns, getColumn, getPublishedColumns as getFilePublishedColumns, isPublishable } from "@/content/columns";
+import { columns, getPublishedColumns as getFilePublishedColumns, isPublishable } from "@/content/columns";
+import { getRelatedColumns } from "@/lib/column-display";
 import { getColumnBySlug, getPublishedColumns } from "@/lib/columnsRepo";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { readPublicSiteContent } from "@/lib/contentStore";
@@ -48,14 +49,8 @@ export default async function ColumnDetailPage({ params }: ColumnDetailPageProps
   const [content, readerQuestions, publishedColumns] = await Promise.all([
     readPublicSiteContent(),
     readPublishedQuestions(column.slug),
-    getSupabaseConfig() ? getPublishedColumns() : undefined,
+    getPublishedColumns(),
   ]);
-  const readNext = (column.readNext ?? []).flatMap((item) => {
-    const target = publishedColumns
-      ? publishedColumns.find((candidate) => candidate.slug === item.slug || candidate.originalSlug === item.slug)
-      : getColumn(item.slug);
-    return target ? [{ ...item, slug: target.slug }] : [];
-  });
-  return <ColumnArticle column={column} content={content} readerQuestions={readerQuestions} readNext={readNext}
+  return <ColumnArticle column={column} content={content} readerQuestions={readerQuestions} relatedColumns={getRelatedColumns(column, publishedColumns)}
     showReview={process.env.NEXT_PUBLIC_SHOW_REVIEW === "true"} />;
 }

@@ -1,24 +1,19 @@
 "use client";
 
-import { editorialSlug, hasOriginalFeatureTitle } from "@/lib/column-display";
+import { hasOriginalFeatureTitle } from "@/lib/column-display";
 import Image from "next/image";
 import Link from "next/link";
 import { getConcernItems, getText, textEditProps, type SiteContent } from "@/content/site-content-types";
 import type { Column } from "@/content/types";
 import { getCategory } from "@/content/treatments";
-import { getColumnCover } from "@/lib/column-cover";
+import { getColumnCardCover } from "@/lib/column-cover";
 import { concernKeys, filterColumns } from "@/lib/column-filters";
 import { MotionGroup } from "./motion/MotionGroup";
 import styles from "./ColumnList.module.css";
 
-const cardCovers = new Map([
-  ["ulthera-low-volume-face", "/uploads/columns/ulthera-low-volume-face/ulthera-transducer-cheek.webp"],
-  ["lifting-cold-compress", "/uploads/columns/lifting-cold-compress/ice-pack.webp"],
-]);
-
 function ArticleCard({ column, editorial = false }: { column: Column; editorial?: boolean }) {
   const category = getCategory(column.categorySlug);
-  const cover = cardCovers.get(editorialSlug(column)) ?? getColumnCover(column);
+  const cover = getColumnCardCover(column);
   const mobileTitle = hasOriginalFeatureTitle(column)
     ? ["세르프(XERF)와", "써마지FLX의 차이,", "누구에게 맞을까요?"]
     : [column.title];

@@ -20,17 +20,22 @@
 .magazine .number { color: transparent; font-size: 64px; -webkit-text-stroke: 1px rgb(255 255 255 / 48%); }
 .magazine .open .number { color: #fff; -webkit-text-stroke: 0; }
 .magazine .question { font-size: 32px; }
-.magazine .issueItem .summary { min-height: 96px; grid-template-columns: 72px minmax(0, 1fr) 44px; }
+.magazine .issueItem { --faq-number-width: 72px; --faq-toggle-width: 44px; --faq-gap: 18px; }
+.magazine .issueItem .summary { min-height: 96px; grid-template-columns: var(--faq-number-width) minmax(0, 1fr) var(--faq-toggle-width); gap: var(--faq-gap); }
 .magazine .issueItem .number { color: #d9cfc4; font-size: 36px; -webkit-text-stroke: 0; }
 .magazine .issueItem.open .number { color: #fff; }
 .magazine .issueItem .question { color: #fff; font-size: 22px; font-weight: 500; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
-.magazine .issueItem .answerWrap { padding-left: 90px; }
+.magazine .issueItem .answerWrap { padding-inline: calc(var(--faq-number-width) + var(--faq-gap)) calc(var(--faq-toggle-width) + var(--faq-gap)); }
 .magazine .toggle { width: 44px; height: 44px; border-color: rgb(255 255 255 / 60%); }
 .magazine .answerWrap { padding-left:144px; padding-right:72px; }
 .magazine .open .answerWrap { padding-bottom:40px; }
 .magazine .answer > span { background: #fff; color: #6e6157; }
 .magazine .answer p { max-width: 900px; font-size: 17px; }
-.magazine .issueItem .answer p { max-width: 640px; font-size: 17px; line-height: 1.85; }
+.magazine .issueItem .answer p { max-width: 880px; font-size: 17px; line-height: 1.85; word-break: keep-all; text-wrap: pretty; }
+.magazine .issueItem .firstSentence { color: #fff; }
+.magazine .issueItem .answerRest { color: rgb(255 255 255 / 75%); }
+.magazine .issueItem .summary:focus, .magazine.article .summary:focus { outline: none; }
+.magazine .issueItem .summary:focus-visible, .magazine.article .summary:focus-visible { outline: 1px solid rgb(255 255 255 / 70%); outline-offset: 4px; }
 
 @media (max-width: 720px) {
   .summary { min-height: 72px; grid-template-columns: 38px minmax(0, 1fr) 34px; gap: 10px; }
@@ -48,14 +53,31 @@
   .magazine .answer p { font-size: 15px; }
   .magazine .firstSentence { font-weight: 700; }
   .magazine .answerRest { font-weight: 400; }
-  .magazine .issueItem .summary { min-height: 78px; grid-template-columns: 48px minmax(0, 1fr) 16px; gap: 10px; }
-  .magazine .issueItem .question { font-family: var(--font-sans); letter-spacing: -.02em; }
+  .magazine .issueItem { --faq-number-width: 48px; --faq-toggle-width: 16px; --faq-gap: 10px; }
+  .magazine .issueItem .summary { min-height: 78px; }
+  .magazine .issueItem .question { font-family: var(--font-sans); font-size: 23px; font-weight: 700; line-height: 1.4; letter-spacing: -.02em; }
   .magazine .issueItem .toggle { width: 16px; height: 16px; border: 0; font-size: 16px; transition: transform .2s ease; }
-  .magazine .issueItem .answerWrap { padding-left:58px; padding-right:16px; }
   .magazine .issueItem.open .answerWrap { padding-bottom:30px; }
   .magazine .issueItem .answer { gap: 12px; }
+  .magazine .issueItem .answer p { color: #f3ede6; font-size: 15px; line-height: 1.8; }
+  .magazine .issueItem .firstSentence { color: #fff; font-weight: 600; }
   .magazine .issueItem .answer > span { display: none; }
   .magazine .issueItem:nth-child(n+4) { display: none; }
+}
+
+.magazine.article { --faq-number-width: 72px; --faq-gap: 20px; --faq-toggle-width: 36px; }
+.magazine.article .summary { min-height: 0; padding-block: 24px; grid-template-columns: var(--faq-number-width) minmax(0, 1fr) var(--faq-toggle-width); gap: var(--faq-gap); }
+.magazine.article .number { font-size: 32px; line-height: 1; }
+.magazine.article .question { font-size: 22px; line-height: 1.45; }
+.magazine.article .toggle { width: var(--faq-toggle-width); height: var(--faq-toggle-width); }
+.magazine.article .open .toggle { transform: none; }
+.magazine.article .answerWrap { padding-inline: calc(var(--faq-number-width) + var(--faq-gap)) calc(var(--faq-toggle-width) + var(--faq-gap)); }
+.magazine.article .open .answerWrap { padding-bottom: 28px; }
+.magazine.article .answer p { max-width: 820px; color: rgb(255 255 255 / 78%); font-size: 16px; }
+.magazine.article .firstSentence { font-weight: 400; }
+
+@media (max-width: 760px) {
+  .magazine.article { --faq-number-width: 40px; --faq-gap: 12px; }
 }
 
 @media(prefers-reduced-motion:reduce) {

@@ -103,10 +103,10 @@
 .principles p { margin: 0; color: #5e5e5e; font-size: 15px; line-height: 1.8; }
 
 .latestSection { position: relative; padding: 120px var(--home-gutter); display: flex; flex-direction: column; gap: 44px; }
-.columnOutline { position: absolute; top: 50px; left: calc(var(--canvas-left) + clamp(24px, 2.7778vw, 40px)); font-size: clamp(96px, 10.4167vw, 150px); letter-spacing: 6px; line-height: 1; -webkit-text-stroke-color: #ece7e1; }
+.columnOutline { position: absolute; top: 0; left: calc(var(--canvas-left) + clamp(24px, 2.7778vw, 40px)); font-size: clamp(56px, 7vw, 98px); letter-spacing: 6px; line-height: 1; -webkit-text-stroke-color: #ece7e1; }
 .latestHeading { position: relative; display: flex; align-items: flex-end; justify-content: space-between; }
-.latestHeading > div { display: flex; flex-direction: column; gap: 10px; }
-.latestHeading h2 { margin: 0; font-size: 34px; font-weight: 300; }
+.latestHeading > div { display: flex; flex-direction: column; }
+.latestHeading h2 { margin: 28px 0 0; font-size: 34px; font-weight: 300; }
 .latestHeading h2 strong { font-weight: 700; }
 .latestHeading > a { padding-bottom: 2px; border-bottom: 1px solid var(--ink); font-size: 14px; }
 .latestGrid { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; align-items: start; }
@@ -128,7 +128,7 @@
 .answeredQuestions li button { width: 100%; min-height: 72px; padding: 18px 0; border: 0; background: transparent; color: inherit; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 14px; text-align: left; cursor: pointer; }
 .answeredQuestions li button:focus-visible { outline: 2px solid var(--brown); outline-offset: 4px; }
 .answeredQuestions li small { color: #b5a595; font-family: var(--font-en); font-size: 13px; white-space: nowrap; }
-.answeredQuestions li b { min-width: 0; font-size: 17px; font-weight: 500; line-height: 1.5; word-break: keep-all; }
+.answeredQuestions li b { min-width: 0; max-width: 34em; font-size: 17px; font-weight: 500; line-height: 1.5; word-break: keep-all; text-wrap: balance; }
 .answeredQuestions li span { color: #6e6052; font-size: 13px; white-space: nowrap; }
 .answeredQuestions [data-home-answer-panel] { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s cubic-bezier(.2,.8,.2,1), opacity .32s ease; }
 .answeredQuestions [data-home-answer-panel]>div { min-height: 0; overflow: hidden; }

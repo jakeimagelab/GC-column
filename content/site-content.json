@@ -659,7 +659,7 @@
   },
   "home.location.parking": {
     "type": "text",
-    "value": "주차 안내는 병원으로 문의해 주세요"
+    "value": "발렛파킹 가능합니다"
   },
   "home.location.phoneLabel": {
     "type": "text",

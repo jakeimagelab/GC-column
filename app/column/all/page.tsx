@@ -37,7 +37,7 @@ export default async function AllColumnsPage({ searchParams }: { searchParams: P
   const pageGraph = graph(content, collectionNodes("/column/all", getText(content, "seo.all.title"), getText(content, "seo.all.description"), allColumns));
 
   return (
-    <main className="pageFrame">
+    <main className="pageFrame" data-column-archive>
       <ColumnHomeLink content={content} />
       <JsonLd value={pageGraph} />
       <section className={styles.hero} data-scroll-world-scene data-scroll-world-strength="subtle"><span className={styles.eyebrow} data-scroll-world-layer="counter">ALL COLUMNS</span><h1 data-scroll-world-layer="copy">원장 칼럼 전체 보기</h1><p data-scroll-world-layer="copy">{getText(content, "seo.all.description")}</p></section>

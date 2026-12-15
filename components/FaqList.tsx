@@ -21,7 +21,7 @@ export type FaqEditor = {
 type FaqListProps = {
   items: FaqListItem[];
   edit?: FaqEditor;
-  variant?: "default" | "magazine";
+  variant?: "default" | "magazine" | "article";
   firstOpen?: boolean;
   answerLabel?: string;
   readLabel?: string;
@@ -49,9 +49,10 @@ export function FaqList({
   desktopBreaks = false,
 }: FaqListProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(firstOpen && items.length ? 0 : null);
+  const listClassName = `${styles.list} ${edit || variant !== "default" ? styles.magazine : ""} ${variant === "article" ? styles.article : ""}`;
 
   if (edit) return (
-    <div className={`${styles.list} ${styles.magazine}`}>
+    <div className={listClassName}>
       {items.map((item, index) => (
         <article className={`${styles.item} ${styles.open}`} key={index}>
           <div className={styles.summary}>
@@ -74,7 +75,7 @@ export function FaqList({
   );
 
   return (
-    <div className={`${styles.list} ${variant === "magazine" ? styles.magazine : ""}`}>
+    <div className={listClassName}>
       {items.map((item, index) => {
         const isOpen = openIndex === index;
         const answer = useSummary && item.summary
@@ -91,7 +92,7 @@ export function FaqList({
             >
               <span className={styles.number}>{String(index + 1).padStart(2, "0")}</span>
               <span className={styles.question}>{item.q}</span>
-              <span className={styles.toggle} aria-hidden="true">+</span>
+              <span className={styles.toggle} aria-hidden="true">{variant === "article" && isOpen ? "−" : "+"}</span>
             </button>
             <div
               className={styles.answerWrap}

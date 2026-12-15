@@ -43,6 +43,7 @@
 
 .section { padding: 64px 20px; }
 .column { padding-bottom: 88px; }
+.column .sectionTitle { margin-top: 28px; }
 .section[id], .visionCopy[id] { scroll-margin-top: 16px; }
 
 .sectionHeading {
@@ -384,7 +385,7 @@
   font-size: 12px;
 }
 
-.answerQuestion summary b { font-size: 15px; font-weight: 500; line-height: 1.5; }
+.answerQuestion summary b { max-width: 34em; font-size: 15px; font-weight: 500; line-height: 1.5; word-break: keep-all; text-wrap: balance; }
 
 .answerQuestion summary i {
   padding-top: 2px;

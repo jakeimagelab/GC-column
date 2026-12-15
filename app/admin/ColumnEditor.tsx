@@ -8,6 +8,7 @@ import { InlineRichText } from "@/components/motion/HighlightedText";
 import type { SiteContent } from "@/content/site-content-types";
 import type { Column, ColumnImageSection } from "@/content/types";
 import type { ColumnRow } from "@/lib/adminColumnStore";
+import type { RelatedColumn } from "@/lib/column-display";
 import { assessColumn, inlineColumnImage, koreanDate, newArticleSection, numberArticleSections } from "@/lib/adminColumns";
 import { findAdRuleWarnings } from "@/lib/adRules";
 import { stripMotionMarkup } from "@/lib/motion";
@@ -178,7 +179,7 @@ function goToField(path: string) {
   target?.focus({ preventScroll: true });
 }
 
-export function ColumnEditor({ row, initialColumn, content }: { row: ColumnRow; initialColumn: Column; content: SiteContent }) {
+export function ColumnEditor({ row, initialColumn, content, relatedColumns }: { row: ColumnRow; initialColumn: Column; content: SiteContent; relatedColumns: RelatedColumn[] }) {
   const router = useRouter();
   const setReceipt = usePublicationReceipt();
   const [column, setColumn] = useState<Column>(() => ({
@@ -418,7 +419,7 @@ export function ColumnEditor({ row, initialColumn, content }: { row: ColumnRow; 
             sectionDrag.current = null;
             moveSection(from, Number(target.getAttribute("data-admin-section")));
           }}>
-          <ColumnArticle column={column} content={content} mode="preview" editor={editor} showReview readNext={column.readNext ?? []} />
+          <ColumnArticle column={column} content={content} mode="preview" editor={editor} showReview relatedColumns={relatedColumns} />
         </div>
         <aside className={styles.publishPanel} aria-label="발행 점검">
           <AdminCard heading="발행 전 확인" actions={remaining ? <StatusBadge status="draft">{remaining}개 남음</StatusBadge> : null}>

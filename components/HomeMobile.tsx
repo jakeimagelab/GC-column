@@ -271,7 +271,7 @@ export function HomeMobile({
         </Link> : null}
         <div className={styles.questionListHeading}><b>원장이 답한 질문</b><span>지금까지 <b>{answerCount}</b>개 답변</span></div>
         {questions.slice(0, 3).map((question, index) => <details className={styles.answerQuestion} key={question.q}>
-          <summary><small>Q{index + 1}</small><b>{index === 0 ? lines(question.q.replace(", ", ",\n")) : question.q}</b><i aria-hidden="true">→</i></summary>
+          <summary><small>Q{index + 1}</small><b>{question.q}</b><i aria-hidden="true">→</i></summary>
           <div className={styles.answerPanel}><p className={styles.answerText}>{lines(question.a)}</p><Link href={question.href}>칼럼에서 자세히 보기 →</Link></div>
         </details>)}
         <a href="#mobile-question" className={`${styles.primaryButton} ${styles.questionAction}`}>원장님께 질문 남기기</a>

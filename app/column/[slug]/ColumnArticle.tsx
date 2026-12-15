@@ -1,4 +1,4 @@
-import { hasOriginalFeatureTitle } from "@/lib/column-display";
+import { hasOriginalFeatureTitle, type RelatedColumn } from "@/lib/column-display";
 import { ColumnDetailMotion } from "@/components/motion/ColumnDetailMotion";
 import type { CSSProperties, ReactNode } from "react";
 import type { Column } from "@/content/types";
@@ -23,7 +23,7 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { getImage, getText, textEditProps } from "@/content/site-content-types";
 import { SITE_URL } from "@/content/site";
 import { getCategory, getTreatment } from "@/content/treatments";
-import { getColumnCover } from "@/lib/column-cover";
+import { getColumnCardCover, getColumnCover } from "@/lib/column-cover";
 import { articleGraph, columnShareImage, formatDateKo } from "@/lib/seo";
 import styles from "./page.module.css";
 
@@ -85,14 +85,14 @@ type ColumnArticleProps = {
   column: Column;
   content: SiteContent;
   readerQuestions?: ReaderQuestion[];
-  readNext?: NonNullable<Column["readNext"]>;
+  relatedColumns?: RelatedColumn[];
   showReview?: boolean;
   mode?: "public" | "preview";
   editor?: ColumnArticleEditor;
 };
 
 export function ColumnArticle({
-  column, content, readerQuestions = [], readNext = [], showReview = false, mode = "public", editor,
+  column, content, readerQuestions = [], relatedColumns = [], showReview = false, mode = "public", editor,
 }: ColumnArticleProps) {
   const category = getCategory(column.categorySlug);
   if (!category) notFound();
@@ -413,30 +413,26 @@ export function ColumnArticle({
 
       {faqItems.length || editor ? (
         <section className={styles.faqBand} id="qa" aria-labelledby="detail-faq-heading" data-detail-reveal="faq">
-          <span className={styles.faqDecoration} aria-hidden="true" data-detail-parallax="-100">Q&amp;A</span>
-          <div className={styles.faqBandInner}>
+          <div className={`${styles.lowerWrap} ${styles.faqBandInner}`}>
             <header><div><span {...textEditProps("column.detail.faq.eyebrow")}>{getText(content, "column.detail.faq.eyebrow")}</span><h2 id="detail-faq-heading">{column.faqTitle ?? getText(content, "column.detail.faq.title")}</h2></div><b className={styles.faqMeta} {...textEditProps("column.detail.faq.meta")}>{getText(content, "column.detail.faq.meta")}</b></header>
-            <FaqList items={editor ? column.faqs : faqItems} edit={editor?.faq} variant="magazine" firstOpen answerLabel={getText(content, "column.detail.faq.answerLabel")} showReview={showReview} desktopBreaks={usesLegacyBodyMarkup} />
+            <FaqList items={editor ? column.faqs : faqItems} edit={editor?.faq} variant="article" firstOpen answerLabel={getText(content, "column.detail.faq.answerLabel")} showReview={showReview} desktopBreaks={usesLegacyBodyMarkup} />
           </div>
         </section>
       ) : null}
 
-      <section className={styles.articleQuestionForm} id="ask-doctor">
-        <details id="ask-doctor-mobile">
-          <summary>원장에게 질문하기</summary>
-          <QuestionForm content={content} columnSlug={column.slug} idSuffix="article" />
-        </details>
-      </section>
-
-      {readNext.length ? (
-        <section className={styles.readNext} aria-labelledby="read-next-title" data-detail-reveal="up">
-          <span>READ NEXT</span>
-          <h2 id="read-next-title">함께 읽으면 좋은 글</h2>
-          <div>
-            {readNext.map((item) => (
+      {relatedColumns.length ? (
+        <section className={`${styles.lowerWrap} ${styles.readNext}`} aria-labelledby="read-next-title" data-detail-reveal="up">
+          <header className={styles.lowerHeading}>
+            <div><span>READ NEXT</span><h2 id="read-next-title">함께 읽으면 좋은 글</h2></div>
+            <Link className={styles.moreLink} href="/column/all">칼럼 전체 보기 →</Link>
+          </header>
+          <div className={styles.readNextGrid}>
+            {relatedColumns.map((item) => (
               <Link href={`/column/${item.slug}`} key={item.slug}>
-                <small>{item.label}</small>
+                <span className={styles.readNextImage}><Image src={getColumnCardCover(item)} alt="" fill sizes="(max-width: 760px) calc(100vw - 64px), (max-width: 1240px) 30vw, 374px" /></span>
+                <span>{getCategory(item.categorySlug)?.name}</span>
                 <b>{item.title}</b>
+                <small>{item.readMinutes}분 읽기</small>
               </Link>
             ))}
           </div>
@@ -444,25 +440,41 @@ export function ColumnArticle({
       ) : null}
 
       <section className={styles.visitPrep} data-detail-reveal="visit">
-        <div className={styles.visitHeading}><span {...textEditProps("column.detail.visit.eyebrow")}>{getText(content, "column.detail.visit.eyebrow")}</span><h2 {...textEditProps("column.detail.visit.title")}>{getText(content, "column.detail.visit.title")}</h2></div>
-        <MotionGroup className={styles.visitGrid} scrollWorldLayer="counter">
-          {[0, 1, 2].map((index) => <div key={index} data-motion-item><span>{String(index + 1).padStart(2, "0")}</span><b {...textEditProps(`column.detail.visit.${index}`)}>{getText(content, `column.detail.visit.${index}`)}</b></div>)}
-        </MotionGroup>
+        <div className={styles.lowerWrap}>
+          <header className={`${styles.lowerHeading} ${styles.visitHeading}`}><div><span {...textEditProps("column.detail.visit.eyebrow")}>{getText(content, "column.detail.visit.eyebrow")}</span><h2 {...textEditProps("column.detail.visit.title")}>{getText(content, "column.detail.visit.title")}</h2></div></header>
+          <MotionGroup className={styles.visitGrid} scrollWorldLayer="counter">
+            {[0, 1, 2].map((index) => <div key={index} data-motion-item><span>{String(index + 1).padStart(2, "0")}</span><p {...textEditProps(`column.detail.visit.${index}`)}>{getText(content, `column.detail.visit.${index}`)}</p></div>)}
+          </MotionGroup>
+        </div>
       </section>
 
-      <section className={styles.authorBox} data-detail-reveal="up">
-        <ImageSlot className={styles.authorPhoto} label="" alt={getImage(content, "home.doctor.photo").alt} image={getImage(content, "home.doctor.photo")} sizes="96px" priority />
-        <div><span {...textEditProps("column.detail.author.eyebrow")}>{getText(content, "column.detail.author.eyebrow")}</span><h2 {...textEditProps("column.detail.author.title")}>{getText(content, "column.detail.author.title")}</h2>{editor || column.authorGreeting ? <p className={styles.authorGreeting}>{editor ? editor.field("authorGreeting", column.authorGreeting ?? "", "원장 인사를 입력하세요.") : column.authorGreeting}</p> : null}<p className={styles.desktopCareer} {...textEditProps("column.detail.author.career")}>{getText(content, "column.detail.author.career")}</p><div className={styles.mobileCareer}>{getText(content, "column.detail.author.career").split(" · ").map((career) => <span key={career}>{career}</span>)}</div></div>
-        <Link className={styles.authorAction} href="/doctor/lee-ho" {...textEditProps("column.detail.author.action")}>{getText(content, "column.detail.author.action")}</Link>
+      <section className={`${styles.lowerWrap} ${styles.authorSection}`} data-detail-reveal="up">
+        <div className={styles.authorBox}>
+          <ImageSlot className={styles.authorPhoto} label="" alt={getImage(content, "home.doctor.photo").alt} image={getImage(content, "home.doctor.photo")} sizes="88px" />
+          <div><span {...textEditProps("column.detail.author.eyebrow")}>{getText(content, "column.detail.author.eyebrow")}</span><h2 {...textEditProps("column.detail.author.title")}>{getText(content, "column.detail.author.title")}</h2>{editor || column.authorGreeting ? <p className={styles.authorGreeting}>{editor ? editor.field("authorGreeting", column.authorGreeting ?? "", "원장 인사를 입력하세요.") : column.authorGreeting}</p> : null}<p className={styles.desktopCareer} {...textEditProps("column.detail.author.career")}>{getText(content, "column.detail.author.career")}</p><div className={styles.mobileCareer}>{getText(content, "column.detail.author.career").split(" · ").map((career) => <span key={career}>{career}</span>)}</div></div>
+          <Link className={styles.moreLink} href="/doctor/lee-ho" {...textEditProps("column.detail.author.action")}>{getText(content, "column.detail.author.action")}</Link>
+        </div>
+      </section>
+
+      <section className={`${styles.lowerWrap} ${styles.articleQuestionForm}`} id="ask-doctor">
+        <details id="ask-doctor-mobile">
+          <summary className={styles.questionBox}>
+            <span><span {...textEditProps("home.latest.ctaLine1")}>{getText(content, "home.latest.ctaLine1")}</span><br /><strong {...textEditProps("home.latest.ctaLine2")}>{getText(content, "home.latest.ctaLine2")}</strong></span>
+            <span className={styles.questionBoxAction} {...textEditProps("home.latest.ctaButton")}>{getText(content, "home.latest.ctaButton")}</span>
+          </summary>
+          <QuestionForm content={content} columnSlug={column.slug} idSuffix="article" />
+        </details>
       </section>
 
       <section className={styles.relatedBand} data-detail-reveal="up">
-        <div>
-          <span {...textEditProps("column.detail.related.eyebrow")}>{getText(content, "column.detail.related.eyebrow")}</span>
-          <h2 {...textEditProps("column.detail.related.title")}>{getText(content, "column.detail.related.title")}</h2>
-          <div className={styles.relatedChips}>{relatedTreatments.map((treatment) => { const color = relatedColor(treatment.slug, treatment.brandColor); return <Link href={treatment.detailPath} key={treatment.slug} style={{ borderColor: color }}><i style={{ background: color }} />{treatment.name} →</Link>; })}</div>
+        <div className={`${styles.lowerWrap} ${styles.relatedInner}`}>
+          <div>
+            <span {...textEditProps("column.detail.related.eyebrow")}>{getText(content, "column.detail.related.eyebrow")}</span>
+            <h2 {...textEditProps("column.detail.related.title")}>{getText(content, "column.detail.related.title")}</h2>
+            <div className={styles.relatedChips}>{relatedTreatments.map((treatment) => { const color = relatedColor(treatment.slug, treatment.brandColor); return <Link href={treatment.detailPath} key={treatment.slug} style={{ borderColor: color }}><i style={{ background: color }} />{treatment.name} →</Link>; })}</div>
+          </div>
+          <div className={styles.relatedConsult}><p {...textEditProps("column.detail.related.consult")}><span>{relatedConsultLead}</span>{relatedConsultRest ? <><br className={styles.mobileConsultBreak} /><span className={styles.desktopConsultSpace}> </span><span>{relatedConsultRest}</span></> : null}</p><div className={styles.relatedActions}><a href={"https://pf.kakao.com/_xkRRPG"} target="_blank" rel="noopener noreferrer">{getText(content, "column.consult.kakao")}</a><a href="tel:0269587525">02-6958-7525</a></div></div>
         </div>
-        <div className={styles.relatedConsult}><p {...textEditProps("column.detail.related.consult")}><span>{relatedConsultLead}</span>{relatedConsultRest ? <><br className={styles.mobileConsultBreak} /><span className={styles.desktopConsultSpace}> </span><span>{relatedConsultRest}</span></> : null}</p><div className={styles.relatedActions}><a href={"https://pf.kakao.com/_xkRRPG"} target="_blank" rel="noopener noreferrer">{getText(content, "column.consult.kakao")}</a><a href="tel:0269587525">02-6958-7525</a></div></div>
       </section>
 
       <ColumnFooter content={content} legal={getText(content, "column.detail.legal")} />

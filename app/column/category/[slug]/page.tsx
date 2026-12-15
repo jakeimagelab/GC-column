@@ -43,7 +43,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const pageGraph = graph(content, collectionNodes(`/column/category/${category.slug}`, `${category.name} 칼럼`, description, columns));
 
   return (
-    <main className="pageFrame">
+    <main className="pageFrame" data-column-archive>
       <ColumnHomeLink content={content} />
       <JsonLd value={pageGraph} />
       <section className={styles.hero} data-scroll-world-scene data-scroll-world-strength="subtle"><span className={styles.eyebrow} data-scroll-world-layer="counter">{category.nameEn}</span><h1 data-scroll-world-layer="copy">{category.name} 칼럼</h1><p data-scroll-world-layer="copy">{description}</p></section>

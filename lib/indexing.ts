@@ -3,6 +3,7 @@ import "server-only";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { SITE_URL } from "@/content/site";
+import { isProductionSiteHost } from "./site-url.mjs";
 import { getSiteSettings } from "./siteSettings";
 import { matchesBlockedPath } from "./siteSettingsModel";
 import { createSupabaseAdminClient } from "./supabase/admin";
@@ -20,7 +21,7 @@ export async function requestIndexNow(paths: string[], manual = false) {
   const client = createSupabaseAdminClient();
   const site = new URL(SITE_URL);
   const key = process.env.INDEXNOW_KEY?.trim() ?? "";
-  const skipReason = site.hostname.endsWith(".vercel.app") ? "Vercel 기본 주소에서는 전송을 건너뜀"
+  const skipReason = !isProductionSiteHost(site.hostname) ? "운영 도메인이 아닌 주소에서는 전송을 건너뜀"
     : !key ? "INDEXNOW_KEY 미설정으로 건너뜀"
     : !/^[a-zA-Z0-9-]{8,128}$/.test(key) ? "INDEXNOW_KEY 형식 오류로 건너뜀" : null;
   const { data, error } = await client.rpc("claim_indexnow", {
