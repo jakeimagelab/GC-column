@@ -172,7 +172,7 @@
 .readNextImage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #ede7df; }
 .readNextImage img { object-fit: cover; }
 .readNextGrid a > span:not(.readNextImage) { margin-top: 6px; color: #8c7b6b; font-size: 13px; font-weight: 500; }
-.readNextGrid b { font-family: var(--font-magazine); font-size: 20px; font-weight: 400; line-height: 1.5; }
+.readNextGrid b { font-family: var(--font-magazine); font-size: 20px; font-weight: 400; line-height: 1.5; text-wrap: balance; }
 .readNextGrid small { color: #8c7b6b; font: 500 11px var(--font-en); letter-spacing: .12em; }
 
 .visitPrep { background: #f4f1ec; }
