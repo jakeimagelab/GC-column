@@ -5,6 +5,7 @@ import { useActionState, useRef, useState, type ChangeEvent, type KeyboardEvent,
 import { addRedirect, removeRedirect, saveColumnSeo } from "@/app/admin/seoActions";
 import { uploadColumnImage } from "@/app/admin/columnActions";
 import { AdminButton, AdminCard, AdminInput, AdminLabel, AdminTextarea, StatusBadge } from "@/app/admin/ui";
+import { isNumericColumnSlug } from "@/lib/adminColumnNumber";
 import { SettingsActions, ShareImagePreview } from "./SettingsFields";
 import settingsStyles from "./settings.module.css";
 import styles from "./seo.module.css";
@@ -79,7 +80,7 @@ export function ColumnSeoForm({ chooser, id, version, everPublished, slug, autom
   const previewImage = image.trim() || defaultImage;
   const previewSrc = /^(?:\/(?!\/)|https:\/\/[^/\s])/.test(previewImage) ? previewImage : undefined;
   const origin = new URL(siteUrl).host;
-  const requiresRedirect = everPublished && address.trim().normalize("NFKC").toLowerCase() !== slug;
+  const addressLocked = everPublished || isNumericColumnSlug(slug);
 
   function cancelChanges() {
     setTitle(seo.title ?? "");
@@ -141,12 +142,9 @@ export function ColumnSeoForm({ chooser, id, version, everPublished, slug, autom
           </li>)}</ul> : null}
         </div>
         <AdminLabel>주소
-          <span className={styles.prefixField}><span>{origin}/column/</span><AdminInput name="slug" required maxLength={80} value={address} onChange={(event) => setAddress(event.target.value)} /></span>
+          <span className={styles.prefixField}><span>{origin}/column/</span><AdminInput name="slug" required readOnly={addressLocked} maxLength={80} value={address} onChange={(event) => setAddress(event.target.value)} /></span>
+          {addressLocked ? <small className={styles.muted}>이 칼럼의 주소는 변경할 수 없습니다.</small> : null}
         </AdminLabel>
-        {requiresRedirect ? <AdminLabel className={styles.confirm}>
-          <input key={address} type="checkbox" name="confirmRedirect" required />
-          발행 이력이 있는 글입니다. 저장하면 이전 주소 {slug}에서 새 주소로 301 이동합니다.
-        </AdminLabel> : null}
       </AdminCard>
       <aside className={styles.preview}>
         <section aria-label="검색 결과 미리보기">

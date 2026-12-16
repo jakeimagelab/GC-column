@@ -7,7 +7,9 @@ import type { Column } from "@/content/types";
 import { findAdminAccount } from "@/lib/supabase/membership";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+import { listPreviewDrafts, readNextPreviewColumnNumber, readPreviewDraft } from "./adminPreviewDrafts";
 import { isAdminPreview } from "./adminPreview";
+import { nextColumnNumber } from "./adminColumnNumber";
 
 export type ColumnRow = {
   id: string;
@@ -46,8 +48,25 @@ export const requireAdminPage = cache(async () => {
   redirect(access.error === "unauthenticated" ? "/admin/login" : `/admin/login?error=${access.error}`);
 });
 
+export async function readNextColumnNumber(client: SupabaseClient | null) {
+  if (!client) return readNextPreviewColumnNumber();
+  const slugs: string[] = [];
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await client.from("columns").select("slug").order("slug")
+      .range(offset, offset + pageSize - 1).returns<{ slug: string }[]>();
+    if (error) throw new Error("칼럼 주소를 불러오지 못했습니다.", { cause: error });
+    slugs.push(...data.map(({ slug }) => slug));
+    if (data.length < pageSize) return nextColumnNumber(slugs);
+  }
+}
+
 export async function readAdminColumns(client: SupabaseClient | null): Promise<ColumnListRow[]> {
-  if (!client) return isAdminPreview() ? (await import("./adminPreviewData")).previewColumns : [];
+  if (!client) {
+    if (!isAdminPreview()) return [];
+    const [{ previewColumns }, drafts] = await Promise.all([import("./adminPreviewData"), listPreviewDrafts()]);
+    return [...drafts, ...previewColumns];
+  }
   const rows: ColumnListRow[] = [];
   const pageSize = 500;
   for (let offset = 0; ; offset += pageSize) {
@@ -63,7 +82,7 @@ export async function readAdminColumns(client: SupabaseClient | null): Promise<C
 export async function readAdminColumn(client: SupabaseClient | null, id: string, retries = 2): Promise<{ row: ColumnRow; workingCopy: Column } | null> {
   if (!client) {
     if (!isAdminPreview()) return null;
-    const row = (await import("./adminPreviewData")).previewColumns.find((column) => column.id === id);
+    const row = await readPreviewDraft(id) ?? (await import("./adminPreviewData")).previewColumns.find((column) => column.id === id);
     return row ? { row, workingCopy: row.data } : null;
   }
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) return null;

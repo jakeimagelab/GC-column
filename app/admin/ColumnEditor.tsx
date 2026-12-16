@@ -5,15 +5,17 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { ColumnArticle, type ColumnArticleEditor, type ColumnEditorFieldKind } from "@/app/column/[slug]/ColumnArticle";
 import { InlineRichText } from "@/components/motion/HighlightedText";
-import type { SiteContent } from "@/content/site-content-types";
+import { getConcernItems, type SiteContent } from "@/content/site-content-types";
+import { categories } from "@/content/treatments";
 import type { Column, ColumnImageSection } from "@/content/types";
 import type { ColumnRow } from "@/lib/adminColumnStore";
 import type { RelatedColumn } from "@/lib/column-display";
 import { assessColumn, inlineColumnImage, koreanDate, newArticleSection, numberArticleSections } from "@/lib/adminColumns";
 import { findAdRuleWarnings } from "@/lib/adRules";
+import { concernKeys } from "@/lib/column-filters";
 import { stripMotionMarkup } from "@/lib/motion";
 import { saveColumn, uploadColumnImage } from "./columnActions";
-import { AdminButton, AdminCard, AdminLink, AdminTooltip, StatusBadge } from "./ui";
+import { AdminButton, AdminCard, AdminLink, AdminTooltip, Chip, StatusBadge } from "./ui";
 import { ColumnImageDialog } from "./ColumnImageDialog";
 import { EditorCoachmark } from "./EditorCoachmark";
 import { usePublicationReceipt } from "./PublicationFeedback";
@@ -199,6 +201,8 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns }: { 
   const picker = useRef<HTMLInputElement>(null);
   const seoPath = `/admin/settings?tab=column&id=${row.id}`;
   const assessment = useMemo(() => assessColumn(column, koreanDate()), [column]);
+  const concerns = getConcernItems(content);
+  const aiReviewPath = column.draftOrigin ? assessment.placeholderPath : undefined;
   const blank = !initialColumn.sections.some((section) => section.kind !== "image" && (section.heading || section.body.some(Boolean)));
   const remaining = assessment.checks.filter((check) => !check.ok).length || Number(!assessment.ready);
   const status = phase === "saving" ? "저장 중…" : phase === "saved"
@@ -383,7 +387,14 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns }: { 
           }}>미리보기</AdminButton>
           <AdminButton disabled={unavailable} onClick={() => void persist()}>임시저장</AdminButton>
           <div className={styles.publishAction}>
-            <AdminButton variant="primary" disabled={unavailable || !assessment.ready} onClick={() => void persist(true)}
+            <AdminButton variant="primary" disabled={unavailable || (!assessment.ready && !aiReviewPath)} onClick={() => {
+              if (aiReviewPath) {
+                setError("[원장 확인] 항목을 모두 확인하고 수정한 뒤 발행해 주세요.");
+                goToField(aiReviewPath);
+                return;
+              }
+              void persist(true);
+            }}
               aria-describedby={remaining ? "publish-remaining" : undefined}>발행하기</AdminButton>
             {remaining ? <AdminTooltip id="publish-remaining" className={styles.remainingTip}>
               {remaining}개 항목을 해결해야 발행할 수 있어요.
@@ -397,6 +408,9 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns }: { 
           window.location.reload();
         }
       }}>새로고침</button> : null}</div> : null}
+      {column.draftOrigin ? <p className={styles.aiDraftNotice}>
+        AI 초안 — [원장 확인] 항목을 확인한 뒤 발행하세요{column.draftOrigin === "ai-preview" ? " · 미리보기 모드" : null}
+      </p> : null}
       {selectedImage ? <ColumnImageDialog file={selectedImage} onClose={() => setSelectedImage(null)} onInsert={insertImage} /> : null}
       <div className={styles.editorLayout}>
         <div className={styles.editorCanvas} data-admin-article-editor onClickCapture={(event) => {
@@ -422,6 +436,23 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns }: { 
           <ColumnArticle column={column} content={content} mode="preview" editor={editor} showReview relatedColumns={relatedColumns} />
         </div>
         <aside className={styles.publishPanel} aria-label="발행 점검">
+          <AdminCard heading="발행 설정" className={styles.publishSettings}>
+            <fieldset>
+              <legend>카테고리</legend>
+              <div>{categories.map(({ slug, name }) => <Chip key={slug} name="publish-category" type="radio"
+                value={slug} checked={column.categorySlug === slug}
+                onChange={() => change((draft) => { draft.categorySlug = slug; })}>{name}</Chip>)}</div>
+            </fieldset>
+            <fieldset>
+              <legend>피부 고민 <small>여러 개 선택</small></legend>
+              <div>{concernKeys.map((key, index) => <Chip key={key} checked={column.concerns.includes(key)} onChange={(event) => {
+                const checked = event.currentTarget.checked;
+                change((draft) => {
+                  draft.concerns = checked ? [...draft.concerns, key] : draft.concerns.filter((concern) => concern !== key);
+                });
+              }}>{concerns[index]?.name ?? key}</Chip>)}</div>
+            </fieldset>
+          </AdminCard>
           <AdminCard heading="발행 전 확인" actions={remaining ? <StatusBadge status="draft">{remaining}개 남음</StatusBadge> : null}>
             <ul>{assessment.checks.filter((check) => check.label !== "의료광고 표현 점검").map((check) => {
               const state = check.ok ? "complete" : check.path === "title" || check.path === "shortAnswer.title" ||

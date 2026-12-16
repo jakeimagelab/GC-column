@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { SITE_URL } from "@/content/site";
+import { isNumericColumnSlug } from "@/lib/adminColumnNumber";
 import { adminSession, readAdminColumn } from "@/lib/adminColumnStore";
 import { getPublishedColumns } from "@/lib/columnsRepo";
 import { indexingPaths, requestIndexNow, revalidatePublicColumn } from "@/lib/indexing";
@@ -37,7 +38,7 @@ export async function saveColumnSeo(id: string, _state: Result | null, form: For
   let version, slug, title, description, image, alt, keywords;
   try {
     version = input(form, "version", 80);
-    slug = input(form, "slug", 80).normalize("NFKC").toLowerCase();
+    slug = input(form, "slug", 80);
     title = input(form, "title", 180);
     description = input(form, "description", 500);
     image = input(form, "image", 1500);
@@ -45,9 +46,6 @@ export async function saveColumnSeo(id: string, _state: Result | null, form: For
     keywords = [...new Set(form.getAll("keywords").flatMap((entry) => typeof entry === "string" && entry.trim() ? [entry.trim()] : []))];
   } catch {
     return { ok: false, message: "입력한 값의 형식과 길이를 확인해 주세요." };
-  }
-  if (!/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u.test(slug) || ["all", "category"].includes(slug)) {
-    return { ok: false, message: "주소에는 문자와 숫자, 단어 사이의 하이픈을 사용해 주세요." };
   }
   if (!validImage(image)) return { ok: false, message: "이미지 주소는 사이트 내부 경로나 https:// 주소를 사용해 주세요." };
   if (keywords.length > 30 || keywords.some((keyword) => keyword.length > 60 || keyword.includes("\0"))) {
@@ -59,20 +57,24 @@ export async function saveColumnSeo(id: string, _state: Result | null, form: For
     if (!column || column.row.updated_at !== version) return { ok: false, message: "다른 곳에서 수정됨, 새로고침 필요" };
 
     const { row } = column;
+    if (row.published_at || isNumericColumnSlug(row.slug)) {
+      if (slug !== row.slug) return { ok: false, message: "발행 이력이 있거나 숫자로 정해진 주소는 변경할 수 없습니다." };
+    } else {
+      slug = slug.normalize("NFKC").toLowerCase();
+      if (!/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u.test(slug) || ["all", "category"].includes(slug)) {
+        return { ok: false, message: "주소에는 문자와 숫자, 단어 사이의 하이픈을 사용해 주세요." };
+      }
+    }
     const { data, error } = await createSupabaseAdminClient().rpc("save_column_seo", {
       column_uuid: id, row_version: version, actor: session.account.user_id, new_slug: slug,
       seo_title: title || null, seo_description: description || null, seo_keywords: keywords,
-      seo_image: image || null, seo_image_alt: alt || null, confirm_redirect: form.get("confirmRedirect") === "on",
+      seo_image: image || null, seo_image_alt: alt || null, confirm_redirect: false,
     });
     if (error) return failed;
     if (data === "slug_taken") return { ok: false, message: "사용 중인 주소입니다. 다른 주소를 입력해 주세요." };
-    if (data === "confirm_redirect") return { ok: false, message: "이전 주소에서 자동으로 이동하는 것을 확인해 주세요." };
     if (data !== "saved") return { ok: false, message: "다른 곳에서 수정됨, 새로고침 필요" };
 
-    if (row.status === "published") revalidatePublicColumn(slug, {
-      index: true,
-      previousSlug: row.slug !== slug ? row.slug : undefined,
-    });
+    if (row.status === "published") revalidatePublicColumn(row.slug, { index: true });
     revalidatePath(path);
     revalidatePath(`/admin/columns/${id}/edit`);
     return { ok: true, message: row.status === "published" ? "저장했습니다. 공개 칼럼에 반영했습니다." : "임시저장 칼럼의 설정을 저장했습니다." };

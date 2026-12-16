@@ -85,6 +85,7 @@ export type ColumnSection = ColumnArticleSection | ColumnImageSection;
 
 export type Column = {
   status: "draft" | "published";
+  draftOrigin?: "ai" | "ai-preview";
   slug: string;
   originalSlug?: string;
   categorySlug: Category["slug"];

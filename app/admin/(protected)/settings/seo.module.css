@@ -20,8 +20,6 @@
 .fieldTitle small { margin-inline-start: auto; font-size: 13px; font-weight: 400; }
 .warning { color: #785900; background: #fff2c6; padding: 2px 7px; width: fit-content; border-radius: var(--admin-control-radius); }
 .muted, .imageFields small { color: var(--admin-muted); }
-.seoPanel .confirm { grid-template-columns: auto 1fr; align-items: start; padding: 12px; color: #785900; background: #fff2c6; border-radius: 8px; }
-.confirm input { margin: 4px 0 0; }
 .prefixField { display: flex; align-items: center; min-width: 0; border: 1px solid var(--admin-input-border); border-radius: var(--admin-control-radius); }
 .prefixField:focus-within { border-color: var(--admin-gold); box-shadow: 0 0 0 3px rgb(166 133 79 / 18%); }
 .prefixField span { flex: none; padding-inline-start: 14px; font-weight: 400; color: var(--admin-muted); }

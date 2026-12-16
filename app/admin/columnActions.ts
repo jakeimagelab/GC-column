@@ -4,11 +4,13 @@ import sharp from "sharp";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCategory, getTreatment } from "@/content/treatments";
-import type { Column, Category, ColumnSection } from "@/content/types";
+import type { Column, ColumnSection } from "@/content/types";
 import { concernKeys } from "@/lib/column-filters";
-import { assessColumn, columnSlug, inlineColumnImage, koreanDate, newColumn, numberArticleSections } from "@/lib/adminColumns";
+import { assessColumn, columnDefaults, inlineColumnImage, koreanDate, newColumn, numberArticleSections } from "@/lib/adminColumns";
+import { createPreviewDraft, readPreviewDraft, savePreviewDraft } from "@/lib/adminPreviewDrafts";
 import { isAdminPreview } from "@/lib/adminPreview";
-import { adminSession, readAdminColumn } from "@/lib/adminColumnStore";
+import { adminSession, readAdminColumn, readNextColumnNumber } from "@/lib/adminColumnStore";
+import { aiDraftConfig, aiDraftToColumn, requestAiDraft, sampleAiDraft } from "@/lib/aiColumnDraft";
 import { revalidatePublicColumn } from "@/lib/indexing";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -38,9 +40,9 @@ function columnListError(code: string): never {
 
 async function insertColumn(input: Column, actor: string) {
   const client = createSupabaseAdminClient();
-  const base = columnSlug(input.title);
-  for (let suffix = 1; suffix <= 100; suffix++) {
-    const slug = suffix === 1 ? base : `${base}-${suffix}`;
+  let number = await readNextColumnNumber(client);
+  for (let attempt = 0; attempt < 100; attempt++, number += BigInt(1)) {
+    const slug = number.toString();
     const data = {
       ...input, slug, originalSlug: undefined, status: "draft" as const,
       publishedAt: undefined, updatedAt: koreanDate(),
@@ -64,42 +66,87 @@ export async function createColumn(form: FormData) {
   if (!session && !preview) redirect("/admin/login");
   const value = form.get("title");
   const title = typeof value === "string" ? value.trim() : "";
-  const category = getCategory(form.get("category") as Category["slug"]);
-  const selectedTreatments = [...new Set(form.getAll("treatments"))];
-  const selectedConcerns = [...new Set(form.getAll("concerns"))];
+  const selectedTreatments = [...new Set(form.getAll("treatments"))]
+    .map((slug) => typeof slug === "string" ? getTreatment(slug)?.slug : undefined);
 
-  if (!title || title.length > 180 || !category ||
-      !selectedTreatments.every((slug) => typeof slug === "string" && getTreatment(slug)) ||
-      !selectedConcerns.every((key) => concernKeys.some((concern) => concern === key))) {
+  if (!title || title.length > 180 || title.includes("\0") ||
+      !selectedTreatments.every((slug) => slug !== undefined)) {
     redirect("/admin/columns/new?error=input");
   }
-  if (!session) {
-    const { previewColumns } = await import("@/lib/adminPreviewData");
-    redirect(`/admin/columns/${previewColumns[0].id}/edit?example=blank`);
-  }
-  const draft = newColumn(title, columnSlug(title), category.slug, selectedTreatments as string[], selectedConcerns as string[]);
-  const id = await insertColumn(draft, session.account.user_id).catch(() => null);
+  const { categorySlug, concern } = columnDefaults(selectedTreatments[0]);
+  const draft = newColumn(title, "", categorySlug, selectedTreatments, [concern]);
+  const id = await (session ? insertColumn(draft, session.account.user_id) : createPreviewDraft(draft)).catch(() => null);
   if (!id) redirect("/admin/columns/new?error=save");
+  revalidatePath("/admin/columns");
+  redirect(`/admin/columns/${id}/edit`);
+}
+
+export async function createAiDraft(_previous: { message: string }, form: FormData) {
+  const preview = isAdminPreview();
+  const session = await adminSession().catch(() => null);
+  if (!session && !preview) return { message: "관리자 로그인 상태를 확인해 주세요." };
+
+  const title = form.get("question");
+  const memo = form.get("notes");
+  const question = typeof title === "string" ? title.trim() : "";
+  const notes = typeof memo === "string" ? memo.trim() : "";
+  if (!question || question.length > 179 || question.includes("\0")) return { message: "질문을 1~179자로 입력해 주세요." };
+  if (notes.length > 4000 || notes.includes("\0")) return { message: "핵심 내용은 4,000자 이내로 입력해 주세요." };
+  const treatments = [...new Set(form.getAll("treatments"))].map((slug) => typeof slug === "string" ? getTreatment(slug) : undefined);
+  const selected = treatments.filter((item) => item !== undefined);
+  if (selected.length !== treatments.length) return { message: "대표 시술을 목록에서 골라 주세요." };
+
+  const config = aiDraftConfig();
+  const actor = session?.account.user_id;
+  const author = session?.account.name.trim() || "대표원장 이호";
+  let id: string | null;
+  try {
+    if (!config.key) {
+      const sample = aiDraftToColumn(sampleAiDraft(question), selected, author, true);
+      id = actor ? await insertColumn(sample, actor) : await createPreviewDraft(sample);
+    } else {
+      if (!actor) return { message: "관리자 로그인이 필요합니다." };
+      const client = createSupabaseAdminClient();
+      const { data: usageId, error } = await client.rpc("reserve_ai_usage", { p_admin_user_id: actor, p_model: config.model });
+      if (error) return { message: "AI 사용량을 확인할 수 없습니다. 관리자 설정을 확인해 주세요." };
+      if (!usageId) return { message: "AI 초안은 1분에 3회, 하루 30회까지 만들 수 있습니다. 잠시 후 다시 시도해 주세요." };
+
+      const result = await requestAiDraft(config, { question, treatments: selected.map((item) => item.name), notes });
+      if (result.usage) {
+        const { error: usageError } = await client.from("ai_usage").update(result.usage).eq("id", usageId);
+        if (usageError) console.warn("AI draft token usage could not be recorded.");
+      }
+      if (!result.draft) return { message: result.timedOut
+        ? "초안 작성 시간이 초과됐습니다. 입력한 내용을 확인하고 다시 시도해 주세요."
+        : "AI 초안을 만들지 못했습니다. 잠시 후 다시 시도해 주세요." };
+      id = await insertColumn(aiDraftToColumn(result.draft, selected, author, false), actor);
+    }
+  } catch {
+    return { message: "초안을 만들지 못했습니다. 잠시 후 다시 시도해 주세요." };
+  }
+  if (!id) return { message: "초안을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." };
   revalidatePath("/admin/columns");
   redirect(`/admin/columns/${id}/edit`);
 }
 
 export async function changeColumnStatus(id: string, version: string, intent: "duplicate" | "unpublish" | "archive") {
   const session = await adminSession();
-  if (!session) redirect("/admin/login");
+  if (!session && !(isAdminPreview() && intent === "duplicate")) redirect("/admin/login");
   if (!["duplicate", "unpublish", "archive"].includes(intent)) columnListError("save");
-  const result = await readAdminColumn(session.client, id);
+  const result = await readAdminColumn(session?.client ?? null, id);
   if (!result || result.row.updated_at !== version) columnListError("conflict");
 
   const { row, workingCopy } = result;
   if (intent === "duplicate") {
-    const newId = await insertColumn({
+    const copy: Column = {
       ...workingCopy, title: `${workingCopy.title.slice(0, 174)} (복제)`, reviewedAt: undefined,
-    }, session.account.user_id).catch(() => null);
+    };
+    const newId = await (session ? insertColumn(copy, session.account.user_id) : createPreviewDraft(copy)).catch(() => null);
     if (!newId) columnListError("save");
     revalidatePath("/admin/columns");
     redirect(`/admin/columns/${newId}/edit`);
   }
+  if (!session) redirect("/admin/login");
   if (intent === "unpublish" && row.status !== "published") columnListError("conflict");
   const data: Column = { ...workingCopy, status: "draft", updatedAt: koreanDate() };
   const { data: changed, error } = await createSupabaseAdminClient().from("columns").update({
@@ -122,6 +169,10 @@ function dateOrNull(value?: string) {
 }
 
 function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
+  const category = getCategory(input.categorySlug);
+  if (!category || !Array.isArray(input.concerns) || !input.concerns.every((key) => concernKeys.some((concern) => concern === key) || original.concerns.includes(key))) {
+    throw new Error("invalid publishing settings");
+  }
   const originals = new Map(original.sections.flatMap((section) => section.kind === "image" ? [] : [[section.id, section]]));
   const imageSources = new Set(original.sections.flatMap((section) => section.kind === "image" ? [section.src] : []));
   const inlineSources = new Set(original.sections.flatMap((section) =>
@@ -182,6 +233,7 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
   const faqFlags = new Map(original.faqs.map((faq) => [faq.q, faq]));
   return {
     ...original,
+    categorySlug: category.slug, concerns: [...new Set(input.concerns)],
     title: text(input.title, 180), summary: text(input.summary), keyPoints: lines(input.keyPoints),
     shortAnswer: input.shortAnswer ? {
       eyebrow: original.shortAnswer?.eyebrow ?? "핵심 답변",
@@ -206,8 +258,22 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
 
 export async function saveColumn(id: string, version: string, input: Column, publish: boolean): Promise<SaveResult> {
   const session = await adminSession();
-  if (!session) return unauthorized;
+  if (!session && !isAdminPreview()) return unauthorized;
   if (typeof publish !== "boolean" || !input || JSON.stringify(input).length > 400000) return invalidInput;
+  if (!session) {
+    const row = await readPreviewDraft(id);
+    if (!row) return unauthorized;
+    if (publish) return { ok: false, message: "미리보기 모드에서는 임시저장만 할 수 있습니다." };
+    if (row.updated_at !== version) return conflict;
+    try {
+      const saved = await savePreviewDraft(id, version, cleanWorkingCopy(input, row.data, id));
+      if (!saved) return conflict;
+      revalidatePath("/admin/columns");
+      return { ok: true, version: saved };
+    } catch {
+      return invalidInput;
+    }
+  }
   const result = await readAdminColumn(session.client, id);
   if (!result || result.row.updated_at !== version) return conflict;
 
@@ -222,6 +288,9 @@ export async function saveColumn(id: string, version: string, input: Column, pub
   let data = { ...draft, status: "draft" as Column["status"] };
   if (publish) {
     const assessment = assessColumn({ ...draft, publishedAt: row.published_at ?? undefined }, koreanDate());
+    if (draft.draftOrigin && assessment.placeholderPath) {
+      return { ok: false, message: "[원장 확인] 항목을 모두 확인하고 수정한 뒤 발행해 주세요." };
+    }
     if (!assessment.ready) return { ok: false, message: "발행 전 확인 항목을 모두 완료해 주세요." };
     data = assessment.column;
   }
@@ -229,6 +298,7 @@ export async function saveColumn(id: string, version: string, input: Column, pub
   const actor = session.account.user_id;
   const changes = keepPublicSnapshot ? { draft_data: data, updated_by: actor } : {
     title: data.title, status: data.status, data, draft_data: null, updated_by: actor,
+    category_slug: data.categorySlug, concerns: data.concerns,
     published_at: row.published_at ?? data.publishedAt ?? null,
     reviewed_at: data.reviewedAt ?? null, meta_title: data.metaTitle ?? null, meta_description: data.metaDescription ?? null,
   };

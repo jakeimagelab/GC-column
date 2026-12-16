@@ -1,5 +1,6 @@
 import type { Column, ColumnArticleSection } from "@/content/types";
 import { containsPlaceholder, isPublishable } from "@/content/columns";
+import { getTreatment } from "@/content/treatments";
 import { findAdRuleWarnings } from "@/lib/adRules";
 import { stripMotionMarkup } from "@/lib/motion";
 
@@ -36,9 +37,16 @@ export function newColumn(title: string, slug: string, categorySlug: Column["cat
   };
 }
 
-export function columnSlug(title: string) {
-  return title.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-+|-+$/g, "").slice(0, 72).replace(/-+$/g, "") || "column";
+const defaultConcern = {
+  lifting: "sagging",
+  pigment: "pigment",
+  injection: "regeneration",
+  filler: "wrinkle",
+} as const satisfies Record<Column["categorySlug"], string>;
+
+export function columnDefaults(firstTreatment?: string) {
+  const categorySlug = (firstTreatment ? getTreatment(firstTreatment)?.categorySlug : undefined) ?? "lifting";
+  return { categorySlug, concern: defaultConcern[categorySlug] };
 }
 
 export function koreanDate() {
@@ -93,6 +101,7 @@ export function assessColumn(value: Column, date: string) {
   });
   const placeholders = fields.filter((field) =>
     /\[(?:원장 확인|광고 검토|핵심 답변[^\]]*)\]/.test(field.value) || containsPlaceholder(field.value));
+  const placeholderPath = placeholders[0]?.path ?? (containsPlaceholder(column) ? "sections" : undefined);
   const imageIssues = column.sections.flatMap((section, index) => {
     const path = `sections.${index}`;
     if (section.kind === "image") {
@@ -120,8 +129,8 @@ export function assessColumn(value: Column, date: string) {
     { label: "감수일", ok: Boolean(column.reviewedAt && /^\d{4}-\d{2}-\d{2}$/.test(column.reviewedAt) &&
       !Number.isNaN(Date.parse(column.reviewedAt)) && new Date(column.reviewedAt).toISOString().slice(0, 10) === column.reviewedAt), path: "reviewedAt" },
     { label: "이미지 대체텍스트·캡션", ok: imagesOk, path: imageIssues[0] ?? "sections" },
-    { label: "자리 표시 제거", ok: !placeholders.length && !containsPlaceholder(column), path: placeholders[0]?.path ?? "sections" },
+    { label: "자리 표시 제거", ok: !placeholderPath, path: placeholderPath ?? "sections" },
     { label: "의료광고 표현 점검", ok: !warnings.length, path: warnings[0]?.path ?? "sections" },
   ];
-  return { column, checks, warnings, imageIssues, ready: checks.every((check) => check.ok) && isPublishable(column) };
+  return { column, checks, warnings, imageIssues, placeholderPath, ready: checks.every((check) => check.ok) && isPublishable(column) };
 }
