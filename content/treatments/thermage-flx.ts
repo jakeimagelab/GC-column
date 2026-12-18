@@ -91,9 +91,7 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
     },
     tips: [
       { name: "토탈 팁", size: "4.0 cm²", area: "얼굴 · 바디", src: "/uploads/treatments/thermage-flx/tip-total-4.png" },
-      { name: "토탈 팁", size: "3.0 cm²", area: "얼굴 · 바디", src: "/uploads/treatments/thermage-flx/tip-total-3.png" },
       { name: "아이 팁", size: "0.25 cm²", area: "눈꺼풀 · 눈가", src: "/uploads/treatments/thermage-flx/tip-eye.png" },
-      { name: "바디 팁", size: "16.0 cm²", area: "복부 · 허벅지 등", src: "/uploads/treatments/thermage-flx/tip-body.png" },
     ],
     scrollTips: [
       {
@@ -106,15 +104,6 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
         glow: "#E05BC8",
       },
       {
-        name: "토탈 팁",
-        size: "3.0 cm²",
-        areas: ["얼굴", "바디"],
-        desc: "4.0 cm² 토탈 팁보다 한 단계 작은 크기의 팁입니다.",
-        productImage: "/uploads/treatments/thermage-flx/tip-total-3.png",
-        handpieceImage: "/uploads/treatments/thermage-flx/handpiece-tip-total3.png",
-        glow: "#3FB3E0",
-      },
-      {
         name: "아이 팁",
         size: "0.25 cm²",
         areas: ["눈꺼풀", "눈가"],
@@ -122,15 +111,6 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
         productImage: "/uploads/treatments/thermage-flx/tip-eye.png",
         handpieceImage: "/uploads/treatments/thermage-flx/handpiece-tip-eye.png",
         glow: "#62C24A",
-      },
-      {
-        name: "바디 팁",
-        size: "16.0 cm²",
-        areas: ["복부", "허벅지 등"],
-        desc: "넓은 바디 부위를 위한 큰 팁입니다.",
-        productImage: "/uploads/treatments/thermage-flx/tip-body.png",
-        handpieceImage: "/uploads/treatments/thermage-flx/handpiece-tip-body.png",
-        glow: "#F29A2E",
       },
     ],
     imageCredit: "제품 이미지 출처 Solta Medical",
