@@ -346,6 +346,8 @@
 /* Home intro: progress is written once per animation frame by HomeHero. */
 .page[data-home-intro] {
   animation: none;
+  --home-intro-opening-distance: 1400px;
+  --home-intro-reveal-distance: 1200px;
   --home-intro-distance: 0px;
   --home-intro-p: 1;
   --home-intro-cue: 0;
@@ -365,7 +367,7 @@
 }
 
 .page[data-home-intro][data-home-intro-animated] {
-  --home-intro-distance: 1400px;
+  --home-intro-distance: calc(var(--home-intro-opening-distance) + var(--home-intro-reveal-distance));
   --home-intro-p: 0;
   --home-intro-cue: .62;
   --home-intro-logo: 0;
@@ -379,7 +381,7 @@
   --home-intro-side-visibility: hidden;
   --home-intro-search: 0;
   --home-intro-search-visibility: hidden;
-  --home-intro-search-shift: -1400px;
+  --home-intro-search-shift: calc(-1 * var(--home-intro-distance));
   --home-intro-after: 0;
 }
 

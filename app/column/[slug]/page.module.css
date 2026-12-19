@@ -162,7 +162,7 @@
 .faqMeta { white-space: nowrap; }
 
 .lowerHeading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
-.lowerHeading span,.authorBox > div > span,.relatedInner > div > span { color: #8c7b6b; font: 500 10px var(--font-en); letter-spacing: .28em; }
+.lowerHeading span,.authorHeading > span,.relatedInner > div > span { color: #8c7b6b; font: 500 10px var(--font-en); letter-spacing: .28em; }
 .lowerHeading h2 { margin: 10px 0 0; font-family: var(--font-magazine); font-size: 30px; font-weight: 400; line-height: 1.25; }
 .moreLink { width: fit-content; padding-bottom: 2px; border-bottom: 1px solid currentColor; color: var(--cover); font-size: 14px; white-space: nowrap; }
 
@@ -193,9 +193,10 @@
 .visitGrid p { margin: 18px 0 0; font-family: var(--font-magazine); font-size: 19px; line-height: 1.5; }
 
 .authorSection { padding-top: 88px; }
-.authorBox { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center; gap: 28px; padding-block: 32px; border-block: 1px solid var(--line); }
-.authorPhoto { width: 88px !important; height: 88px !important; border-radius: 50%; overflow: hidden; }
+.authorBox { --author-photo-size: 88px; display: grid; grid-template-columns: var(--author-photo-size) minmax(0, 1fr) auto; align-items: center; gap: 28px; padding-block: 32px; border-block: 1px solid var(--line); }
+.authorPhoto { width: var(--author-photo-size) !important; height: var(--author-photo-size) !important; border-radius: 50%; overflow: hidden; }
 .authorPhoto img { object-fit: cover; object-position: center 20%; }
+.authorCopy,.authorHeading,.authorBio { min-width: 0; }
 .authorBox h2 { margin: 8px 0; font-family: var(--font-magazine); font-size: 24px; font-weight: 400; }
 .authorBox p { margin: 0; color: var(--muted); font-size: 13px; }
 .authorBox .authorGreeting { margin: 0 0 7px; color: var(--cover); font-size: 15px; font-style: normal; line-height: 1.8; white-space: pre-line; }
@@ -222,13 +223,12 @@
 .relatedActions a:first-child { background: #fff; color: var(--cover); }
 
 @media (max-width: 760px) {
-  .visitGrid { grid-template-columns: minmax(0, 1fr); }
   .lowerHeading { flex-wrap: wrap; }
   .readNext { padding-block: 64px 56px; }
   .readNext .lowerHeading { gap: 10px 16px; margin-bottom: 20px; }
   .readNext .lowerHeading h2 { font-size: 24px; }
   .readNext .moreLink { font-size: 12px; }
-  .readNextGrid {
+  .readNextGrid,.visitGrid {
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: min(66%, 240px);
@@ -241,14 +241,16 @@
     overscroll-behavior-inline: contain;
     scrollbar-width: none;
   }
-  .readNextGrid::-webkit-scrollbar { display: none; }
-  .readNextGrid > a { min-width: 0; gap: 6px; scroll-snap-align: start; }
+  .readNextGrid::-webkit-scrollbar,.visitGrid::-webkit-scrollbar { display: none; }
+  .readNextGrid > a,.visitGrid > div { min-width: 0; scroll-snap-align: start; }
+  .readNextGrid > a { gap: 6px; }
+  .visitGrid > div { padding: 20px 18px 24px; }
+  .visitGrid span { font-size: 28px; }
+  .visitGrid p { margin-top: 12px; font-size: 17px; overflow-wrap: anywhere; }
   .readNextImage { aspect-ratio: 3 / 2; }
   .readNextGrid a > span:not(.readNextImage) { margin-top: 3px; font-size: 12px; }
   .readNextGrid b { font-size: 16px; line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
   .faqMeta { display: none; }
-  .authorBox { grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: start; }
-  .authorBox > a { grid-column: 2; justify-self: end; }
   .questionBox { align-items: stretch; flex-direction: column; padding: 28px 24px; }
   .questionBoxAction { padding-inline: 18px; }
   .relatedInner { align-items: flex-start; flex-direction: column; }
@@ -586,8 +588,11 @@
   .page .tableViewport::after { right:0; }
   .pullQuote { margin-top:42px; padding:28px 0 28px 18px; font-size:22px; }
   .page .authorSection { padding-top:72px; }
-  .page .authorBox { grid-template-columns:68px minmax(0,1fr); gap:16px; }
-  .page .authorBox > a { grid-column:2; justify-self:start; }
+  .page .authorBox { --author-photo-size:68px; grid-template-columns:var(--author-photo-size) minmax(0,1fr); gap:20px 16px; align-items:center; }
+  .authorCopy { display:contents; }
+  .authorHeading { grid-column:2; }
+  .authorBio,.page .authorBox > a { grid-column:1 / -1; }
+  .page .authorBox > a { justify-self:start; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -436,7 +436,17 @@ export function ColumnArticle({
       <section className={`${styles.lowerWrap} ${styles.authorSection}`} data-detail-reveal="up">
         <div className={styles.authorBox}>
           <ImageSlot className={styles.authorPhoto} label="" alt={getImage(content, "home.doctor.photo").alt} image={getImage(content, "home.doctor.photo")} sizes="88px" />
-          <div><span {...textEditProps("column.detail.author.eyebrow")}>{getText(content, "column.detail.author.eyebrow")}</span><h2 {...textEditProps("column.detail.author.title")}>{getText(content, "column.detail.author.title")}</h2><p className={styles.authorIdentity}><strong>언주역 피부과 글로리의원 대표원장 이호입니다.</strong></p>{editor || column.authorGreeting ? <p className={styles.authorGreeting}>{editor ? editor.field("authorGreeting", column.authorGreeting ?? "", "원장 인사를 입력하세요.") : column.authorGreeting}</p> : null}<p className={styles.desktopCareer} {...textEditProps("column.detail.author.career")}>피부미용진료 {years}년 경력 · {getText(content, "column.detail.author.career")}</p></div>
+          <div className={styles.authorCopy}>
+            <div className={styles.authorHeading}>
+              <span {...textEditProps("column.detail.author.eyebrow")}>{getText(content, "column.detail.author.eyebrow")}</span>
+              <h2 {...textEditProps("column.detail.author.title")}>{getText(content, "column.detail.author.title")}</h2>
+            </div>
+            <div className={styles.authorBio}>
+              <p className={styles.authorIdentity}><strong>언주역 피부과 글로리의원 대표원장 이호입니다.</strong></p>
+              {editor || column.authorGreeting ? <p className={styles.authorGreeting}>{editor ? editor.field("authorGreeting", column.authorGreeting ?? "", "원장 인사를 입력하세요.") : column.authorGreeting}</p> : null}
+              <p className={styles.desktopCareer} {...textEditProps("column.detail.author.career")}>피부미용진료 {years}년 경력 · {getText(content, "column.detail.author.career")}</p>
+            </div>
+          </div>
           <Link className={styles.moreLink} href="/doctor/lee-ho" {...textEditProps("column.detail.author.action")}>{getText(content, "column.detail.author.action")}</Link>
         </div>
       </section>

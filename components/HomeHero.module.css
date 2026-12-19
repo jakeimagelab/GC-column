@@ -156,42 +156,58 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .scene {
-    --home-entry-speed: 1;
-    --home-entry-ease: cubic-bezier(.22, 1, .36, 1);
-    --home-entry-image-duration: calc(2.4s * var(--home-entry-speed));
+    --home-entry-image-duration: 3s;
+    --home-entry-title-gap: .18s;
+    --home-entry-title-duration: 1.05s;
+    --home-entry-cue-duration: .6s;
+    --home-entry-start-delay: 0s;
+    --home-entry-title-start: calc(var(--home-entry-start-delay) + var(--home-entry-image-duration) + var(--home-entry-title-gap));
+    --home-entry-cue-start: calc(var(--home-entry-title-start) + var(--home-entry-title-duration));
   }
-  .entryShort { --home-entry-speed: .33; }
+  .entryShort {
+    --home-entry-title-gap: .12s;
+    --home-entry-title-duration: .8s;
+    --home-entry-cue-duration: .45s;
+  }
+  .entryPending { --home-entry-start-delay: 5s; }
 
   .entryPending .openingLayer .mediaLayer,
   .entryPending .openingTitle,
   .entryPending .scrollCue span { opacity: 0; }
-  .entryPending .openingLayer .mediaMotion { filter: brightness(.6); }
+  .entryPending .openingLayer .mediaMotion { filter: brightness(.45); }
   .entryPending .cueLineEntry { transform: scaleY(0); }
-  .entryPending .scrollCue i { animation-play-state: paused; }
 
-  .entryPlaying .openingLayer .mediaLayer {
-    animation: entryFade var(--home-entry-image-duration) ease-in-out both;
+  :is(.entryPending, .entryPlaying) .openingLayer .mediaLayer {
+    animation: entryFade var(--home-entry-image-duration) ease-in-out var(--home-entry-start-delay) both;
   }
-  .entryPlaying .openingLayer .mediaMotion {
-    animation: entryImage var(--home-entry-image-duration) ease-in-out both;
+  :is(.entryPending, .entryPlaying) .openingLayer .mediaMotion {
+    animation: entryImage var(--home-entry-image-duration) ease-in-out var(--home-entry-start-delay) both;
   }
-  .entryPlaying .openingTitle {
-    animation: entryFade calc(1.4s * var(--home-entry-speed)) ease-in-out calc(.9s * var(--home-entry-speed)) both;
+  :is(.entryPending, .entryPlaying) .openingTitle {
+    animation: entryFade var(--home-entry-title-duration) ease-in-out var(--home-entry-title-start) both;
   }
-  .entryPlaying .scrollCue span {
-    animation: entryFade calc(.8s * var(--home-entry-speed)) var(--home-entry-ease) calc(2s * var(--home-entry-speed)) both;
+  :is(.entryPending, .entryPlaying) .scrollCue span {
+    animation: entryFade var(--home-entry-cue-duration) ease-in-out var(--home-entry-cue-start) both;
   }
-  .entryPlaying .cueLineEntry {
-    animation: entryLine calc(.8s * var(--home-entry-speed)) var(--home-entry-ease) calc(2s * var(--home-entry-speed)) both;
+  :is(.entryPending, .entryPlaying) .cueLineEntry {
+    animation: entryLine var(--home-entry-cue-duration) ease-in-out var(--home-entry-cue-start) both;
   }
-  .entryPlaying .scrollCue i {
-    animation-delay: calc(2.8s * var(--home-entry-speed));
+  :is(.entryPending, .entryPlaying) .scrollCue i {
+    animation-delay: calc(var(--home-entry-cue-start) + var(--home-entry-cue-duration));
     animation-fill-mode: backwards;
   }
 
+  .entryPending[data-home-entry-managed] .openingLayer .mediaLayer,
+  .entryPending[data-home-entry-managed] .openingLayer .mediaMotion,
+  .entryPending[data-home-entry-managed] .openingTitle,
+  .entryPending[data-home-entry-managed] .scrollCue span,
+  .entryPending[data-home-entry-managed] .cueLineEntry { animation: none; }
+
+  .entryPending[data-home-entry-managed] .scrollCue i { animation-play-state: paused; }
+
   @keyframes entryFade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes entryImage {
-    from { filter: brightness(.6); }
+    from { filter: brightness(.45); }
     to { filter: brightness(1); }
   }
   @keyframes entryLine { from { transform: scaleY(0); } to { transform: scaleY(1); } }

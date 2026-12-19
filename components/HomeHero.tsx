@@ -5,7 +5,7 @@ import type { HeroSlide, ImageContentEntry } from "@/content/site-content-types"
 import { textEditProps } from "@/content/site-content-types";
 import { isVisualEditingMode } from "@/lib/motion";
 import { ImageSlot } from "./ImageSlot";
-import { homeHeroEntryBootstrap, useHomeHeroEntry } from "./useHomeHeroEntry";
+import { homeHeroEntryBootstrap, homeHeroNoScriptStyles, useHomeHeroEntry } from "./useHomeHeroEntry";
 import styles from "./HomeHero.module.css";
 
 type HomeHeroProps = {
@@ -23,12 +23,9 @@ type BoardHeroSlide = {
   backgroundAlt: string;
 };
 
-const openingDistance = 700;
-const scrollDistance = 700;
-const introDistance = openingDistance + scrollDistance;
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const segment = (value: number, start: number, end: number) => clamp((value - start) / (end - start));
-const easeOutCubic = (value: number) => 1 - (1 - value) ** 3;
+const smoothstep = (value: number) => value * value * (3 - 2 * value);
 
 export function HomeHero({ slides, introImage, introTitle }: HomeHeroProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -39,6 +36,10 @@ export function HomeHero({ slides, introImage, introTitle }: HomeHeroProps) {
     const scope = root.current?.closest<HTMLElement>("[data-home-intro]");
     if (!scope) return;
 
+    const introStyle = window.getComputedStyle(scope);
+    const openingDistance = Number.parseFloat(introStyle.getPropertyValue("--home-intro-opening-distance")) || 1400;
+    const scrollDistance = Number.parseFloat(introStyle.getPropertyValue("--home-intro-reveal-distance")) || 1200;
+    const introDistance = openingDistance + scrollDistance;
     const nav = scope.querySelector<HTMLElement>("[data-home-intro-nav]");
     const items = Array.from(nav?.children ?? []) as HTMLElement[];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -79,28 +80,28 @@ export function HomeHero({ slides, introImage, introTitle }: HomeHeroProps) {
       scope.toggleAttribute("data-home-intro-animated", !still);
       scope.style.setProperty("--home-intro-distance", still ? "0px" : `${introDistance}px`);
       scope.style.setProperty("--home-intro-opening", opening.toFixed(3));
-      reveal(scope, "--home-intro-opening-opacity", 1 - dissolve * dissolve * (3 - 2 * dissolve));
-      scope.style.setProperty("--home-intro-opening-text", (1 - easeOutCubic(segment(opening, .18, .52))).toFixed(3));
-      reveal(scope, "--home-intro-second-copy", easeOutCubic(segment(opening, .42, .92)));
-      scope.style.setProperty("--home-intro-title-progress", easeOutCubic(segment(opening, .42, .82)).toFixed(3));
-      scope.style.setProperty("--home-intro-strong-progress", easeOutCubic(segment(opening, .54, .94)).toFixed(3));
-      scope.style.setProperty("--home-intro-description-progress", easeOutCubic(segment(opening, .72, 1)).toFixed(3));
+      reveal(scope, "--home-intro-opening-opacity", 1 - smoothstep(dissolve));
+      scope.style.setProperty("--home-intro-opening-text", (1 - smoothstep(segment(opening, .18, .52))).toFixed(3));
+      reveal(scope, "--home-intro-second-copy", smoothstep(segment(opening, .42, .92)));
+      scope.style.setProperty("--home-intro-title-progress", smoothstep(segment(opening, .42, .82)).toFixed(3));
+      scope.style.setProperty("--home-intro-strong-progress", smoothstep(segment(opening, .54, .94)).toFixed(3));
+      scope.style.setProperty("--home-intro-description-progress", smoothstep(segment(opening, .72, 1)).toFixed(3));
       scope.style.setProperty("--home-intro-p", p.toFixed(3));
       scope.style.setProperty("--home-intro-header-pointer", p >= .60 ? "auto" : "none");
       scope.style.setProperty("--home-intro-cue", (.62 * (1 - segment(p, 0, .15))).toFixed(3));
       scope.style.setProperty("--home-intro-search-shift", still ? "0px" : `${-Math.max(0, introDistance - y)}px`);
-      reveal(scope, "--home-intro-logo", easeOutCubic(segment(p, .05, .30)));
-      reveal(scope, "--home-intro-mobile-menu", easeOutCubic(segment(p, .25, .60)));
+      reveal(scope, "--home-intro-logo", smoothstep(segment(p, .05, .30)));
+      reveal(scope, "--home-intro-mobile-menu", smoothstep(segment(p, .25, .60)));
       items.forEach((item, index) => {
         const start = .25 + index * .035;
-        reveal(item, "--home-intro-menu", easeOutCubic(segment(p, start, start + .2)));
+        reveal(item, "--home-intro-menu", smoothstep(segment(p, start, start + .2)));
       });
-      reveal(scope, "--home-intro-side", easeOutCubic(segment(p, .55, .80)));
-      reveal(scope, "--home-intro-search", easeOutCubic(segment(p, .60, .95)));
+      reveal(scope, "--home-intro-side", smoothstep(segment(p, .55, .80)));
+      reveal(scope, "--home-intro-search", smoothstep(segment(p, .60, .95)));
 
       // Restore the existing fixed header background as the intro leaves the viewport.
       const end = still ? 0 : introDistance;
-      scope.style.setProperty("--home-intro-after", (still ? Number(window.scrollY > 0) : easeOutCubic(segment(window.scrollY, end, end + 120))).toFixed(3));
+      scope.style.setProperty("--home-intro-after", (still ? Number(window.scrollY > 0) : smoothstep(segment(window.scrollY, end, end + 120))).toFixed(3));
     }
 
     function schedule() {
@@ -190,8 +191,9 @@ export function HomeHero({ slides, introImage, introTitle }: HomeHeroProps) {
   if (!current) return null;
 
   return (
-    <div ref={root} className={styles.scene} suppressHydrationWarning>
+    <div ref={root} className={`${styles.scene} ${styles.entryPending}`} suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: homeHeroEntryBootstrap }} />
+      <noscript><style>{homeHeroNoScriptStyles}</style></noscript>
       <div className={styles.openingLayer}>
         <div className={styles.mediaLayer}>
           <div className={styles.mediaMotion}>
