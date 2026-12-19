@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import type { HeroSlide } from "@/content/site-content-types";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { HeroSlide, ImageContentEntry } from "@/content/site-content-types";
 import { textEditProps } from "@/content/site-content-types";
 import { isVisualEditingMode } from "@/lib/motion";
 import { ImageSlot } from "./ImageSlot";
 import { homeHeroEntryBootstrap, useHomeHeroEntry } from "./useHomeHeroEntry";
 import styles from "./HomeHero.module.css";
 
-type HomeHeroProps = { slides: HeroSlide[] };
+type HomeHeroProps = {
+  slides: HeroSlide[];
+  introImage: ImageContentEntry;
+  introTitle: string;
+};
 type BoardHeroSlide = {
   id: string;
   eyebrow: string;
@@ -19,12 +23,14 @@ type BoardHeroSlide = {
   backgroundAlt: string;
 };
 
+const openingDistance = 700;
 const scrollDistance = 700;
+const introDistance = openingDistance + scrollDistance;
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const segment = (value: number, start: number, end: number) => clamp((value - start) / (end - start));
 const easeOutCubic = (value: number) => 1 - (1 - value) ** 3;
 
-export function HomeHero({ slides }: HomeHeroProps) {
+export function HomeHero({ slides, introImage, introTitle }: HomeHeroProps) {
   const root = useRef<HTMLDivElement>(null);
   const [boardSlide, setBoardSlide] = useState<HeroSlide | null>(null);
   const current = boardSlide ?? slides[0];
@@ -65,13 +71,24 @@ export function HomeHero({ slides }: HomeHeroProps) {
       }
       if (!scope) return;
 
-      const still = reduce.matches || isVisualEditingMode();
-      const p = still ? 1 : clamp(window.scrollY / scrollDistance);
-      scope.style.setProperty("--home-intro-distance", still ? "0px" : `${scrollDistance}px`);
+      const still = reduce.matches || isVisualEditingMode() || scope.hasAttribute("data-home-intro-fallback");
+      const y = Math.max(0, window.scrollY);
+      const opening = still ? 1 : clamp(y / openingDistance);
+      const dissolve = segment(opening, .08, .96);
+      const p = still ? 1 : clamp((y - openingDistance) / scrollDistance);
+      scope.toggleAttribute("data-home-intro-animated", !still);
+      scope.style.setProperty("--home-intro-distance", still ? "0px" : `${introDistance}px`);
+      scope.style.setProperty("--home-intro-opening", opening.toFixed(3));
+      reveal(scope, "--home-intro-opening-opacity", 1 - dissolve * dissolve * (3 - 2 * dissolve));
+      scope.style.setProperty("--home-intro-opening-text", (1 - easeOutCubic(segment(opening, .18, .52))).toFixed(3));
+      reveal(scope, "--home-intro-second-copy", easeOutCubic(segment(opening, .42, .92)));
+      scope.style.setProperty("--home-intro-title-progress", easeOutCubic(segment(opening, .42, .82)).toFixed(3));
+      scope.style.setProperty("--home-intro-strong-progress", easeOutCubic(segment(opening, .54, .94)).toFixed(3));
+      scope.style.setProperty("--home-intro-description-progress", easeOutCubic(segment(opening, .72, 1)).toFixed(3));
       scope.style.setProperty("--home-intro-p", p.toFixed(3));
       scope.style.setProperty("--home-intro-header-pointer", p >= .60 ? "auto" : "none");
       scope.style.setProperty("--home-intro-cue", (.62 * (1 - segment(p, 0, .15))).toFixed(3));
-      scope.style.setProperty("--home-intro-search-shift", `${-scrollDistance * (1 - p)}px`);
+      scope.style.setProperty("--home-intro-search-shift", still ? "0px" : `${-Math.max(0, introDistance - y)}px`);
       reveal(scope, "--home-intro-logo", easeOutCubic(segment(p, .05, .30)));
       reveal(scope, "--home-intro-mobile-menu", easeOutCubic(segment(p, .25, .60)));
       items.forEach((item, index) => {
@@ -82,7 +99,7 @@ export function HomeHero({ slides }: HomeHeroProps) {
       reveal(scope, "--home-intro-search", easeOutCubic(segment(p, .60, .95)));
 
       // Restore the existing fixed header background as the intro leaves the viewport.
-      const end = still ? 0 : scrollDistance;
+      const end = still ? 0 : introDistance;
       scope.style.setProperty("--home-intro-after", (still ? Number(window.scrollY > 0) : easeOutCubic(segment(window.scrollY, end, end + 120))).toFixed(3));
     }
 
@@ -95,6 +112,7 @@ export function HomeHero({ slides }: HomeHeroProps) {
       schedule();
     }
 
+    scope.setAttribute("data-home-intro-ready", "");
     measure();
     update();
     window.addEventListener("scroll", schedule, { passive: true });
@@ -124,6 +142,8 @@ export function HomeHero({ slides }: HomeHeroProps) {
         item.style.removeProperty("--home-intro-menu-offset");
       });
       Array.from(scope.style).filter((name) => name.startsWith("--home-intro-")).forEach((name) => scope.style.removeProperty(name));
+      scope.removeAttribute("data-home-intro-ready");
+      scope.removeAttribute("data-home-intro-animated");
     };
   }, []);
 
@@ -169,13 +189,32 @@ export function HomeHero({ slides }: HomeHeroProps) {
 
   if (!current) return null;
 
-  const letters = Array.from(current.eyebrow);
-
   return (
     <div ref={root} className={styles.scene} suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: homeHeroEntryBootstrap }} />
-      <div className={styles.mediaLayer}>
-        <div className={styles.mediaMotion}>
+      <div className={styles.openingLayer}>
+        <div className={styles.mediaLayer}>
+          <div className={styles.mediaMotion}>
+            <ImageSlot
+              className={styles.openingPhoto}
+              label=""
+              alt=""
+              variant="dark"
+              align="end"
+              editId="home.intro.sceneImage"
+              image={introImage}
+              priority
+              sizes="100vw"
+            />
+          </div>
+          <div className={styles.openingShade} aria-hidden="true" />
+        </div>
+        <div className={styles.openingCopy}>
+          <p className={styles.titleMask}><span className={styles.openingTitle} {...textEditProps("home.intro.title")}>{introTitle}</span></p>
+        </div>
+      </div>
+      <div className={styles.primaryLayer}>
+        <div className={styles.mediaLayer}>
           <ImageSlot
             className={styles.heroMedia}
             label=""
@@ -187,27 +226,19 @@ export function HomeHero({ slides }: HomeHeroProps) {
             priority
             sizes="100vw"
           />
+          <div className={styles.heroShade} aria-hidden="true" />
         </div>
-        <div className={styles.heroShade} aria-hidden="true" />
-      </div>
-      <div className={styles.heroCopy}>
-        <span className={styles.eyebrow}>
-          <span className={styles.eyebrowText} {...textEditProps(`home.hero.slides.${current.id}.eyebrow`)}>{current.eyebrow}</span>
-          <span className={styles.eyebrowAnimation} aria-hidden="true">
-            {letters.map((letter, index) => (
-              <span key={index} style={{ "--entry-letter-offset": `${(index - (letters.length - 1) / 2) * .4}em` } as CSSProperties}>{letter}</span>
-            ))}
-          </span>
-        </span>
-        <h1 id="home-intro-title">
-          <span className={styles.titleMask}>
-            <span className={styles.titleLine} {...textEditProps(`home.hero.slides.${current.id}.title`)}>{current.title}</span>
-          </span>
-          <span className={styles.titleMask}>
-            <b {...textEditProps(`home.hero.slides.${current.id}.titleStrong`)}>{current.titleStrong}</b>
-          </span>
-        </h1>
-        <p {...textEditProps(`home.hero.slides.${current.id}.description`)}>{current.description}</p>
+        <div className={styles.heroCopy}>
+          <h1 id="home-intro-title">
+            <span className={styles.titleMask}>
+              <span className={styles.titleLine} {...textEditProps(`home.hero.slides.${current.id}.title`)}>{current.title}</span>
+            </span>
+            <span className={styles.titleMask}>
+              <b {...textEditProps(`home.hero.slides.${current.id}.titleStrong`)}>{current.titleStrong}</b>
+            </span>
+          </h1>
+          <p {...textEditProps(`home.hero.slides.${current.id}.description`)}>{current.description}</p>
+        </div>
       </div>
       <div className={styles.scrollCue} aria-hidden="true"><span>SCROLL</span><div className={styles.cueLineEntry}><i /></div></div>
     </div>

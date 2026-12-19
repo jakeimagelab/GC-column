@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { COLUMN_TRANSITION_ENABLED, isVisualEditingMode } from "@/lib/motion";
 import { attributeEditProps, getConcernItems, getText, getTypingExamples, textEditProps, type SiteContent } from "@/content/site-content-types";
 import { MotionGroup } from "./motion/MotionGroup";
+import { ImageSlot } from "./ImageSlot";
 import { getSuggestions, SearchAutocomplete, type SearchSuggestion } from "./SearchAutocomplete";
 import { QuestionForm } from "./QuestionForm";
 import styles from "./HomeQuestionSearch.module.css";
@@ -63,17 +64,6 @@ export function HomeQuestionSearch({ columns, content }: HomeQuestionSearchProps
 
   useEffect(() => () => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
-  }, []);
-
-  useEffect(() => {
-    const openQuestion = () => {
-      setQuestionOpen(true);
-      setQuery("");
-      setSearchQuery("");
-      setResultsVisible(false);
-    };
-    window.addEventListener("glory:open-home-question", openQuestion);
-    return () => window.removeEventListener("glory:open-home-question", openQuestion);
   }, []);
 
   useEffect(() => {
@@ -199,9 +189,12 @@ export function HomeQuestionSearch({ columns, content }: HomeQuestionSearchProps
             const prefix = `home.concern.items.${item.num}`;
             return (
               <Link href={item.link} key={item.num} data-motion-item {...attributeEditProps(`${prefix}.link`, "href")}>
-                <small {...textEditProps(`${prefix}.num`)}>{item.num}</small>
-                <b {...textEditProps(`${prefix}.name`)}>{item.name}</b>
-                <span {...textEditProps(`${prefix}.desc`)}>{item.desc}</span>
+                {item.image ? <ImageSlot className={styles.concernBackground} label="" alt="" image={item.image} editId={`${prefix}.image`} sizes="(max-width: 1024px) 30vw, 17vw" /> : null}
+                <span className={styles.concernText}>
+                  <small {...textEditProps(`${prefix}.num`)}>{item.num}</small>
+                  <b {...textEditProps(`${prefix}.name`)}>{item.name}</b>
+                  <span {...textEditProps(`${prefix}.desc`)}>{item.desc}</span>
+                </span>
               </Link>
             );
           })}

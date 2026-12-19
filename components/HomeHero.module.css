@@ -1,11 +1,18 @@
 .scene {
-  position: absolute;
-  inset: 0;
+  position: relative;
   overflow: hidden;
   background: #1a1512;
   color: #fff;
   font-family: var(--font-sans);
   line-height: normal;
+}
+
+.openingLayer,
+.primaryLayer {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
 }
 
 .mediaLayer,
@@ -15,65 +22,108 @@
 }
 
 .mediaLayer { z-index: 0; }
+.mediaMotion { transform-origin: center; }
 
-.mediaMotion {
-  transform-origin: center;
-}
-
+.openingLayer { background: #1a1512; }
+.openingPhoto,
 .heroMedia {
   position: absolute !important;
   inset: 0;
   width: 100% !important;
   height: 100% !important;
-  transform: scale(calc(1.06 - .06 * var(--home-intro-p, 0)));
   transform-origin: center;
 }
 
+.heroMedia {
+  transform: scale(calc(1.06 - .06 * var(--home-intro-p, 1)));
+}
+
+.openingShade,
 .heroShade {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(180deg,
-    rgba(24, 19, 15, calc(.34 + .16 * var(--home-intro-p, 0))) 0%,
-    rgba(24, 19, 15, calc(.46 + .18 * var(--home-intro-p, 0))) 100%);
 }
 
+.openingShade {
+  background: linear-gradient(180deg, rgba(24,19,15,.28), rgba(24,19,15,.46));
+}
+
+.heroShade {
+  background: linear-gradient(180deg,
+    rgba(24, 19, 15, calc(.34 + .16 * var(--home-intro-p, 1))) 0%,
+    rgba(24, 19, 15, calc(.46 + .18 * var(--home-intro-p, 1))) 100%);
+}
+
+.openingCopy,
 .heroCopy {
   position: absolute;
   z-index: 2;
-  top: 58%;
   left: 50%;
   width: min(1000px, 90vw);
   text-align: center;
-  transform: translate(-50%, calc(-50% - 90px * var(--home-intro-p, 0)));
 }
 
-.heroCopy > span { display: block; font: 12px var(--font-en); letter-spacing: 6px; color: #e9e2d9; }
-.eyebrow { position: relative; }
-.eyebrowAnimation {
-  display: none;
-  position: absolute;
-  inset: 0;
-  white-space: nowrap;
-  pointer-events: none;
+.openingCopy {
+  top: 50%;
+  transform: translate(-50%, -50%);
 }
-.eyebrowAnimation > span { display: inline-block; white-space: pre; }
-.heroCopy h1 { margin: 22px 0 0; font-weight: 300; line-height: 1.25; }
-.titleMask { display: flow-root; }
+.openingCopy p { margin: 0; }
+.openingTitle,
 .titleLine {
   display: block;
   font-family: var(--font-home-intro-serif), var(--font-magazine);
   font-size: 49px;
   font-weight: 400;
   letter-spacing: -.01em;
+  line-height: 1.35;
 }
+
+.heroCopy {
+  top: 58%;
+  transform: translate(-50%, calc(-50% - 90px * var(--home-intro-p, 1)));
+}
+.heroCopy h1 { margin: 0; font-weight: 300; line-height: 1.25; }
+.titleMask { display: flow-root; }
+.titleLine { line-height: inherit; }
 .heroCopy h1 b { display: block; font-size: 51px; font-weight: 700; letter-spacing: -.01em; margin-top: 5px; }
 .heroCopy p { margin: 22px 0 0; font-size: 16px; font-weight: 300; color: #efe9e2; }
 
+/* Both photos remain separate, readable screens in reduced-motion and editing modes. */
+:global([data-home-intro-animated]) .scene { position: absolute; inset: 0; }
+:global([data-home-intro-animated]) :is(.openingLayer, .primaryLayer) { position: absolute; inset: 0; height: 100%; }
+:global([data-home-intro-animated]) .openingLayer {
+  z-index: 3;
+  opacity: var(--home-intro-opening-opacity, 1);
+  visibility: var(--home-intro-opening-opacity-visibility, visible);
+}
+:global([data-home-intro-animated]) .openingPhoto {
+  transform: scale(calc(1.04 - .04 * var(--home-intro-opening, 0)));
+}
+:global([data-home-intro-animated]) .openingCopy {
+  opacity: var(--home-intro-opening-text, 1);
+  transform: translate(-50%, calc(-50% - 30px * var(--home-intro-opening, 0)));
+}
+:global([data-home-intro-animated]) .heroCopy {
+  opacity: var(--home-intro-second-copy, 0);
+  visibility: var(--home-intro-second-copy-visibility, hidden);
+}
+:global([data-home-intro-animated]) .primaryLayer .titleMask { overflow: hidden; }
+:global([data-home-intro-animated]) .titleLine {
+  transform: translateY(calc(105% * (1 - var(--home-intro-title-progress, 0))));
+}
+:global([data-home-intro-animated]) .heroCopy h1 b {
+  transform: translateY(calc(105% * (1 - var(--home-intro-strong-progress, 0))));
+}
+:global([data-home-intro-animated]) .heroCopy p {
+  opacity: var(--home-intro-description-progress, 0);
+  transform: translateY(calc(8px * (1 - var(--home-intro-description-progress, 0))));
+}
+
 .scrollCue {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   left: 50%;
   bottom: 34px;
   transform: translateX(-50%);
@@ -81,7 +131,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  opacity: var(--home-intro-cue, .62);
+  opacity: var(--home-intro-cue, 0);
   pointer-events: none;
 }
 .scrollCue span { font: 10px var(--font-en); letter-spacing: 4px; color: #e9e2d9; }
@@ -99,44 +149,26 @@
   to { background-position: 0 44px; }
 }
 
-/* Entry and scroll animations use different layers so scrolling can take over immediately. */
 @media (prefers-reduced-motion: no-preference) {
   .scene { --home-entry-speed: 1; --home-entry-ease: cubic-bezier(.22, 1, .36, 1); }
   .entryShort { --home-entry-speed: .33; }
 
-  .entryPending :is(.mediaLayer, .eyebrowText, .heroCopy p, .scrollCue span) { opacity: 0; }
-  :is(.entryPending, .entryPlaying) .titleMask { overflow: hidden; }
-  .entryPending .mediaMotion { transform: scale(1.10); filter: blur(8px) brightness(.6); }
-  .entryPending .titleMask > :is(span, b) { transform: translateY(105%); }
-  .entryPending .heroCopy p { transform: translateY(8px); }
+  .entryPending .openingLayer .mediaLayer,
+  .entryPending .scrollCue span { opacity: 0; }
+  :is(.entryPending, .entryPlaying) .openingCopy .titleMask { overflow: hidden; }
+  .entryPending .openingLayer .mediaMotion { transform: scale(1.10); filter: blur(8px) brightness(.6); }
+  .entryPending .openingTitle { transform: translateY(105%); }
   .entryPending .cueLineEntry { transform: scaleY(0); }
   .entryPending .scrollCue i { animation-play-state: paused; }
 
-  .entryPlaying .mediaLayer {
+  .entryPlaying .openingLayer .mediaLayer {
     animation: entryFade calc(1.6s * var(--home-entry-speed)) var(--home-entry-ease) both;
   }
-  .entryPlaying .mediaMotion {
+  .entryPlaying .openingLayer .mediaMotion {
     animation: entryImage calc(1.6s * var(--home-entry-speed)) var(--home-entry-ease) both;
   }
-  .entryPlaying .eyebrowAnimation {
-    display: block;
-    animation: entryFade calc(1.2s * var(--home-entry-speed)) var(--home-entry-ease) calc(.6s * var(--home-entry-speed)) both,
-      entryHide 0s linear calc(1.8s * var(--home-entry-speed)) both;
-  }
-  .entryPlaying .eyebrowAnimation > span {
-    animation: entryTracking calc(1.2s * var(--home-entry-speed)) var(--home-entry-ease) calc(.6s * var(--home-entry-speed)) both;
-  }
-  .entryPlaying .eyebrowText {
-    animation: entryFade 0s linear calc(1.8s * var(--home-entry-speed)) both;
-  }
-  .entryPlaying .titleMask > span {
+  .entryPlaying .openingTitle {
     animation: entryTitle calc(.9s * var(--home-entry-speed)) var(--home-entry-ease) calc(.9s * var(--home-entry-speed)) both;
-  }
-  .entryPlaying .titleMask > b {
-    animation: entryTitle calc(.9s * var(--home-entry-speed)) var(--home-entry-ease) calc(1.3s * var(--home-entry-speed)) both;
-  }
-  .entryPlaying .heroCopy p {
-    animation: entryDescription calc(.8s * var(--home-entry-speed)) var(--home-entry-ease) calc(2s * var(--home-entry-speed)) both;
   }
   .entryPlaying .scrollCue span {
     animation: entryFade calc(.8s * var(--home-entry-speed)) var(--home-entry-ease) calc(2s * var(--home-entry-speed)) both;
@@ -154,19 +186,12 @@
     from { transform: scale(1.10); filter: blur(8px) brightness(.6); }
     to { transform: scale(1); filter: blur(0) brightness(1); }
   }
-  @keyframes entryTracking { from { transform: translateX(var(--entry-letter-offset)); } to { transform: translateX(0); } }
-  @keyframes entryHide { from { visibility: visible; } to { visibility: hidden; } }
   @keyframes entryTitle { from { transform: translateY(105%); } to { transform: translateY(0); } }
-  @keyframes entryDescription {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
   @keyframes entryLine { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 }
 
 @media (max-width: 760px) {
-  .heroCopy > span { font-size: 10px; letter-spacing: 2.4px; }
-  .heroCopy h1 { margin-top: 16px; }
+  .openingTitle,
   .titleLine { font-size: clamp(24px, 6.8vw, 36px); }
   .heroCopy h1 b { font-size: clamp(25px, 7vw, 38px); }
   .heroCopy p { margin-top: 16px; font-size: 14px; }

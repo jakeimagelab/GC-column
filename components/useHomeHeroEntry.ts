@@ -13,9 +13,11 @@ const reducedMotion = "(prefers-reduced-motion: reduce)";
 // never takes over, release the pending state so the content remains readable.
 export const homeHeroEntryBootstrap = `(() => {
   const scene = document.currentScript?.parentElement;
-  if (!scene || matchMedia(${JSON.stringify(reducedMotion)}).matches || scrollY > 0 || document.body.classList.contains('devEditActive') || /[?&](edit|content-board-preview)=1(?:&|$)/.test(location.search)) return;
+  const scope = scene?.closest('[data-home-intro]');
+  if (!scene || !scope || matchMedia(${JSON.stringify(reducedMotion)}).matches || document.body.classList.contains('devEditActive') || /[?&](edit|content-board-preview)=1(?:&|$)/.test(location.search)) return;
+  scope.setAttribute('data-home-intro-animated', '');
   const pending = ${JSON.stringify(styles.entryPending)};
-  scene.classList.add(pending);
+  if (scrollY === 0) scene.classList.add(pending);
   const release = () => {
     if (scene.classList.contains(pending)) {
       scene.classList.remove(pending);
@@ -25,7 +27,13 @@ export const homeHeroEntryBootstrap = `(() => {
   };
   const onScroll = () => { if (scrollY > 0) release(); };
   window.addEventListener('scroll', onScroll, { passive: true });
-  setTimeout(release, 2500);
+  setTimeout(() => {
+    release();
+    if (!scope.hasAttribute('data-home-intro-ready')) {
+      scope.removeAttribute('data-home-intro-animated');
+      scope.setAttribute('data-home-intro-fallback', '');
+    }
+  }, 2500);
 })();`;
 
 export function useHomeHeroEntry(root: RefObject<HTMLDivElement | null>) {
@@ -37,7 +45,7 @@ export function useHomeHeroEntry(root: RefObject<HTMLDivElement | null>) {
     const scene = hero;
 
     const reduce = window.matchMedia(reducedMotion);
-    const image = scene.querySelector<HTMLImageElement>(`.${styles.heroMedia} img`);
+    const image = scene.querySelector<HTMLImageElement>(`.${styles.openingPhoto} img`);
     let waiting = 0;
     let ending = 0;
     let finished = false;

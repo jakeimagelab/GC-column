@@ -151,8 +151,9 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
             <div className={styles.concernGrid}>
               {concerns.map((concern) => (
                 <Link href={concern.link} key={concern.num} onClick={closePanel}>
-                  <span>{concern.num}</span>
-                  <span><b>{concern.name}</b><small>{concern.desc}</small></span>
+                  {concern.image ? <ImageSlot className={styles.concernPhoto} label="" alt="" image={concern.image} editId={`home.concern.items.${concern.num}.image`} sizes="(min-width: 1240px) 180px, 15vw" /> : null}
+                  <span className={styles.concernNumber}>{concern.num}</span>
+                  <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>
                   <i aria-hidden="true">→</i>
                 </Link>
               ))}
@@ -189,7 +190,10 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
         <div className={`${styles.mobileMenu} ${mobileOpen ? styles.mobileMenuVisible : ""}`} aria-hidden={!mobileOpen}>
           <section>
             <button type="button" aria-expanded={mobileCategory === "concerns"} onClick={() => setMobileCategory(mobileCategory === "concerns" ? null : "concerns")}><span>피부 고민</span><span>{mobileCategory === "concerns" ? "−" : "+"}</span></button>
-            {mobileCategory === "concerns" ? <div>{concerns.map((concern) => <Link href={concern.link} key={concern.num} onClick={() => setMobileOpen(false)}><b>{concern.name}</b><small>{concern.desc}</small></Link>)}</div> : null}
+            {mobileCategory === "concerns" ? <div className={styles.mobileConcernGrid}>{concerns.map((concern) => <Link href={concern.link} key={concern.num} onClick={() => setMobileOpen(false)}>
+              {concern.image ? <ImageSlot className={styles.mobileConcernPhoto} label="" alt="" image={concern.image} editId={`home.concern.items.${concern.num}.image`} sizes="80px" /> : null}
+              <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>
+            </Link>)}</div> : null}
           </section>
           {menuGroups.map((group) => {
             if (!group.enabled && !(isHome && mobileClinicNavigation)) return <section key={group.slug}><button type="button" disabled>{group.name}</button></section>;

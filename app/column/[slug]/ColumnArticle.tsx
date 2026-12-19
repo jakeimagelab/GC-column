@@ -163,7 +163,7 @@ export function ColumnArticle({
   ) : null;
 
   return (
-    <main className={styles.page} style={articleStyle} data-column-detail-page data-column-slug={column.slug}>
+    <main className={styles.page} style={articleStyle} data-column-detail-page data-column-slug={column.slug} data-column-reader={editor ? undefined : ""}>
       <ColumnHomeLink content={content} />
       {editor ? null : <ColumnDetailMotion />}
       <ArticleProgress />
@@ -176,6 +176,7 @@ export function ColumnArticle({
             <Link href="/column">원장 칼럼</Link><span>·</span><Link href={`/column/category/${category.slug}`}>{category.name}</Link>
           </nav>
           <h1>{editor ? editor.field("title", column.title, "질문형 제목을 입력하세요.", "plain") : column.title}</h1>
+          <div className={styles.webzineCover} data-webzine-cover><Image src={getColumnCover(column)} alt={column.ogImageAlt || column.title} fill sizes="(max-width: 1040px) 100vw, 1040px" priority /></div>
           <div className={styles.bylineRow}>
             <div className={styles.byline}>
               <ImageSlot className={styles.avatar} label="" alt={getImage(content, "home.doctor.photo").alt} image={getImage(content, "home.doctor.photo")} sizes="52px" />
@@ -192,10 +193,16 @@ export function ColumnArticle({
           </div>
           <div className={styles.trustChips}>{trustChips.map((chip) => <span key={chip}>{chip}</span>)}</div>
         </div>
-        <div className={styles.webzineCover} data-webzine-cover><Image src={getColumnCover(column)} alt={column.ogImageAlt || column.title} fill sizes="(max-width: 1040px) 100vw, 1040px" priority /></div>
       </header>
 
       <div className={styles.bodyLayout}>
+        {!editor ? (
+          <aside className={styles.tocRail}>
+            <div className={styles.tocSticky}>
+              <ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} />
+            </div>
+          </aside>
+        ) : null}
         <article className={styles.article} data-article-body>
           {editor?.coachmark}
           {shortAnswer}
@@ -414,7 +421,10 @@ export function ColumnArticle({
         </section>
       ) : null}
 
-      <section className={styles.visitPrep} data-detail-reveal="visit">
+      <section className={styles.visitPrep} data-detail-reveal="visit" data-detail-parallax="120">
+        <div className={styles.visitBackdrop} aria-hidden="true">
+          <Image src={getImage(content, "home.gallery.lounge").src || "/uploads/glory-gallery-overview.webp"} alt="" fill sizes="100vw" />
+        </div>
         <div className={styles.lowerWrap}>
           <header className={`${styles.lowerHeading} ${styles.visitHeading}`}><div><span {...textEditProps("column.detail.visit.eyebrow")}>{getText(content, "column.detail.visit.eyebrow")}</span><h2 {...textEditProps("column.detail.visit.title")}>{getText(content, "column.detail.visit.title")}</h2></div></header>
           <MotionGroup className={styles.visitGrid} scrollWorldLayer="counter">

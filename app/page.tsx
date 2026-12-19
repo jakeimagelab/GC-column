@@ -20,6 +20,7 @@ import { HomeInternalLinkGate } from "@/components/HomeInternalLinkGate";
 import { HomeMobile, type MobileHomeFeature, type MobileHomeQuestion } from "@/components/HomeMobile";
 import { HomePopups } from "@/components/HomePopups";
 import { HomeQuestionTrigger } from "@/components/HomeQuestionTrigger";
+import { HomeQuestionDialog } from "@/components/HomeQuestionDialog";
 import { ImageSlot } from "@/components/ImageSlot";
 import { KakaoMap } from "@/components/KakaoMap";
 import { JsonLd } from "@/components/JsonLd";
@@ -119,12 +120,12 @@ export default async function HomePage() {
   const pageGraph = graph(content, [{ "@type": "WebPage", "@id": `${SITE_URL}/#webpage`, url: SITE_URL, name: getText(content, "seo.home.title"), description: getText(content, "seo.home.description"), inLanguage: "ko-KR", isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": `${SITE_URL}/#clinic` } }]);
 
   return (<>
-    <main className={`pageFrame ${styles.page} ${homeIntroFont.variable}`} data-home-navigation-scope data-home-intro>
+    <main className={`pageFrame ${styles.page} ${homeIntroFont.variable}`} data-home-navigation-scope data-home-intro suppressHydrationWarning>
       <ColumnHeader content={content} variant="overlay" page="home" mobileClinicNavigation />
       <HomeInternalLinkGate />
       <div className={styles.introWrap}>
         <section className={styles.introScene} id="home-hero" aria-labelledby="home-intro-title">
-          <HomeHero slides={slides} />
+          <HomeHero slides={slides} introImage={getImage(content, "home.intro.sceneImage")} introTitle={getText(content, "home.intro.title")} />
         </section>
       </div>
       <HomeMobile
@@ -163,7 +164,7 @@ export default async function HomePage() {
             <Image src="/uploads/glory-treatment-pigment-1.webp" alt="" fill sizes="100vw" />
             <i />
           </div>
-          <OutlineWord className={styles.visionOutline} text="GLORY" fill="transparent" stroke="#cdbead" outerStroke />
+          <OutlineWord className={styles.visionOutline} text="GLORY" fill="transparent" stroke="#cdbead" outerStroke centered />
           <div className={styles.visionInner}>
             <div className={styles.visionCopy}><span {...textEditProps("home.vision.eyebrow")}>{getText(content, "home.vision.eyebrow")}</span><h2><EditableRichText id="home.vision.title" value={getText(content, "home.vision.title")} /></h2><p><EditableRichText id="home.vision.description" value={getText(content, "home.vision.description")} /></p><div className={styles.signature}><span {...textEditProps("home.vision.signatureTitle")}>{getText(content, "home.vision.signatureTitle")}</span><b className={nanumPenScript.className} {...textEditProps("home.vision.signatureName")}>{getText(content, "home.vision.signatureName")}</b><SignatureMotion className={styles.signatureImage} editId="home.vision.signatureImage" image={getImage(content, "home.vision.signatureImage")} fallbackText="" /></div></div>
             <div className={styles.principles}>
@@ -224,6 +225,7 @@ export default async function HomePage() {
       </div>
 
       <JsonLd value={pageGraph} />
+      <HomeQuestionDialog content={content} />
       <DevEditorMount page="home" content={content} />
     </main>
     {popups.length ? <HomePopups popups={popups} /> : null}

@@ -11,13 +11,7 @@ type HomeQuestionTriggerProps = {
 export function HomeQuestionTrigger({ className, editId, label }: HomeQuestionTriggerProps) {
   const openQuestion = () => {
     window.dispatchEvent(new Event("glory:open-home-question"));
-    window.requestAnimationFrame(() => {
-      document.querySelector<HTMLElement>("#question")?.scrollIntoView({
-        behavior: "auto",
-        block: "center",
-      });
-    });
   };
 
-  return <button type="button" className={className} onClick={openQuestion} data-edit-control><span {...textEditProps(editId)}>{label}</span></button>;
+  return <button type="button" className={className} onClick={openQuestion} aria-haspopup="dialog" data-edit-control><span {...textEditProps(editId)}>{label}</span></button>;
 }

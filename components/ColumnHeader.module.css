@@ -34,13 +34,18 @@
 .megaMenu { position:absolute; top:72px; left:50%; width:min(1240px,calc(100% - 72px)); max-height:0; padding:0 32px; overflow:hidden; background:#fff; color:#3a3028; opacity:0; visibility:hidden; transform:translate(-50%,-6px); transition:max-height .22s ease,padding .22s ease,opacity .18s ease,transform .18s ease,visibility .18s; }
 .megaMenuVisible { max-height:640px; padding-block:34px 38px; overflow:auto; opacity:1; visibility:visible; transform:translate(-50%,0); box-shadow:0 24px 54px rgb(32 25 20 / 16%); }
 .concernGrid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
-.concernGrid>a { min-height:116px; padding:20px 18px; border-left:1px solid #eee8e1; display:grid; grid-template-columns:26px 1fr; align-content:start; gap:9px; }
+.concernGrid>a { min-width:0; min-height:116px; padding:0 clamp(10px,1.25vw,18px) 16px; border-left:1px solid #eee8e1; display:grid; grid-template-columns:22px minmax(0,1fr); align-content:start; gap:9px; }
 .concernGrid>a:last-child { border-right:1px solid #eee8e1; }
-.concernGrid>a>span:first-child { color:#b5a595; font-family:var(--font-en); font-size:11px; }
-.concernGrid>a>span:nth-child(2) { display:flex; flex-direction:column; gap:10px; }
-.concernGrid b { font-size:15px; }
+.concernPhoto { grid-column:1/-1; width:100%; aspect-ratio:4/3; margin-bottom:5px; background:#f3f0eb; }
+.concernNumber { color:#b5a595; font-family:var(--font-en); font-size:11px; }
+.concernCopy { min-width:0; display:flex; flex-direction:column; gap:8px; }
+.concernGrid b { font-size:15px; word-break:keep-all; }
 .concernGrid small { color:#766e66; font-size:11px; line-height:1.55; }
 .concernGrid i { display:none; }
+.mobileMenu section>.mobileConcernGrid>a { display:grid; grid-template-columns:80px minmax(0,1fr); gap:12px; align-items:center; }
+.mobileMenu section>.mobileConcernGrid>a:not(:has(.mobileConcernPhoto)) { grid-template-columns:1fr; }
+.mobileConcernPhoto { width:80px; aspect-ratio:4/3; background:#f3f0eb; }
+.mobileConcernGrid .concernCopy { gap:4px; }
 .treatmentPanel>header { min-height:48px; border-bottom:1px solid #3a3028; display:flex; align-items:flex-start; justify-content:space-between; }
 .treatmentPanel>header b { font-family:var(--font-magazine); font-size:25px; font-weight:400; }
 .panelHeaderLinks { padding-top:3px; display:flex; align-items:center; gap:18px; }

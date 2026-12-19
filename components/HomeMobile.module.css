@@ -39,7 +39,7 @@
   letter-spacing: 0;
 }
 
-.sectionTitle b { font-weight: 700; }
+.sectionTitle b, .sectionTitle strong { font-weight: 700; }
 
 .section { padding: 64px 20px; }
 .column { padding-bottom: 88px; }
@@ -387,7 +387,7 @@
 .primaryButton { background: #3a342e; }
 .outlineButton { border: 1px solid #3a342e; color: #3a342e; }
 
-.questionAction { margin-top: 18px; }
+.questionAction { width: 100%; margin-top: 18px; border: 0; cursor: pointer; }
 
 .director { padding-block: 76.8px; background: var(--paper); }
 
@@ -417,7 +417,7 @@
   font-size: 13px;
 }
 
-.years b {
+.years strong {
   color: var(--taupe);
   font-family: var(--font-en);
   font-size: 46px;

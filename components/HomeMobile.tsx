@@ -9,7 +9,9 @@ import { getConcernItems, getEquipmentItems, getImage, getText, getTypingExample
 import { getTreatment, isTreatmentPageVisible } from "@/content/treatments";
 import { getTreatmentDetail } from "@/content/treatments/index";
 import { BrandMark } from "./BrandMark";
+import { renderRichText } from "./EditableRichText";
 import { HomeMobileMap } from "./HomeMobileMap";
+import { HomeQuestionTrigger } from "./HomeQuestionTrigger";
 import { FooterPolicyLinks } from "./FooterPolicyLinks";
 import { getSuggestions, SearchAutocomplete, type SearchSuggestion } from "./SearchAutocomplete";
 import type { HomeSearchColumn } from "./HomeQuestionSearch";
@@ -261,13 +263,13 @@ export function HomeMobile({
           <summary><small>Q{index + 1}</small><b>{question.q}</b><i aria-hidden="true">→</i></summary>
           <div className={styles.answerPanel}><p className={styles.answerText}>{lines(question.a)}</p><Link href={question.href}>칼럼에서 자세히 보기 →</Link></div>
         </details>)}
-        <a href="#mobile-question" className={`${styles.primaryButton} ${styles.questionAction}`}>원장님께 질문 남기기</a>
+        <HomeQuestionTrigger className={`${styles.primaryButton} ${styles.questionAction}`} editId="home.latest.ctaButton" label={getText(content, "home.latest.ctaButton")} />
       </section>
 
       <section className={`${styles.section} ${styles.director}`} id="mobile-director">
         <div className={styles.directorIntro}>
           <div className={styles.directorPhoto}><Image src={getImage(content, "home.doctor.photo").src || "/uploads/glory-director-lee-ho-profile.jpg"} alt={getImage(content, "home.doctor.photo").alt} fill sizes="132px" /></div>
-          <div><span className={styles.eyebrow}>About the director</span><h2 className={`${styles.sectionTitle} ${styles.directorTitle}`}>대표원장 <b>이호</b></h2><p className={styles.years}><b>{getText(content, "home.doctor.years").match(/\d+/)?.[0]}</b>년 피부 진료</p></div>
+          <div><span className={styles.eyebrow}>About the director</span><h2 className={`${styles.sectionTitle} ${styles.directorTitle}`}>대표원장 <b>이호</b></h2><p className={styles.years}>{renderRichText(getText(content, "home.doctor.years"))}</p></div>
         </div>
         <div className={styles.careerList}>
           {careers.slice(0, 3).map((career) => <div key={career}>{career}</div>)}
@@ -303,7 +305,7 @@ export function HomeMobile({
 
       <section className={`${styles.section} ${styles.facility}`} id="mobile-facility">
         <div className={styles.sectionHeading}>
-          <div><span className={styles.eyebrow}>Facility</span><h2 className={styles.sectionTitle}>쾌적한 시술 환경을 위한<br /><b>시설과 장비</b></h2></div>
+          <div><span className={styles.eyebrow}>{getText(content, "home.gallery.eyebrow")}</span><h2 className={styles.sectionTitle}>{renderRichText(getText(content, "home.gallery.title"))}</h2></div>
           <span className={styles.facilityCount}>{String(facilityIndex + 1).padStart(2, "0")} / {String(gallery.length).padStart(2, "0")}</span>
         </div>
         <div className={`${styles.horizontalRow} ${styles.facilityTrack}`} onScroll={(event) => {
@@ -324,7 +326,7 @@ export function HomeMobile({
         <span className={styles.eyebrow}>Visit &amp; Consultation</span><h2 className={styles.sectionTitle}>진료 안내와 <b>상담</b></h2>
         <dl className={styles.locationList}>
           <div><dt>주소</dt><dd>서울 강남구 봉은사로 207, KJ빌딩 3층</dd></div>
-          <div><dt>지하철</dt><dd>언주역(9호선) 4번 출구에서 30m</dd></div>
+          <div><dt>지하철</dt><dd>{getText(content, "home.location.subway")}</dd></div>
           <div><dt>진료</dt><dd>{customHours ?? <>월–금 {weekdayHours} · 토 {saturdayHours}<br />일·공휴일 휴무</>}</dd></div>
           <div><dt>전화</dt><dd><a href={phoneHref}><b>{phone}</b></a></dd></div>
         </dl>

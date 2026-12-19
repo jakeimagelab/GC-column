@@ -39,6 +39,7 @@ export type ConcernContentItem = {
   name: string;
   desc: string;
   link: string;
+  image?: ImageContentEntry;
 };
 
 export type VisionPrincipleContentItem = {
@@ -139,6 +140,7 @@ export function getEditableEntry(content: SiteContent, id: string): SiteContentE
     const prefix = `${HOME_CONCERN_ITEMS_ID}.${item.num}.`;
     if (!id.startsWith(prefix)) continue;
     const field = id.slice(prefix.length);
+    if (field === "image") return item.image;
     if (field === "num" || field === "name" || field === "desc" || field === "link") {
       return { type: "text", value: item[field] };
     }
@@ -195,14 +197,16 @@ export function withEditableEntry(content: SiteContent, id: string, entry: SiteC
   const concernItems = getConcernItems(content);
   const concernIndex = concernItems.findIndex((item) => id.startsWith(`${HOME_CONCERN_ITEMS_ID}.${item.num}.`));
   if (concernIndex >= 0) {
-    if (entry.type !== "text") throw new Error(`Content type cannot be changed: ${id}`);
     const item = concernItems[concernIndex];
     const field = id.slice(`${HOME_CONCERN_ITEMS_ID}.${item.num}.`.length);
-    if (field !== "num" && field !== "name" && field !== "desc" && field !== "link") {
-      throw new Error(`Unknown content id: ${id}`);
-    }
     const updated = [...concernItems];
-    updated[concernIndex] = { ...item, [field]: entry.value };
+    if (field === "image" && entry.type === "image") {
+      updated[concernIndex] = { ...item, image: entry };
+    } else if ((field === "num" || field === "name" || field === "desc" || field === "link") && entry.type === "text") {
+      updated[concernIndex] = { ...item, [field]: entry.value };
+    } else {
+      throw new Error(`Content type cannot be changed: ${id}`);
+    }
     return { ...content, [HOME_CONCERN_ITEMS_ID]: updated };
   }
 

@@ -346,7 +346,26 @@
 /* Home intro: progress is written once per animation frame by HomeHero. */
 .page[data-home-intro] {
   animation: none;
-  --home-intro-distance: 700px;
+  --home-intro-distance: 0px;
+  --home-intro-p: 1;
+  --home-intro-cue: 0;
+  --home-intro-logo: 1;
+  --home-intro-logo-visibility: visible;
+  --home-intro-header-pointer: auto;
+  --home-intro-menu: 1;
+  --home-intro-menu-visibility: visible;
+  --home-intro-mobile-menu: 1;
+  --home-intro-mobile-menu-visibility: visible;
+  --home-intro-side: 1;
+  --home-intro-side-visibility: visible;
+  --home-intro-search: 1;
+  --home-intro-search-visibility: visible;
+  --home-intro-search-shift: 0px;
+  --home-intro-after: 0;
+}
+
+.page[data-home-intro][data-home-intro-animated] {
+  --home-intro-distance: 1400px;
   --home-intro-p: 0;
   --home-intro-cue: .62;
   --home-intro-logo: 0;
@@ -360,17 +379,24 @@
   --home-intro-side-visibility: hidden;
   --home-intro-search: 0;
   --home-intro-search-visibility: hidden;
-  --home-intro-search-shift: -700px;
+  --home-intro-search-shift: -1400px;
   --home-intro-after: 0;
 }
 
 .introWrap {
   position: relative;
+}
+
+.page[data-home-intro-animated] .introWrap {
   height: calc(100vh + var(--home-intro-distance));
   height: calc(100svh + var(--home-intro-distance));
 }
 
 .introScene {
+  position: relative;
+}
+
+.page[data-home-intro-animated] .introScene {
   position: sticky;
   top: 0;
   height: 100vh;
@@ -404,22 +430,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .page[data-home-intro] {
-    --home-intro-distance: 0px;
-    --home-intro-p: 1;
-    --home-intro-cue: 0;
-    --home-intro-logo: 1;
-    --home-intro-logo-visibility: visible;
-    --home-intro-header-pointer: auto;
-    --home-intro-menu: 1;
-    --home-intro-menu-visibility: visible;
-    --home-intro-mobile-menu: 1;
-    --home-intro-mobile-menu-visibility: visible;
-    --home-intro-side: 1;
-    --home-intro-side-visibility: visible;
-    --home-intro-search: 1;
-    --home-intro-search-visibility: visible;
-    --home-intro-search-shift: 0px;
-  }
-}
