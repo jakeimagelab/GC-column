@@ -127,7 +127,7 @@ export function HomeHero({ slides }: HomeHeroProps) {
     };
   }, []);
 
-  useHomeHeroEntry(root, scrollDistance);
+  useHomeHeroEntry(root);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("content-board-preview") !== "1") return;

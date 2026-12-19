@@ -17,8 +17,6 @@
 .mediaLayer { z-index: 0; }
 
 .mediaMotion {
-  translate: var(--home-entry-image-x, 0px) var(--home-entry-image-y, 0px);
-  scale: var(--home-entry-image-scale, 1);
   transform-origin: center;
 }
 
@@ -48,7 +46,7 @@
   left: 50%;
   width: min(1000px, 90vw);
   text-align: center;
-  transform: translate(calc(-50% + var(--home-entry-copy-x, 0px)), calc(-50% - 90px * var(--home-intro-p, 0) + var(--home-entry-copy-y, 0px)));
+  transform: translate(-50%, calc(-50% - 90px * var(--home-intro-p, 0)));
 }
 
 .heroCopy > span { display: block; font: 12px var(--font-en); letter-spacing: 6px; color: #e9e2d9; }
@@ -176,8 +174,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mediaMotion { translate: none; scale: none; }
-  .heroCopy { transform: translate(-50%, calc(-50% - 90px * var(--home-intro-p, 0))); }
   .scrollCue i { animation: none; }
 }
 
