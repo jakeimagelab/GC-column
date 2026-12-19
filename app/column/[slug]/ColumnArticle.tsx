@@ -32,6 +32,19 @@ import styles from "./page.module.css";
 
 function detailDate(value: string) { return value.slice(0, 10).replace(/-/g, "."); }
 
+function coverTitleLines(title: string) {
+  let depth = 0;
+  for (let index = 0; index < title.length; index++) {
+    const character = title[index];
+    if (/[（(\[{]/.test(character)) depth++;
+    if (/[）)\]}]/.test(character)) depth = Math.max(0, depth - 1);
+    if (!depth && /[,，]/.test(character) && title.slice(index + 1).trim()) {
+      return [title.slice(0, index + 1), title.slice(index + 1)];
+    }
+  }
+  return [title];
+}
+
 export type FigureLocation = { sectionIndex: number; bodyIndex?: number; attached?: boolean };
 
 function pointColor(name: string) {
@@ -126,7 +139,6 @@ export function ColumnArticle({
     "--brand-soft-head": column.primaryTreatment === "xerf" ? "#fce3df" : "#eee3d8",
     "--brand-soft": column.primaryTreatment === "xerf" ? "#fdf0ee" : "#f2ede6",
     "--brand-highlight": column.primaryTreatment === "xerf" ? "#fbd5cf" : "#eee3d8",
-    "--article-cover-image": `url(${JSON.stringify(getColumnCover(column))})`,
     "--article-overlay": column.heroOverlay ?? "linear-gradient(90deg, rgba(58,48,40,.97) 0%, rgba(58,48,40,.88) 38%, rgba(58,48,40,.45) 70%, rgba(58,48,40,.3) 100%)",
   } as CSSProperties;
   const years = doctorExperienceYears(content);
@@ -164,24 +176,28 @@ export function ColumnArticle({
 
   return (
     <main className={styles.page} style={articleStyle} data-column-detail-page data-column-slug={column.slug} data-column-reader={editor ? undefined : ""}>
-      <ColumnHomeLink content={content} />
+      <ColumnHomeLink content={content} overlay />
       {editor ? null : <ColumnDetailMotion />}
       <ArticleProgress />
       {structured ? <JsonLd value={structured} /> : null}
       <ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} mobileBar />
 
       <header className={styles.articleCover} data-detail-hero>
+        <div className={styles.articleCoverMedia} data-webzine-cover>
+          <Image src={getColumnCover(column)} alt={column.ogImageAlt || column.title} fill sizes="100vw" preload />
+        </div>
         <div className={styles.articleCoverInner} data-webzine-header>
-          <nav className={styles.breadcrumb} aria-label="현재 위치">
+          <nav className={styles.breadcrumb} aria-label="현재 위치" data-detail-entry="breadcrumb">
             <Link href="/column">원장 칼럼</Link><span>·</span><Link href={`/column/category/${category.slug}`}>{category.name}</Link>
           </nav>
-          <h1>{editor ? editor.field("title", column.title, "질문형 제목을 입력하세요.", "plain") : column.title}</h1>
-          <div className={styles.webzineCover} data-webzine-cover><Image src={getColumnCover(column)} alt={column.ogImageAlt || column.title} fill sizes="100vw" preload /></div>
-          <div className={styles.bylineRow}>
+          <h1>{editor ? editor.field("title", column.title, "질문형 제목을 입력하세요.", "plain") : coverTitleLines(column.title).map((line, index) => (
+            <span key={index} className={styles.heroTitleLine}><span data-detail-entry={`title-${index + 1}`}>{line}</span></span>
+          ))}</h1>
+          <div className={styles.bylineRow} data-detail-entry="byline">
             <div className={styles.byline}>
               <ImageSlot className={styles.avatar} label="" alt={getImage(content, "home.doctor.photo").alt} image={getImage(content, "home.doctor.photo")} sizes="52px" />
               <div>
-                <p><b>언주역 글로리의원 이호 대표원장</b>(피부미용진료 {years}년)이 직접 답했습니다</p>
+                <p><b>언주역 글로리의원 이호 대표원장</b><span className={styles.bylineExperience}>(피부미용진료 {years}년)이</span> 직접 답했습니다</p>
                 <small className={styles.dateLine}>
                   {column.publishedAt ? <>작성 <time dateTime={column.publishedAt}>{detailDate(column.publishedAt)}</time></> : null}
                   {column.updatedAt && column.updatedAt !== column.publishedAt ? <> · 업데이트 <time dateTime={column.updatedAt}>{detailDate(column.updatedAt)}</time></> : null}

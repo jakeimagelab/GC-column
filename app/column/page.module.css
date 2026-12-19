@@ -5,7 +5,7 @@
 .heroStage { position:relative; background:var(--paper); }
 .cover { position:relative; min-height:634px; padding-top:78px; background:var(--cover); color:#fff; overflow:hidden; }
 .coverInner { width:min(1070px,calc(100% - 96px)); margin:68px auto 0; }
-.verticalLabel { position:absolute; top:120px; left:42px; font-family:var(--font-en); font-size:10px; font-weight:500; letter-spacing:.28em; writing-mode:vertical-rl; opacity:.72; white-space:nowrap; }
+.verticalLabel { position:absolute; top:120px; left:clamp(16px,calc((100vw - 1070px)/2 - 28px),42px); font-family:var(--font-en); font-size:10px; font-weight:500; letter-spacing:.28em; writing-mode:vertical-rl; opacity:.72; white-space:nowrap; }
 .verticalLabel>span { display:block; }
 .coverMeta { display:flex; justify-content:space-between; align-items:center; color:rgb(255 255 255 / 72%); font-family:var(--font-en); font-size:10px; font-weight:500; letter-spacing:.28em; text-transform:uppercase; }
 .masthead { margin:40px 0 22px; display:flex; flex-direction:column; font-family:var(--font-en); font-size:clamp(104px,10.5vw,150px); font-weight:700; letter-spacing:-.055em; line-height:.88; }
@@ -178,8 +178,8 @@
   .archiveMeta time,.archiveMeta span,.archiveMeta i{padding:0;background:transparent;font-size:11px}
   .archiveList b{font-size:18px;line-height:1.55}
   .desktopArchiveTitle{display:none}
-  .archiveList .mobileArchiveTitle{padding:0;background:transparent;color:#3a3028;display:flex;flex-direction:column;font-family:var(--font-magazine);font-size:18px;line-height:1.55;text-align:left}
-  .archiveList .mobileArchiveTitle span{padding:0;background:transparent;color:inherit;font-size:inherit;text-align:left}
+  .archiveList .mobileArchiveTitle{max-width:100%;padding:0;background:transparent;color:#3a3028;display:block;font-family:var(--font-magazine);font-size:18px;line-height:1.55;text-align:left;text-wrap:balance}
+  .archiveList .mobileArchiveTitle span{display:block;padding:0;background:transparent;color:inherit;font-size:inherit;text-align:left}
   .archiveList small{display:none}
   .consult{min-height:280px;padding:48px 22px;background:#3a3028;display:block;position:relative;isolation:isolate}
   .consult::before {

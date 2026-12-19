@@ -318,6 +318,12 @@
   .relatedInner { grid-template-columns: 1fr; gap: 48px; }
 }
 
+@media (max-width: 900px) {
+  .sectionRow, .glanceSection { grid-template-columns:minmax(0, 1fr); gap:44px; }
+  .glanceBodyWithVideo { grid-template-columns:minmax(0, 1fr); gap:40px; }
+  .videoCard { width:min(260px, 100%); justify-self:center; }
+}
+
 @media (max-width: 760px) {
   .sectionRow { width: min(100% - 40px, 680px); padding: 78px 0; grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .sectionHeading { position: static; }

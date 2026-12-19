@@ -1,6 +1,5 @@
 "use client";
 
-import { hasOriginalFeatureTitle } from "@/lib/column-display";
 import Image from "next/image";
 import Link from "next/link";
 import { getConcernItems, getText, textEditProps, type SiteContent } from "@/content/site-content-types";
@@ -14,9 +13,6 @@ import styles from "./ColumnList.module.css";
 function ArticleCard({ column, editorial = false }: { column: Column; editorial?: boolean }) {
   const category = getCategory(column.categorySlug);
   const cover = getColumnCardCover(column);
-  const mobileTitle = hasOriginalFeatureTitle(column)
-    ? ["세르프(XERF)와", "써마지FLX의 차이,", "누구에게 맞을까요?"]
-    : [column.title];
   return (
     <article className={editorial ? styles.editorialCard : styles.card} data-motion-item>
       <Link href={`/column/${column.slug}`} className={styles.imageLink}>
@@ -24,7 +20,7 @@ function ArticleCard({ column, editorial = false }: { column: Column; editorial?
       </Link>
       <div className={styles.cardCopy}>
         <span className={styles.category}>{category?.name ?? "칼럼"} · 비교</span>
-        <h3><Link href={`/column/${column.slug}`}><span className={styles.desktopTitle}>{column.title}</span><span className={styles.mobileTitle}>{mobileTitle.map((line) => <span key={line}>{line}</span>)}</span></Link></h3>
+        <h3><Link href={`/column/${column.slug}`}>{column.title}</Link></h3>
         <p><b>핵심 답 —</b> {column.summary}</p>
         <small>{column.readMinutes}분 읽기</small>
       </div>

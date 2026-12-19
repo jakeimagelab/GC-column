@@ -18,8 +18,8 @@
 .doctorCopy h2 { margin: 0; font-size: 38px; font-weight: 300; line-height: 1.35; }
 .doctorCopy h2 strong { font-weight: 700; }
 .years { display: flex; align-items: baseline; gap: 14px; }
-.years > span { font-size: 18px; line-height: 1.5; white-space: pre-line; }
-.years strong { color: var(--taupe); font-family: var(--font-en); font-size: 88px; font-weight: 300; line-height: 1; }
+.years > span { display:flex; min-width:0; max-width:100%; align-items:last baseline; gap:6px; font-size:18px; line-height:1.5; white-space:pre-line; }
+.years strong { flex:none; color:var(--taupe); font-family:var(--font-en); font-size:88px; font-weight:300; line-height:1; }
 .careers { border-top: 1px solid var(--ink); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; font-size: 15px; }
 .careers span { padding: 14px 0; border-bottom: 1px solid #e3dcd3; }
 .doctorButtons { display: flex; gap: 14px; }
