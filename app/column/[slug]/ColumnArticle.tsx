@@ -176,7 +176,7 @@ export function ColumnArticle({
             <Link href="/column">원장 칼럼</Link><span>·</span><Link href={`/column/category/${category.slug}`}>{category.name}</Link>
           </nav>
           <h1>{editor ? editor.field("title", column.title, "질문형 제목을 입력하세요.", "plain") : column.title}</h1>
-          <div className={styles.webzineCover} data-webzine-cover><Image src={getColumnCover(column)} alt={column.ogImageAlt || column.title} fill sizes="(max-width: 1040px) 100vw, 1040px" priority /></div>
+          <div className={styles.webzineCover} data-webzine-cover><Image src={getColumnCover(column)} alt={column.ogImageAlt || column.title} fill sizes="100vw" preload /></div>
           <div className={styles.bylineRow}>
             <div className={styles.byline}>
               <ImageSlot className={styles.avatar} label="" alt={getImage(content, "home.doctor.photo").alt} image={getImage(content, "home.doctor.photo")} sizes="52px" />

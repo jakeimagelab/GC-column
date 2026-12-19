@@ -444,7 +444,7 @@
 .editorCanvas { container-type:inline-size; }
 .editorCanvas :global([data-column-detail-page]) { background:#FBFAF7; --webzine-gutter:20px; }
 .editorCanvas :global([data-detail-hero]) { background:#FBFAF7; color:#2E2620; min-height:0; padding:0; }
-.editorCanvas :global([data-detail-hero] > div[data-webzine-header]) { width:var(--webzine-wide-width); padding:34px 0 0; margin-inline:auto; }
+.editorCanvas :global([data-detail-hero] > div[data-webzine-header]) { width:100%; padding:34px 0 0; margin-inline:0; }
 .editorCanvas :global([data-webzine-cover]) { width:100%; padding:0; margin:28px 0 0; }
 .editorCanvas :global([data-detail-hero] h1) { font-size:46px; line-height:1.32; margin:22px 0 0; color:#2E2620; }
 .editorCanvas :global([data-detail-entry="breadcrumb"]), .editorCanvas :global([data-detail-entry="byline"] span) { color:#8C7B6B; }
