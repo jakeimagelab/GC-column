@@ -35,12 +35,15 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   const [panelPinned, setPanelPinned] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileCategory, setMobileCategory] = useState<Panel>(null);
+  const [activeConcernNumber, setActiveConcernNumber] = useState<string | null>(null);
   const isHome = page === "home";
   const isPromotion = page === "promotion";
   const isColumnMain = page === "main";
   const scrolled = useHeaderScrolled(isHome ? "(min-width: 0px)" : undefined);
   const lightScrolled = lightOnScroll && scrolled;
   const concerns = getConcernItems(content);
+  const activeConcern = concerns.find((concern) => concern.num === activeConcernNumber) ?? concerns[0];
+  const concernPhotos = concerns.filter((concern) => concern.image?.src);
 
   useEffect(() => {
     const closeOnOutsidePress = (event: PointerEvent) => {
@@ -76,6 +79,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   const lastHref = isHome || isPromotion ? "/column" : "/";
   const lastLabel = isHome || isPromotion ? getText(content, "home.header.column") : getText(content, "common.header.homepage");
   const showPanel = (next: Exclude<Panel, null>) => {
+    if (next === "concerns" && panel !== "concerns") setActiveConcernNumber(null);
     setPanel(next);
     setPanelPinned(false);
   };
@@ -148,15 +152,33 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
 
         <div className={`${styles.megaMenu} ${panel ? styles.megaMenuVisible : ""}`} aria-hidden={!panel}>
           {panel === "concerns" ? (
-            <div className={styles.concernGrid}>
-              {concerns.map((concern) => (
-                <Link href={concern.link} key={concern.num} onClick={closePanel}>
-                  {concern.image ? <ImageSlot className={styles.concernPhoto} label="" alt="" image={concern.image} editId={`home.concern.items.${concern.num}.image`} sizes="(min-width: 1240px) 180px, 15vw" /> : null}
-                  <span className={styles.concernNumber}>{concern.num}</span>
-                  <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>
-                  <i aria-hidden="true">→</i>
-                </Link>
-              ))}
+            <div className={`${styles.concernPanel} ${concernPhotos.length ? styles.concernPanelWithPreview : ""}`}>
+              <div className={styles.concernGrid}>
+                {concerns.map((concern) => (
+                  <Link
+                    href={concern.link}
+                    key={concern.num}
+                    data-active={activeConcern?.num === concern.num}
+                    onMouseEnter={() => setActiveConcernNumber(concern.num)}
+                    onFocus={() => setActiveConcernNumber(concern.num)}
+                    onClick={closePanel}
+                  >
+                    <span className={styles.concernNumber}>{concern.num}</span>
+                    <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>
+                    <i aria-hidden="true">→</i>
+                  </Link>
+                ))}
+              </div>
+              {concernPhotos.length ? (
+                <div className={styles.concernPreview} aria-hidden="true">
+                  {concernPhotos.map((concern) => (
+                    <div className={styles.concernPreviewFrame} data-active={activeConcern?.num === concern.num} key={concern.num}>
+                      <ImageSlot className={styles.concernPhoto} label="" alt="" image={concern.image} editId={`home.concern.items.${concern.num}.image`} sizes="(min-width: 1240px) 340px, 30vw" />
+                    </div>
+                  ))}
+                  {!activeConcern?.image?.src ? <span className={styles.concernPreviewFallback}>{activeConcern?.name}</span> : null}
+                </div>
+              ) : null}
             </div>
           ) : selectedGroup ? (
             <section className={styles.treatmentPanel}>
@@ -190,10 +212,11 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
         <div className={`${styles.mobileMenu} ${mobileOpen ? styles.mobileMenuVisible : ""}`} aria-hidden={!mobileOpen}>
           <section>
             <button type="button" aria-expanded={mobileCategory === "concerns"} onClick={() => setMobileCategory(mobileCategory === "concerns" ? null : "concerns")}><span>피부 고민</span><span>{mobileCategory === "concerns" ? "−" : "+"}</span></button>
-            {mobileCategory === "concerns" ? <div className={styles.mobileConcernGrid}>{concerns.map((concern) => <Link href={concern.link} key={concern.num} onClick={() => setMobileOpen(false)}>
-              {concern.image ? <ImageSlot className={styles.mobileConcernPhoto} label="" alt="" image={concern.image} editId={`home.concern.items.${concern.num}.image`} sizes="80px" /> : null}
-              <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>
-            </Link>)}</div> : null}
+            {mobileCategory === "concerns" ? <div className={styles.mobileConcernGrid}>
+              {concerns.map((concern) => <Link href={concern.link} key={concern.num} onClick={() => setMobileOpen(false)}>
+                <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>
+              </Link>)}
+            </div> : null}
           </section>
           {menuGroups.map((group) => {
             if (!group.enabled && !(isHome && mobileClinicNavigation)) return <section key={group.slug}><button type="button" disabled>{group.name}</button></section>;
