@@ -62,7 +62,7 @@
 @media(max-width:640px){.shell{height:56px}.surface,.surface.scrolled{position:fixed;inset:0 0 auto;height:56px;background:#3a3028;color:#fff;box-shadow:none;backdrop-filter:none}.surface.open,.surface.scrolled.open{height:100svh;background:transparent;color:#fff;box-shadow:none}.header,.main .header{width:100%;height:56px;padding-inline:18px;background:#3a3028;border-color:rgb(255 255 255 / 16%);grid-template-columns:minmax(0,1fr) auto;gap:8px}.brand{gap:8px}.badge{display:inline-flex;padding:3px 7px;font-size:9px}.mobileActions{gap:4px}.mobileSearch,.menuButton{width:32px;height:40px}.mobileSearch svg{width:18px;height:18px}.menuButton svg{width:26px;height:26px}.mobileMenu{top:56px;height:calc(100svh - 56px);padding-inline:22px}.mobileMenuVisible{max-height:calc(100svh - 56px)}}
 @media(prefers-reduced-motion:reduce){.surface,.main .surface,.header,.megaMenu,.menuButton span,.mobileMenu{transition:none}}
 
-@media (max-width: 767px) {
+@media (max-width: 760px) {
   :global([data-home-navigation-scope]) .home .header {
     width: min(100%, 430px);
     height: 60px;
@@ -116,3 +116,84 @@
 }
 .shell .lightScrolled .header { background: transparent; border-color: rgb(58 48 40 / 12%); }
 .lightScrolled .locales a { box-shadow: 0 0 0 1px #ddd7ce; }
+
+/* Only the home route shares the intro's scroll progress. */
+:global([data-home-intro]) .home { pointer-events: none; }
+:global([data-home-intro]) .home .surface {
+  position: fixed;
+  pointer-events: var(--home-intro-header-pointer);
+  visibility: var(--home-intro-logo-visibility);
+  transition: color .2s ease;
+}
+:global([data-home-intro]) .home .surface:not(.open) {
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgba(20, 16, 13, calc(.35 * var(--home-intro-logo))), rgba(20, 16, 13, 0));
+  background-color: rgba(58, 48, 40, calc(.94 * var(--home-intro-after)));
+  box-shadow: 0 8px 28px rgba(30, 24, 20, calc(.14 * var(--home-intro-after)));
+  backdrop-filter: blur(calc(12px * var(--home-intro-after)));
+}
+:global([data-home-intro]) .home .surface:not(.open) .header {
+  background: transparent;
+  border-bottom-color: rgba(255, 255, 255, calc(.16 * var(--home-intro-after)));
+}
+:global([data-home-intro]) .home .brand {
+  opacity: var(--home-intro-logo);
+  visibility: var(--home-intro-logo-visibility);
+  pointer-events: auto;
+}
+:global([data-home-intro]) .home .nav > :is(a, button) {
+  opacity: var(--home-intro-menu);
+  visibility: var(--home-intro-menu-visibility);
+  transform: translateX(calc(var(--home-intro-menu-offset, 0px) * (1 - var(--home-intro-menu))));
+}
+:global([data-home-intro]) .home .nav > button:disabled {
+  opacity: calc(.6 * var(--home-intro-menu));
+}
+:global([data-home-intro]) .home .locales {
+  opacity: var(--home-intro-side);
+  visibility: var(--home-intro-side-visibility);
+  pointer-events: auto;
+}
+:global([data-home-intro]) .home .mobileActions {
+  opacity: var(--home-intro-mobile-menu);
+  visibility: var(--home-intro-mobile-menu-visibility);
+  pointer-events: auto;
+}
+
+@media (min-width: 1024px) {
+  :global([data-home-intro]) .home .header {
+    width: 100%;
+    height: 84px;
+    padding-inline: clamp(24px, 4.444vw, 64px);
+    display: flex;
+    justify-content: space-between;
+  }
+  :global([data-home-intro]) .home .nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: clamp(12px, 2.36vw, 34px);
+  }
+  :global([data-home-intro]) .home .nav :is(a, button) { font-size: 15px; }
+  :global([data-home-intro]) .home .locales { gap: 8px; }
+  :global([data-home-intro]) .home .megaMenu { top: 84px; }
+  :global([data-home-intro]) .home .megaMenuVisible { visibility: var(--home-intro-logo-visibility); }
+}
+
+@media (max-width: 760px) {
+  :global([data-home-intro]) .home .surface:not(.open) { position: fixed; height: 60px; }
+}
+
+@media (max-width: 1023px) {
+  :global([data-home-intro]) .home .surface.open .brand,
+  :global([data-home-intro]) .home .surface.open .mobileActions {
+    opacity: 1;
+    visibility: visible;
+  }
+  :global([data-home-intro]) .home .surface.open { pointer-events: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global([data-home-intro]) .home .surface { transition: none; }
+}

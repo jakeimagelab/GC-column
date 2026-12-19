@@ -38,7 +38,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   const isHome = page === "home";
   const isPromotion = page === "promotion";
   const isColumnMain = page === "main";
-  const scrolled = useHeaderScrolled(isHome && mobileClinicNavigation ? "(max-width: 767px)" : undefined);
+  const scrolled = useHeaderScrolled(isHome ? "(min-width: 0px)" : undefined);
   const lightScrolled = lightOnScroll && scrolled;
   const concerns = getConcernItems(content);
 
@@ -107,7 +107,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
             {!isHome && !isPromotion ? <span className={styles.badge} {...textEditProps("common.header.columnBadge")}>{getText(content, "common.header.columnBadge")}</span> : null}
           </Link>
 
-          <nav className={styles.nav} aria-label="주 메뉴">
+          <nav className={styles.nav} aria-label="주 메뉴" data-home-intro-nav={isHome ? "" : undefined}>
             <button type="button" className={styles.hasMenu} onMouseEnter={() => showPanel("concerns")} onFocus={() => showPanel("concerns")} onClick={() => togglePanel("concerns")} aria-expanded={panel === "concerns"}>피부 고민 <i aria-hidden="true" /></button>
             {menuGroups.map((group) => !group.enabled ? (
               <button key={group.slug} type="button" disabled>{group.name}</button>
@@ -129,7 +129,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
           </div>}
 
           <div className={styles.mobileActions}>
-            <Link className={styles.mobileSearch} href={mobileClinicNavigation ? "#mobile-question" : "/column#search"} aria-label={mobileClinicNavigation ? "질문 검색" : "칼럼 검색"} onClick={() => setMobileOpen(false)}>
+            <Link className={styles.mobileSearch} href={mobileClinicNavigation ? "#question" : "/column#search"} aria-label={mobileClinicNavigation ? "질문 검색" : "칼럼 검색"} onClick={() => setMobileOpen(false)}>
               <MagnifyingGlassIcon aria-hidden="true" />
             </Link>
             <button type="button" className={styles.menuButton} aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={mobileOpen} onClick={() => { closePanel(); setMobileOpen((value) => !value); }}>

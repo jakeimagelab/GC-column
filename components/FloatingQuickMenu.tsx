@@ -3,7 +3,7 @@ import { ClinicOpenStatus } from "./ClinicOpenStatus";
 import { getText, textEditProps, type SiteContent } from "@/content/site-content-types";
 import styles from "./FloatingQuickMenu.module.css";
 
-type FloatingQuickMenuProps = { compact?: boolean; content: SiteContent; hideMobile?: boolean };
+type FloatingQuickMenuProps = { compact?: boolean; content: SiteContent; hideMobile?: boolean; homeIntro?: boolean };
 
 const PROMOTION_ENABLED = true;
 
@@ -25,7 +25,7 @@ const socialItems = [
   },
 ] as const;
 
-export function FloatingQuickMenu({ content, compact = false, hideMobile = false }: FloatingQuickMenuProps) {
+export function FloatingQuickMenu({ content, compact = false, hideMobile = false, homeIntro = false }: FloatingQuickMenuProps) {
   const phone = getText(content, "common.clinic.phone").replace(/[^0-9+]/g, "");
   const phoneHref = phone ? `tel:${phone}` : "";
   const kakaoUrl = getText(content, "common.quick.kakaoUrl").trim();
@@ -38,7 +38,7 @@ export function FloatingQuickMenu({ content, compact = false, hideMobile = false
 
   return (
     <>
-      <nav className={styles.menu} aria-label="빠른 상담 메뉴">
+      <nav className={`${styles.menu} ${homeIntro ? styles.homeIntro : ""}`} aria-label="빠른 상담 메뉴">
         {reserveUrl ? (
           <a className={styles.reservation} href={reserveUrl} target="_blank" rel="noopener noreferrer" data-contact-type="reservation">
             네이버 예약
@@ -62,7 +62,7 @@ export function FloatingQuickMenu({ content, compact = false, hideMobile = false
       </nav>
 
       {!hideMobile && (phoneHref || kakaoUrl || reserveUrl) ? (
-        <nav className={styles.mobileBar} aria-label="모바일 빠른 상담" data-mobile-bottom-bar="tablet">
+        <nav className={`${styles.mobileBar} ${homeIntro ? styles.homeIntro : ""}`} aria-label="모바일 빠른 상담" data-mobile-bottom-bar="tablet">
           {phoneHref ? <a href={phoneHref} data-contact-type="phone"><ClinicOpenStatus content={content} /><b {...textEditProps("common.quick.phone")}>{getText(content, "common.quick.phone")}</b></a> : null}
           {kakaoUrl ? <a href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao"><b {...textEditProps("common.quick.kakao")}>{getText(content, "common.quick.kakao")}</b></a> : null}
           {reserveUrl ? <a href={reserveUrl} target="_blank" rel="noopener noreferrer" data-contact-type="reservation"><b>네이버 예약</b></a> : null}

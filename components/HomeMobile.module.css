@@ -86,52 +86,6 @@
 
 .questionCard { scroll-margin-top: 16px; }
 
-.hero {
-  position: relative;
-  height: 460px;
-  overflow: hidden;
-  background: #3a342e;
-  color: #fff;
-}
-
-.heroImage {
-  position: absolute;
-  inset: 0;
-}
-
-.heroImage img { object-fit: cover; object-position: 64% 28%; }
-
-.heroOverlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(30, 26, 22, .35) 0%, rgba(30, 26, 22, .2) 40%, rgba(30, 26, 22, .65) 100%);
-}
-
-.heroCopy {
-  position: absolute;
-  right: 20px;
-  bottom: 96px;
-  left: 20px;
-  z-index: 1;
-}
-
-.heroCopy > span {
-  color: #e3dcd3;
-  font-family: var(--font-en);
-  font-size: 10px;
-  letter-spacing: 3px;
-}
-
-.heroCopy h1 {
-  margin: 12px 0 0;
-  font-size: 28px;
-  font-weight: 300;
-  line-height: 1.35;
-  letter-spacing: 0;
-}
-
-.heroCopy h1 b { font-weight: 600; }
-
 .questionCard {
   position: relative;
   z-index: 3;
@@ -673,11 +627,17 @@
 .bottomBar a:last-child { border: 0; background: #b5a595; font-weight: 700; }
 .bottomBar .reservation { flex: 1.3; }
 
-@media (max-width: 767px) {
-  .mobileHome { display: block; }
+@media (max-width: 760px) {
+  .mobileHome { display: flow-root; }
   :global(.pageFrame:has([data-home-mobile])) { padding-bottom: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mapZoomTransition { transition: none; }
+}
+
+:global([data-home-intro]) .bottomBar {
+  opacity: var(--home-intro-side);
+  visibility: var(--home-intro-side-visibility);
+  transform: translateY(calc(100% * (1 - var(--home-intro-side))));
 }

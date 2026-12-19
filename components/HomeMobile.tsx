@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
-import { getConcernItems, getEquipmentItems, getHeroSlides, getImage, getText, getTypingExamples, getVisionPrinciples, type SiteContent } from "@/content/site-content-types";
+import { getConcernItems, getEquipmentItems, getImage, getText, getTypingExamples, getVisionPrinciples, type SiteContent } from "@/content/site-content-types";
 import { getTreatment, isTreatmentPageVisible } from "@/content/treatments";
 import { getTreatmentDetail } from "@/content/treatments/index";
 import { BrandMark } from "./BrandMark";
@@ -90,8 +90,6 @@ export function HomeMobile({
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [careersOpen, setCareersOpen] = useState(false);
 
-  const slides = getHeroSlides(content);
-  const hero = slides[0];
   const concernItems = getConcernItems(content);
   const principles = getVisionPrinciples(content);
   const careers = [0, 1, 2, 3, 4, 5].map((index) => getText(content, `home.doctor.career.${index}`));
@@ -200,18 +198,7 @@ export function HomeMobile({
 
   return (
     <div className={styles.mobileHome} data-home-mobile>
-      <section className={styles.hero} aria-labelledby="mobile-home-title">
-        <div className={styles.heroImage}>
-          <Image src={hero?.bgImage.src || "/uploads/glory-home-hero-director.jpg"} alt={hero?.bgImage.alt || "글로리의원 이호 대표원장이 고객을 진료하는 모습"} fill priority sizes="(max-width: 430px) 100vw, 430px" />
-        </div>
-        <div className={styles.heroOverlay} aria-hidden="true" />
-        <div className={styles.heroCopy}>
-          <span>{hero?.eyebrow || "NATURAL · PERSONAL · BY THE DIRECTOR"}</span>
-          <h1 id="mobile-home-title">{hero?.title || "자연스러운 아름다움,"}<br /><b>{hero?.titleStrong || "대표원장이 직접 진행합니다"}</b></h1>
-        </div>
-      </section>
-
-      <section className={styles.questionCard} id="mobile-question" aria-labelledby="mobile-question-title">
+      <section className={styles.questionCard} data-home-intro-search id="mobile-question" aria-labelledby="mobile-question-title">
         <span className={styles.eyebrow}>Ask before treatment</span>
         <b id="mobile-question-title">시술 이름보다,<br />지금의 고민을 들려주세요</b>
         <form className={styles.questionForm} role="search" onSubmit={submitQuestion}>

@@ -1,6 +1,7 @@
 import { HomeVisionDissolve } from "@/components/motion/HomeVisionDissolve";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Nanum_Myeongjo } from "next/font/google";
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
 import { ButtonLink } from "@/components/ButtonLink";
@@ -41,6 +42,13 @@ import { byPublication } from "@/lib/column-filters";
 import { extractFirstNumber } from "@/lib/motion";
 import { nanumPenScript } from "./fonts";
 import styles from "./page.module.css";
+
+const homeIntroFont = Nanum_Myeongjo({
+  variable: "--font-home-intro-serif",
+  weight: "400",
+  preload: false,
+  display: "swap",
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await readPublicSiteContent();
@@ -111,9 +119,14 @@ export default async function HomePage() {
   const pageGraph = graph(content, [{ "@type": "WebPage", "@id": `${SITE_URL}/#webpage`, url: SITE_URL, name: getText(content, "seo.home.title"), description: getText(content, "seo.home.description"), inLanguage: "ko-KR", isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": `${SITE_URL}/#clinic` } }]);
 
   return (<>
-    <main className={`pageFrame ${styles.page}`} data-home-navigation-scope>
+    <main className={`pageFrame ${styles.page} ${homeIntroFont.variable}`} data-home-navigation-scope data-home-intro>
       <ColumnHeader content={content} variant="overlay" page="home" mobileClinicNavigation />
       <HomeInternalLinkGate />
+      <div className={styles.introWrap}>
+        <section className={styles.introScene} id="home-hero" aria-labelledby="home-intro-title">
+          <HomeHero slides={slides} />
+        </section>
+      </div>
       <HomeMobile
         content={content}
         columns={searchColumns}
@@ -130,10 +143,6 @@ export default async function HomePage() {
       />
 
       <div className={styles.desktopHome}>
-      <section className={styles.hero} id="home-hero" data-scroll-world-scene>
-        <HomeHero slides={slides} />
-      </section>
-
       <HomeQuestionSearch columns={searchColumns} content={content} />
 
       <DoctorReveal className={styles.doctorSection} id="doctor" scrollWorldScene>
@@ -211,7 +220,7 @@ export default async function HomePage() {
 
       <footer className={styles.footer} data-scroll-world-scene data-scroll-world-strength="soft"><div data-scroll-world-layer="copy"><BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} footer /><p><EditableRichText id="home.footer.businessInfo" value={getText(content, "home.footer.businessInfo")} /></p><FooterPolicyLinks content={content} /><p {...textEditProps("home.footer.notice")}>{getText(content, "home.footer.notice")}</p></div><nav aria-label="푸터 메뉴" data-scroll-world-layer="counter"><div><Link href="/column">원장 칼럼</Link>{instagramUrl ? <a href={instagramUrl} target="_blank" rel="noopener noreferrer">인스타그램</a> : null}{youtubeUrl ? <a href={youtubeUrl} target="_blank" rel="noopener noreferrer">유튜브</a> : null}{blogUrl ? <a href={blogUrl} target="_blank" rel="noopener noreferrer">블로그</a> : null}</div><div><a href="/rss.xml">RSS</a><a href="/sitemap.xml">사이트맵</a></div></nav></footer>
 
-      <FloatingQuickMenu content={content} />
+      <FloatingQuickMenu content={content} homeIntro />
       </div>
 
       <JsonLd value={pageGraph} />

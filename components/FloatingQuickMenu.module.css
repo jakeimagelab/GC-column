@@ -77,3 +77,18 @@
   .mobileBar a > span::before { background: #fff; }
   .mobileBar b { font-size: 14px; font-weight: 500; }
 }
+
+.menu.homeIntro {
+  top: 170px;
+  width: 76px;
+  max-height: calc(100dvh - 170px);
+  opacity: var(--home-intro-side);
+  visibility: var(--home-intro-side-visibility);
+  transform: translateX(calc(100% * (1 - var(--home-intro-side))));
+}
+
+.mobileBar.homeIntro {
+  opacity: var(--home-intro-side);
+  visibility: var(--home-intro-side-visibility);
+  transform: translateY(calc(100% * (1 - var(--home-intro-side))));
+}

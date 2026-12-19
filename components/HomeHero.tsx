@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { HeroSlide } from "@/content/site-content-types";
 import { textEditProps } from "@/content/site-content-types";
 import { isVisualEditingMode } from "@/lib/motion";
@@ -8,7 +8,6 @@ import { ImageSlot } from "./ImageSlot";
 import styles from "./HomeHero.module.css";
 
 type HomeHeroProps = { slides: HeroSlide[] };
-type NavigateDetail = { index?: number; delta?: number };
 type BoardHeroSlide = {
   id: string;
   eyebrow: string;
@@ -19,155 +18,179 @@ type BoardHeroSlide = {
   backgroundAlt: string;
 };
 
+const scrollDistance = 700;
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
+const segment = (value: number, start: number, end: number) => clamp((value - start) / (end - start));
+const easeOutCubic = (value: number) => 1 - (1 - value) ** 3;
+
 export function HomeHero({ slides }: HomeHeroProps) {
-  const [editMode, setEditMode] = useState(false);
-  const [index, setIndex] = useState(0);
-  const [interactionPaused, setInteractionPaused] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [motionReady, setMotionReady] = useState(false);
-  const [boardSlides, setBoardSlides] = useState<HeroSlide[] | null>(null);
-  const indexRef = useRef(index);
-  const activeSlides = useMemo(() => (boardSlides ?? slides).slice(0, 1), [boardSlides, slides]);
+  const root = useRef<HTMLDivElement>(null);
+  const [boardSlide, setBoardSlide] = useState<HeroSlide | null>(null);
+  const current = boardSlide ?? slides[0];
 
-  indexRef.current = index;
+  useLayoutEffect(() => {
+    const scope = root.current?.closest<HTMLElement>("[data-home-intro]");
+    if (!scope) return;
 
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const editing = isVisualEditingMode();
-    setEditMode(editing);
-    const update = () => {
-      setReducedMotion(query.matches);
-      setMotionReady(!editing && !query.matches);
-    };
+    const nav = scope.querySelector<HTMLElement>("[data-home-intro-nav]");
+    const items = Array.from(nav?.children ?? []) as HTMLElement[];
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let ranked = items;
+    let frame = 0;
+    let needsMeasure = false;
+
+    function measure() {
+      if (!nav) return;
+
+      items.forEach((item) => item.style.setProperty("--home-intro-menu", "1"));
+      const rect = nav.getBoundingClientRect();
+      const center = rect.left + rect.width / 2;
+      const offsets = items.map((item) => {
+        const bounds = item.getBoundingClientRect();
+        return { item, offset: center - (bounds.left + bounds.width / 2) };
+      });
+      offsets.forEach(({ item, offset }) => item.style.setProperty("--home-intro-menu-offset", `${offset}px`));
+      ranked = offsets.sort((a, b) => Math.abs(a.offset) - Math.abs(b.offset)).map(({ item }) => item);
+    }
+
+    function reveal(element: HTMLElement, name: string, amount: number) {
+      element.style.setProperty(name, amount.toFixed(3));
+      element.style.setProperty(`${name}-visibility`, amount > 0 ? "visible" : "hidden");
+    }
+
+    function update() {
+      frame = 0;
+      if (needsMeasure) {
+        needsMeasure = false;
+        measure();
+      }
+      if (!scope) return;
+
+      const still = reduce.matches || isVisualEditingMode();
+      const p = still ? 1 : clamp(window.scrollY / scrollDistance);
+      scope.style.setProperty("--home-intro-distance", still ? "0px" : `${scrollDistance}px`);
+      scope.style.setProperty("--home-intro-p", p.toFixed(3));
+      scope.style.setProperty("--home-intro-header-pointer", p >= .60 ? "auto" : "none");
+      scope.style.setProperty("--home-intro-cue", (.62 * (1 - segment(p, 0, .15))).toFixed(3));
+      scope.style.setProperty("--home-intro-search-shift", `${-scrollDistance * (1 - p)}px`);
+      reveal(scope, "--home-intro-logo", easeOutCubic(segment(p, .05, .30)));
+      reveal(scope, "--home-intro-mobile-menu", easeOutCubic(segment(p, .25, .60)));
+      ranked.forEach((item, index) => {
+        const start = .25 + index * .035;
+        reveal(item, "--home-intro-menu", easeOutCubic(segment(p, start, start + .2)));
+      });
+      reveal(scope, "--home-intro-side", easeOutCubic(segment(p, .55, .80)));
+      reveal(scope, "--home-intro-search", easeOutCubic(segment(p, .60, .95)));
+
+      // Restore the existing fixed header background as the intro leaves the viewport.
+      const end = still ? 0 : scrollDistance;
+      scope.style.setProperty("--home-intro-after", (still ? Number(window.scrollY > 0) : easeOutCubic(segment(window.scrollY, end, end + 120))).toFixed(3));
+    }
+
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    }
+
+    function scheduleMeasure() {
+      needsMeasure = true;
+      schedule();
+    }
+
+    measure();
     update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", scheduleMeasure);
+    reduce.addEventListener("change", scheduleMeasure);
+
+    const resize = new ResizeObserver(scheduleMeasure);
+    if (nav) resize.observe(nav);
+    items.forEach((item) => resize.observe(item));
+    const editor = new MutationObserver(scheduleMeasure);
+    editor.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    let mounted = true;
+    void document.fonts.ready.then(() => { if (mounted) scheduleMeasure(); });
+
+    return () => {
+      mounted = false;
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", scheduleMeasure);
+      reduce.removeEventListener("change", scheduleMeasure);
+      resize.disconnect();
+      editor.disconnect();
+      window.cancelAnimationFrame(frame);
+      items.forEach((item) => {
+        item.style.removeProperty("--home-intro-menu");
+        item.style.removeProperty("--home-intro-menu-visibility");
+        item.style.removeProperty("--home-intro-menu-offset");
+      });
+      Array.from(scope.style).filter((name) => name.startsWith("--home-intro-")).forEach((name) => scope.style.removeProperty(name));
+    };
   }, []);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("content-board-preview") !== "1") return;
     const sync = (event: Event) => {
-      const projected = (event as CustomEvent<{ slides?: BoardHeroSlide[] }>).detail?.slides;
-      if (!projected?.length) return;
-      setBoardSlides(projected.map((slide) => ({
-        id: slide.id,
+      const first = (event as CustomEvent<{ slides?: BoardHeroSlide[] }>).detail?.slides?.[0];
+      if (!first) return;
+      setBoardSlide({
+        id: first.id,
         type: "image",
         bgImage: {
           type: "bgImage",
           src: null,
-          label: slide.backgroundLabel,
-          alt: slide.backgroundAlt,
+          label: first.backgroundLabel,
+          alt: first.backgroundAlt,
           zoom: 100,
           focusX: 50,
           focusY: 50,
         },
-        eyebrow: slide.eyebrow,
-        title: slide.title,
-        titleStrong: slide.titleStrong,
-        description: slide.description,
-      })));
+        eyebrow: first.eyebrow,
+        title: first.title,
+        titleStrong: first.titleStrong,
+        description: first.description,
+      });
     };
     window.addEventListener("glory:content-board-hero-sync", sync);
     return () => window.removeEventListener("glory:content-board-hero-sync", sync);
   }, []);
 
   useEffect(() => {
-    if (index < activeSlides.length) return;
-    setIndex(Math.max(0, activeSlides.length - 1));
-  }, [activeSlides.length, index]);
-
-  useEffect(() => {
     const announce = () => {
-      const current = activeSlides[indexRef.current] ?? activeSlides[0];
-      if (!current) return;
-      window.dispatchEvent(new CustomEvent("glory:hero-state", {
-        detail: { index: indexRef.current, count: activeSlides.length, slideId: current.id },
+      if (current) window.dispatchEvent(new CustomEvent("glory:hero-state", {
+        detail: { index: 0, count: 1, slideId: current.id },
       }));
     };
-    const navigate = (event: Event) => {
-      const detail = (event as CustomEvent<NavigateDetail>).detail;
-      setIndex((current) => {
-        if (typeof detail.index === "number") return Math.min(activeSlides.length - 1, Math.max(0, detail.index));
-        return (current + (detail.delta ?? 0) + activeSlides.length) % activeSlides.length;
-      });
-    };
     window.addEventListener("glory:hero-request-state", announce);
-    window.addEventListener("glory:hero-navigate", navigate);
     announce();
-    return () => {
-      window.removeEventListener("glory:hero-request-state", announce);
-      window.removeEventListener("glory:hero-navigate", navigate);
-    };
-  }, [activeSlides]);
+    return () => window.removeEventListener("glory:hero-request-state", announce);
+  }, [current]);
 
-  useEffect(() => {
-    const current = activeSlides[index];
-    if (!current) return;
-    window.dispatchEvent(new CustomEvent("glory:hero-state", {
-      detail: { index, count: activeSlides.length, slideId: current.id },
-    }));
-  }, [activeSlides, index]);
-
-  const current = activeSlides[index] ?? activeSlides[0];
   if (!current) return null;
 
-  const paused = interactionPaused || userPaused;
-
   return (
-    <div
-      className={`${styles.slider} ${motionReady ? styles.motionReady : ""}`}
-      data-scroll-world-layer="depth"
-      onMouseEnter={() => setInteractionPaused(true)}
-      onMouseLeave={() => setInteractionPaused(false)}
-      onFocusCapture={() => setInteractionPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setInteractionPaused(false);
-      }}
-    >
-      {activeSlides.map((slide, slideIndex) => (
-        <ImageSlot
-          key={slide.id}
-          className={`${styles.heroMedia} ${slideIndex === index ? styles.activeMedia : ""} ${slideIndex === index && motionReady ? styles.zoomMedia : ""}`}
-          label=""
-          alt=""
-          variant="dark"
-          align="end"
-          editId={`home.hero.slides.${slide.id}.bgImage`}
-          image={slide.bgImage}
-          priority={slideIndex === 0}
-          sizes="100vw"
-        />
-      ))}
-      <div className={styles.heroShade} />
-      <div className={styles.heroCopy} key={current.id}>
+    <div ref={root} className={styles.scene}>
+      <ImageSlot
+        className={styles.heroMedia}
+        label=""
+        alt=""
+        variant="dark"
+        align="end"
+        editId={`home.hero.slides.${current.id}.bgImage`}
+        image={current.bgImage}
+        priority
+        sizes="100vw"
+      />
+      <div className={styles.heroShade} aria-hidden="true" />
+      <div className={styles.heroCopy}>
         <span {...textEditProps(`home.hero.slides.${current.id}.eyebrow`)}>{current.eyebrow}</span>
-        <h1>
-          <span className={styles.titleLine}><span className={styles.scriptTitle} {...textEditProps(`home.hero.slides.${current.id}.title`)}>{current.title}</span></span>
-          <span className={styles.titleLine}><b {...textEditProps(`home.hero.slides.${current.id}.titleStrong`)}>{current.titleStrong}</b></span>
+        <h1 id="home-intro-title">
+          <span className={styles.titleLine} {...textEditProps(`home.hero.slides.${current.id}.title`)}>{current.title}</span>
+          <b {...textEditProps(`home.hero.slides.${current.id}.titleStrong`)}>{current.titleStrong}</b>
         </h1>
         <p {...textEditProps(`home.hero.slides.${current.id}.description`)}>{current.description}</p>
       </div>
-      {activeSlides.length > 1 ? <div className={styles.heroPager} aria-label="히어로 슬라이드">
-        <button type="button" data-edit-control onClick={() => setIndex(index)} aria-label={`${String(index + 1).padStart(2, "0")} · ${index + 1}번 슬라이드`}>{String(index + 1).padStart(2, "0")}</button>
-        <span>
-          <i
-            key={`${current.id}-progress`}
-            className={motionReady ? styles.progressFill : ""}
-            style={{ animationPlayState: paused ? "paused" : "running" }}
-            onAnimationEnd={() => {
-              if (!paused && !editMode && !reducedMotion && activeSlides.length > 1) {
-                setIndex((currentIndex) => (currentIndex + 1) % activeSlides.length);
-              }
-            }}
-          />
-          <span className={styles.slideTargets}>
-            {activeSlides.map((slide, slideIndex) => <button type="button" data-edit-control aria-label={`${slideIndex + 1}번 슬라이드로 이동`} onClick={() => setIndex(slideIndex)} key={slide.id} />)}
-          </span>
-        </span>
-        <button type="button" data-edit-control onClick={() => setIndex(activeSlides.length - 1)} aria-label={`${String(activeSlides.length).padStart(2, "0")} · ${activeSlides.length}번 슬라이드`}>{String(activeSlides.length).padStart(2, "0")}</button>
-        {!editMode && activeSlides.length > 1 ? <button type="button" className={styles.pauseButton} aria-pressed={userPaused} aria-label={userPaused ? "히어로 슬라이드 재생" : "히어로 슬라이드 멈춤"} onClick={() => setUserPaused((value) => !value)}>{userPaused ? "▶" : "Ⅱ"}</button> : null}
-      </div> : null}
+      <div className={styles.scrollCue} aria-hidden="true"><span>SCROLL</span><i /></div>
     </div>
   );
 }
