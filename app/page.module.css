@@ -345,6 +345,7 @@
 
 /* Home intro: progress is written once per animation frame by HomeHero. */
 .page[data-home-intro] {
+  animation: none;
   --home-intro-distance: 700px;
   --home-intro-p: 0;
   --home-intro-cue: .62;

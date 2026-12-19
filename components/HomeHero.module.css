@@ -2,10 +2,24 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--dark-brown);
+  background: #1a1512;
   color: #fff;
   font-family: var(--font-sans);
   line-height: normal;
+}
+
+.mediaLayer,
+.mediaMotion {
+  position: absolute;
+  inset: 0;
+}
+
+.mediaLayer { z-index: 0; }
+
+.mediaMotion {
+  translate: var(--home-entry-image-x, 0px) var(--home-entry-image-y, 0px);
+  scale: var(--home-entry-image-scale, 1);
+  transform-origin: center;
 }
 
 .heroMedia {
@@ -34,11 +48,21 @@
   left: 50%;
   width: min(1000px, 90vw);
   text-align: center;
-  transform: translate(-50%, calc(-50% - 90px * var(--home-intro-p, 0)));
+  transform: translate(calc(-50% + var(--home-entry-copy-x, 0px)), calc(-50% - 90px * var(--home-intro-p, 0) + var(--home-entry-copy-y, 0px)));
 }
 
 .heroCopy > span { display: block; font: 12px var(--font-en); letter-spacing: 6px; color: #e9e2d9; }
+.eyebrow { position: relative; }
+.eyebrowAnimation {
+  display: none;
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.eyebrowAnimation > span { display: inline-block; white-space: pre; }
 .heroCopy h1 { margin: 22px 0 0; font-weight: 300; line-height: 1.25; }
+.titleMask { display: flow-root; }
 .titleLine {
   display: block;
   font-family: var(--font-home-intro-serif), var(--font-magazine);
@@ -63,6 +87,7 @@
   pointer-events: none;
 }
 .scrollCue span { font: 10px var(--font-en); letter-spacing: 4px; color: #e9e2d9; }
+.cueLineEntry { width: 1px; height: 44px; transform-origin: top; }
 .scrollCue i {
   display: block;
   width: 1px;
@@ -76,6 +101,71 @@
   to { background-position: 0 44px; }
 }
 
+/* Entry and scroll animations use different layers so scrolling can take over immediately. */
+@media (prefers-reduced-motion: no-preference) {
+  .scene { --home-entry-speed: 1; --home-entry-ease: cubic-bezier(.22, 1, .36, 1); }
+  .entryShort { --home-entry-speed: .33; }
+
+  .entryPending :is(.mediaLayer, .eyebrowText, .heroCopy p, .scrollCue span) { opacity: 0; }
+  :is(.entryPending, .entryPlaying) .titleMask { overflow: hidden; }
+  .entryPending .mediaMotion { transform: scale(1.10); filter: blur(8px) brightness(.6); }
+  .entryPending .titleMask > :is(span, b) { transform: translateY(105%); }
+  .entryPending .heroCopy p { transform: translateY(8px); }
+  .entryPending .cueLineEntry { transform: scaleY(0); }
+  .entryPending .scrollCue i { animation-play-state: paused; }
+
+  .entryPlaying .mediaLayer {
+    animation: entryFade calc(1.6s * var(--home-entry-speed)) var(--home-entry-ease) both;
+  }
+  .entryPlaying .mediaMotion {
+    animation: entryImage calc(1.6s * var(--home-entry-speed)) var(--home-entry-ease) both;
+  }
+  .entryPlaying .eyebrowAnimation {
+    display: block;
+    animation: entryFade calc(1.2s * var(--home-entry-speed)) var(--home-entry-ease) calc(.6s * var(--home-entry-speed)) both,
+      entryHide 0s linear calc(1.8s * var(--home-entry-speed)) both;
+  }
+  .entryPlaying .eyebrowAnimation > span {
+    animation: entryTracking calc(1.2s * var(--home-entry-speed)) var(--home-entry-ease) calc(.6s * var(--home-entry-speed)) both;
+  }
+  .entryPlaying .eyebrowText {
+    animation: entryFade 0s linear calc(1.8s * var(--home-entry-speed)) both;
+  }
+  .entryPlaying .titleMask > span {
+    animation: entryTitle calc(.9s * var(--home-entry-speed)) var(--home-entry-ease) calc(.9s * var(--home-entry-speed)) both;
+  }
+  .entryPlaying .titleMask > b {
+    animation: entryTitle calc(.9s * var(--home-entry-speed)) var(--home-entry-ease) calc(1.3s * var(--home-entry-speed)) both;
+  }
+  .entryPlaying .heroCopy p {
+    animation: entryDescription calc(.8s * var(--home-entry-speed)) var(--home-entry-ease) calc(2s * var(--home-entry-speed)) both;
+  }
+  .entryPlaying .scrollCue span {
+    animation: entryFade calc(.8s * var(--home-entry-speed)) var(--home-entry-ease) calc(2s * var(--home-entry-speed)) both;
+  }
+  .entryPlaying .cueLineEntry {
+    animation: entryLine calc(.8s * var(--home-entry-speed)) var(--home-entry-ease) calc(2s * var(--home-entry-speed)) both;
+  }
+  .entryPlaying .scrollCue i {
+    animation-delay: calc(2.8s * var(--home-entry-speed));
+    animation-fill-mode: backwards;
+  }
+
+  @keyframes entryFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes entryImage {
+    from { transform: scale(1.10); filter: blur(8px) brightness(.6); }
+    to { transform: scale(1); filter: blur(0) brightness(1); }
+  }
+  @keyframes entryTracking { from { transform: translateX(var(--entry-letter-offset)); } to { transform: translateX(0); } }
+  @keyframes entryHide { from { visibility: visible; } to { visibility: hidden; } }
+  @keyframes entryTitle { from { transform: translateY(105%); } to { transform: translateY(0); } }
+  @keyframes entryDescription {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes entryLine { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+}
+
 @media (max-width: 760px) {
   .heroCopy > span { font-size: 10px; letter-spacing: 2.4px; }
   .heroCopy h1 { margin-top: 16px; }
@@ -86,6 +176,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mediaMotion { translate: none; scale: none; }
+  .heroCopy { transform: translate(-50%, calc(-50% - 90px * var(--home-intro-p, 0))); }
   .scrollCue i { animation: none; }
 }
 

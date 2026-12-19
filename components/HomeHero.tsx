@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { HeroSlide } from "@/content/site-content-types";
 import { textEditProps } from "@/content/site-content-types";
 import { isVisualEditingMode } from "@/lib/motion";
 import { ImageSlot } from "./ImageSlot";
+import { homeHeroEntryBootstrap, useHomeHeroEntry } from "./useHomeHeroEntry";
 import styles from "./HomeHero.module.css";
 
 type HomeHeroProps = { slides: HeroSlide[] };
@@ -126,6 +127,8 @@ export function HomeHero({ slides }: HomeHeroProps) {
     };
   }, []);
 
+  useHomeHeroEntry(root, scrollDistance);
+
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("content-board-preview") !== "1") return;
     const sync = (event: Event) => {
@@ -166,29 +169,47 @@ export function HomeHero({ slides }: HomeHeroProps) {
 
   if (!current) return null;
 
+  const letters = Array.from(current.eyebrow);
+
   return (
-    <div ref={root} className={styles.scene}>
-      <ImageSlot
-        className={styles.heroMedia}
-        label=""
-        alt=""
-        variant="dark"
-        align="end"
-        editId={`home.hero.slides.${current.id}.bgImage`}
-        image={current.bgImage}
-        priority
-        sizes="100vw"
-      />
-      <div className={styles.heroShade} aria-hidden="true" />
+    <div ref={root} className={styles.scene} suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: homeHeroEntryBootstrap }} />
+      <div className={styles.mediaLayer}>
+        <div className={styles.mediaMotion}>
+          <ImageSlot
+            className={styles.heroMedia}
+            label=""
+            alt=""
+            variant="dark"
+            align="end"
+            editId={`home.hero.slides.${current.id}.bgImage`}
+            image={current.bgImage}
+            priority
+            sizes="100vw"
+          />
+        </div>
+        <div className={styles.heroShade} aria-hidden="true" />
+      </div>
       <div className={styles.heroCopy}>
-        <span {...textEditProps(`home.hero.slides.${current.id}.eyebrow`)}>{current.eyebrow}</span>
+        <span className={styles.eyebrow}>
+          <span className={styles.eyebrowText} {...textEditProps(`home.hero.slides.${current.id}.eyebrow`)}>{current.eyebrow}</span>
+          <span className={styles.eyebrowAnimation} aria-hidden="true">
+            {letters.map((letter, index) => (
+              <span key={index} style={{ "--entry-letter-offset": `${(index - (letters.length - 1) / 2) * .4}em` } as CSSProperties}>{letter}</span>
+            ))}
+          </span>
+        </span>
         <h1 id="home-intro-title">
-          <span className={styles.titleLine} {...textEditProps(`home.hero.slides.${current.id}.title`)}>{current.title}</span>
-          <b {...textEditProps(`home.hero.slides.${current.id}.titleStrong`)}>{current.titleStrong}</b>
+          <span className={styles.titleMask}>
+            <span className={styles.titleLine} {...textEditProps(`home.hero.slides.${current.id}.title`)}>{current.title}</span>
+          </span>
+          <span className={styles.titleMask}>
+            <b {...textEditProps(`home.hero.slides.${current.id}.titleStrong`)}>{current.titleStrong}</b>
+          </span>
         </h1>
         <p {...textEditProps(`home.hero.slides.${current.id}.description`)}>{current.description}</p>
       </div>
-      <div className={styles.scrollCue} aria-hidden="true"><span>SCROLL</span><i /></div>
+      <div className={styles.scrollCue} aria-hidden="true"><span>SCROLL</span><div className={styles.cueLineEntry}><i /></div></div>
     </div>
   );
 }
