@@ -35,7 +35,6 @@ export function HomeHero({ slides }: HomeHeroProps) {
     const nav = scope.querySelector<HTMLElement>("[data-home-intro-nav]");
     const items = Array.from(nav?.children ?? []) as HTMLElement[];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let ranked = items;
     let frame = 0;
     let needsMeasure = false;
 
@@ -50,7 +49,6 @@ export function HomeHero({ slides }: HomeHeroProps) {
         return { item, offset: center - (bounds.left + bounds.width / 2) };
       });
       offsets.forEach(({ item, offset }) => item.style.setProperty("--home-intro-menu-offset", `${offset}px`));
-      ranked = offsets.sort((a, b) => Math.abs(a.offset) - Math.abs(b.offset)).map(({ item }) => item);
     }
 
     function reveal(element: HTMLElement, name: string, amount: number) {
@@ -75,7 +73,7 @@ export function HomeHero({ slides }: HomeHeroProps) {
       scope.style.setProperty("--home-intro-search-shift", `${-scrollDistance * (1 - p)}px`);
       reveal(scope, "--home-intro-logo", easeOutCubic(segment(p, .05, .30)));
       reveal(scope, "--home-intro-mobile-menu", easeOutCubic(segment(p, .25, .60)));
-      ranked.forEach((item, index) => {
+      items.forEach((item, index) => {
         const start = .25 + index * .035;
         reveal(item, "--home-intro-menu", easeOutCubic(segment(p, start, start + .2)));
       });
