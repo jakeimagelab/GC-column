@@ -5,6 +5,7 @@ import { unstable_cache } from "next/cache";
 import { ga4DateRanges, shiftDay, type Ga4Period } from "./ga4Periods";
 import { classifyAiGa4Source, classifyGa4Source, type AiGa4Source, type Ga4Source } from "./ga4Sources";
 import { createSupabaseAdminClient } from "./supabase/admin";
+import { weekStart, type WeeklyTraffic } from "./geo-radar/metrics";
 
 type Report = protos.google.analytics.data.v1beta.IRunReportResponse;
 type ReportRequest = protos.google.analytics.data.v1beta.IRunReportRequest;
@@ -254,4 +255,36 @@ const readReport = unstable_cache(async (propertyId: string, period: Ga4Period, 
 export async function getGa4Report(period: Ga4Period): Promise<ReportResult> {
   if (!isGa4Configured()) return { status: "unconfigured", data: null };
   return readReport(process.env.GA4_PROPERTY_ID!.trim(), period, ga4DateRanges(period));
+}
+
+type WeeklyTrafficResult = { status: "ok" | "error" | "unconfigured"; weeks: WeeklyTraffic[] };
+const readGeoTraffic = unstable_cache(async (propertyId: string, startDate: string, endDate: string): Promise<WeeklyTrafficResult> => {
+  try {
+    if (!/^\d+$/.test(propertyId)) throw new Error("GA4 property ID must be numeric");
+    const sdk = await getGa4Client();
+    if (!sdk) throw new Error("GA4 client is missing");
+    const [report] = await sdk.runReport({ property: `properties/${propertyId}`, dateRanges: [{ startDate, endDate }],
+      dimensions: [{ name: "date" }, { name: "sessionSource" }], metrics: [{ name: "sessions" }], limit: pageRowLimit }, { timeout: 12_000 });
+    if (report.metadata?.timeZone && report.metadata.timeZone !== "Asia/Seoul") throw new Error("GA4 property time zone must be Asia/Seoul");
+    if ((report.rowCount ?? 0) > (report.rows?.length ?? 0)) throw new Error("GA4 column report was truncated");
+    const buckets = new Map<string, WeeklyTraffic>();
+    for (let week = weekStart(startDate); week <= endDate; week = shiftDay(week, 7)) buckets.set(week, { week, chatgpt: 0, perplexity: 0 });
+    for (const row of report.rows ?? []) {
+      const day = row.dimensionValues?.[0]?.value ?? "";
+      const source = classifyAiGa4Source(row.dimensionValues?.[1]?.value ?? "");
+      if (!/^\d{8}$/.test(day) || (source !== "chatgpt" && source !== "perplexity")) continue;
+      const week = weekStart(`${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`);
+      const bucket = buckets.get(week);
+      if (bucket) bucket[source] += count(row.metricValues?.[0]?.value);
+    }
+    return { status: "ok", weeks: [...buckets.values()] };
+  } catch (error) {
+    reportFailure(error);
+    return { status: "error", weeks: [] };
+  }
+}, [GA4_CACHE_TAG, "geo-weekly-v1"], { tags: [GA4_CACHE_TAG], revalidate: 600 });
+
+export async function getGeoWeeklyTraffic(startDate: string, endDate: string): Promise<WeeklyTrafficResult> {
+  if (!isGa4Configured()) return { status: "unconfigured", weeks: [] };
+  return readGeoTraffic(process.env.GA4_PROPERTY_ID!.trim(), startDate, endDate);
 }

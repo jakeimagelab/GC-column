@@ -15,19 +15,20 @@ const featuredTreatments = featuredTreatmentSlugs.flatMap((slug) => getTreatment
 const otherTreatments = treatments.filter(({ slug }) => !featuredTreatmentSlugs.includes(slug));
 const recommendationLabels = { urgent: "급함", popular: "인기", reader: "질문함", variant: "베리에이션" } as const;
 
-export function WriteInfo({ host, nextNumber, concerns, error, recommendations = [], relatedQuestions = [] }: {
+export function WriteInfo({ host, nextNumber, concerns, error, recommendations = [], relatedQuestions = [], initialQuestion }: {
   host: string;
   nextNumber: string;
   concerns: { key: string; label: string }[];
   error?: string;
   recommendations?: QuestionRecommendation[];
   relatedQuestions?: QuestionRecommendation[];
+  initialQuestion?: QuestionRecommendation;
 }) {
-  const [title, setTitle] = useState("");
-  const [selected, setSelected] = useState<string[]>([]);
-  const [activeQuestion, setActiveQuestion] = useState<string | null>(null);
-  const [recommendationPage, setRecommendationPage] = useState(0);
-  const [checkedFaqs, setCheckedFaqs] = useState<string[]>([]);
+  const [title, setTitle] = useState(initialQuestion?.question ?? "");
+  const [selected, setSelected] = useState<string[]>(() => initialQuestion?.treatmentSlugs.filter((slug) => Boolean(getTreatment(slug))) ?? []);
+  const [activeQuestion, setActiveQuestion] = useState<string | null>(initialQuestion?.id ?? null);
+  const [recommendationPage, setRecommendationPage] = useState(() => Math.max(0, Math.floor(recommendations.findIndex((item) => item.id === initialQuestion?.id) / 4)));
+  const [checkedFaqs, setCheckedFaqs] = useState<string[]>(() => relatedFaqs(relatedQuestions, selected, title).slice(0, 3).map(({ id }) => id));
   const moreTreatments = useRef<HTMLDetailsElement>(null);
   const defaults = columnDefaults(selected[0]);
   const pageCount = Math.max(1, Math.ceil(recommendations.length / 4));
@@ -104,7 +105,7 @@ export function WriteInfo({ host, nextNumber, concerns, error, recommendations =
       <fieldset className={styles.treatmentFields}>
         <legend>어떤 시술 이야기인가요? <small>여러 개 선택</small></legend>
         <div className={styles.choicesChips}>{featuredTreatments.map(chip)}</div>
-        <details className={styles.treatmentMore} ref={moreTreatments}>
+        <details className={styles.treatmentMore} ref={moreTreatments} open={initialQuestion?.treatmentSlugs.some((slug) => !featuredTreatmentSlugs.includes(slug)) || undefined}>
           <summary><span aria-hidden="true">+</span> <u>시술 더 보기</u> <small>{otherTreatments.length}개</small></summary>
           <div className={styles.choicesChips}>{otherTreatments.map(chip)}</div>
         </details>

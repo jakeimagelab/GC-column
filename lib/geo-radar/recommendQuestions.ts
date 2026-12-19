@@ -56,17 +56,19 @@ function deduplicate(items: QuestionRecommendation[]) {
   });
 }
 
-export function buildRecommendations(roots: RootQuestion[], variants: QuestionVariant[], readers: ReaderQuestionTopic[], columns: ColumnTopic[]) {
+export function buildRecommendations(roots: RootQuestion[], variants: QuestionVariant[], readers: ReaderQuestionTopic[], columns: ColumnTopic[], measurementMisses?: ReadonlyMap<string, { misses: number; verified: number }>) {
   const existing = columnTopics(columns);
   const eligible = roots.filter((root) => root.status !== "rejected" && root.status !== "archived" && allowedQuestion(root.question));
   const rootMap = new Map(eligible.map((root) => [root.id, root]));
   const popular: QuestionRecommendation[] = eligible.flatMap((root) => {
     const topic = rootTopic(root);
-    const urgent = root.measured_at !== null && root.glory_mentioned === false;
+    const measurement = measurementMisses?.get(`root:${root.id}`);
+    const urgent = measurementMisses ? Boolean(measurement?.misses) : root.measured_at !== null && root.glory_mentioned === false;
     const similar = hasSimilar(topic, existing);
     if (!urgent && root.search_volume <= 0) return [];
     return [{ ...topic, id: `root:${root.id}`, kind: urgent ? "urgent" : "popular", searchVolume: root.search_volume, similar,
-      reason: urgent ? "AI 답변에 글로리 미노출" : `${monthly(root.search_volume)}${similar ? "" : " · 칼럼 없음"}`,
+      missedCount: measurement?.misses,
+      reason: urgent ? measurement ? `AI 미노출 ${measurement.misses}/${measurement.verified}회 · ${monthly(root.search_volume)}` : "AI 답변에 글로리 미노출" : `${monthly(root.search_volume)}${similar ? "" : " · 칼럼 없음"}`,
       intent: topic.modifier ? keywordModifierLabels[topic.modifier] : "기본" }];
   });
 
@@ -78,8 +80,9 @@ export function buildRecommendations(roots: RootQuestion[], variants: QuestionVa
     const topic = { question: variant.question, ...inferred, modifier: inferred.modifier ?? parent.modifier };
     const volume = variant.search_volume ?? root.search_volume;
     const similar = hasSimilar(topic, existing);
-    return [{ ...topic, id: `variant:${variant.id}`, kind: "variant", searchVolume: volume, similar,
-      reason: variant.search_volume !== null ? `${monthly(volume)}${similar ? "" : " · 칼럼 없음"}` : "승인된 베리에이션",
+    const measurement = measurementMisses?.get(`variant:${variant.id}`);
+    return [{ ...topic, id: `variant:${variant.id}`, kind: measurement?.misses ? "urgent" : "variant", searchVolume: volume, similar, missedCount: measurement?.misses,
+      reason: measurement?.misses ? `AI 미노출 ${measurement.misses}/${measurement.verified}회 · ${monthly(volume)}` : variant.search_volume !== null ? `${monthly(volume)}${similar ? "" : " · 칼럼 없음"}` : "승인된 베리에이션",
       intent: variant.intent || (topic.modifier ? keywordModifierLabels[topic.modifier] : "기본") }];
   });
 
@@ -96,7 +99,7 @@ export function buildRecommendations(roots: RootQuestion[], variants: QuestionVa
     return { ...topic, id: `reader:${reader.id}`, kind: "reader", searchVolume: 0, similar: hasSimilar(topic, existing), reason: `환자 질문 ${count}건` };
   });
 
-  const recommendations = deduplicate([...popular, ...inbox, ...approvedVariants].sort((a, b) => rank(a) - rank(b) || b.searchVolume - a.searchVolume));
+  const recommendations = deduplicate([...popular, ...inbox, ...approvedVariants].sort((a, b) => rank(a) - rank(b) || (b.missedCount ?? 0) - (a.missedCount ?? 0) || b.searchVolume - a.searchVolume));
   // FAQ candidates include additional root questions even while awaiting approval;
   // unpublished answers will be blank and marked for the director's review.
   const otherRoots: QuestionRecommendation[] = eligible.map((root) => {

@@ -28,7 +28,7 @@ const steps = [
 ];
 
 export default async function NewColumn({ searchParams }: {
-  searchParams: Promise<{ start?: string; error?: string }>;
+  searchParams: Promise<{ start?: string; error?: string; geo?: string }>;
 }) {
   const [{ client }, params] = await Promise.all([requireAdminPage(), searchParams]);
 
@@ -50,12 +50,12 @@ export default async function NewColumn({ searchParams }: {
   if (params.start === "format" || params.error) {
     const [siteContent, number, questions] = await Promise.all([
       readSiteContent(), readNextColumnNumber(client),
-      readRecommendations(client).catch(() => ({ recommendations: [], related: [] })),
+      readRecommendations(client, params.geo).catch(() => ({ recommendations: [], related: [], initialQuestion: undefined })),
     ]);
     const concerns = getConcernItems(siteContent);
-    return <WriteInfo host={new URL(SITE_URL).host} nextNumber={number.toString()} error={params.error}
+    return <WriteInfo key={params.geo ?? "new"} host={new URL(SITE_URL).host} nextNumber={number.toString()} error={params.error}
       concerns={concernKeys.map((key, index) => ({ key, label: concerns[index]?.name ?? key }))}
-      recommendations={questions.recommendations} relatedQuestions={questions.related} />;
+      recommendations={questions.recommendations} relatedQuestions={questions.related} initialQuestion={questions.initialQuestion} />;
   }
 
   const aiAvailable = Boolean(aiDraftConfig().key);

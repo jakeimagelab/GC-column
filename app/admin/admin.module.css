@@ -305,5 +305,13 @@
 .toast button:hover { background: rgb(255 255 255 / 12%); }
 
 .shell:has([data-admin-basic]) { display: block; }
+
+@media print {
+  .admin:has([data-geo-report]) { min-height:0;height:auto;background:#fff; }
+  .admin:has([data-geo-report]) > .previewBanner { display:none; }
+  .shell:has([data-geo-report]) { display:block;min-height:0;background:#fff; }
+  .shell:has([data-geo-report]) > .sidebar { display:none; }
+  .workspace:has([data-geo-report]) { width:100%;max-width:none;padding:0;margin:0;overflow:visible; }
+}
 .shell:has([data-admin-basic]) > .sidebar { display: none; }
 .shell:has([data-admin-basic]) > .workspace { padding: 0; }

@@ -13,7 +13,7 @@
     "knowledge:export": "node --experimental-strip-types scripts/knowledge-export.mjs",
     "images:apply": "node scripts/images-apply.mjs",
     "test:ga4": "node --experimental-strip-types --test tests/ga4Sources.test.mjs",
-    "test:geo": "node --experimental-strip-types --test tests/geoKeywords.test.mjs"
+    "test:geo": "node --experimental-strip-types --test tests/geoKeywords.test.mjs tests/geoMeasure.test.mjs"
   },
   "dependencies": {
     "@google-analytics/data": "7.3.0",
@@ -27,6 +27,7 @@
     "sharp": "^0.35.5"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
     "@types/node": "^24.10.0",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",

@@ -10,6 +10,8 @@ import { readQuestions } from "@/lib/questionStore";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { generateRootQuestions, mergeKeywords } from "./keywordQuestions";
 import { buildRecommendations, type ColumnTopic, type ReaderQuestionTopic } from "./recommendQuestions";
+import { readMeasurementMisses, readRequestedPrompt } from "./measurementStore";
+import { allowedQuestion } from "./keywordClassify";
 import { MAX_KEYWORDS_PER_IMPORT, type ClassifiedKeyword, type KeywordInput, type QuestionVariant, type RootQuestion } from "./types";
 
 type GeoState = {
@@ -161,11 +163,19 @@ async function recommendationReaders(client: SupabaseClient | null): Promise<Rea
   }
 }
 
-export async function readRecommendations(client: SupabaseClient | null) {
-  const [state, columns, readers] = await Promise.all([
+export async function readRecommendations(client: SupabaseClient | null, promptId?: string) {
+  const [state, columns, readers, misses, requested] = await Promise.all([
     readGeoState(client), recommendationColumns(client), recommendationReaders(client).catch(() => []),
+    readMeasurementMisses(Boolean(client)), readRequestedPrompt(Boolean(client), promptId),
   ]);
-  return buildRecommendations(state.roots, state.variants, readers, columns);
+  const result = buildRecommendations(state.roots, state.variants, readers, columns, misses);
+  if (!requested || !allowedQuestion(requested.question)) return { ...result, initialQuestion: undefined };
+  const id = requested.variant_id ? `variant:${requested.variant_id}` : `root:${requested.root_question_id}`;
+  const initialQuestion = result.recommendations.find((item) => item.id === id) ?? result.related.find((item) => item.id === id) ?? {
+    id, question: requested.question, treatmentSlugs: requested.treatment_slugs, modifier: requested.modifier,
+    kind: "urgent" as const, searchVolume: requested.search_volume, similar: false, reason: "GEO 레이더에서 선택한 질문",
+  };
+  return { ...result, initialQuestion };
 }
 
 export async function setGeoRootStatus(id: string, status: "draft" | "approved" | "rejected", preview: boolean) {

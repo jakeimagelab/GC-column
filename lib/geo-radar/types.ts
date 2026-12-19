@@ -68,6 +68,7 @@ export type QuestionRecommendation = {
   reason: string;
   similar: boolean;
   intent?: string;
+  missedCount?: number;
 };
 
 export const GEO_QUESTIONS_PATH = "/admin/geo?tab=questions";
