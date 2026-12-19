@@ -306,7 +306,7 @@
   },
   "home.doctor.years": {
     "type": "text",
-    "value": "**13**년 피부 진료 경험"
+    "value": "**{years}**년 피부 진료 경험"
   },
   "home.doctor.career.0": {
     "type": "text",
@@ -1021,7 +1021,7 @@
   },
   "column.doctor.description": {
     "type": "text",
-    "value": "13년 피부 진료 경험을 바탕으로 자연스럽고 부드러운 변화를 추구하며,\n가족에게 권하지 못하는 시술이라면 고객에게도 권하지 않습니다."
+    "value": "{years}년 피부 진료 경험을 바탕으로 자연스럽고 부드러운 변화를 추구하며,\n가족에게 권하지 못하는 시술이라면 고객에게도 권하지 않습니다."
   },
   "column.doctor.tag.0": {
     "type": "text",
@@ -2352,6 +2352,14 @@
   "column.detail.faq.meta": {
     "type": "text",
     "value": "QUESTIONS · 진료실과 독자 질문"
+  },
+  "column.detail.trustChips": {
+    "type": "text",
+    "value": "대표원장 직접 시술\n정품 팁·인증서 발급\n언주역 4번 출구 30m"
+  },
+  "clinic.areaServed": {
+    "type": "text",
+    "value": "언주역"
   },
   "column.detail.author.eyebrow": {
     "type": "text",

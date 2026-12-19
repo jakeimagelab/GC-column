@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ImageContentEntry } from "@/content/site-content-types";
 import { textEditProps } from "@/content/site-content-types";
+import { ClinicMapGuide, clinicMapCanvasSource } from "./ClinicMapGuide";
 import { ImageSlot } from "./ImageSlot";
 import styles from "./KakaoMap.module.css";
 
@@ -139,6 +140,9 @@ export function KakaoMap({ className = "", apiKey, address, lat, lng, fallbackIm
   }, []);
 
   const showFallback = failed || !ready;
+  const fallbackCanvas = fallbackImage.src
+    ? { ...fallbackImage, src: clinicMapCanvasSource(fallbackImage.src) }
+    : fallbackImage;
   return (
     <div className={`${styles.wrap} ${className}`} ref={wrapRef} data-scroll-world-layer={scrollWorldLayer}>
       <div className={styles.stage}>
@@ -156,8 +160,9 @@ export function KakaoMap({ className = "", apiKey, address, lat, lng, fallbackIm
             }}
           >
             <div className={styles.fallbackCanvas} style={{ transform: `scale(${fallbackZoom / 100})` }}>
-              <ImageSlot className={styles.fallback} label="" alt="" variant="light" editId={fallbackEditId} image={fallbackImage} />
+              <ImageSlot className={styles.fallback} label="" alt="" variant="light" editId={fallbackEditId} image={fallbackCanvas} />
             </div>
+            <ClinicMapGuide src={fallbackImage.src} />
           </div>
         ) : null}
         {!failed && apiKey ? <div className={styles.canvas} ref={mapRef} hidden={!visible} aria-label={`${address} 카카오맵`} /> : null}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from "react";
 import { addRedirect, removeRedirect, saveColumnSeo } from "@/app/admin/seoActions";
 import { uploadColumnImage } from "@/app/admin/columnActions";
 import { AdminButton, AdminCard, AdminInput, AdminLabel, AdminTextarea, StatusBadge } from "@/app/admin/ui";
@@ -65,7 +65,6 @@ function LengthHint({ value, min, max }: { value: string; min: number; max: numb
 export function ColumnSeoForm({ chooser, id, version, everPublished, slug, automatic, seo, defaultImage, details, siteUrl }: ColumnSeoFormProps) {
   const [result, action, pending] = useActionState(saveColumnSeo.bind(null, id), null);
   const [title, setTitle] = useState(seo.title ?? "");
-  const [description, setDescription] = useState(seo.description ?? "");
   const [address, setAddress] = useState(slug);
   const [image, setImage] = useState(seo.image ?? "");
   const [alt, setAlt] = useState(seo.alt ?? "");
@@ -76,15 +75,27 @@ export function ColumnSeoForm({ chooser, id, version, everPublished, slug, autom
   const [showFeedback, setShowFeedback] = useState(true);
   const fileInput = useRef<HTMLInputElement>(null);
   const previewTitle = title.trim() || automatic.title;
-  const previewDescription = description.trim() || automatic.description;
+  const previewDescription = automatic.description;
   const previewImage = image.trim() || defaultImage;
   const previewSrc = /^(?:\/(?!\/)|https:\/\/[^/\s])/.test(previewImage) ? previewImage : undefined;
   const origin = new URL(siteUrl).host;
   const addressLocked = everPublished || isNumericColumnSlug(slug);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const field = params.get("focus");
+    if (field !== "title" && field !== "description") return;
+    const input = document.getElementById(`column-seo-${field}`);
+    if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return;
+    input.scrollIntoView({ block: "center" });
+    input.focus({ preventScroll: true });
+    const term = params.get("term");
+    const index = term ? input.value.indexOf(term) : -1;
+    if (term && index >= 0) input.setSelectionRange(index, index + term.length);
+  }, [id]);
+
   function cancelChanges() {
     setTitle(seo.title ?? "");
-    setDescription(seo.description ?? "");
     setAddress(slug);
     setImage(seo.image ?? "");
     setAlt(seo.alt ?? "");
@@ -129,10 +140,11 @@ export function ColumnSeoForm({ chooser, id, version, everPublished, slug, autom
       <AdminCard className={styles.seoPanel}>
         <div className={styles.chooserGroup}><span>칼럼 선택</span>{chooser}</div>
         <AdminLabel><span className={styles.fieldTitle}>검색 제목<LengthHint value={previewTitle} min={30} max={60} /></span>
-          <AdminInput name="title" maxLength={180} value={title} placeholder={automatic.title} onChange={(event) => setTitle(event.target.value)} />
+          <AdminInput id="column-seo-title" name="title" maxLength={180} value={title} placeholder={automatic.title} onChange={(event) => setTitle(event.target.value)} />
         </AdminLabel>
-        <AdminLabel><span className={styles.fieldTitle}>검색 설명<LengthHint value={previewDescription} min={70} max={160} /></span>
-          <AdminTextarea name="description" rows={3} maxLength={500} value={description} placeholder={automatic.description} onChange={(event) => setDescription(event.target.value)} />
+        <AdminLabel><span className={styles.fieldTitle}>검색 설명 · 자동<small>{Array.from(previewDescription).length}/120자</small></span>
+          <AdminTextarea id="column-seo-description" rows={3} value={previewDescription} readOnly />
+          <small>편집 화면에서 확정한 첫 핵심 문장 또는 본문 요약으로 만들어집니다.</small>
         </AdminLabel>
         <div className={styles.keywordField}>
           <AdminLabel>키워드<AdminInput value={keyword} maxLength={60} placeholder="입력한 뒤 Enter" onKeyDown={handleKeyword} onChange={(event) => setKeyword(event.target.value)} /></AdminLabel>

@@ -4,16 +4,19 @@ import sharp from "sharp";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCategory, getTreatment } from "@/content/treatments";
-import type { Column, ColumnSection } from "@/content/types";
+import type { Column, ColumnSection, ColumnFigureImage, ColumnFigureDetails } from "@/content/types";
 import { concernKeys } from "@/lib/column-filters";
 import { assessColumn, columnDefaults, inlineColumnImage, koreanDate, newColumn, numberArticleSections } from "@/lib/adminColumns";
 import { createPreviewDraft, readPreviewDraft, savePreviewDraft } from "@/lib/adminPreviewDrafts";
 import { isAdminPreview } from "@/lib/adminPreview";
 import { adminSession, readAdminColumn, readNextColumnNumber } from "@/lib/adminColumnStore";
-import { aiDraftConfig, aiDraftToColumn, requestAiDraft, sampleAiDraft } from "@/lib/aiColumnDraft";
+import { aiDraftConfig, aiDraftToColumn, requestAiDraft } from "@/lib/aiColumnDraft";
+import { confirmedKeySentences } from "@/lib/columnWebzine";
+import { automaticColumnSeo } from "@/lib/seo";
 import { revalidatePublicColumn } from "@/lib/indexing";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import { writePreviewColumnImage } from "@/lib/adminPreviewImages";
 
 type SaveResult = { ok: true; version: string; publishedUrl?: string } | { ok: false; message: string; conflict?: boolean };
 const conflict = { ok: false, conflict: true, message: "다른 곳에서 수정됨, 새로고침 필요" } as const;
@@ -101,10 +104,8 @@ export async function createAiDraft(_previous: { message: string }, form: FormDa
   const author = session?.account.name.trim() || "대표원장 이호";
   let id: string | null;
   try {
-    if (!config.key) {
-      const sample = aiDraftToColumn(sampleAiDraft(question), selected, author, true);
-      id = actor ? await insertColumn(sample, actor) : await createPreviewDraft(sample);
-    } else {
+    if (!config.key) return { message: "API 키 연결 후 사용 가능" };
+    else {
       if (!actor) return { message: "관리자 로그인이 필요합니다." };
       const client = createSupabaseAdminClient();
       const { data: usageId, error } = await client.rpc("reserve_ai_usage", { p_admin_user_id: actor, p_model: config.model });
@@ -168,6 +169,25 @@ function dateOrNull(value?: string) {
   return value;
 }
 
+function cleanFigureDetails(figure: ColumnFigureDetails, src: string): ColumnFigureDetails {
+  const dimension = (value: unknown): number | undefined => {
+    if (value == null) return;
+    if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > 12000) throw new Error("invalid image dimension");
+    return value;
+  };
+  if (figure.size && !["small", "body", "wide"].includes(figure.size)) throw new Error("invalid image size");
+  const pins = figure.pins;
+  if (pins && (!Array.isArray(pins) || pins.length > 20)) throw new Error("invalid image pins");
+  return {
+    size: figure.size, source: optionalText(figure.source, 1000), width: dimension(figure.width), height: dimension(figure.height),
+    aiGenerated: figure.aiGenerated === true || /\/ai-[a-f0-9-]+\.webp$/.test(src) || undefined,
+    pins: pins?.map((pin) => {
+      if (![pin.x, pin.y].every((coordinate) => typeof coordinate === "number" && Number.isFinite(coordinate) && coordinate >= 0 && coordinate <= 100)) throw new Error("invalid pin position");
+      return { x: pin.x, y: pin.y, label: text(pin.label, 300) };
+    }),
+  };
+}
+
 function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
   const category = getCategory(input.categorySlug);
   if (!category || !Array.isArray(input.concerns) || !input.concerns.every((key) => concernKeys.some((concern) => concern === key) || original.concerns.includes(key))) {
@@ -179,6 +199,8 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
     section.kind === "image" ? [] : section.body.flatMap((line) => inlineColumnImage.exec(line)?.[2] ?? [])));
   const url = getSupabaseConfig()?.url;
   const imageOrigin = url ? new URL(`/storage/v1/object/public/column-images/articles/${id}/`, url).href : "";
+  const validNewImage = (src: string) => Boolean(imageOrigin && src.startsWith(imageOrigin) && /^(?:ai-)?[0-9a-f-]+\.webp$/.test(src.slice(imageOrigin.length))) ||
+    (isAdminPreview() && src.startsWith(`/api/admin/column-preview/${id}/`) && /^[a-f0-9-]+\.webp$/.test(src.split("/").at(-1) ?? ""));
   if (!Array.isArray(input.sections) || input.sections.length > 100 || !Array.isArray(input.faqs) || input.faqs.length > 100) {
     throw new Error("invalid section count");
   }
@@ -186,8 +208,7 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
   const sections = input.sections.map((section): ColumnSection => {
     if (section.kind === "image") {
       const src = text(section.src, 1500);
-      if (!imageSources.has(src) && (!imageOrigin || !src.startsWith(imageOrigin) ||
-          !/^[0-9a-f-]+\.webp$/.test(src.slice(imageOrigin.length)))) throw new Error("invalid image");
+      if (!imageSources.has(src) && !validNewImage(src)) throw new Error("invalid image");
       const existing = original.sections.find((item) => item.kind === "image" && item.src === src);
       const dimensions = (value: unknown): value is number =>
         typeof value === "number" && Number.isInteger(value) && value > 0 && value <= 2400;
@@ -195,7 +216,8 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
         : section.ratio === "original" && dimensions(section.width) && dimensions(section.height)
           ? { ratio: "original" as const, width: section.width, height: section.height }
           : { ratio: section.ratio === "4/5" ? "4/5" as const : "16/9" as const };
-      return { kind: "image", src, alt: text(section.alt, 500), caption: text(section.caption, 1000), ...shape };
+      return { kind: "image", src, alt: text(section.alt, 500), caption: text(section.caption, 1000), ...shape,
+        ...cleanFigureDetails(section, src), width: section.width ?? shape.width, height: section.height ?? shape.height };
     }
     const sectionId = text(section.id, 100);
     const previous = originals.get(sectionId);
@@ -204,12 +226,17 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
     const body = lines(section.body);
     for (const paragraph of body) {
       const figure = inlineColumnImage.exec(paragraph.trim());
-      if (figure && !inlineSources.has(figure[2])) throw new Error("invalid figure");
+      if (figure && !inlineSources.has(figure[2]) && !validNewImage(figure[2])) throw new Error("invalid figure");
     }
+    const bodySources = new Set(body.flatMap((paragraph) => inlineColumnImage.exec(paragraph.trim())?.[2] ?? []));
+    if (section.inlineFigures && (!Array.isArray(section.inlineFigures) || section.inlineFigures.length > 120)) throw new Error("invalid figures");
+    const inlineFigures = section.inlineFigures?.filter((item) => bodySources.has(item.src)).map((item): ColumnFigureImage => ({
+      src: text(item.src, 1500), alt: text(item.alt, 500), caption: text(item.caption, 1000), ...cleanFigureDetails(item, item.src),
+    }));
     const figure = previous?.figure && section.figure && previous.figure.kind === section.figure.kind
       ? { ...previous.figure, caption: text(section.figure.caption, 1000),
-        ...(section.figure.kind === "image" ? { alt: text(section.figure.alt, 500) } : {}) }
-      : previous?.figure;
+        ...(section.figure.kind === "image" ? { alt: text(section.figure.alt, 500), ...cleanFigureDetails(section.figure, section.figure.src) } : {}) }
+      : undefined;
     const table = previous?.table && section.table ? {
       caption: optionalText(section.table.caption, 1000),
       head: previous.table.head.map((_, index) => text(section.table!.head[index], 1000)),
@@ -225,16 +252,17 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
         body: text(section.twoCol!.items[i].body),
       })),
     } : previous?.twoCol;
-    return { ...previous, kind: previous?.kind, id: sectionId, no: "01", heading: text(section.heading, 400), body,
+    return { ...previous, kind: previous?.kind, id: sectionId, no: "01", heading: text(section.heading, 400), body, inlineFigures,
       lead: optionalText(section.lead), figure, table, callout, twoCol };
   });
 
   const reviewedAt = dateOrNull(optionalText(input.reviewedAt, 10)) ?? undefined;
   const faqFlags = new Map(original.faqs.map((faq) => [faq.q, faq]));
-  return {
+  const result: Column = {
     ...original,
     categorySlug: category.slug, concerns: [...new Set(input.concerns)],
     title: text(input.title, 180), summary: text(input.summary), keyPoints: lines(input.keyPoints),
+    key_sentences: input.key_sentences ? lines(input.key_sentences) : [],
     shortAnswer: input.shortAnswer ? {
       eyebrow: original.shortAnswer?.eyebrow ?? "핵심 답변",
       title: text(input.shortAnswer.title, 400), body: lines(input.shortAnswer.body),
@@ -254,6 +282,10 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
     reviewedAt, reviewedAtNeedsReview: reviewedAt ? undefined : original.reviewedAtNeedsReview,
     updatedAt: koreanDate(),
   };
+  if ((result.key_sentences?.length ?? 0) > 3) throw new Error("too many key sentences");
+  result.key_sentences = confirmedKeySentences(result);
+  result.metaDescription = automaticColumnSeo(result).description;
+  return result;
 }
 
 export async function saveColumn(id: string, version: string, input: Column, publish: boolean): Promise<SaveResult> {
@@ -293,6 +325,7 @@ export async function saveColumn(id: string, version: string, input: Column, pub
     }
     if (!assessment.ready) return { ok: false, message: "발행 전 확인 항목을 모두 완료해 주세요." };
     data = assessment.column;
+    data.metaDescription = automaticColumnSeo(data).description;
   }
   const keepPublicSnapshot = row.status === "published" && !publish;
   const actor = session.account.user_id;
@@ -314,8 +347,8 @@ export async function saveColumn(id: string, version: string, input: Column, pub
 
 export async function uploadColumnImage(id: string, form: FormData): Promise<{ src?: string; width?: number; height?: number; message?: string }> {
   const session = await adminSession();
-  if (!session) return unauthorized;
-  if (!await readAdminColumn(session.client, id)) return conflict;
+  if (!session && !isAdminPreview()) return unauthorized;
+  if (!await readAdminColumn(session?.client ?? null, id)) return conflict;
   const file = form.get("image");
   if (!(file instanceof File) || !file.size || file.size > 3.5 * 1024 * 1024 ||
       !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type)) {
@@ -326,7 +359,8 @@ export async function uploadColumnImage(id: string, form: FormData): Promise<{ s
     const image = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 48_000_000 })
       .rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 87 }).toBuffer({ resolveWithObject: true });
-    const key = `articles/${id}/${crypto.randomUUID()}.webp`;
+    if (!session) return { src: await writePreviewColumnImage(id, image.data), width: image.info.width, height: image.info.height };
+    const key = `articles/${id}/${form.get("aiGenerated") === "true" && aiDraftConfig().key ? "ai-" : ""}${crypto.randomUUID()}.webp`;
     const bucket = createSupabaseAdminClient().storage.from("column-images");
     const { error } = await bucket.upload(key, image.data, { contentType: "image/webp", cacheControl: "31536000" });
     if (error) return { message: "이미지를 올리지 못했습니다." };

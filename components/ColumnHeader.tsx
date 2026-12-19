@@ -102,7 +102,15 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
         onBlur={(event) => { if (!panelPinned && !event.currentTarget.contains(event.relatedTarget)) setPanel(null); }}
       >
         <header className={styles.header}>
-          <Link className={styles.brand} href={isHome || isPromotion ? "/" : "/column"} onMouseEnter={closePanel}>
+          <Link className={styles.brand} href={isHome || isPromotion ? "/" : "/column"} onClick={(event) => {
+            if (!isHome || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            closePanel();
+            setMobileOpen(false);
+            setMobileCategory(null);
+            if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+            window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }));
+          }} onMouseEnter={closePanel}>
             <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} compact plain onLightBackground={lightScrolled || (isHome && mobileOpen)} />
             {!isHome && !isPromotion ? <span className={styles.badge} {...textEditProps("common.header.columnBadge")}>{getText(content, "common.header.columnBadge")}</span> : null}
           </Link>

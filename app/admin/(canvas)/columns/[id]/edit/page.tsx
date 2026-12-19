@@ -6,9 +6,11 @@ import { getRelatedColumns } from "@/lib/column-display";
 import { getPublishedColumns } from "@/lib/columnsRepo";
 import { newArticleSection, newColumn } from "@/lib/adminColumns";
 import { getAdminColumn } from "@/lib/adminColumnStore";
-import { readSiteContent } from "@/lib/contentStore";
+import { readPublicSiteContent } from "@/lib/contentStore";
+import { aiDraftConfig } from "@/lib/aiColumnDraft";
 
 export const metadata: Metadata = { title: "칼럼 편집" };
+export const maxDuration = 180;
 
 export default async function EditColumn({ params, searchParams }: {
   params: Promise<{ id: string }>;
@@ -16,7 +18,7 @@ export default async function EditColumn({ params, searchParams }: {
 }) {
   const [{ id }, { example }] = await Promise.all([params, searchParams]);
   const [{ row, workingCopy }, content, related] = await Promise.all([
-    getAdminColumn(id), readSiteContent(),
+    getAdminColumn(id), readPublicSiteContent(),
     isAdminPreview() ? previewColumns.map(({ data }) => data) : getPublishedColumns(),
   ]);
   let column = workingCopy;
@@ -29,5 +31,5 @@ export default async function EditColumn({ params, searchParams }: {
       { kind: "image", src: "/uploads/columns/thermage-vs-ulthera/figure-1.png", alt: "", caption: "원리 그림" },
     ] };
   }
-  return <ColumnEditor row={row} initialColumn={column} content={content} relatedColumns={getRelatedColumns(column, related)} />;
+  return <ColumnEditor row={row} initialColumn={column} content={content} relatedColumns={getRelatedColumns(column, related)} aiAvailable={Boolean(aiDraftConfig().key)} />;
 }

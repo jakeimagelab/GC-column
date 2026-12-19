@@ -8,6 +8,8 @@ import { categories } from "@/content/treatments";
 import { SITE_URL } from "@/content/site";
 import { localizedAlternates } from "./i18n";
 import { stripMotionMarkup } from "./motion";
+import { confirmedKeySentences } from "./columnWebzine";
+import { doctorExperienceYears } from "./clinicProfile";
 import {
   absoluteAsset,
   getClinicAddress,
@@ -46,9 +48,9 @@ export function sentenceDescription(value: string, maxLength = 150) {
     sentenceEnd = match.index + 1;
   }
   if (sentenceEnd > 50) return clean.slice(0, sentenceEnd);
-  const candidate = clean.slice(0, maxLength + 1);
+  const candidate = clean.slice(0, maxLength);
   const wordEnd = candidate.lastIndexOf(" ");
-  return `${candidate.slice(0, wordEnd > 50 ? wordEnd : maxLength).trim()}…`;
+  return `${candidate.slice(0, wordEnd > 50 ? wordEnd : maxLength - 1).trim()}…`;
 }
 
 export function canonical(pathname: string) {
@@ -58,12 +60,11 @@ export function canonical(pathname: string) {
 
 export const DEFAULT_TITLE_SUFFIX = "강남 피부과 글로리의원";
 
-export function automaticColumnSeo(column: Pick<Column, "title" | "shortAnswer" | "summary">, suffix = DEFAULT_TITLE_SUFFIX) {
-  const answer = column.shortAnswer;
-  const description = answer && [answer.title, ...answer.body].map(publicText).filter(Boolean).join(" ");
+export function automaticColumnSeo(column: Pick<Column, "title" | "summary" | "sections" | "key_sentences">, suffix = DEFAULT_TITLE_SUFFIX) {
+  const description = confirmedKeySentences(column)[0] || column.summary;
   return {
     title: [publicText(column.title), suffix].filter(Boolean).join(" | "),
-    description: sentenceDescription(description || column.summary),
+    description: sentenceDescription(description, 120),
   };
 }
 
@@ -146,6 +147,7 @@ function compact(value: unknown): unknown {
 
 export function commonGraph(content: SiteContent) {
   const address = getClinicAddress(content);
+  const area = getText(content, "clinic.areaServed") || "언주역";
   const lat = Number(getText(content, "home.location.lat"));
   const lng = Number(getText(content, "home.location.lng"));
   const hasGeo = Number.isFinite(lat) && Number.isFinite(lng) && getText(content, "home.location.lat").trim() && getText(content, "home.location.lng").trim();
@@ -167,12 +169,13 @@ export function commonGraph(content: SiteContent) {
       telephone: getText(content, "common.clinic.phone"),
       address: {
         "@type": "PostalAddress",
-        streetAddress: address,
+        streetAddress: address.includes(area) ? address : `${address} (${area} 인근)`,
         postalCode: getText(content, "clinic.address.postalCode"),
         addressLocality: getText(content, "clinic.address.locality"),
         addressRegion: getText(content, "clinic.address.region"),
         addressCountry: getText(content, "clinic.address.country"),
       },
+      areaServed: { "@type": "Place", name: area },
       geo: hasGeo ? { "@type": "GeoCoordinates", latitude: lat, longitude: lng } : undefined,
       openingHoursSpecification: openingHours,
       medicalSpecialty: specialty,
@@ -202,7 +205,7 @@ export function commonGraph(content: SiteContent) {
       jobTitle: getText(content, "doctor.jobTitle"),
       worksFor: { "@id": `${SITE_URL}/#clinic` },
       alumniOf: splitLines(getText(content, "doctor.alumniOf")).map((name) => ({ "@type": "EducationalOrganization", name })),
-      description: publicText(getText(content, "doctor.careers")),
+      description: `${area} 글로리의원 ${getText(content, "doctor.jobTitle")} ${getText(content, "doctor.name")} · 피부미용진료 ${doctorExperienceYears(content)}년 경력${publicText(getText(content, "doctor.careers")) ? ` · ${publicText(getText(content, "doctor.careers"))}` : ""}`,
       hasCredential: ["doctor.associations", "doctor.licenses"].flatMap(id =>
         splitLines(getText(content, id)).filter(line => publicText(line)).map(name => ({ "@type": "EducationalOccupationalCredential", name })),
       ),
@@ -274,11 +277,11 @@ export function articleGraph(content: SiteContent, column: Column, categoryName:
       "@type": "MedicalWebPage",
       "@id": `${url}#webpage`,
       headline: stripMotionMarkup(column.title),
-      description: sentenceDescription(column.summary),
+      description: automaticColumnSeo(column).description,
       url,
       inLanguage: "ko-KR",
       datePublished: column.publishedAt,
-      dateModified: column.updatedAt,
+      dateModified: column.updatedAt ?? column.publishedAt,
       lastReviewed: column.reviewedAtNeedsReview ? undefined : column.reviewedAt,
       author: { "@id": `${SITE_URL}/doctor/lee-ho#physician` },
       reviewedBy: { "@id": `${SITE_URL}/doctor/lee-ho#physician` },
@@ -287,7 +290,7 @@ export function articleGraph(content: SiteContent, column: Column, categoryName:
       image,
       about: procedures,
       mainEntity: { "@id": faqId },
-      speakable: { "@type": "SpeakableSpecification", cssSelector: ["#summary"] },
+      speakable: { "@type": "SpeakableSpecification", cssSelector: ["#summary", ".key"] },
     },
     faq,
     video,

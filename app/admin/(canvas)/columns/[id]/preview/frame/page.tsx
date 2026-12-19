@@ -2,7 +2,7 @@ import { ColumnArticle } from "@/app/column/[slug]/ColumnArticle";
 import { isAdminPreview } from "@/lib/adminPreview";
 import { previewColumns } from "@/lib/adminPreviewData";
 import { getAdminColumn } from "@/lib/adminColumnStore";
-import { readSiteContent } from "@/lib/contentStore";
+import { readPublicSiteContent } from "@/lib/contentStore";
 import { getPublishedColumns } from "@/lib/columnsRepo";
 import { getRelatedColumns } from "@/lib/column-display";
 import { readPublishedQuestions } from "@/lib/questionStore";
@@ -11,7 +11,7 @@ import { normalizeForPublication, koreanDate } from "@/lib/adminColumns";
 export default async function PreviewFrame({ params }: { params: Promise<{ id: string }> }) {
   const { row, workingCopy } = await getAdminColumn((await params).id);
   const [content, related, readerQuestions] = await Promise.all([
-    readSiteContent(),
+    readPublicSiteContent(),
     isAdminPreview() ? previewColumns.map(({ data }) => data) : getPublishedColumns(),
     isAdminPreview() ? [] : readPublishedQuestions(row.slug),
   ]);

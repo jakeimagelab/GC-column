@@ -1,4 +1,4 @@
-.section { --equipment-gap: clamp(18px, 2.2222vw, 32px); position: relative; height: 780px; margin-top: 40px; }
+.section { --equipment-gap: clamp(18px, 2.2222vw, 32px); position: relative; height: 780px; margin-top: 48px; }
 .band { position: absolute; inset: 380px 0 0; background: var(--taupe-band); }
 .heading { position: relative; padding: 0 var(--home-gutter); display: flex; align-items: flex-end; justify-content: space-between; }
 .heading > div:first-child { display: flex; flex-direction: column; gap: 10px; }
@@ -55,7 +55,7 @@
 :global(.contentBoardCanvas) .card:has(:focus-visible) .equipmentSlot { transform: none; box-shadow: none; filter: drop-shadow(0 16px 12px rgba(58, 51, 45, .18)); }
 
 @media (max-width: 1024px) {
-  .section { height: auto; padding-bottom: 70px; background: linear-gradient(to bottom, #fff 280px, var(--taupe-band) 280px); }
+  .section { height: auto; padding-bottom: 84px; background: linear-gradient(to bottom, #fff 280px, var(--taupe-band) 280px); }
   .band { display: none; }
   .heading { padding: 0 var(--home-gutter); }
   .heading > div:last-child > span { display: none; }
@@ -85,7 +85,7 @@
 :global(.devEditActive) .revealing .manualTrack .card { animation: none; opacity: 1; transform: none; }
 
 @media (max-width: 1024px) {
-  .section { height: auto; padding-bottom: 70px; background: linear-gradient(to bottom, #fff 280px, var(--taupe-band) 280px); }
+  .section { height: auto; padding-bottom: 84px; background: linear-gradient(to bottom, #fff 280px, var(--taupe-band) 280px); }
   .band { display: none; }
   .heading { padding: 0 var(--home-gutter); }
   .heading > div:last-child > span { display: none; }

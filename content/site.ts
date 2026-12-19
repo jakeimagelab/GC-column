@@ -1,11 +1,12 @@
 import type { Doctor } from "./types";
+import { DEFAULT_DOCTOR_EXPERIENCE_YEARS } from "../lib/site";
 
 export { SITE_URL } from "../lib/site";
 
 export const doctor: Doctor = {
   name: "이호",
   title: "대표원장",
-  yearsLabel: "13년 피부 진료 경험",
+  yearsLabel: `${DEFAULT_DOCTOR_EXPERIENCE_YEARS}년 피부 진료 경험`,
   careers: [
     "現 글로리의원 대표원장",
     "한양대학교 의과대학 졸업",

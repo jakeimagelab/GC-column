@@ -8,6 +8,7 @@ import { getPublishedColumns } from "@/lib/columnsRepo";
 import { indexingPaths, requestIndexNow, revalidatePublicColumn } from "@/lib/indexing";
 import { parseRedirectInput } from "@/lib/redirectPaths";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { automaticColumnSeo } from "@/lib/seo";
 
 type Result = { ok: boolean; message: string };
 const unauthorized = { ok: false, message: "관리자 로그인이 필요합니다." };
@@ -35,12 +36,11 @@ function validImage(value: string) {
 export async function saveColumnSeo(id: string, _state: Result | null, form: FormData): Promise<Result> {
   const session = await adminSession();
   if (!session) return unauthorized;
-  let version, slug, title, description, image, alt, keywords;
+  let version, slug, title, image, alt, keywords;
   try {
     version = input(form, "version", 80);
     slug = input(form, "slug", 80);
     title = input(form, "title", 180);
-    description = input(form, "description", 500);
     image = input(form, "image", 1500);
     alt = input(form, "alt", 500);
     keywords = [...new Set(form.getAll("keywords").flatMap((entry) => typeof entry === "string" && entry.trim() ? [entry.trim()] : []))];
@@ -67,7 +67,7 @@ export async function saveColumnSeo(id: string, _state: Result | null, form: For
     }
     const { data, error } = await createSupabaseAdminClient().rpc("save_column_seo", {
       column_uuid: id, row_version: version, actor: session.account.user_id, new_slug: slug,
-      seo_title: title || null, seo_description: description || null, seo_keywords: keywords,
+      seo_title: title || null, seo_description: automaticColumnSeo(row.data).description || null, seo_keywords: keywords,
       seo_image: image || null, seo_image_alt: alt || null, confirm_redirect: false,
     });
     if (error) return failed;

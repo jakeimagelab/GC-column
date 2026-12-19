@@ -3,8 +3,9 @@ import { containsPlaceholder, isPublishable } from "@/content/columns";
 import { getTreatment } from "@/content/treatments";
 import { findAdRuleWarnings } from "@/lib/adRules";
 import { stripMotionMarkup } from "@/lib/motion";
+import { confirmedKeySentences, resolveInlineFigure, inlineColumnImage, columnQuoteText } from "@/lib/columnWebzine";
 
-export const inlineColumnImage = /^!\[([^\]]*)\]\(([^)]+)\)$/;
+export { inlineColumnImage } from "@/lib/columnWebzine";
 
 export type EditorField = {
   path: string;
@@ -27,7 +28,7 @@ export function newColumn(title: string, slug: string, categorySlug: Column["cat
   return {
     title, slug, categorySlug, treatmentSlugs, concerns, status: "draft",
     primaryTreatment: treatmentSlugs[0],
-    summary: "", keyPoints: [""],
+    summary: "", keyPoints: [""], key_sentences: [],
     shortAnswer: { eyebrow: "핵심 답변", title: "", body: [""] },
     photo: { label: "원장 진료 사진", caption: "글로리의원 대표원장 이호", alt: "글로리의원 대표원장 이호" },
     sections: [newArticleSection()],
@@ -35,6 +36,16 @@ export function newColumn(title: string, slug: string, categorySlug: Column["cat
     faqs: [{ q: "", a: "" }],
     references: [], keywords: [], author: "대표원장 이호", readMinutes: 1,
   };
+}
+
+export function fillShortAnswer(column: Column, automatic: { title: boolean; body: boolean }): NonNullable<Column["shortAnswer"]> {
+  const answer = column.shortAnswer ?? { eyebrow: "핵심 답변", title: "", body: [""] };
+  const sources = [column.summary, ...column.keyPoints].filter((value) => value.trim() && !containsPlaceholder(value));
+  const unique = [...new Map(sources.map((value) => [value.trim().replace(/\s+/g, " "), value])).values()];
+  const title = !automatic.title || !unique.length ? answer.title
+    : unique.length > 1 && unique[0].length <= 400 ? unique[0] : column.title;
+  const body = automatic.body ? unique.filter((value) => value.trim().replace(/\s+/g, " ") !== title.trim().replace(/\s+/g, " ")) : answer.body;
+  return { ...answer, title, body: body.length ? body : [""] };
 }
 
 const defaultConcern = {
@@ -60,7 +71,8 @@ export function normalizeForPublication(value: Column, date: string): Column {
   clean.summary = clean.summary.trim() || clean.keyPoints[0] || clean.shortAnswer?.body.find((line) => line.trim()) || "";
   clean.shortAnswer = clean.shortAnswer && { ...clean.shortAnswer, body: clean.shortAnswer.body.filter((line) => line.trim()) };
   clean.sections = numberArticleSections(clean.sections.map((section) =>
-    section.kind === "image" ? section : { ...section, body: section.body.filter((paragraph) => paragraph.trim()) }));
+    section.kind === "image" ? section : { ...section, body: section.body.filter((paragraph) => columnQuoteText(paragraph).trim()) }));
+  clean.key_sentences = confirmedKeySentences(clean);
   clean.faqs = clean.faqs.filter((faq) => faq.q.trim() || faq.a.trim() || faq.summary?.trim());
   clean.judgement.recommend = clean.judgement.recommend.filter((line) => line.trim());
   clean.judgement.notRecommend = clean.judgement.notRecommend.filter((line) => line.trim());
@@ -87,7 +99,7 @@ function textFields(value: unknown, path: string, label: string): EditorField[] 
 export function assessColumn(value: Column, date: string) {
   const column = normalizeForPublication(value, date);
   const fields = [
-    ...["title", "summary", "shortAnswer", "keyPoints", "judgement", "precautions", "faqs", "metaTitle", "metaDescription", "authorGreeting"]
+    ...["title", "summary", "shortAnswer", "keyPoints", "key_sentences", "judgement", "precautions", "faqs", "metaTitle", "authorGreeting"]
       .flatMap((key) => textFields(value[key as keyof Column], key, ({
         title: "제목", summary: "요약", shortAnswer: "핵심 답변", keyPoints: "핵심 요약",
         judgement: "원장 판단", precautions: "주의사항", faqs: "자주 묻는 질문",
@@ -100,7 +112,7 @@ export function assessColumn(value: Column, date: string) {
     return findAdRuleWarnings(stripMotionMarkup(text)).map((warning) => ({ ...field, ...warning }));
   });
   const placeholders = fields.filter((field) =>
-    /\[(?:원장 확인|광고 검토|핵심 답변[^\]]*)\]/.test(field.value) || containsPlaceholder(field.value));
+    /\[(?:원장 확인(?::[^\]]*)?|광고 검토|핵심 답변[^\]]*)\]/.test(field.value) || containsPlaceholder(field.value));
   const placeholderPath = placeholders[0]?.path ?? (containsPlaceholder(column) ? "sections" : undefined);
   const imageIssues = column.sections.flatMap((section, index) => {
     const path = `sections.${index}`;
@@ -113,8 +125,17 @@ export function assessColumn(value: Column, date: string) {
     const original = value.sections[index];
     if (original.kind === "image") return issues;
     return [...issues, ...original.body.flatMap((paragraph, line) => {
-      const image = inlineColumnImage.exec(paragraph.trim());
-      return image && !image[1].trim() ? [`${path}.body.${line}`] : [];
+      const image = resolveInlineFigure(original, paragraph);
+      return image && (!image.caption.trim() || !image.alt.trim()) ? [`${path}.body.${line}`] : [];
+    })];
+  });
+  const sourceIssues = value.sections.flatMap((section, index) => {
+    const path = `sections.${index}`;
+    if (section.kind === "image") return section.source?.trim() ? [] : [`${path}.source`];
+    const attached = section.figure?.kind === "image" && !section.figure.source?.trim() ? [`${path}.figure.source`] : [];
+    return [...attached, ...section.body.flatMap((paragraph, line) => {
+      const image = resolveInlineFigure(section, paragraph);
+      return image && !image.source?.trim() ? [`${path}.body.${line}.source`] : [];
     })];
   });
   const imagesOk = (!column.photo.src || Boolean(column.photo.alt.trim() && column.photo.caption.trim())) && !imageIssues.length;
@@ -132,5 +153,5 @@ export function assessColumn(value: Column, date: string) {
     { label: "자리 표시 제거", ok: !placeholderPath, path: placeholderPath ?? "sections" },
     { label: "의료광고 표현 점검", ok: !warnings.length, path: warnings[0]?.path ?? "sections" },
   ];
-  return { column, checks, warnings, imageIssues, placeholderPath, ready: checks.every((check) => check.ok) && isPublishable(column) };
+  return { column, checks, warnings, imageIssues, sourceIssues, placeholderPath, ready: checks.every((check) => check.ok) && isPublishable(column) };
 }

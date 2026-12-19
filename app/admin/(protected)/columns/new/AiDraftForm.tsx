@@ -8,7 +8,7 @@ import styles from "./newColumn.module.css";
 type Choice = { slug: string; name: string };
 const featuredSlugs = ["xerf", "thermage-flx", "ulthera-prime"];
 
-export function AiDraftForm({ choices }: { choices: Choice[] }) {
+export function AiDraftForm({ choices, available }: { choices: Choice[]; available: boolean }) {
   const [result, formAction, pending] = useActionState(createAiDraft, { message: "" });
   const [question, setQuestion] = useState("");
   const [notes, setNotes] = useState("");
@@ -25,7 +25,7 @@ export function AiDraftForm({ choices }: { choices: Choice[] }) {
   }
 
   return <form action={formAction} aria-busy={pending}>
-    <fieldset className={styles.aiFields} disabled={pending}>
+    <fieldset className={styles.aiFields} disabled={pending || !available}>
       <AdminLabel>환자가 실제로 묻는 질문 (제목이 됩니다)
         <AdminInput type="text" name="question" value={question} required maxLength={179} onChange={(event) => setQuestion(event.target.value)}
           placeholder="세르프랑 써마지, 뭐가 다르고 저한테는 뭐가 맞아요?" />
@@ -45,9 +45,10 @@ export function AiDraftForm({ choices }: { choices: Choice[] }) {
       <div className={styles.aiActions}>
         <AdminButton disabled>음성 메모 올리기 <small>준비 중</small></AdminButton>
         <AdminButton disabled>기존 블로그 글 가져오기 <small>준비 중</small></AdminButton>
-        <AdminButton type="submit" variant="primary">{pending ? "초안 작성 중…" : "초안 만들기"}</AdminButton>
+        <AdminButton type="submit" variant="primary" disabled={!available}>{pending ? "초안 작성 중…" : "초안 만들기"}</AdminButton>
       </div>
     </fieldset>
+    {!available ? <p className={styles.aiFeedback}>API 키 연결 후 사용 가능</p> : null}
     {pending ? <p role="status" className={styles.aiFeedback}>초안을 작성하고 있습니다. 약 20~40초 걸릴 수 있습니다.</p> : null}
     {!pending && result.message ? <p role="alert" className={`${styles.aiFeedback} ${styles.aiError}`}>{result.message}</p> : null}
   </form>;

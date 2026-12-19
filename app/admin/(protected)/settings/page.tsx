@@ -40,7 +40,7 @@ export default async function SiteSettingsPage({ searchParams }: { searchParams:
     return <>
       <ColumnSeoForm key={row.id} chooser={<ColumnChooser columns={columns} active={active} />}
         id={row.id} version={row.updated_at} everPublished={Boolean(row.published_at)} slug={row.slug}
-        automatic={{ ...automaticColumnSeo(column, seo.titleSuffix), description: seo.defaultDescription || automaticColumnSeo(column).description }}
+        automatic={automaticColumnSeo(column, seo.titleSuffix)}
         seo={{ title: column.metaTitle, description: column.metaDescription, keywords: column.keywords, image: column.ogImage, alt: column.ogImageAlt }}
         defaultImage={column.heroImage || seo.defaultOgImage || `/column/${row.slug}/opengraph-image`}
         details={[

@@ -23,14 +23,20 @@ const readPublishedColumns = unstable_cache(async (projectUrl: string) => {
   const result: Column[] = [];
   for (let offset = 0; ; offset += PAGE_SIZE) {
     const { data, error } = await client.from("columns")
-      .select("data")
+      .select("data,published_at,updated_at")
       .eq("status", "published")
       .order("slug")
       .range(offset, offset + PAGE_SIZE - 1)
-      .returns<{ data: Column }[]>();
+      .returns<{ data: Column; published_at: string | null; updated_at: string }[]>();
 
     if (error) throw new Error("공개 칼럼을 불러오지 못했습니다.", { cause: error });
-    result.push(...data.map((row) => row.data).filter(isPublishable));
+    result.push(...data.map((row) => ({
+      ...row.data,
+      publishedAt: row.published_at ?? row.data.publishedAt,
+      // The row version also changes during private draft autosaves; the public
+      // snapshot records its last published update separately.
+      updatedAt: row.data.updatedAt ?? (!row.data.publishedAt ? row.updated_at.slice(0, 10) : undefined),
+    })).filter(isPublishable));
     if (data.length < PAGE_SIZE) break;
   }
 

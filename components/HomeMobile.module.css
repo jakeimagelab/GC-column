@@ -389,7 +389,7 @@
 
 .questionAction { margin-top: 18px; }
 
-.director { background: var(--paper); }
+.director { padding-block: 76.8px; background: var(--paper); }
 
 .directorIntro {
   display: grid;
@@ -500,7 +500,7 @@
 
 .directorButtons a { font-size: 13px; }
 
-.equipment { padding-block: 80px 72px; background: #23201d; color: #fff; }
+.equipment { padding-block: 96px 86.4px; background: #23201d; color: #fff; }
 .equipmentLabel, .equipmentHint { color: #9c8f81; font-size: 12px; }
 .equipmentLabel { font-weight: 500; }
 .equipmentHint { flex: none; }
@@ -519,7 +519,7 @@
 .equipmentCard > span:last-child { margin-top: 4px; color: #a99d90; font-size: 12px; }
 
 .facility, .visit { background: var(--paper); }
-.facility { padding-bottom: 56px; }
+.facility { padding-block: 76.8px 67.2px; }
 .facilityCount { padding-bottom: 4px; color: var(--brown); font: 12px var(--font-en); white-space: nowrap; }
 .facilityTrack { margin-top: 18px; gap: 12px; }
 .facilitySlide { flex: 0 0 100%; min-width: 0; }
@@ -557,7 +557,7 @@
 .mapControls button + button { border-top: 1px solid var(--line); }
 .mapControls button:disabled { color: #c9c1b7; cursor: default; }
 .mapHint { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
-.visit { padding-top: 24px; }
+.visit { padding-block: 28.8px 76.8px; }
 
 .locationList { margin: 18px 0 0; border-top: 1px solid #2b2b2b; }
 

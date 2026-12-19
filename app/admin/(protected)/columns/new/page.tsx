@@ -53,7 +53,7 @@ export default async function NewColumn({ searchParams }: {
       concerns={concernKeys.map((key, index) => ({ key, label: concerns[index]?.name ?? key }))} />;
   }
 
-  const aiPreview = !aiDraftConfig().key;
+  const aiAvailable = Boolean(aiDraftConfig().key);
   return <div className={styles.page} data-admin-compact>
     <PageHeader className={styles.heading} eyebrow={<span className={styles.label}>New column</span>}
       title="새 칼럼, 어떻게 시작할까요?" actions={<Link href="/admin/columns" className={styles.back}>← 칼럼 목록</Link>}>
@@ -71,8 +71,7 @@ export default async function NewColumn({ searchParams }: {
         <div className={styles.methodLabel}><span className={styles.label}>Draft with AI</span><StatusBadge status="draft">AI 초안</StatusBadge></div>
         <h2>핵심 내용만 주면 AI가 초안 작성</h2>
         <p>원장님이 메모처럼 적은 내용을 기본 포맷에 맞춰 칼럼 초안으로 만듭니다.</p>
-        {aiPreview ? <p className={styles.aiHint}>미리보기 모드 · 샘플 초안이 생성됩니다.</p> : null}
-        <AiDraftForm choices={treatments.map((item) => ({ slug: item.slug, name: item.menuName ?? item.name }))} />
+        <AiDraftForm available={aiAvailable} choices={treatments.map((item) => ({ slug: item.slug, name: item.menuName ?? item.name }))} />
         <p className={styles.aiHint}>AI가 넣은 의료 내용은 원장 확인을 거쳐 발행합니다.</p>
       </AdminCard>
     </div>

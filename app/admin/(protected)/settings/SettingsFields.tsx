@@ -259,6 +259,10 @@ export function GeoSettingsForm({ geo, profile, hours, treatments }: GeoForm) {
             <AdminTextarea aria-label="학력" name="education" rows={2} defaultValue={profile.education}/>
             <AdminTextarea aria-label="경력" name="career" rows={3} defaultValue={profile.career}/>
           </div></Field>
+          <Field label="피부미용진료 경력"><AdminInput type="number" min={0} max={99} required name="experienceYears" defaultValue={profile.experienceYears} /></Field>
+          <InputField label="칼럼 근거 칩 (한 줄에 하나)" name="trustChips" value={profile.trustChips} multiline />
+          <InputField label="진료 지역" name="areaServed" value={profile.areaServed} />
+          <Field label="AI 이미지 하루 한도 (장)"><AdminInput type="number" min={0} max={200} required name="aiImageDailyLimit" defaultValue={profile.aiImageDailyLimit} /></Field>
           <InputField label="학회 · 자격" name="credentials" value={profile.credentials} multiline review />
           <InputField label="외부 프로필" name="profiles" value={profile.profiles} hint="학회·언론·병원 소개 페이지 주소 (한 줄에 하나)" multiline />
         </SettingsSection>

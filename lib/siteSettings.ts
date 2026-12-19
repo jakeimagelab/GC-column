@@ -13,6 +13,7 @@ import { createSupabaseAdminClient } from "./supabase/admin";
 import { createSupabasePublicClient } from "./supabase/server";
 import { getSupabaseConfig } from "./supabase/config";
 import { approvedSetting, siteSettingKeys, socialLinks, type GeoSettings, type SiteBasics, type SiteSettingKey, type SiteSettings, type SearchSettings } from "./siteSettingsModel";
+import { DEFAULT_AI_IMAGE_DAILY_LIMIT, doctorExperienceYears } from "./clinicProfile";
 
 type LegacySeo = { google?: string; naver?: string; bing?: string; gaId?: string; defaultOgImage?: string; titleSuffix?: string; favicon?: string };
 type Stored = Partial<SiteSettings> & { seo?: LegacySeo };
@@ -88,6 +89,10 @@ export function readGeoProfile(content: SiteContent, geo: GeoSettings, safe = fa
     clinicPhone: geo.clinicPhone ?? getText(content, "common.clinic.phone"),
     doctorName: geo.doctorName ?? getText(content, "doctor.name"),
     doctorRole: geo.doctorRole ?? getText(content, "doctor.jobTitle"),
+    experienceYears: geo.experienceYears && /^\d{1,2}$/.test(geo.experienceYears) ? geo.experienceYears : doctorExperienceYears(content),
+    trustChips: geo.trustChips ?? getText(content, "column.detail.trustChips"),
+    areaServed: geo.areaServed ?? getText(content, "clinic.areaServed"),
+    aiImageDailyLimit: geo.aiImageDailyLimit && /^\d{1,3}$/.test(geo.aiImageDailyLimit) ? geo.aiImageDailyLimit : String(DEFAULT_AI_IMAGE_DAILY_LIMIT),
     education: geo.education ?? getText(content, "doctor.education"),
     career: geo.career ?? getText(content, "doctor.careers"),
     credentials: geo.credentials ?? [getText(content, "doctor.associations"), getText(content, "doctor.licenses")].filter(Boolean).join("\n"),
@@ -107,6 +112,11 @@ export function applyPublicProfile(content: SiteContent, settings: SiteSettings)
     "clinic.address.detail": settings.geo.clinicAddress === undefined || !geo.clinicAddress ? undefined : "",
     "doctor.name": geo.doctorName || undefined,
     "doctor.jobTitle": geo.doctorRole || undefined,
+    "doctor.experienceYears": geo.experienceYears,
+    "column.detail.trustChips": geo.trustChips,
+    "clinic.areaServed": geo.areaServed,
+    "home.doctor.years": getText(content, "home.doctor.years").replace(/(?:\{years\}|\d+)(?=(?:\*\*)?년)/, geo.experienceYears),
+    "column.doctor.description": getText(content, "column.doctor.description").replace(/(?:\{years\}|\d+)(?=(?:\*\*)?년)/, geo.experienceYears),
     "doctor.education": geo.education,
     "doctor.alumniOf": settings.geo.education === undefined ? undefined : geo.education,
     "doctor.careers": geo.career,

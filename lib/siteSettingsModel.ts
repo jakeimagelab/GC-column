@@ -54,6 +54,10 @@ export type GeoSettings = {
   clinicPhone?: string;
   doctorName?: string;
   doctorRole?: string;
+  experienceYears?: string;
+  trustChips?: string;
+  areaServed?: string;
+  aiImageDailyLimit?: string;
   education?: string;
   career?: string;
   credentials?: string;

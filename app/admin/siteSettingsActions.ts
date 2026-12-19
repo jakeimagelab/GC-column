@@ -117,6 +117,11 @@ async function collectGeo(form: FormData): Promise<GeoSettings> {
     return /^\[[^\]]+\]$/.test(value) ? value : safeUrl(value);
   }).filter(Boolean).join("\n");
   const clinicPhone = input(form, "clinicPhone", 50);
+  const experienceYears = input(form, "experienceYears", 2);
+  const aiImageDailyLimit = input(form, "aiImageDailyLimit", 3);
+  if (!/^\d{1,2}$/.test(experienceYears) || !/^\d{1,3}$/.test(aiImageDailyLimit) || Number(aiImageDailyLimit) > 200) {
+    throw new SettingsInputError("경력 연차와 AI 이미지 하루 한도를 확인해 주세요.");
+  }
   if (clinicPhone && !/^(?:\+?\d[\d\s()-]+|\[[^\]]+\])$/.test(clinicPhone)) throw new SettingsInputError("병원 전화번호를 확인해 주세요.");
   const content = await readSiteContent();
   const hours = Object.fromEntries(clinicHours.map(([day]) => {
@@ -130,6 +135,7 @@ async function collectGeo(form: FormData): Promise<GeoSettings> {
     bots: Object.fromEntries(aiCrawlers.map(({ key }) => [key, form.get(`bot-${key}`) === "on"])),
     clinicName: input(form, "clinicName", 100), clinicAddress: input(form, "clinicAddress", 250), clinicPhone,
     doctorName: input(form, "doctorName", 80), doctorRole: input(form, "doctorRole", 100),
+    experienceYears, aiImageDailyLimit, trustChips: input(form, "trustChips", 300), areaServed: input(form, "areaServed", 100),
     education: input(form, "education", 1500), career: input(form, "career", 2000), credentials: input(form, "credentials", 1500),
     profiles, introduction: input(form, "introduction", 2000), blockedPaths,
     ...(clinicHours.some(([day]) => hours[day] !== getText(content, `clinic.hours.${day}`)) ? { hours } : {}),

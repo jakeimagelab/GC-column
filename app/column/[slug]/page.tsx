@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: ColumnDetailPageProps): Promi
   const automatic = automaticColumnSeo(column, settings.titleSuffix);
   return buildMetadata(content, {
     title: column.metaTitle?.trim() || automatic.title,
-    description: column.metaDescription?.trim() || settings.defaultDescription || automatic.description,
+    description: automatic.description,
     keywords: column.keywords,
     pathname: `/column/${column.slug}`,
     type: "article",
