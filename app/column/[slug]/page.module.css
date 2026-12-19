@@ -222,8 +222,30 @@
 .relatedActions a:first-child { background: #fff; color: var(--cover); }
 
 @media (max-width: 760px) {
-  .readNextGrid,.visitGrid { grid-template-columns: minmax(0, 1fr); }
+  .visitGrid { grid-template-columns: minmax(0, 1fr); }
   .lowerHeading { flex-wrap: wrap; }
+  .readNext { padding-block: 64px 56px; }
+  .readNext .lowerHeading { gap: 10px 16px; margin-bottom: 20px; }
+  .readNext .lowerHeading h2 { font-size: 24px; }
+  .readNext .moreLink { font-size: 12px; }
+  .readNextGrid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(66%, 240px);
+    gap: 14px;
+    margin-inline: calc(-1 * var(--webzine-gutter));
+    padding: 0 var(--webzine-gutter) 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--webzine-gutter);
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+  .readNextGrid::-webkit-scrollbar { display: none; }
+  .readNextGrid > a { min-width: 0; gap: 6px; scroll-snap-align: start; }
+  .readNextImage { aspect-ratio: 3 / 2; }
+  .readNextGrid a > span:not(.readNextImage) { margin-top: 3px; font-size: 12px; }
+  .readNextGrid b { font-size: 16px; line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
   .faqMeta { display: none; }
   .authorBox { grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: start; }
   .authorBox > a { grid-column: 2; justify-self: end; }

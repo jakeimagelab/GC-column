@@ -210,7 +210,13 @@ export function HomeHero({ slides, introImage, introTitle }: HomeHeroProps) {
           <div className={styles.openingShade} aria-hidden="true" />
         </div>
         <div className={styles.openingCopy}>
-          <p className={styles.titleMask}><span className={styles.openingTitle} {...textEditProps("home.intro.title")}>{introTitle}</span></p>
+          <p className={styles.titleMask}>
+            <span className={styles.openingTitle} {...textEditProps("home.intro.title")}>
+              {introTitle.split(/(피부고민|글로리)/).map((part, index) => (
+                index % 2 === 1 ? <span key={index} className={styles.openingEmphasis}>{part}</span> : part
+              ))}
+            </span>
+          </p>
         </div>
       </div>
       <div className={styles.primaryLayer}>

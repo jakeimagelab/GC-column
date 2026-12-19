@@ -54,8 +54,8 @@
   .magazine .firstSentence { font-weight: 700; }
   .magazine .answerRest { font-weight: 400; }
   .magazine .issueItem { --faq-number-width: 48px; --faq-toggle-width: 16px; --faq-gap: 10px; }
-  .magazine .issueItem .summary { min-height: 78px; }
-  .magazine .issueItem .question { font-family: var(--font-sans); font-size: 23px; font-weight: 700; line-height: 1.4; letter-spacing: -.02em; }
+  .magazine .issueItem .summary { min-height: 78px; padding-block: 14px; }
+  .magazine .issueItem .question { font-family: var(--font-magazine); font-size: 20.7px; font-weight: 400; line-height: 1.5; letter-spacing: -.02em; }
   .magazine .issueItem .toggle { width: 16px; height: 16px; border: 0; font-size: 16px; transition: transform .2s ease; }
   .magazine .issueItem.open .answerWrap { padding-bottom:30px; }
   .magazine .issueItem .answer { gap: 12px; }

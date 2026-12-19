@@ -80,6 +80,11 @@
   line-height: 1.35;
 }
 
+.openingEmphasis {
+  text-emphasis: filled dot;
+  text-emphasis-position: over right;
+}
+
 .heroCopy {
   top: 58%;
   transform: translate(-50%, calc(-50% - 90px * var(--home-intro-p, 1)));
@@ -150,25 +155,28 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .scene { --home-entry-speed: 1; --home-entry-ease: cubic-bezier(.22, 1, .36, 1); }
+  .scene {
+    --home-entry-speed: 1;
+    --home-entry-ease: cubic-bezier(.22, 1, .36, 1);
+    --home-entry-image-duration: calc(2.4s * var(--home-entry-speed));
+  }
   .entryShort { --home-entry-speed: .33; }
 
   .entryPending .openingLayer .mediaLayer,
+  .entryPending .openingTitle,
   .entryPending .scrollCue span { opacity: 0; }
-  :is(.entryPending, .entryPlaying) .openingCopy .titleMask { overflow: hidden; }
-  .entryPending .openingLayer .mediaMotion { transform: scale(1.10); filter: blur(8px) brightness(.6); }
-  .entryPending .openingTitle { transform: translateY(105%); }
+  .entryPending .openingLayer .mediaMotion { filter: brightness(.6); }
   .entryPending .cueLineEntry { transform: scaleY(0); }
   .entryPending .scrollCue i { animation-play-state: paused; }
 
   .entryPlaying .openingLayer .mediaLayer {
-    animation: entryFade calc(1.6s * var(--home-entry-speed)) var(--home-entry-ease) both;
+    animation: entryFade var(--home-entry-image-duration) ease-in-out both;
   }
   .entryPlaying .openingLayer .mediaMotion {
-    animation: entryImage calc(1.6s * var(--home-entry-speed)) var(--home-entry-ease) both;
+    animation: entryImage var(--home-entry-image-duration) ease-in-out both;
   }
   .entryPlaying .openingTitle {
-    animation: entryTitle calc(.9s * var(--home-entry-speed)) var(--home-entry-ease) calc(.9s * var(--home-entry-speed)) both;
+    animation: entryFade calc(1.4s * var(--home-entry-speed)) ease-in-out calc(.9s * var(--home-entry-speed)) both;
   }
   .entryPlaying .scrollCue span {
     animation: entryFade calc(.8s * var(--home-entry-speed)) var(--home-entry-ease) calc(2s * var(--home-entry-speed)) both;
@@ -183,15 +191,14 @@
 
   @keyframes entryFade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes entryImage {
-    from { transform: scale(1.10); filter: blur(8px) brightness(.6); }
-    to { transform: scale(1); filter: blur(0) brightness(1); }
+    from { filter: brightness(.6); }
+    to { filter: brightness(1); }
   }
-  @keyframes entryTitle { from { transform: translateY(105%); } to { transform: translateY(0); } }
   @keyframes entryLine { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 }
 
 @media (max-width: 760px) {
-  .openingTitle,
+  .openingTitle { font-size: calc(clamp(24px, 6.8vw, 36px) * .85); }
   .titleLine { font-size: clamp(24px, 6.8vw, 36px); }
   .heroCopy h1 b { font-size: clamp(25px, 7vw, 38px); }
   .heroCopy p { margin-top: 16px; font-size: 14px; }

@@ -411,7 +411,7 @@ export function ColumnArticle({
           <div className={styles.readNextGrid}>
             {relatedColumns.map((item) => (
               <Link href={`/column/${item.slug}`} key={item.slug}>
-                <span className={styles.readNextImage}><Image src={getColumnCardCover(item)} alt="" fill sizes="(max-width: 760px) calc(100vw - 64px), (max-width: 1240px) 30vw, 374px" /></span>
+                <span className={styles.readNextImage}><Image src={getColumnCardCover(item)} alt="" fill sizes="(max-width: 760px) 240px, (max-width: 1240px) 30vw, 374px" /></span>
                 <span>{getCategory(item.categorySlug)?.name}</span>
                 <b>{item.title}</b>
                 <small>{item.readMinutes}분 읽기</small>
