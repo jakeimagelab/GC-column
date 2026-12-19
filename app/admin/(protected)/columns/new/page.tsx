@@ -7,6 +7,7 @@ import { concernKeys } from "@/lib/column-filters";
 import { readSiteContent } from "@/lib/contentStore";
 import { readAdminColumns, readNextColumnNumber, requireAdminPage } from "@/lib/adminColumnStore";
 import { aiDraftConfig } from "@/lib/aiColumnDraft";
+import { readRecommendations } from "@/lib/geo-radar/store";
 import { changeColumnStatus } from "@/app/admin/columnActions";
 import { AdminButton, AdminCard, AdminLink, PageHeader, StatusBadge } from "@/app/admin/ui";
 import { AiDraftForm } from "./AiDraftForm";
@@ -47,10 +48,14 @@ export default async function NewColumn({ searchParams }: {
   }
 
   if (params.start === "format" || params.error) {
-    const [siteContent, number] = await Promise.all([readSiteContent(), readNextColumnNumber(client)]);
+    const [siteContent, number, questions] = await Promise.all([
+      readSiteContent(), readNextColumnNumber(client),
+      readRecommendations(client).catch(() => ({ recommendations: [], related: [] })),
+    ]);
     const concerns = getConcernItems(siteContent);
     return <WriteInfo host={new URL(SITE_URL).host} nextNumber={number.toString()} error={params.error}
-      concerns={concernKeys.map((key, index) => ({ key, label: concerns[index]?.name ?? key }))} />;
+      concerns={concernKeys.map((key, index) => ({ key, label: concerns[index]?.name ?? key }))}
+      recommendations={questions.recommendations} relatedQuestions={questions.related} />;
   }
 
   const aiAvailable = Boolean(aiDraftConfig().key);

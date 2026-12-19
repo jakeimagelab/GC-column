@@ -17,6 +17,8 @@ import { revalidatePublicColumn } from "@/lib/indexing";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { writePreviewColumnImage } from "@/lib/adminPreviewImages";
+import { allowedQuestion } from "@/lib/geo-radar/keywordClassify";
+import { compactTopic } from "@/lib/geo-radar/treatmentAliases";
 
 type SaveResult = { ok: true; version: string; publishedUrl?: string } | { ok: false; message: string; conflict?: boolean };
 const conflict = { ok: false, conflict: true, message: "다른 곳에서 수정됨, 새로고침 필요" } as const;
@@ -71,13 +73,19 @@ export async function createColumn(form: FormData) {
   const title = typeof value === "string" ? value.trim() : "";
   const selectedTreatments = [...new Set(form.getAll("treatments"))]
     .map((slug) => typeof slug === "string" ? getTreatment(slug)?.slug : undefined);
+  const requestedFaqs = form.getAll("faqQuestions");
 
   if (!title || title.length > 180 || title.includes("\0") ||
-      !selectedTreatments.every((slug) => slug !== undefined)) {
+      !selectedTreatments.every((slug) => slug !== undefined) || requestedFaqs.length > 5 ||
+      !requestedFaqs.every((question) => typeof question === "string") ||
+      !requestedFaqs.every(allowedQuestion)) {
     redirect("/admin/columns/new?error=input");
   }
   const { categorySlug, concern } = columnDefaults(selectedTreatments[0]);
   const draft = newColumn(title, "", categorySlug, selectedTreatments, [concern]);
+  const faqQuestions = [...new Map(requestedFaqs.map((question) => [compactTopic(question), question.trim()])).values()]
+    .filter((question) => compactTopic(question) !== compactTopic(title));
+  if (faqQuestions.length) draft.faqs = faqQuestions.map((q) => ({ q, a: "", needsReview: true }));
   const id = await (session ? insertColumn(draft, session.account.user_id) : createPreviewDraft(draft)).catch(() => null);
   if (!id) redirect("/admin/columns/new?error=save");
   revalidatePath("/admin/columns");

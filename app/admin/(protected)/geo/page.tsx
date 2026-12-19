@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
-import { AdminButton, AdminCard, AdminSelect, AdminTable, PageHeader, SegmentTabs, StatusBadge } from "@/app/admin/ui";
+import Link from "next/link";
+import { AdminButton, AdminCard, AdminLink, AdminSelect, AdminTable, PageHeader, SegmentTabs, StatusBadge } from "@/app/admin/ui";
+import { requireAdminPage } from "@/lib/adminColumnStore";
+import { isAdminPreview } from "@/lib/adminPreview";
+import { hasNaverSearchAdKeys } from "@/lib/geo-radar/naverSearchAd";
+import { readGeoState } from "@/lib/geo-radar/store";
+import { GEO_QUESTIONS_PATH } from "@/lib/geo-radar/types";
+import { KeywordQuestionManager } from "./KeywordQuestionManager";
 import styles from "./radar.module.css";
 
 export const metadata: Metadata = { title: "GEO 레이더" };
+export const maxDuration = 60;
 
 const tools = ["병원 목록", "검수 대기함", "배점표 v1.0", "운영 현황 · 비용"];
 const tabs = ["AI 추천 순위", "지도", "사이트 점수", "갭 · 전략 · 촬영 계획", "추이", "보고서"];
@@ -20,7 +28,25 @@ const sampleRanks = [
   { name: "글로리의원", mentions: 8, topThree: 0, agreement: 1 },
 ];
 
-export default function Page() {
+function RadarTabs({ questionManagement = false }: { questionManagement?: boolean }) {
+  return <SegmentTabs aria-label="GEO 레이더 메뉴" className={styles.tabs}>
+    <Link href="/admin/geo" aria-current={questionManagement ? undefined : "page"}>{tabs[0]}</Link>
+    {tabs.slice(1).map((item) => <button key={item} type="button" disabled>{item}</button>)}
+    <Link href={GEO_QUESTIONS_PATH} aria-current={questionManagement ? "page" : undefined}>질문 관리</Link>
+  </SegmentTabs>;
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const params = await searchParams;
+  if (params.tab === "questions") {
+    const { client } = await requireAdminPage();
+    const state = await readGeoState(client);
+    return <div className={styles.radar} data-admin-compact>
+      <PageHeader eyebrow={<span className={styles.accent}>GEO 레이더</span>} title="질문 관리" actions={<AdminLink href="/admin/columns/new?start=format" variant="primary">칼럼 쓰기 →</AdminLink>} />
+      <RadarTabs questionManagement />
+      <KeywordQuestionManager {...state} naverAvailable={!isAdminPreview() && hasNaverSearchAdKeys()} />
+    </div>;
+  }
   return <div className={styles.radar} data-admin-compact>
     <PageHeader eyebrow={<span className={styles.accent}>측정 결과</span>} title="글로리의원 — 언주역 부근 1km"
       actions={<><StatusBadge status="draft">준비 중</StatusBadge><AdminButton disabled>+ 새 분석</AdminButton></>}>
@@ -36,9 +62,7 @@ export default function Page() {
       </AdminCard>)}
     </div>
     <div className={styles.controls}>
-      <SegmentTabs aria-label="결과 보기" className={styles.tabs}>
-        {tabs.map((item, index) => <button key={item} type="button" aria-current={index === 0 ? "page" : undefined} disabled>{item}</button>)}
-      </SegmentTabs>
+      <RadarTabs />
       <div className={styles.filters}>
         <label>AI<AdminSelect disabled><option>전체 AI</option></AdminSelect></label>
         <label>질문 유형<AdminSelect disabled><option>전체 유형</option></AdminSelect></label>

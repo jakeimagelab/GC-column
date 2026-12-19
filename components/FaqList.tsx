@@ -64,7 +64,7 @@ export function FaqList({
             <div className={styles.answer}>
               <span>{answerLabel}</span>
               {item.summary !== undefined ? <p>{edit.field(`faqs.${index}.summary`, item.summary, "답변 요약을 입력하세요.")}</p> : null}
-              <p>{edit.field(`faqs.${index}.a`, item.a, "답변을 입력하세요.")}</p>
+              <p>{edit.field(`faqs.${index}.a`, item.a, item.needsReview ? "[원장 확인] 답변을 입력하세요." : "답변을 입력하세요.")}</p>
               {item.needsReview || item.summaryNeedsReview ? edit.review(index) : null}
             </div>
           </div>

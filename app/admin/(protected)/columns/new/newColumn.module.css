@@ -94,16 +94,57 @@
 .basicBar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; min-height: 68px; padding: 12px 32px; background: white; border-bottom: 1px solid var(--admin-border); font-size: 14px; }
 .basicBar span { color: var(--admin-muted); }
 .basicForm { display: grid; gap: 36px; width: min(720px, calc(100% - 64px)); margin: 0 auto; padding: 56px 0 72px; }
-.basicForm h1 { margin: 10px 0; font-size: 30px; font-weight: 700; line-height: 1.35; }
-.basicForm p { margin: 0; color: var(--admin-muted); font-size: 15px; line-height: 1.7; }
+.basicForm h1 { margin: 10px 0; font-size: 30px; font-weight: 700; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+.basicForm p { margin: 0; color: var(--admin-muted); font-size: 15px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
 .stepLabel { color: var(--admin-accent); font-size: 13px; font-weight: 700; letter-spacing: .06em; }
 .basicForm i { color: var(--admin-accent); font-style: normal; }
 .basicForm fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .basicForm legend { margin-bottom: 12px; padding: 0; font-size: 15px; font-weight: 700; }
-.basicForm input[name="title"] { min-height: 60px; padding-inline: 18px; font-size: 18px; }
+.basicForm textarea[name="title"] { field-sizing: content; min-height: 60px; height: auto; padding: 16px 18px; font-size: 18px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; resize: vertical; }
 .basicForm small, .titleHint { color: var(--admin-muted); font-size: 13px; font-weight: 400; }
-.titleHint { display: flex; justify-content: space-between; gap: 8px; }
+.titleHint { display: flex; justify-content: space-between; gap: 8px; word-break: keep-all; overflow-wrap: anywhere; }
 .titleHint > :last-child { flex: none; }
+.recommendationCard, .relatedFaqCard { display: grid; gap: 10px; min-width: 0; padding: 18px; border: 1px solid var(--admin-border); border-radius: 12px; background: var(--admin-card); container-type: inline-size; }
+.recommendationHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
+.recommendationHeading h2 { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.5; }
+.recommendationHeading small { font-size: 12px; color: #8c7b6b; word-break: keep-all; }
+.recommendationRow { display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, max-content) 20px; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 48px; padding: 12px 14px; border: 1px solid #eee6dc; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 15px; text-align: start; cursor: pointer; }
+.recommendationRow:is(:hover, :focus-visible) { border-color: #c9b8a8; }
+.recommendationRow:focus-visible { outline: 2px solid var(--admin-accent); outline-offset: 2px; }
+.recommendationRow[aria-pressed="true"] { border-color: var(--admin-accent); background: #fcf4f0; }
+.recommendationTag { padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.recommendationRow[data-kind="urgent"] .recommendationTag { background: var(--admin-accent); color: #fff; }
+.recommendationRow[data-kind="popular"] .recommendationTag { background: #a6854f; color: #fff; }
+.recommendationRow[data-kind="reader"] .recommendationTag { background: var(--admin-text); color: #fff8ec; }
+.recommendationRow[data-kind="variant"] .recommendationTag { background: #e9e1d7; color: var(--admin-muted); }
+.recommendationQuestion, .relatedFaqRow > :last-child { min-width: 0; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.recommendationReason { display: grid; justify-items: end; gap: 3px; max-width: 155px; color: #8c7b6b; font-size: 12px; line-height: 1.5; text-align: end; word-break: keep-all; overflow-wrap: anywhere; }
+.similarColumn { padding: 2px 6px; border: 1px solid #e6bbaa; border-radius: 6px; color: var(--admin-accent); font-size: 11.5px; }
+.recommendationSelected { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--admin-accent); color: #fff; font-size: 12px; }
+.recommendationFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding-top: 4px; font-size: 13px; color: var(--admin-muted); word-break: keep-all; }
+.recommendationFooter button { min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--admin-text); font: inherit; font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.basicForm p.recommendationEmpty { font-size: 13px; word-break: keep-all; }
+.recommendationEmpty a { color: var(--admin-accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.relatedFaqCard { gap: 8px; padding: 16px 18px; border: 0; background: #f1ebe3; }
+.relatedFaqRow { display: grid; grid-template-columns: 18px minmax(34px, max-content) minmax(0, 1fr); align-items: center; min-height: 44px; gap: 10px; padding: 10px 12px; border-radius: 8px; background: #fff; font-size: 14.5px; cursor: pointer; }
+.relatedFaqRow input { width: 18px; height: 18px; margin: 0; accent-color: var(--admin-accent); cursor: pointer; }
+.relatedFaqIntent { max-width: 88px; color: #8c7b6b; font-size: 11.5px; line-height: 1.4; word-break: keep-all; }
+@container (max-width: 560px) {
+  .recommendationRow { grid-template-columns: max-content minmax(0, 1fr) 20px; gap: 4px 8px; padding: 10px; }
+  .recommendationReason { grid-column: 2 / 3; grid-row: 2; justify-items: start; max-width: none; text-align: start; }
+  .recommendationSelected { grid-column: 3; grid-row: 1; }
+  .recommendationQuestion { font-size: 14px; }
+  .recommendationTag { align-self: start; margin-top: 2px; }
+}
+@container (max-width: 325px) {
+  .recommendationRow { grid-template-columns: minmax(0, 1fr) 20px; }
+  .recommendationTag { justify-self: start; }
+  .recommendationQuestion { grid-column: 1 / -1; }
+  .recommendationReason { grid-column: 1 / -1; grid-row: auto; }
+  .recommendationSelected { grid-column: 2; }
+  .relatedFaqRow { grid-template-columns: 18px minmax(0, 1fr); gap: 4px 8px; }
+  .relatedFaqRow > :last-child { grid-column: 2; }
+}
 .choicesChips, .basicActions > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .choicesChips > label { min-height: 36px; padding-inline: 11px; }
 .treatmentMore { margin-top: 12px; }
@@ -121,6 +162,6 @@
   .basicBar { padding-inline: 20px; }
   .basicForm { width: calc(100% - 40px); gap: 28px; padding-block: 32px 48px; }
   .basicForm h1 { font-size: 26px; }
-  .basicForm input[name="title"] { font-size: 16px; }
+  .basicForm textarea[name="title"] { font-size: 16px; }
   .format button { min-height: 44px; }
 }
