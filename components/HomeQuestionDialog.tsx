@@ -5,7 +5,7 @@ import { getText, type SiteContent } from "@/content/site-content-types";
 import { QuestionForm } from "./QuestionForm";
 import styles from "./HomeQuestionDialog.module.css";
 
-export function HomeQuestionDialog({ content }: { content: SiteContent }) {
+export function HomeQuestionDialog({ content, columnSlug = null }: { content: SiteContent; columnSlug?: string | null }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -46,12 +46,13 @@ export function HomeQuestionDialog({ content }: { content: SiteContent }) {
   return (
     <dialog
       ref={dialogRef}
+      id={columnSlug ? "column-question-dialog" : "home-question-dialog"}
       className={styles.dialog}
       aria-label={getText(content, "qna.title")}
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
     >
       <button ref={closeRef} type="button" className={styles.close} aria-label="질문 팝업 닫기" onClick={() => dialogRef.current?.close()}>×</button>
-      <QuestionForm content={content} columnSlug={null} compact idSuffix="modal" />
+      <QuestionForm content={content} columnSlug={columnSlug} compact idSuffix="modal" headingTag={columnSlug ? "p" : "h2"} />
     </dialog>
   );
 }

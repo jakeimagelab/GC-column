@@ -92,3 +92,20 @@
   visibility: var(--home-intro-side-visibility);
   transform: translateY(calc(100% * (1 - var(--home-intro-side))));
 }
+
+/* A narrower copy of the homepage menu, leaving the column's wide figures clear. */
+.menu.articleMenu {
+  --article-menu-top: clamp(92px, 17vh, 160px);
+  top: var(--article-menu-top);
+  right: 0;
+  width: 64px;
+  max-height: calc(100dvh - var(--article-menu-top) - 94px);
+}
+.articleMenu > a { min-height: 38px; padding: 10px 3px; font-size: 12px; line-height: 1.4; word-break: keep-all; }
+.articleMenu > .reservation { line-height: 1.4; }
+.articleMenu .reservationStatus { font-size: 10px; line-height: 14px; }
+.articleMenu .reservationStatus::before { width: 7px; height: 7px; }
+.articleMenu .social { padding: 6px 0 8px; gap: 1px; }
+.articleMenu .social a { min-height: 40px; padding: 4px 0; gap: 2px; font-size: 10px; line-height: 14px; }
+.articleMenu .social svg { width: 20px; height: 20px; }
+@media (max-width: 1239px), (max-height: 300px) { .menu.articleMenu { display: none; } }

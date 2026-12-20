@@ -13,6 +13,9 @@ import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnHomeLink } from "@/components/ColumnHomeLink";
 import { DevEditorMount } from "@/components/DevEditorMount";
 import { FaqList, type FaqListItem, type FaqEditor } from "@/components/FaqList";
+import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
+import { HomeQuestionDialog } from "@/components/HomeQuestionDialog";
+import { HomeQuestionTrigger } from "@/components/HomeQuestionTrigger";
 import { ImageSlot } from "@/components/ImageSlot";
 import { JsonLd } from "@/components/JsonLd";
 import { LayerDiagram } from "@/components/LayerDiagram";
@@ -186,6 +189,7 @@ export function ColumnArticle({
   return (
     <main className={`${styles.page} ${columnMyeongjo.variable}`} style={articleStyle} data-column-detail-page data-column-slug={column.slug} data-column-reader={editor ? undefined : ""}>
       {editor ? null : <ColumnHomeLink content={content} overlay />}
+      {editor ? null : <FloatingQuickMenu content={content} article hideMobile />}
       {editor ? null : <ColumnDetailMotion />}
       {editor ? null : <ArticleProgress />}
       {structured ? <JsonLd value={structured} /> : null}
@@ -223,6 +227,7 @@ export function ColumnArticle({
           <aside className={styles.tocRail}>
             <div className={styles.tocSticky}>
               <details className={styles.railDisclosure}><summary>{getText(content, "column.detail.toc.eyebrow")}</summary><ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} /></details>
+              <HomeQuestionTrigger className={styles.tocQuestionButton} editId="home.latest.ctaButton" label={getText(content, "home.latest.ctaButton")} dialogId="column-question-dialog" />
             </div>
           </aside>
         ) : null}
@@ -256,7 +261,7 @@ export function ColumnArticle({
           </section> : null}
 
 
-          {!editor && tocItems.length ? <div className={styles.tocBlock} data-column-block="toc"><ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} mobileBar /><details className={styles.webzineToc}><summary>{getText(content, "column.detail.toc.eyebrow")}</summary><ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} /></details></div> : null}
+          {!editor && tocItems.length ? <div className={styles.tocBlock} data-column-block="toc"><ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} mobileBar /><details className={styles.webzineToc}><summary>{getText(content, "column.detail.toc.eyebrow")}</summary><ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} /></details><HomeQuestionTrigger className={`${styles.tocQuestionButton} ${styles.inlineTocQuestionButton}`} editId="home.latest.ctaButton" label={getText(content, "home.latest.ctaButton")} dialogId="column-question-dialog" /></div> : null}
           <div className={styles.sections} id={editor ? "editor-sections" : undefined}>
             {column.sections.map((section, sectionIndex) => {
               if (section.kind === "image") {
@@ -490,6 +495,7 @@ export function ColumnArticle({
       </section>
 
       <ColumnFooter content={content} legal={getText(content, "column.detail.legal")} />
+      {editor ? null : <HomeQuestionDialog content={content} columnSlug={column.slug} />}
       {mode === "public" ? <DevEditorMount page="column" content={content} /> : null}
     </main>
   );

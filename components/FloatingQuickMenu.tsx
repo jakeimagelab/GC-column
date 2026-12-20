@@ -3,7 +3,7 @@ import { ClinicOpenStatus } from "./ClinicOpenStatus";
 import { getText, textEditProps, type SiteContent } from "@/content/site-content-types";
 import styles from "./FloatingQuickMenu.module.css";
 
-type FloatingQuickMenuProps = { compact?: boolean; content: SiteContent; hideMobile?: boolean; homeIntro?: boolean };
+type FloatingQuickMenuProps = { compact?: boolean; content: SiteContent; hideMobile?: boolean; homeIntro?: boolean; article?: boolean };
 
 const PROMOTION_ENABLED = true;
 
@@ -25,7 +25,7 @@ const socialItems = [
   },
 ] as const;
 
-export function FloatingQuickMenu({ content, compact = false, hideMobile = false, homeIntro = false }: FloatingQuickMenuProps) {
+export function FloatingQuickMenu({ content, compact = false, hideMobile = false, homeIntro = false, article = false }: FloatingQuickMenuProps) {
   const phone = getText(content, "common.clinic.phone").replace(/[^0-9+]/g, "");
   const phoneHref = phone ? `tel:${phone}` : "";
   const kakaoUrl = getText(content, "common.quick.kakaoUrl").trim();
@@ -38,7 +38,7 @@ export function FloatingQuickMenu({ content, compact = false, hideMobile = false
 
   return (
     <>
-      <nav className={`${styles.menu} ${homeIntro ? styles.homeIntro : ""}`} aria-label="빠른 상담 메뉴">
+      <nav className={`${styles.menu} ${homeIntro ? styles.homeIntro : ""} ${article ? styles.articleMenu : ""}`} aria-label="빠른 상담 메뉴" data-column-quick-menu={article ? "" : undefined}>
         {reserveUrl ? (
           <a className={styles.reservation} href={reserveUrl} target="_blank" rel="noopener noreferrer" data-contact-type="reservation">
             네이버 예약

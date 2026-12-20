@@ -55,6 +55,7 @@ registerHooks({
 });
 
 const { ColumnArticle } = await import("../app/column/[slug]/ColumnArticle.tsx");
+const { FloatingQuickMenu } = await import("../components/FloatingQuickMenu.tsx");
 const { columns } = await import("../content/columns.ts");
 const { getCategory } = await import("../content/treatments.ts");
 const { getRelatedColumns } = await import("../lib/column-display.ts");
@@ -76,6 +77,21 @@ function assertRenderedArticle(column, published) {
   assert.ok(dom.querySelector("[data-detail-hero] h1"));
   assert.ok(dom.querySelector("[data-column-block='toc']"));
   assert.equal(dom.querySelectorAll("[data-column-block='toc'] details[open]").length, 0);
+  const sidebar = dom.querySelector("aside");
+  const railButton = sidebar.querySelector("button[aria-controls='column-question-dialog']");
+  assert.equal(railButton.textContent, content["home.latest.ctaButton"].value);
+  assert.equal(railButton.getAttribute("aria-haspopup"), "dialog");
+  assert.ok(body.querySelector("[data-column-block='toc'] button[aria-controls='column-question-dialog']"));
+  const questionDialog = dom.querySelector("#column-question-dialog");
+  assert.ok(questionDialog && !questionDialog.hasAttribute("open"));
+  assert.ok(questionDialog.querySelector(`textarea[id='qna-question-${column.slug}-modal']`));
+  assert.equal(questionDialog.querySelectorAll("h2").length, 0);
+  const quickMenu = dom.querySelector("[data-column-quick-menu]");
+  assert.ok(quickMenu);
+  const homeMenu = parse(renderToStaticMarkup(createElement(FloatingQuickMenu, { content, homeIntro: true }))).querySelector("nav[aria-label='빠른 상담 메뉴']");
+  const menuLinks = (nav) => nav.querySelectorAll("a").map((link) => [link.getAttribute("href"), link.textContent]);
+  assert.deepEqual(menuLinks(quickMenu), menuLinks(homeMenu));
+  assert.equal(dom.querySelectorAll("[data-mobile-bottom-bar]").length, 0);
 
   const actualSections = body.querySelectorAll("[data-detail-reveal='section']");
   const sourceSections = column.sections.filter((section) => section.kind !== "image");

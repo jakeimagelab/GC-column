@@ -112,6 +112,26 @@
 .webzineToc > summary, .railDisclosure > summary { padding: 13px 0; cursor: pointer; color: var(--muted); font-size: 14px; }
 .webzineToc nav { background: transparent; padding: 0 12px 16px; }
 .webzineToc nav > b, .railDisclosure nav > b { display: none; }
+.tocQuestionButton {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 20px;
+  padding: 10px 8px;
+  border: 1px solid var(--cover);
+  background: var(--cover);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+  cursor: pointer;
+}
+.tocQuestionButton:hover { background: #6e6157; border-color: #6e6157; }
+.tocQuestionButton:focus-visible { outline: 2px solid var(--section-accent); outline-offset: 3px; }
+.inlineTocQuestionButton { width: fit-content; max-width: 100%; margin-left: auto; padding-inline: 16px; }
 @media (min-width: 1360px) {
   .page[data-column-reader] .tocRail {
     display: block;
@@ -124,6 +144,7 @@
   .tocSticky { position: sticky; top: 32px; max-height: calc(100svh - 64px); overflow-y: auto; overscroll-behavior: contain; }
   .tocSticky nav { padding: 4px 0 12px; background: transparent; font-size: 13px; }
   .tocSticky nav a { padding-left: 10px; }
+  .inlineTocQuestionButton { display: none; }
 }
 
 .sections { display: flex; flex-direction: column; gap: var(--section-gap); margin-top: var(--section-gap); min-width: 0; }
