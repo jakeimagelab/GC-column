@@ -10,6 +10,7 @@ import {
 import type { Column } from "@/content/types";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createSupabasePublicClient } from "@/lib/supabase/server";
+import { normalizeColumnLayout } from "@/lib/columnWebzine";
 
 const PAGE_SIZE = 500;
 const fileOrder = new Map(fileColumns.map((column, index) => [column.slug, index]));
@@ -36,7 +37,7 @@ const readPublishedColumns = unstable_cache(async (projectUrl: string) => {
       // The row version also changes during private draft autosaves; the public
       // snapshot records its last published update separately.
       updatedAt: row.data.updatedAt ?? (!row.data.publishedAt ? row.updated_at.slice(0, 10) : undefined),
-    })).filter(isPublishable));
+    })).filter(isPublishable).map(normalizeColumnLayout));
     if (data.length < PAGE_SIZE) break;
   }
 

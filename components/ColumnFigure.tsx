@@ -1,11 +1,13 @@
 import Image from "next/image";
 import type { ColumnFigureImage } from "@/content/types";
+import { sizedColumnFigure } from "@/lib/columnWebzine";
 import styles from "@/app/column/[slug]/page.module.css";
 
-export function ColumnFigure({ figure, number }: { figure: ColumnFigureImage; number: number }) {
+export function ColumnFigure({ figure: input, number }: { figure: ColumnFigureImage; number: number }) {
+  const figure = sizedColumnFigure(input);
   const size = figure.size ?? "body";
   const pins = figure.pins ?? [];
-  return <figure className={`${styles.webzineFigure} ${size === "wide" ? styles.wide : size === "small" ? styles.smallFigure : ""}`} data-detail-reveal="figure">
+  return <figure className={`${styles.webzineFigure} ${size === "wide" ? styles.wide : size === "small" ? styles.smallFigure : ""}`} data-column-figure={number} data-figure-size={size}>
     <div className={styles.figureImage}>
       <div className={styles.figureMedia}>
         <Image src={figure.src} alt={figure.alt || figure.caption} width={figure.width || 1200} height={figure.height || 900}

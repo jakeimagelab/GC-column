@@ -17,7 +17,6 @@ import { ImageSlot } from "@/components/ImageSlot";
 import { JsonLd } from "@/components/JsonLd";
 import { LayerDiagram } from "@/components/LayerDiagram";
 import { ColumnSentenceText, HighlightedParagraph, InlineRichText } from "@/components/motion/HighlightedText";
-import { MotionGroup } from "@/components/motion/MotionGroup";
 import { QuestionForm } from "@/components/QuestionForm";
 import { ShareButtons } from "@/components/ShareButtons";
 import { getImage, getText, textEditProps } from "@/content/site-content-types";
@@ -27,7 +26,8 @@ import { getColumnCardCover, getColumnCover } from "@/lib/column-cover";
 import { articleGraph, columnShareImage } from "@/lib/seo";
 import { ColumnFigure } from "@/components/ColumnFigure";
 import { doctorExperienceYears, columnTrustChips } from "@/lib/clinicProfile";
-import { confirmedKeySentences, isColumnParagraph, isColumnQuote, columnQuoteText, resolveInlineFigure, normalizedSentence } from "@/lib/columnWebzine";
+import { confirmedKeySentences, isColumnParagraph, isColumnQuote, columnQuoteText, resolveInlineFigure, normalizedSentence, firstSectionHighlight } from "@/lib/columnWebzine";
+import { columnMyeongjo } from "@/app/fonts";
 import styles from "./page.module.css";
 
 function detailDate(value: string) { return value.slice(0, 10).replace(/-/g, "."); }
@@ -100,19 +100,26 @@ export function ColumnArticle({
 }: ColumnArticleProps) {
   const category = getCategory(column.categorySlug);
   if (!category) notFound();
-  const usesLegacyBodyMarkup = Boolean(column.legacyUrl);
   const pageUrl = `${SITE_URL}/column/${column.slug}`;
   const primaryTreatment = column.primaryTreatment ? getTreatment(column.primaryTreatment) : undefined;
   const relatedTreatments = column.treatmentSlugs.flatMap((treatmentSlug) => {
     const treatment = getTreatment(treatmentSlug);
     return treatment ? [treatment] : [];
   });
-  const hasJudgement = Boolean(editor || column.judgement.recommend.length > 0 || column.judgement.notRecommend.length > 0);
-  const hasPrecautions = Boolean(editor || column.precautions.length > 0);
+  const recommendedCases = column.judgement.recommend.filter((value) => value.trim());
+  const otherCases = column.judgement.notRecommend.filter((value) => value.trim());
+  const precautions = column.precautions.filter((value) => value.trim());
+  const hasJudgement = Boolean(editor || recommendedCases.length || otherCases.length);
+  const hasPrecautions = Boolean(editor || precautions.length);
   const keys = confirmedKeySentences(column);
+  const hasShortAnswer = Boolean(editor || keys.length || column.shortAnswer?.title?.trim() || column.shortAnswer?.body?.some((value) => value.trim()) || column.shortAnswer?.note?.trim());
+  const hasSummary = Boolean(editor || column.keyPoints.some((point) => point.trim()) || column.video?.src || showReview);
+  const summaryPoints = column.keyPoints.filter((point) => point.trim());
+  const summaryGroups = summaryPoints.length <= 3 ? summaryPoints.map((point) => [point]) : [[summaryPoints[0]], [summaryPoints[1]], summaryPoints.slice(2)];
+  const lastSectionNo = column.sections.filter((section) => section.kind !== "image").length;
   const tocItems: TocItem[] = [
-    ...(column.shortAnswer || keys.length ? [{ id: "ans", label: column.shortAnswer?.title.replace(/\n/g, " ") || "핵심 답변" }] : []),
-    { id: "a30", label: "핵심 요약" },
+    ...(hasShortAnswer ? [{ id: "ans", label: column.shortAnswer?.title?.replace(/\n/g, " ") || "핵심 답변" }] : []),
+    ...(hasSummary ? [{ id: "a30", label: "핵심 요약" }] : []),
     ...column.sections.flatMap((section) => section.kind === "image"
       ? []
       : [{ id: section.id, label: `${section.no} ${section.heading.replace(/\n/g, " ")}` }]),
@@ -139,7 +146,6 @@ export function ColumnArticle({
     "--brand-soft-head": column.primaryTreatment === "xerf" ? "#fce3df" : "#eee3d8",
     "--brand-soft": column.primaryTreatment === "xerf" ? "#fdf0ee" : "#f2ede6",
     "--brand-highlight": column.primaryTreatment === "xerf" ? "#fbd5cf" : "#eee3d8",
-    "--article-overlay": column.heroOverlay ?? "linear-gradient(90deg, rgba(58,48,40,.97) 0%, rgba(58,48,40,.88) 38%, rgba(58,48,40,.45) 70%, rgba(58,48,40,.3) 100%)",
   } as CSSProperties;
   const years = doctorExperienceYears(content);
   const trustChips = columnTrustChips(content);
@@ -162,26 +168,27 @@ export function ColumnArticle({
     if (section.figure) figureNumbers.set(`${sectionIndex}-figure`, ++figureCount);
   });
 
-  const shortAnswer = column.shortAnswer || editor || keys.length ? (
+  const shortAnswerBody = column.shortAnswer?.body ?? [];
+  const answerHighlight = firstSectionHighlight(shortAnswerBody, keys);
+  const answerTitleKey = !answerHighlight && keys.includes(normalizedSentence(column.shortAnswer?.title ?? ""));
+  const shortAnswer = hasShortAnswer ? (
     <section className={styles.shortAnswer} id="ans">
       <span>{column.shortAnswer?.eyebrow ?? "핵심 답변"}</span>
-      {editor || column.shortAnswer?.title ? <h2 data-detail-reveal="up">{editor ? editor.field("shortAnswer.title", column.shortAnswer?.title ?? "", "핵심 답변 제목을 입력하세요.", "plain") : <span className={keys.includes(normalizedSentence(column.shortAnswer?.title ?? "")) ? "key" : undefined}>{column.shortAnswer?.title}</span>}</h2> : null}
+      {editor || column.shortAnswer?.title ? <h2>{editor ? editor.field("shortAnswer.title", column.shortAnswer?.title ?? "", "핵심 답변 제목을 입력하세요.", "plain") : <span className={answerTitleKey ? "key" : undefined}>{column.shortAnswer?.title}</span>}</h2> : null}
       {editor ? <p>{editor.body("shortAnswer.body", 0, column.shortAnswer?.body ?? [], "핵심 답변을 입력하세요.")}</p>
-        : column.shortAnswer?.body.map((paragraph, index) => <HighlightedParagraph key={index} value={paragraph} showReview={showReview} sentenceLines keySentences={keys} />)}
-      {keys.length ? <ul className={styles.keySentences}>{keys.map((sentence) => <li key={sentence}><span className="key">{sentence}</span></li>)}</ul> : null}
+        : shortAnswerBody.map((paragraph, index) => paragraph.trim() ? <HighlightedParagraph key={index} value={paragraph} showReview={showReview} sentenceLines reader boldKeys={keys} keySentences={answerHighlight?.index === index ? [answerHighlight.sentence] : []} /> : null)}
+      {keys.length ? <ul className={styles.keySentences}>{keys.map((sentence, index) => <li key={sentence}>{!answerHighlight && !answerTitleKey && index === 0 ? <span className="key">{sentence}</span> : <strong>{sentence}</strong>}</li>)}</ul> : null}
       {editor ? <small>{editor.field("shortAnswer.note", column.shortAnswer?.note ?? "", "보충 설명 입력 (선택)")}</small>
         : column.shortAnswer?.note ? <small>{column.shortAnswer.note}</small> : null}
     </section>
   ) : null;
 
   return (
-    <main className={styles.page} style={articleStyle} data-column-detail-page data-column-slug={column.slug} data-column-reader={editor ? undefined : ""}>
-      <ColumnHomeLink content={content} overlay />
+    <main className={`${styles.page} ${columnMyeongjo.variable}`} style={articleStyle} data-column-detail-page data-column-slug={column.slug} data-column-reader={editor ? undefined : ""}>
+      {editor ? null : <ColumnHomeLink content={content} overlay />}
       {editor ? null : <ColumnDetailMotion />}
-      <ArticleProgress />
+      {editor ? null : <ArticleProgress />}
       {structured ? <JsonLd value={structured} /> : null}
-      <ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} mobileBar />
-
       <header className={styles.articleCover} data-detail-hero>
         <div className={styles.articleCoverMedia} data-webzine-cover>
           <Image src={getColumnCover(column)} alt={column.ogImageAlt || column.title} fill sizes="100vw" preload />
@@ -212,26 +219,17 @@ export function ColumnArticle({
       </header>
 
       <div className={styles.bodyLayout}>
-        {!editor ? (
+        {!editor && tocItems.length ? (
           <aside className={styles.tocRail}>
             <div className={styles.tocSticky}>
-              <ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} />
+              <details className={styles.railDisclosure}><summary>{getText(content, "column.detail.toc.eyebrow")}</summary><ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} /></details>
             </div>
           </aside>
         ) : null}
         <article className={styles.article} data-article-body>
           {editor?.coachmark}
           {shortAnswer}
-          <nav className={styles.depthNav} aria-label={getText(content, "column.detail.depthLabel")}>
-            <span>{getText(content, "column.detail.depthLabel")}</span>
-            <div>
-              <a className={styles.depthActive} href="#a30">30초 · 핵심 답</a>
-              <a href={`#${tocItems.find((item) => item.id === "difference")?.id ?? column.sections.find((section) => section.kind !== "image")?.id ?? "a30"}`}>3분 · 차이와 기준</a>
-              <a href={`#${tocItems.find((item) => item.id === "xerf-alone")?.id ?? (hasJudgement ? "judgement" : tocItems.filter((item) => item.id !== "qa").at(-1)?.id ?? "a30")}`}>전체 · 원장 판단</a>
-            </div>
-          </nav>
-
-          <section className={`${styles.quickAnswer} ${column.video?.src || showReview ? styles.quickAnswerWithMedia : ""}`} id="a30" data-detail-reveal="up">
+          {hasSummary ? <section className={`${styles.quickAnswer} ${column.video?.src || showReview ? styles.quickAnswerWithMedia : ""}`} id="a30">
             {column.video?.src ? (
               <div className={styles.videoColumn}>
                 <video controls poster={column.video.poster} preload="metadata"><source src={column.video.src} /></video>
@@ -251,14 +249,14 @@ export function ColumnArticle({
               <span>핵심 요약 · 원장이 직접 답합니다</span>
               {editor ? <p>{editor.field("summary", column.summary, "글의 요약을 입력하세요.")}</p> : null}
               <ul className={styles.quickPoints} id="summary">
-                {editor ? editor.lines("keyPoints", column.keyPoints, "핵심 요약을 입력하세요.") : column.keyPoints.map((point, index) => <li key={index}><span className={keys.includes(normalizedSentence(point)) ? "key" : undefined}><InlineRichText value={visibleReviewText(point, showReview)} showReview={showReview} desktopBreaks={usesLegacyBodyMarkup} /></span></li>)}
+                {editor ? editor.lines("keyPoints", column.keyPoints, "핵심 요약을 입력하세요.") : summaryGroups.map((group, index) => <li key={index}>{group.map((point, pointIndex) => <span className={pointIndex ? styles.summaryContinuation : undefined} key={pointIndex}><InlineRichText value={visibleReviewText(point, showReview)} showReview={showReview} /></span>)}</li>)}
               </ul>
               {showReview && !column.video?.src ? <details className={styles.mobileTranscript}><summary>{getText(content, "column.detail.transcript")} <b>＋</b></summary></details> : null}
             </div>
-          </section>
+          </section> : null}
 
 
-          {!editor ? <details className={styles.webzineToc}><summary>{getText(content, "column.detail.toc.eyebrow")}</summary><ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} /></details> : null}
+          {!editor && tocItems.length ? <div className={styles.tocBlock} data-column-block="toc"><ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} mobileBar /><details className={styles.webzineToc}><summary>{getText(content, "column.detail.toc.eyebrow")}</summary><ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} /></details></div> : null}
           <div className={styles.sections} id={editor ? "editor-sections" : undefined}>
             {column.sections.map((section, sectionIndex) => {
               if (section.kind === "image") {
@@ -270,26 +268,27 @@ export function ColumnArticle({
                 );
               }
               const fieldPath = `sections.${sectionIndex}`;
-              const numberedSectionIndex = column.sections
-                .slice(0, sectionIndex)
-                .filter((candidate) => candidate.kind !== "image").length;
-              const eyebrow = content[`column.detail.section.${numberedSectionIndex}.eyebrow`];
               const visibleBody = section.body
                 .map((paragraph, bodyIndex) => ({ paragraph, bodyIndex }))
                 .filter(({ paragraph }) => editor || showReview || !isReviewOnly(paragraph));
               if (editor && (!section.body.length || !isColumnParagraph(section.body[section.body.length - 1]))) {
                 visibleBody.push({ paragraph: "", bodyIndex: section.body.length });
               }
+              const lead = section.lead ? visibleReviewText(section.lead, showReview) : "";
+              const emphasisValues = [lead, ...visibleBody.map(({ paragraph }) =>
+                isColumnParagraph(paragraph) || isColumnQuote(paragraph) ? columnQuoteText(visibleReviewText(paragraph, showReview)) : "")];
+              const selectedHighlight = firstSectionHighlight(emphasisValues, keys);
+              const highlightedKeys = (index: number) => selectedHighlight?.index === index ? [selectedHighlight.sentence] : [];
               return (
                 <section className={styles.articleSection} id={section.id} key={section.id} data-admin-section={editor ? sectionIndex : undefined} data-detail-reveal="section">
                   {editor?.sectionControls(sectionIndex)}
                   <div className={styles.sectionMarker}>
-                    <span>{section.no}</span>
-                    <b>{section.en ?? (eyebrow && "type" in eyebrow && eyebrow.type === "text" ? eyebrow.value : "CONTENTS")}</b>
+                    <span data-section-number>{section.no}</span>
+                    {section.en ? <b>{section.en}</b> : null}
                   </div>
                   <h2>{editor ? editor.field(`sections.${sectionIndex}.heading`, section.heading, "소제목을 입력하세요.", "plain") : section.heading}</h2>
                   {editor && section.lead !== undefined ? <p><strong>{editor.field(`sections.${sectionIndex}.lead`, section.lead, "도입 문장을 입력하세요.")}</strong></p> : null}
-                  {!editor && section.lead && !isColumnParagraph(visibleBody[0]?.paragraph ?? "") ? <HighlightedParagraph value="" lead={section.lead} showReview={showReview} sentenceLines keySentences={keys} /> : null}
+                  {!editor && lead ? <HighlightedParagraph value="" lead={lead} showReview={showReview} sentenceLines reader boldKeys={keys} keySentences={highlightedKeys(0)} /> : null}
                   {editor?.insertionBar(sectionIndex, 0)}
                   {visibleBody.length
                     ? visibleBody.map(({ paragraph, bodyIndex }, visibleIndex) => {
@@ -307,22 +306,22 @@ export function ColumnArticle({
                       }
                       const subheading = value.match(/^###\s+([\s\S]+)$/);
                       if (subheading) {
-                        return <Fragment key={`${section.id}-body-${bodyIndex}`}><h3 className={styles.legacySubheading}>{editor
+                        return <Fragment key={`${section.id}-body-${bodyIndex}`}><h3 className={styles.subheading}>{editor
                           ? editor.field(`sections.${sectionIndex}.body.${bodyIndex}`, paragraph, "소제목을 입력하세요.", "subheading")
-                          : <InlineRichText value={subheading[1]} showReview={showReview} desktopBreaks />}</h3>{editor?.insertionBar(sectionIndex, bodyIndex + 1)}</Fragment>;
+                          : <InlineRichText value={subheading[1]} showReview={showReview} />}</h3>{editor?.insertionBar(sectionIndex, bodyIndex + 1)}</Fragment>;
                       }
                       const figure = resolveInlineFigure(section, value);
                       const item = figure
-                        ? <div className={styles.legacyFigureObserver} data-detail-reveal-observer>
+                        ? <div className={styles.inlineFigure} data-detail-reveal-observer>
                             {editor ? editor.figure({ sectionIndex, bodyIndex }, figure, figureNumbers.get(`${sectionIndex}-${bodyIndex}`) ?? 1) : <ColumnFigure figure={figure} number={figureNumbers.get(`${sectionIndex}-${bodyIndex}`) ?? 1} />}
                           </div>
                         : isColumnQuote(value)
-                          ? <blockquote className={styles.pullQuote}>{editor ? editor.field(`${fieldPath}.body.${bodyIndex}`, value, "인용문을 입력하세요.", "quote") : <ColumnSentenceText value={columnQuoteText(value)} keys={keys} showReview={showReview} lineBlocks={false} />}</blockquote>
-                          : <HighlightedParagraph value={value} lead={bodyIndex === visibleBody[0]?.bodyIndex ? section.lead : undefined} showReview={showReview} sentenceLines keySentences={keys} />;
+                          ? <blockquote className={styles.pullQuote}>{editor ? editor.field(`${fieldPath}.body.${bodyIndex}`, value, "인용문을 입력하세요.", "quote") : <ColumnSentenceText value={columnQuoteText(value)} keys={highlightedKeys(visibleIndex + 1)} boldKeys={keys} showReview={showReview} lineBlocks={false} reader />}</blockquote>
+                          : <HighlightedParagraph value={value} showReview={showReview} sentenceLines reader boldKeys={keys} keySentences={highlightedKeys(visibleIndex + 1)} />;
                       return <Fragment key={`${section.id}-body-${bodyIndex}`}>{item}{editor && bodyIndex < section.body.length ? editor.insertionBar(sectionIndex, bodyIndex + 1) : null}</Fragment>;
 
                     })
-                    : section.lead ? <HighlightedParagraph value="" lead={section.lead} showReview={showReview} sentenceLines keySentences={keys} /> : null}
+                    : null}
 
                   {sectionIndex === 0 && showReview && column.reviewNotes ? (
                     <details className={styles.reviewNotes}>
@@ -331,22 +330,23 @@ export function ColumnArticle({
                     </details>
                   ) : null}
 
-                  {section.figure?.kind === "layers" ? <div className={styles.figureMotion} data-detail-reveal="figure"><LayerDiagram caption={`그림 ${figureNumbers.get(`${sectionIndex}-figure`) ?? 1}. ${section.figure.caption}`} showReview={showReview && section.figure.needsReview} />{editor?.field(`${fieldPath}.figure.caption`, section.figure.caption, "도해 캡션을 입력하세요.", "plain")}</div> : null}
+                  {section.figure?.kind === "layers" ? <div className={`${styles.figureMotion} ${styles.wide}`}><LayerDiagram caption={`그림 ${figureNumbers.get(`${sectionIndex}-figure`) ?? 1}. ${section.figure.caption}`} showReview={showReview && section.figure.needsReview} />{editor?.field(`${fieldPath}.figure.caption`, section.figure.caption, "도해 캡션을 입력하세요.", "plain")}</div> : null}
 
                   {section.figure?.kind === "image" ? (editor ? editor.figure({ sectionIndex, attached: true }, section.figure, figureNumbers.get(`${sectionIndex}-figure`) ?? 1)
                     : <ColumnFigure figure={section.figure} number={figureNumbers.get(`${sectionIndex}-figure`) ?? 1} />) : null}
 
                   {section.table ? (
-                    <div className={`${styles.tableViewport} ${styles.wide}`} data-detail-reveal="table">
+                    <div className={styles.tableViewport}>
                       <span className={styles.tableHint} {...textEditProps("column.detail.table.scrollHint")}>{getText(content, "column.detail.table.scrollHint")}</span>
                       <div className={styles.tableScroll}>
                         <table>
-                          <caption>{editor ? editor.field(`${fieldPath}.table.caption`, section.table.caption ?? "", "표 설명을 입력하세요.", "plain") : section.table.caption ?? section.heading}</caption>
-                          <thead><tr>{section.table.head.map((cell, index) => <th className={cell.includes(primaryTreatment?.name ?? "__") ? styles.primaryCell : ""} key={editor ? index : cell} scope="col">{index > 0 ? <i style={{ background: pointColor(cell) }} /> : null}{editor ? editor.field(`${fieldPath}.table.head.${index}`, cell, "표 제목을 입력하세요.", "plain") : cell}</th>)}</tr></thead>
-                          <tbody>{section.table.rows.map((row, rowIndex) => <tr key={editor ? rowIndex : row.join("-")}>{row.map((cell, index) => {
-                            const value = editor ? editor.field(`${fieldPath}.table.rows.${rowIndex}.${index}`, cell, "표 내용을 입력하세요.", "plain") : cell;
-                            return index === 0 ? <th key={editor ? index : cell} scope="row">{value}</th>
-                              : <td className={section.table?.head[index]?.includes(primaryTreatment?.name ?? "__") ? styles.primaryCell : ""} key={editor ? index : `${cell}-${index}`}>{value}</td>;
+                          {editor || section.table.caption ? <caption>{editor ? editor.field(`${fieldPath}.table.caption`, section.table.caption ?? "", "표 설명을 입력하세요.", "plain") : section.table.caption}</caption> : null}
+                          <thead><tr>{section.table.head.map((cell, index) => <th className={cell.includes(primaryTreatment?.name ?? "__") ? styles.primaryCell : ""} key={index} scope="col">{index > 0 && cell.trim() ? <i style={{ background: pointColor(cell) }} /> : null}{editor ? editor.field(`${fieldPath}.table.head.${index}`, cell, "표 제목을 입력하세요.", "plain") : cell.trim() ? cell : "—"}</th>)}</tr></thead>
+                          <tbody>{section.table.rows.map((row, rowIndex) => <tr key={rowIndex}>{Array.from({ length: Math.max(row.length, section.table?.head.length ?? 0) }, (_, index) => {
+                            const cell = row[index] ?? "";
+                            const value = editor && index < row.length ? editor.field(`${fieldPath}.table.rows.${rowIndex}.${index}`, cell, "표 내용을 입력하세요.", "plain") : cell.trim() ? cell : "—";
+                            return index === 0 ? <th key={index} scope="row">{value}</th>
+                              : <td className={section.table?.head[index]?.includes(primaryTreatment?.name ?? "__") ? styles.primaryCell : ""} key={index}>{value}</td>;
                           })}</tr>)}</tbody>
                         </table>
                       </div>
@@ -354,20 +354,20 @@ export function ColumnArticle({
                   ) : null}
 
                   {section.callout ? (
-                    <aside className={styles.callout} data-detail-reveal="up">
+                    <aside className={styles.callout}>
                       <span>{editor ? editor.field(`${fieldPath}.callout.eyebrow`, section.callout.eyebrow, "강조문 라벨을 입력하세요.", "plain") : section.callout.eyebrow}</span>
                       <h3>{editor ? editor.field(`${fieldPath}.callout.title`, section.callout.title, "강조문 제목을 입력하세요.", "plain") : section.callout.title}</h3>
-                      <p>{editor ? editor.field(`${fieldPath}.callout.body`, section.callout.body, "강조문을 입력하세요.") : <InlineRichText value={visibleReviewText(section.callout.body, showReview)} showReview={showReview} />}</p>
+                      <p>{editor ? editor.field(`${fieldPath}.callout.body`, section.callout.body, "강조문을 입력하세요.") : <ColumnSentenceText value={visibleReviewText(section.callout.body, showReview)} showReview={showReview} lineBlocks={false} reader boldKeys={keys} />}</p>
                     </aside>
                   ) : null}
 
                   {section.twoCol ? (
-                    <div className={styles.twoCol} data-detail-reveal="up">
+                    <div className={styles.twoCol}>
                       {section.twoCol.items.map((item, index) => (
                         <article key={editor ? index : item.eyebrow}>
                           <span>{editor ? editor.field(`${fieldPath}.twoCol.items.${index}.eyebrow`, item.eyebrow, "비교 항목 라벨을 입력하세요.", "plain") : item.eyebrow}</span>
                           <h3>{editor ? editor.field(`${fieldPath}.twoCol.items.${index}.title`, item.title, "비교 항목 제목을 입력하세요.", "plain") : item.title}</h3>
-                          <p>{editor ? editor.field(`${fieldPath}.twoCol.items.${index}.body`, item.body, "비교 내용을 입력하세요.") : <InlineRichText value={visibleReviewText(item.body, showReview)} showReview={showReview} />}</p>
+                          <p>{editor ? editor.field(`${fieldPath}.twoCol.items.${index}.body`, item.body, "비교 내용을 입력하세요.") : <ColumnSentenceText value={visibleReviewText(item.body, showReview)} showReview={showReview} lineBlocks={false} reader boldKeys={keys} />}</p>
                         </article>
                       ))}
                     </div>
@@ -380,76 +380,36 @@ export function ColumnArticle({
 
           {hasJudgement ? (
             <section className={styles.judgement} id="judgement" data-detail-reveal="section">
-              <div className={styles.sectionMarker}><span>03</span><b {...textEditProps("column.detail.judgement.eyebrow")}>{getText(content, "column.detail.judgement.eyebrow")}</b></div>
+              <div className={styles.sectionMarker}><span data-section-number>{String(lastSectionNo + 1).padStart(2, "0")}</span><b {...textEditProps("column.detail.judgement.eyebrow")}>{getText(content, "column.detail.judgement.eyebrow")}</b></div>
               <h2 {...textEditProps("column.detail.judgement.title")}>{getText(content, "column.detail.judgement.title")}</h2>
               <div className={styles.judgementGrid}>
-                <div><b {...textEditProps("column.detail.judgement.recommend")}>{recommendPanel.eyebrow}</b><h3>{recommendPanel.title}</h3><ul>{editor ? editor.lines("judgement.recommend", column.judgement.recommend, "권장 대상을 입력하세요.") : column.judgement.recommend.map((item) => <li key={item}>{item}</li>)}</ul></div>
-                <div><b {...textEditProps("column.detail.judgement.consult")}>{consultPanel.eyebrow}</b><h3>{consultPanel.title}</h3><ul>{editor ? editor.lines("judgement.notRecommend", column.judgement.notRecommend, "상담이 필요한 경우를 입력하세요.") : column.judgement.notRecommend.map((item) => <li key={item}>{item}</li>)}</ul></div>
+                {editor || recommendedCases.length ? <div><b {...textEditProps("column.detail.judgement.recommend")}>{recommendPanel.eyebrow}</b><h3>{recommendPanel.title}</h3><ul>{editor ? editor.lines("judgement.recommend", column.judgement.recommend, "권장 대상을 입력하세요.") : recommendedCases.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
+                {editor || otherCases.length ? <div><b {...textEditProps("column.detail.judgement.consult")}>{consultPanel.eyebrow}</b><h3>{consultPanel.title}</h3><ul>{editor ? editor.lines("judgement.notRecommend", column.judgement.notRecommend, "상담이 필요한 경우를 입력하세요.") : otherCases.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
               </div>
             </section>
           ) : null}
 
           {hasPrecautions ? (
             <section className={styles.precautions} id="precautions" data-detail-reveal="section">
-              <div className={styles.sectionMarker}><span>04</span><b {...textEditProps("column.detail.precautions.eyebrow")}>{getText(content, "column.detail.precautions.eyebrow")}</b></div>
+              <div className={styles.sectionMarker}><span data-section-number>{String(lastSectionNo + (hasJudgement ? 2 : 1)).padStart(2, "0")}</span><b {...textEditProps("column.detail.precautions.eyebrow")}>{getText(content, "column.detail.precautions.eyebrow")}</b></div>
               <h2 {...textEditProps("column.detail.precautions.title")}>{editor ? "시술 전후 주의사항" : getText(content, "column.detail.precautions.title")}</h2>
-              <ul>{editor ? editor.lines("precautions", column.precautions, "주의사항을 입력하세요.") : column.precautions.map((item) => <li key={item}>{item}</li>)}</ul>
+              <ul>{editor ? editor.lines("precautions", column.precautions, "주의사항을 입력하세요.") : precautions.map((item) => <li key={item}>{item}</li>)}</ul>
             </section>
           ) : null}
 
-          <details className={styles.shareDisclosure} id="share-actions">
-            <summary>공유·저장</summary>
-            <ShareButtons content={content} title={column.title} summary={column.summary} url={pageUrl} image={new URL(columnShareImage(column) || `${pageUrl}/opengraph-image`, SITE_URL).href} kakaoKey={process.env.NEXT_PUBLIC_KAKAO_JS_KEY ?? ""} />
-          </details>
-          <Link className={styles.columnListButton} href="/column/all">
-            <span aria-hidden="true">←</span> 전체 칼럼 보기
-          </Link>
         </article>
-
-
       </div>
 
       {faqItems.length || editor ? (
-        <section className={styles.faqBand} id="qa" aria-labelledby="detail-faq-heading" data-detail-reveal="faq">
+        <section className={styles.faqBand} id="qa" aria-labelledby="detail-faq-heading">
           <div className={`${styles.lowerWrap} ${styles.faqBandInner}`}>
             <header><div><span {...textEditProps("column.detail.faq.eyebrow")}>{getText(content, "column.detail.faq.eyebrow")}</span><h2 id="detail-faq-heading">{column.faqTitle ?? getText(content, "column.detail.faq.title")}</h2></div><b className={styles.faqMeta} {...textEditProps("column.detail.faq.meta")}>{getText(content, "column.detail.faq.meta")}</b></header>
-            <FaqList items={editor ? column.faqs : faqItems} edit={editor?.faq} variant="article" firstOpen answerLabel={getText(content, "column.detail.faq.answerLabel")} showReview={showReview} desktopBreaks={usesLegacyBodyMarkup} />
+            <FaqList items={editor ? column.faqs : faqItems} edit={editor?.faq} variant="article" firstOpen answerLabel={getText(content, "column.detail.faq.answerLabel")} showReview={showReview} />
           </div>
         </section>
       ) : null}
 
-      {relatedColumns.length ? (
-        <section className={`${styles.lowerWrap} ${styles.readNext}`} aria-labelledby="read-next-title" data-detail-reveal="up">
-          <header className={styles.lowerHeading}>
-            <div><span>READ NEXT</span><h2 id="read-next-title">함께 읽으면 좋은 글</h2></div>
-            <Link className={styles.moreLink} href="/column/all">칼럼 전체 보기 →</Link>
-          </header>
-          <div className={styles.readNextGrid}>
-            {relatedColumns.map((item) => (
-              <Link href={`/column/${item.slug}`} key={item.slug}>
-                <span className={styles.readNextImage}><Image src={getColumnCardCover(item)} alt="" fill sizes="(max-width: 760px) 240px, (max-width: 1240px) 30vw, 374px" /></span>
-                <span>{getCategory(item.categorySlug)?.name}</span>
-                <b>{item.title}</b>
-                <small>{item.readMinutes}분 읽기</small>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      <section className={styles.visitPrep} data-detail-reveal="visit" data-detail-parallax="120">
-        <div className={styles.visitBackdrop} aria-hidden="true">
-          <Image src={getImage(content, "home.gallery.lounge").src || "/uploads/glory-gallery-overview.webp"} alt="" fill sizes="100vw" />
-        </div>
-        <div className={styles.lowerWrap}>
-          <header className={`${styles.lowerHeading} ${styles.visitHeading}`}><div><span {...textEditProps("column.detail.visit.eyebrow")}>{getText(content, "column.detail.visit.eyebrow")}</span><h2 {...textEditProps("column.detail.visit.title")}>{getText(content, "column.detail.visit.title")}</h2></div></header>
-          <MotionGroup className={styles.visitGrid} scrollWorldLayer="counter">
-            {[0, 1, 2].map((index) => <div key={index} data-motion-item><span>{String(index + 1).padStart(2, "0")}</span><p {...textEditProps(`column.detail.visit.${index}`)}>{getText(content, `column.detail.visit.${index}`)}</p></div>)}
-          </MotionGroup>
-        </div>
-      </section>
-
-      <section className={`${styles.lowerWrap} ${styles.authorSection}`} data-detail-reveal="up">
+      <section className={`${styles.lowerWrap} ${styles.authorSection}`} data-column-block="author">
         <div className={styles.authorBox}>
           <ImageSlot className={styles.authorPhoto} label="" alt={getImage(content, "home.doctor.photo").alt} image={getImage(content, "home.doctor.photo")} sizes="88px" />
           <div className={styles.authorCopy}>
@@ -467,6 +427,47 @@ export function ColumnArticle({
         </div>
       </section>
 
+      {relatedColumns.length ? (
+        <section className={`${styles.lowerWrap} ${styles.readNext}`} aria-labelledby="read-next-title" data-column-block="related">
+          <header className={styles.lowerHeading}>
+            <div><span>READ NEXT</span><h2 id="read-next-title">함께 읽으면 좋은 글</h2></div>
+            <Link className={styles.moreLink} href="/column/all">칼럼 전체 보기 →</Link>
+          </header>
+          <div className={styles.readNextGrid}>
+            {relatedColumns.map((item) => (
+              <Link href={`/column/${item.slug}`} key={item.slug}>
+                <span className={styles.readNextImage}><Image src={getColumnCardCover(item)} alt="" fill sizes="(max-width: 760px) 240px, (max-width: 1240px) 30vw, 374px" /></span>
+                <span>{getCategory(item.categorySlug)?.name}</span>
+                <b>{item.title}</b>
+                <small>{item.readMinutes}분 읽기</small>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <div className={`${styles.lowerWrap} ${styles.articleActions}`}>
+        <details className={styles.shareDisclosure} id="share-actions">
+          <summary>공유·저장</summary>
+          <ShareButtons content={content} title={column.title} summary={column.summary} url={pageUrl} image={new URL(columnShareImage(column) || `${pageUrl}/opengraph-image`, SITE_URL).href} kakaoKey={process.env.NEXT_PUBLIC_KAKAO_JS_KEY ?? ""} />
+        </details>
+        <Link className={styles.columnListButton} href="/column/all">
+          <span aria-hidden="true">←</span> 전체 칼럼 보기
+        </Link>
+      </div>
+
+      <section className={styles.visitPrep}>
+        <div className={styles.visitBackdrop} aria-hidden="true">
+          <Image src={getImage(content, "home.gallery.lounge").src || "/uploads/glory-gallery-overview.webp"} alt="" fill sizes="100vw" />
+        </div>
+        <div className={styles.lowerWrap}>
+          <header className={`${styles.lowerHeading} ${styles.visitHeading}`}><div><span {...textEditProps("column.detail.visit.eyebrow")}>{getText(content, "column.detail.visit.eyebrow")}</span><h2 {...textEditProps("column.detail.visit.title")}>{getText(content, "column.detail.visit.title")}</h2></div></header>
+          <div className={styles.visitGrid}>
+            {[0, 1, 2].map((index) => <div key={index}><span>{String(index + 1).padStart(2, "0")}</span><p {...textEditProps(`column.detail.visit.${index}`)}>{getText(content, `column.detail.visit.${index}`)}</p></div>)}
+          </div>
+        </div>
+      </section>
+
       <section className={`${styles.lowerWrap} ${styles.articleQuestionForm}`} id="ask-doctor">
         <details id="ask-doctor-mobile">
           <summary className={styles.questionBox}>
@@ -477,7 +478,7 @@ export function ColumnArticle({
         </details>
       </section>
 
-      <section className={styles.relatedBand} data-detail-reveal="up">
+      <section className={styles.relatedBand}>
         <div className={`${styles.lowerWrap} ${styles.relatedInner}`}>
           <div>
             <span {...textEditProps("column.detail.related.eyebrow")}>{getText(content, "column.detail.related.eyebrow")}</span>

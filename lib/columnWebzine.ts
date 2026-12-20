@@ -7,6 +7,8 @@ export const columnQuoteText = (value: string) => value.replace(/^> /, "");
 export const isColumnParagraph = (value: string) => !inlineColumnImage.test(value.trim()) && !/^###\s/.test(value) && !isColumnQuote(value);
 
 const figureDimensions: Record<string, { width: number; height: number }> = {
+  "/uploads/glory-column-treatment-depth-comparison.png": { width: 3600, height: 2320 },
+  "/uploads/glory-column-hero-consultation.webp": { width: 2400, height: 1600 },
   "/uploads/columns/ulthera-prime-shots/director-treatment.jpg": { width: 1800, height: 1200 },
   "/uploads/columns/ulthera-prime-shots/figure-1.png": { width: 3600, height: 2200 },
   "/uploads/columns/ulthera-low-volume-face/figure-1.png": { width: 371, height: 434 },
@@ -19,13 +21,69 @@ const figureDimensions: Record<string, { width: number; height: number }> = {
 export const figureWidths: Record<ColumnFigureSize, number> = { small: 360, body: 720, wide: 1040 };
 export const figureSizes = [["small", "작게"], ["body", "본문 폭"], ["wide", "넓게"]] as const;
 
+const wideDiagrams = new Set([
+  "/uploads/glory-column-treatment-depth-comparison.png",
+  "/uploads/columns/ulthera-prime-shots/figure-1.png",
+]);
+
+export function sizedColumnFigure<T extends ColumnFigureImage>(figure: T): T {
+  const path = figure.src.replace(/^https?:\/\/[^/]+\/storage\/v1\/object\/public\/column-images/, "");
+  const dimensions = figureDimensions[path];
+  return { ...figure, width: figure.width ?? dimensions?.width, height: figure.height ?? dimensions?.height,
+    size: figure.size ?? (wideDiagrams.has(path) ? "wide" : "body") };
+}
+
 export function resolveInlineFigure(section: ColumnArticleSection, value: string): ColumnFigureImage | undefined {
   const match = inlineColumnImage.exec(value.trim());
   if (!match) return;
   const [, caption, src] = match;
   const metadata = section.inlineFigures?.find((figure) => figure.src === src);
-  const dimensions = figureDimensions[src.replace(/^https?:\/\/[^/]+\/storage\/v1\/object\/public\/column-images/, "")];
-  return { ...dimensions, size: dimensions && dimensions.width < 720 ? "small" : "body", ...metadata, src, caption, alt: metadata?.alt ?? caption };
+  return sizedColumnFigure({ ...metadata, src, caption, alt: metadata?.alt ?? caption });
+}
+
+// Older articles embedded subheadings in their paragraphs. Convert them into
+// the same numbered sections used by the editor, retaining every original
+// heading, paragraph, figure position and existing section anchor.
+export function normalizeColumnLayout(column: Column): Column {
+  const ids = new Set(column.sections.flatMap((section) => section.kind === "image" ? [] : [section.id]));
+  let no = 0;
+  const sections = column.sections.flatMap((section): Column["sections"] => {
+    if (section.kind === "image") return [sizedColumnFigure(section)];
+    const { figure, table, callout, twoCol, ...base } = section;
+    const parts: ColumnArticleSection[] = [{ ...base, kind: "section", body: [] }];
+    for (const paragraph of section.body) {
+      const heading = /^###\s+([\s\S]+)$/.exec(paragraph);
+      if (!heading) {
+        parts[parts.length - 1].body.push(paragraph);
+        continue;
+      }
+      let id = `${section.id}-sub-${parts.length}`;
+      while (ids.has(id)) id += "-sub";
+      ids.add(id);
+      parts.push({ kind: "section", id, no: "", heading: heading[1], body: [] });
+    }
+    const last = parts[parts.length - 1];
+    if (figure) last.figure = figure.kind === "image" ? sizedColumnFigure(figure) : figure;
+    if (table) last.table = table;
+    if (callout) last.callout = callout;
+    if (twoCol) last.twoCol = twoCol;
+    return parts.map((part) => ({
+      ...part,
+      no: String(++no).padStart(2, "0"),
+      inlineFigures: part.body.flatMap((paragraph) => {
+        const image = resolveInlineFigure(section, paragraph);
+        return image ? [image] : [];
+      }),
+    }));
+  });
+  return { ...column, sections };
+}
+
+// An imported section may start with a second heading and have no paragraphs
+// of its own. Keep the original parent heading and anchor without inventing a
+// sentence or treating all empty sections as publishable.
+export function isColumnHeadingGroup(section: ColumnArticleSection, next?: ColumnArticleSection) {
+  return section.body.length === 0 && Boolean(next?.id.startsWith(`${section.id}-sub-`));
 }
 
 export function figureMarker(figure: ColumnFigureImage) {
@@ -116,16 +174,34 @@ export function confirmedKeySentences(column: Pick<Column, "sections" | "key_sen
   return [...new Set(column.key_sentences ?? [])].filter((value) => available.has(value)).slice(0, 3);
 }
 
-export function splitColumnLines(value: string, keySentences: string[] = [], splitLongSentences = true) {
+export function splitColumnLines(value: string, keySentences: string[] = [], splitLongSentences = true, keyOnce = false) {
   const characters = formattedCharacters(value);
   const plain = characters.map(({ value }) => value).join("");
   const keys = new Set(keySentences.map(normalizedSentence));
+  let highlighted = false;
   return sentenceRanges(plain).flatMap((range) => {
     const split = splitLongSentences ? commaSplit(plain, range) : undefined;
     const parts = split === undefined ? [range] : [{ start: range.start, end: split }, { start: split, end: range.end }];
-    const key = keys.has(normalizedSentence(plain.slice(range.start, range.end)));
-    return parts.map((part) => ({ key, characters: characters.slice(part.start, part.end) }));
+    const sentence = normalizedSentence(plain.slice(range.start, range.end));
+    const key = keys.has(sentence) && (!keyOnce || !highlighted);
+    if (key) highlighted = true;
+    return parts.map((part) => ({ key, sentence, characters: characters.slice(part.start, part.end) }));
   });
+}
+
+// Prefer the director's confirmed sentence. An existing highlighter is the
+// fallback; any further emphasis in the section is rendered in bold.
+export function firstSectionHighlight(values: string[], keys: string[]) {
+  const sentences = values.map(columnSentences);
+  for (const [index, list] of sentences.entries()) {
+    const match = list.find(({ text }) => keys.includes(text));
+    if (match) return { index, sentence: match.text };
+  }
+  for (const [index, list] of sentences.entries()) {
+    const marked = formattedCharacters(values[index]).filter(({ formats }) => formats.includes("=="));
+    const match = list.find(({ start, end }) => marked.some(({ offset }) => start <= offset && offset < end));
+    if (match) return { index, sentence: match.text };
+  }
 }
 
 export function splitPastedParagraphs(value: string) {

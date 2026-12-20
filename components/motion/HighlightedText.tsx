@@ -1,7 +1,6 @@
 "use client";
 
-import { Fragment, type ReactNode, useMemo, useRef } from "react";
-import { useMotionOnce } from "./useMotionOnce";
+import { Fragment, type ReactNode } from "react";
 import styles from "./HighlightedText.module.css";
 import { splitColumnLines } from "@/lib/columnWebzine";
 
@@ -49,18 +48,20 @@ export function InlineRichText({ value, showReview = false, desktopBreaks = fals
   return <>{inlineParts(value, showReview, desktopBreaks, renderText)}</>;
 }
 
-export function ColumnSentenceText({ value, keys = [], showReview = false, renderText, lineBlocks = true }: {
+export function ColumnSentenceText({ value, keys = [], showReview = false, renderText, lineBlocks = true, reader = false, boldKeys = [] }: {
   value: string;
   keys?: string[];
   showReview?: boolean;
   renderText?: (text: string) => ReactNode;
   lineBlocks?: boolean;
+  reader?: boolean;
+  boldKeys?: string[];
 }) {
-  return <>{splitColumnLines(value, keys, lineBlocks).map((line, index) => {
+  return <>{splitColumnLines(value, keys, lineBlocks, reader).map((line, index) => {
     const runs: { text: string; bold: boolean; highlight: boolean }[] = [];
     for (const character of line.characters) {
-      const bold = character.formats.includes("**");
-      const highlight = character.formats.includes("==");
+      const bold = character.formats.includes("**") || (reader && character.formats.includes("==")) || (!line.key && boldKeys.includes(line.sentence));
+      const highlight = !reader && character.formats.includes("==");
       const previous = runs.at(-1);
       if (previous?.bold === bold && previous.highlight === highlight) previous.text += character.value;
       else runs.push({ text: character.value, bold, highlight });
@@ -73,16 +74,13 @@ export function ColumnSentenceText({ value, keys = [], showReview = false, rende
   })}</>;
 }
 
-export function HighlightedParagraph({ value, lead, showReview = false, desktopBreaks = false, className, sentenceLines = false, keySentences = [] }: { value: string; lead?: string; showReview?: boolean; desktopBreaks?: boolean; className?: string; sentenceLines?: boolean; keySentences?: string[] }) {
-  const ref = useRef<HTMLParagraphElement>(null);
+export function HighlightedParagraph({ value, lead, showReview = false, desktopBreaks = false, className, sentenceLines = false, keySentences = [], boldKeys = [], reader = false }: { value: string; lead?: string; showReview?: boolean; desktopBreaks?: boolean; className?: string; sentenceLines?: boolean; keySentences?: string[]; boldKeys?: string[]; reader?: boolean }) {
   const hasHighlight = value.includes("==") || Boolean(lead?.includes("=="));
-  const options = useMemo(() => ({ threshold: 0.06, rootMargin: "0px 0px -6% 0px", armBeforePlay: true }), []);
-  useMotionOnce(ref, styles.armed, styles.playing, options);
 
   return (
-    <p ref={ref} className={[hasHighlight ? styles.paragraph : "", desktopBreaks ? styles.desktopBreakParagraph : "", className ?? ""].filter(Boolean).join(" ")}>
-      {lead ? <><strong>{sentenceLines ? <ColumnSentenceText value={lead} keys={keySentences} showReview={showReview} /> : inlineParts(lead, showReview, desktopBreaks)}</strong>{value ? " " : null}</> : null}
-      {sentenceLines ? <ColumnSentenceText value={value} keys={keySentences} showReview={showReview} /> : inlineParts(value, showReview, desktopBreaks)}
+    <p className={[hasHighlight ? styles.paragraph : "", desktopBreaks ? styles.desktopBreakParagraph : "", className ?? ""].filter(Boolean).join(" ")}>
+      {lead ? <><strong>{sentenceLines ? <ColumnSentenceText value={lead} keys={keySentences} showReview={showReview} reader={reader} boldKeys={boldKeys} /> : inlineParts(lead, showReview, desktopBreaks)}</strong>{value ? " " : null}</> : null}
+      {sentenceLines ? <ColumnSentenceText value={value} keys={keySentences} showReview={showReview} reader={reader} boldKeys={boldKeys} /> : inlineParts(value, showReview, desktopBreaks)}
     </p>
   );
 }

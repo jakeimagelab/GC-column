@@ -11,7 +11,7 @@ import { createPreviewDraft, readPreviewDraft, savePreviewDraft } from "@/lib/ad
 import { isAdminPreview } from "@/lib/adminPreview";
 import { adminSession, readAdminColumn, readNextColumnNumber } from "@/lib/adminColumnStore";
 import { aiDraftConfig, aiDraftToColumn, requestAiDraft } from "@/lib/aiColumnDraft";
-import { confirmedKeySentences } from "@/lib/columnWebzine";
+import { confirmedKeySentences, normalizeColumnLayout } from "@/lib/columnWebzine";
 import { automaticColumnSeo } from "@/lib/seo";
 import { revalidatePublicColumn } from "@/lib/indexing";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -260,7 +260,7 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
         body: text(section.twoCol!.items[i].body),
       })),
     } : previous?.twoCol;
-    return { ...previous, kind: previous?.kind, id: sectionId, no: "01", heading: text(section.heading, 400), body, inlineFigures,
+    return { ...previous, kind: "section", id: sectionId, no: "01", heading: text(section.heading, 400), body, inlineFigures,
       lead: optionalText(section.lead), figure, table, callout, twoCol };
   });
 
@@ -306,7 +306,7 @@ export async function saveColumn(id: string, version: string, input: Column, pub
     if (publish) return { ok: false, message: "미리보기 모드에서는 임시저장만 할 수 있습니다." };
     if (row.updated_at !== version) return conflict;
     try {
-      const saved = await savePreviewDraft(id, version, cleanWorkingCopy(input, row.data, id));
+      const saved = await savePreviewDraft(id, version, cleanWorkingCopy(input, normalizeColumnLayout(row.data), id));
       if (!saved) return conflict;
       revalidatePath("/admin/columns");
       return { ok: true, version: saved };

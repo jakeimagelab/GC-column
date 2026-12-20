@@ -1,5 +1,6 @@
 import type { Column } from "./types";
 import { legacyColumns } from "./columns-legacy";
+import { isColumnHeadingGroup } from "@/lib/columnWebzine";
 
 const placeholderPhoto = {
   label: "원장 진료 사진",
@@ -69,8 +70,10 @@ export const xerfVsThermage: Column = {
       heading: "세르프는 어떤 장비인가요?",
       body: [
         "세르프(XERF)는 해외 회사 사이노슈어(Cynosure)와 국내 회사 루트로닉(Lutronic)이 합병하면서 나온 고주파 리프팅 장비입니다. ==써마지처럼 진피층에 고주파 에너지를 넣는 기본 모드에, 더 깊은 층을 위한 DEEP 모드가 더해진 것이 특징입니다.==",
-        "모드 구성 · 팁 종류 · 시술 시간 [원장 확인]",
+        "모드 구성 · 팁 종류 · 시술 시간 [원장 확인]"
       ],
+      kind: "section",
+      inlineFigures: []
     },
     {
       id: "difference",
@@ -79,30 +82,58 @@ export const xerfVsThermage: Column = {
       heading: "세르프와 써마지는\n무엇이 다른가요?",
       body: [
         "먼저 써마지는 모노폴라 RF 방식으로 피부에 에너지를 넣습니다. 바이폴라 방식(예: 포텐자, 시크릿RF)보다 조금 더 깊이 들어가지만 ==진피층까지만 에너지가 전달되고, 피하지방이나 근막층까지는 닿지 않습니다.== 그래서 피하지방층과 근막층처럼 비교적 안쪽까지 에너지를 넣으려면 울쎄라를 함께 시술하고, 이 조합을 \"울써마지\"라고 부르기도 합니다.",
-        "세르프는 써마지와 달리 **DEEP 모드**가 하나 더 있습니다. 써마지는 6.78MHz로 진피층에 에너지를 넣지만, ==세르프는 2MHz의 비교적 낮은 고주파로 더 깊이 에너지를 넣어 피하지방과 근막층까지 열에너지를 전달합니다.== 세르프 하나만 받아도 울쎄라처럼 피하지방이나 근막층까지 에너지를 넣어 줄 수 있다는 점이 차별점입니다.",
+        "세르프는 써마지와 달리 **DEEP 모드**가 하나 더 있습니다. 써마지는 6.78MHz로 진피층에 에너지를 넣지만, ==세르프는 2MHz의 비교적 낮은 고주파로 더 깊이 에너지를 넣어 피하지방과 근막층까지 열에너지를 전달합니다.== 세르프 하나만 받아도 울쎄라처럼 피하지방이나 근막층까지 에너지를 넣어 줄 수 있다는 점이 차별점입니다."
       ],
+      kind: "section",
       figure: {
+        width: 3600,
+        height: 2320,
+        size: "wide",
         kind: "image",
         src: "/uploads/glory-column-treatment-depth-comparison.png",
         alt: "피부 구조별 써마지·세르프·울쎄라 에너지 전달 방식 비교",
-        caption: "피부 구조와 장비별 에너지 전달 방식 비교",
+        caption: "피부 구조와 장비별 에너지 전달 방식 비교"
       },
       table: {
         caption: "써마지·세르프·울쎄라 비교",
-        head: ["구분", "써마지", "세르프", "울쎄라"],
-        rows: [
-          ["에너지", "고주파 (6.78MHz)", "고주파 + DEEP 모드 (2MHz)", "초음파"],
-          ["주로 닿는 층", "진피층", "진피층 중심 + 피하지방·근막층", "피하지방·근막층"],
-          ["에너지 방식", "모노폴라 RF", "넓은 면적, 전체 층에 고르게", "좁은 라인으로 선택적으로"],
+        head: [
+          "구분",
+          "써마지",
+          "세르프",
+          "울쎄라"
         ],
+        rows: [
+          [
+            "에너지",
+            "고주파 (6.78MHz)",
+            "고주파 + DEEP 모드 (2MHz)",
+            "초음파"
+          ],
+          [
+            "주로 닿는 층",
+            "진피층",
+            "진피층 중심 + 피하지방·근막층",
+            "피하지방·근막층"
+          ],
+          [
+            "에너지 방식",
+            "모노폴라 RF",
+            "넓은 면적, 전체 층에 고르게",
+            "좁은 라인으로 선택적으로"
+          ]
+        ]
       },
+      inlineFigures: []
     },
     {
+      width: 2400,
+      height: 1600,
+      size: "body",
       kind: "image",
       src: "/uploads/glory-column-hero-consultation.webp",
       alt: "글로리의원 대표원장 이호가 진료실에서 환자와 리프팅 상담을 하는 모습",
       caption: "대표원장이 직접 피부 탄력과 지방량을 확인하고 시술 조합을 정합니다.",
-      ratio: "16/9",
+      ratio: "16/9"
     },
     {
       id: "xerf-alone",
@@ -112,13 +143,15 @@ export const xerfVsThermage: Column = {
       lead: "세르프 하나로 진피층과 깊은 층을 함께 볼 수는 있지만, 깊은 층의 강도는 울쎄라만큼은 아닙니다.",
       body: [
         "세르프는 기본적으로 써마지와 같은 고주파 시술이라 진피층에 에너지를 많이 넣으면서, 울쎄라처럼 피하지방층과 근막층까지 건드려 줄 수 있습니다.",
-        "하지만 ==깊은 층에 울쎄라 정도의 강도로 에너지가 들어가지는 못합니다.== 울쎄라는 지방세포를 사멸시키고 근막층을 수축시킬 수 있을 만큼 강한 에너지를 해당 층에 넣는 장비이지만, 세르프는 고주파 장비라서 깊은 층보다 얕은 진피층에 에너지가 훨씬 많이 가해집니다.",
+        "하지만 ==깊은 층에 울쎄라 정도의 강도로 에너지가 들어가지는 못합니다.== 울쎄라는 지방세포를 사멸시키고 근막층을 수축시킬 수 있을 만큼 강한 에너지를 해당 층에 넣는 장비이지만, 세르프는 고주파 장비라서 깊은 층보다 얕은 진피층에 에너지가 훨씬 많이 가해집니다."
       ],
+      kind: "section",
       callout: {
         eyebrow: "Turn it around",
         title: "울쎄라만큼 깊이 못 넣는 것이\n오히려 장점이 될 수 있습니다",
-        body: "울쎄라는 지방세포 사멸과 근막층 수축 때문에 볼패임이 생기거나, 디자인을 잘못하면 오히려 더 늙어 보이는 느낌이 날 수 있는 장비입니다. 세르프는 지방세포 사멸이나 드라마틱한 근막 수축이 없어서 얼굴이 쪼그라드는 느낌이 들 위험이 굉장히 적습니다. [광고 검토] 그래서 얼굴 지방 감소가 많이 걱정되는 경우에는 울쎄라보다 세르프로 그런 불안감을 덜 수 있습니다.",
+        body: "울쎄라는 지방세포 사멸과 근막층 수축 때문에 볼패임이 생기거나, 디자인을 잘못하면 오히려 더 늙어 보이는 느낌이 날 수 있는 장비입니다. 세르프는 지방세포 사멸이나 드라마틱한 근막 수축이 없어서 얼굴이 쪼그라드는 느낌이 들 위험이 굉장히 적습니다. [광고 검토] 그래서 얼굴 지방 감소가 많이 걱정되는 경우에는 울쎄라보다 세르프로 그런 불안감을 덜 수 있습니다."
       },
+      inlineFigures: []
     },
     {
       id: "ulthera-alone",
@@ -127,23 +160,25 @@ export const xerfVsThermage: Column = {
       heading: "울쎄라만 하면\n세르프는 필요 없나요?",
       lead: "피부 탄력이 좋다면 울쎄라만으로도 충분할 수 있지만, 탄력이 떨어졌다면 고주파 시술을 함께 보는 편이 좋습니다.",
       body: [
-        "울쎄라는 피하지방층과 근막층에 아주 좁은 라인으로 에너지를 선택적으로 넣습니다. 반면 세르프는 고주파 시술이라 넓은 면적으로 전체 층에 에너지를 고르게 넣습니다. ==그래서 울쎄라로 닿지 않는 피부층까지 세르프로 에너지를 넣어 줄 수 있습니다.==",
+        "울쎄라는 피하지방층과 근막층에 아주 좁은 라인으로 에너지를 선택적으로 넣습니다. 반면 세르프는 고주파 시술이라 넓은 면적으로 전체 층에 에너지를 고르게 넣습니다. ==그래서 울쎄라로 닿지 않는 피부층까지 세르프로 에너지를 넣어 줄 수 있습니다.=="
       ],
+      kind: "section",
       twoCol: {
         items: [
           {
             eyebrow: "20s – early 30s",
             title: "피부 탄력이 좋은 경우",
-            body: "울쎄라 단독으로도 만족감이 높을 수 있습니다.",
+            body: "울쎄라 단독으로도 만족감이 높을 수 있습니다."
           },
           {
             eyebrow: "Late 30s – 40s+",
             title: "탄력이 떨어진 경우",
-            body: "울쎄라+써마지, 또는 울쎄라+세르프처럼\n탄력을 맡는 고주파 시술을 함께 하는 편이\n훨씬 만족도가 좋습니다. [광고 검토]",
-          },
-        ],
+            body: "울쎄라+써마지, 또는 울쎄라+세르프처럼\n탄력을 맡는 고주파 시술을 함께 하는 편이\n훨씬 만족도가 좋습니다. [광고 검토]"
+          }
+        ]
       },
-    },
+      inlineFigures: []
+    }
   ],
   judgement: {
     recommend: [],
@@ -294,7 +329,9 @@ export function isPublishable(column: Column) {
       return Boolean(section.src.trim() && section.alt.trim() && section.caption.trim());
     }
     const publicBody = section.body.filter((paragraph) => !paragraph.includes("[원장 확인]"));
-    return section.heading.trim() && publicBody.length > 0 && publicBody.every((paragraph) => paragraph.trim());
+    const next = articleSections[articleSections.indexOf(section) + 1];
+    return section.heading.trim() && (isColumnHeadingGroup(section, next) ||
+      (publicBody.length > 0 && publicBody.every((paragraph) => paragraph.trim())));
   });
   const publicFaqs = column.faqs.filter((faq) => !faq.needsReview);
   const faqsComplete = publicFaqs.length > 0 && publicFaqs.every((faq) => faq.q.trim() && faq.a.trim());

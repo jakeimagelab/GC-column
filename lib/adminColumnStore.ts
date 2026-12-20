@@ -8,6 +8,7 @@ import { findAdminAccount } from "@/lib/supabase/membership";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { listPreviewDrafts, readNextPreviewColumnNumber, readPreviewDraft } from "./adminPreviewDrafts";
+import { normalizeColumnLayout } from "./columnWebzine";
 import { isAdminPreview } from "./adminPreview";
 import { nextColumnNumber } from "./adminColumnNumber";
 
@@ -83,7 +84,7 @@ export async function readAdminColumn(client: SupabaseClient | null, id: string,
   if (!client) {
     if (!isAdminPreview()) return null;
     const row = await readPreviewDraft(id) ?? (await import("./adminPreviewData")).previewColumns.find((column) => column.id === id);
-    return row ? { row, workingCopy: row.data } : null;
+    return row ? { row, workingCopy: normalizeColumnLayout(row.data) } : null;
   }
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) return null;
   const { data, error } = await client.from("columns")
@@ -98,10 +99,10 @@ export async function readAdminColumn(client: SupabaseClient | null, id: string,
     if (draftError) throw new Error("임시저장 내용을 불러오지 못했습니다.", { cause: draftError });
     if (!draft && retries > 0) return readAdminColumn(client, id, retries - 1);
     if (!draft) throw new Error("다른 곳에서 수정됨, 새로고침 필요");
-    return { row: data, workingCopy: (draft.data as Column | null) ?? data.data };
+    return { row: data, workingCopy: normalizeColumnLayout((draft.data as Column | null) ?? data.data) };
   }
 
-  return { row: data, workingCopy: data.data };
+  return { row: data, workingCopy: normalizeColumnLayout(data.data) };
 }
 
 export const getAdminColumn = cache(async (id: string) => {

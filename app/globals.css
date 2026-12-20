@@ -56,8 +56,14 @@ h1, h2, h3, p, li, summary, dd, figcaption {
   text-wrap: pretty;
 }
 
+/* InlineRichText also appears outside HighlightedParagraph, for example in FAQs. */
+.br-d { display: none; }
+@media (min-width: 1024px) {
+  .br-d { display: inline; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  main:is([data-home-navigation-scope], [data-column-page], [data-column-detail-page], [data-column-archive]) {
+  main:is([data-home-navigation-scope], [data-column-page], [data-column-archive]) {
     animation: pageEntryFade .4s ease-out;
   }
 }

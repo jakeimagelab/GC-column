@@ -1375,3 +1375,28 @@ final result: blocked (실제 서버의 통합 검증 제한)
 - 소제목·그림 사이 연속 문단은 한 편집 영역에서 수정하고, 문단 사이에는 삽입 버튼을 표시합니다. Enter로 문단 추가, 핵심 문장 지정, 그룹 미리보기 및 자동 저장 자료를 오프라인 테스트로 확인했습니다.
 - 운영 Supabase의 `key_sentences`, `ai_usage.kind`, 이미지·텍스트 사용량 함수 존재 확인. 사용자가 SQL Editor에서 마이그레이션을 적용했습니다.
 - 변경 코드 TypeScript 및 ESLint 통과. 프로젝트 기본 프로덕션 빌드 통과.
+
+## 칼럼 상세 5종 공통 웹진 틀 — 2026-12-20
+
+### 범위와 기준
+
+- 기준 시안: `docs/mockups/column/04-column-webzine.html`.
+- 대상: `xerf-vs-thermage`, `ulthera-prime-shots`, `ulthera-low-volume-face`, `thermage-vs-ulthera`, `lifting-cold-compress`.
+- 코드에 저장된 원본과 읽기 전용 운영 공개 데이터 스냅샷을 비교 기준으로 사용했다. 운영 DB는 변경하지 않았다.
+
+### 구현 및 검증
+
+- 기존 4종의 본문 내 소제목을 공통 섹션으로 변환하고, 기존 앵커·문장·그림·표·FAQ·리다이렉트 정보를 보존했다. 공개 DB 데이터와 관리 화면의 편집 자료도 동일한 정규화를 거친다. 본문 없는 상위 제목은 뒤의 하위 섹션과 함께 유효한 공개 구조로 처리한다.
+- 공통 렌더러에는 배경 사진 위에 제목이 선명한 히어로, 신뢰 줄·날짜·근거 칩, 짧은 답, 핵심 요약(최대 3개 항목에 기존 문구 모두 보존), 접힌 목차, 순번 소제목, 판단·주의·FAQ·작성자·관련 칼럼을 통일했다. 데이터 없는 선택 블록은 숨긴다.
+- CSS 설정: 가운데 본문 720px, 17px / 줄간격 1.9 / 문단 간격 22px, 섹션 간격 96px, Nanum Myeongjo 28px 소제목, Montserrat 13px 테라코타 번호, 본문 폭 표와 그림, 넓은 도해 최대 1040px. 모바일에는 유연한 본문 폭과 가로 슬라이드, 작성자 사진·텍스트 격리를 적용했다. 본문·표·그림의 스크롤 등장 애니메이션은 제거했다.
+- `tests/columnLayout.test.mjs`: 5종의 원문 SHA-256 고정값, 수정 전 파일 및 공개 DB 스냅샷과의 텍스트 비교, JSON-LD·SEO·기존 URL 비교, 정규화의 반복 안전성·발행 가능 여부·문장 줄바꿈·강조 테스트 통과.
+- `tests/columnLayoutRender.test.mjs`: 실제 React 컴포넌트를 서버 렌더링하여 5종의 로컬 원본 및 공개 DB 스냅샷에서 H1, 히어로, 목차, 소제목과 번호, 본문·인용·표·FAQ 문장, 그림 번호, 작성자·관련 칼럼 순서와 JSON-LD를 검사했다. Next.js 호스트 컴포넌트만 오프라인 어댑터를 사용했다. 두 테스트 파일 합계 14개 통과, 실패 0개.
+- TypeScript 검사 통과. 전체 ESLint 오류 0개(기존 경고 7개).
+
+### 캡처 및 잔여 확인
+
+- `npm run shots:columns`를 추가하여 기존 `scripts/shots.mjs`에서 5종 × 1440px/390px 전체 캡처, 나란히 비교 이미지 및 실제 DOM 폭·정렬·간격·글꼴·가로 넘침 검사를 수행하도록 했다. 출력 경로는 `output/playwright/column-template/`이며 자동 검사 결과는 `report.md`에 기록된다.
+- 이번 환경에서는 Next.js 로컬 포트 바인딩이 EPERM으로 차단되고 Chrome 실행이 중단되었으며 Playwright 자체 Chromium도 설치되어 있지 않았다. 브라우저 호스트 역시 연결되지 않았다. 따라서 10장의 실제 화면을 캡처하거나 시각 비교할 수 없었으며, 브라우저 검사 결과는 BLOCKED다. 기본 프로덕션 빌드도 포트 바인딩 제한으로 완료하지 못했다. 위 CSS 수치는 구현값이지 브라우저 실측값이 아니다.
+- 재검증: 로컬 서버 `npm run dev` 실행 후 별도 터미널에서 `npm run shots:columns`. 생성된 `comparison-1440.png`, `comparison-390.png`와 `report.md`로 확인한다.
+
+final result: blocked (브라우저 시각 검증 미완료; 원문·마크업·구조화 데이터·정적 코드 검사 통과)

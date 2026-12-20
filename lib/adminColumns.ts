@@ -3,7 +3,7 @@ import { containsPlaceholder, isPublishable } from "@/content/columns";
 import { getTreatment } from "@/content/treatments";
 import { findAdRuleWarnings } from "@/lib/adRules";
 import { stripMotionMarkup } from "@/lib/motion";
-import { confirmedKeySentences, resolveInlineFigure, inlineColumnImage, columnQuoteText } from "@/lib/columnWebzine";
+import { confirmedKeySentences, resolveInlineFigure, inlineColumnImage, columnQuoteText, isColumnHeadingGroup } from "@/lib/columnWebzine";
 
 export { inlineColumnImage } from "@/lib/columnWebzine";
 
@@ -15,7 +15,7 @@ export type EditorField = {
 type PublishCheck = { label: string; ok: boolean; path: string };
 
 export function newArticleSection(): ColumnArticleSection {
-  return { id: `section-${crypto.randomUUID()}`, no: "01", heading: "", body: [""] };
+  return { kind: "section", id: `section-${crypto.randomUUID()}`, no: "01", heading: "", body: [""] };
 }
 
 export function numberArticleSections(sections: Column["sections"]) {
@@ -143,8 +143,9 @@ export function assessColumn(value: Column, date: string) {
   const checks: PublishCheck[] = [
     { label: "제목", ok: Boolean(column.title), path: "title" },
     { label: "핵심 답변", ok: Boolean(column.shortAnswer?.title.trim() && column.shortAnswer.body.length), path: "shortAnswer.title" },
-    { label: "본문 1개 이상", ok: articles.length > 0 && articles.every((section) =>
-      section.heading.trim() && section.body.some((line) => !inlineColumnImage.test(line) && !line.startsWith("### "))), path: "sections" },
+    { label: "본문 1개 이상", ok: articles.length > 0 && articles.every((section, index) =>
+      section.heading.trim() && (isColumnHeadingGroup(section, articles[index + 1]) ||
+        section.body.some((line) => !inlineColumnImage.test(line) && !line.startsWith("### ")))), path: "sections" },
     { label: "FAQ 1개 이상", ok: column.faqs.length > 0 && column.faqs.every((faq) =>
       faq.q.trim() && faq.a.trim() && !faq.needsReview && !faq.summaryNeedsReview), path: "faqs" },
     { label: "감수일", ok: Boolean(column.reviewedAt && /^\d{4}-\d{2}-\d{2}$/.test(column.reviewedAt) &&

@@ -1,6 +1,7 @@
 import {
   Cormorant_Garamond,
   Montserrat,
+  Nanum_Myeongjo,
   Nanum_Pen_Script,
   Noto_Sans_KR,
   Noto_Serif_KR,
@@ -24,6 +25,13 @@ export const nanumPenScript = Nanum_Pen_Script({
   variable: "--font-nanum-pen-script",
   weight: "400",
   subsets: ["latin"],
+  preload: false,
+  display: "swap",
+});
+
+export const columnMyeongjo = Nanum_Myeongjo({
+  variable: "--font-column-myeongjo",
+  weight: "400",
   preload: false,
   display: "swap",
 });
