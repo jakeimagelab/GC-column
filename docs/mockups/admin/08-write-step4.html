@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- 글로리의원 관리자 확정 시안: 08-write-step4 (2026-12-12 · 사이드바 로고 GLORY 모노그램, 글꼴 Noto Sans KR). 1440 폭으로 열어 구현과 1:1 비교. 숫자는 예시. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0;background:#EDE5DB}
+*{box-sizing:border-box}
+.r{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#2A211C;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:3;background:#FFFFFF;border-bottom:1px solid #E6DDD3;padding:12px 32px;display:flex;align-items:center;gap:16px;height:68px}
+.top .back{font-size:15px;color:#2A211C;text-decoration:none}
+.top .sv{font-size:14px;color:#6E625A;display:flex;align-items:center;gap:6px}
+.top .acts{margin-left:auto;display:flex;gap:8px}
+.b{height:44px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #D8CCBF;background:#FFFFFF;color:#2A211C;font:inherit;font-size:15px;text-decoration:none;white-space:nowrap}
+.b.p{border:0;background:#B4553A;color:#FFFFFF;font-weight:700;padding:0 22px}
+.b.off{border:0;background:#E3D9CE;color:#A59586;font-weight:700;padding:0 22px}
+.wrap{flex:1;display:flex;gap:24px;padding:24px 32px}
+.doc{flex:1;min-width:0;background:#FBF7F3;border-radius:12px;overflow:hidden;border:1px solid #E6DDD3}
+.hero{background:#F6DCD3;padding:52px 64px;display:flex;flex-direction:column;gap:18px}
+.crumb{display:flex;gap:8px;font-size:14px;color:#7A4A3A}
+.h1{margin:0;font-family: 'Noto Sans KR', sans-serif;font-size: 42px;font-weight: 700; letter-spacing: -0.02em;line-height:1.35}
+.meta{display:flex;gap:12px;font-size:14px;color:#7A4A3A}
+.body{padding:44px 64px;display:flex;flex-direction:column;gap:36px;max-width:780px}
+.card{background:#FFFFFF;border:1px solid #E6DDD3;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.ans{border-color:#EBD3C9;padding:28px}
+.lab{font-size:13px;font-weight:700;color:#B4553A}
+.ph{color:#A99A8E}
+.p{margin:0;font-size:17px;line-height:1.9}
+.h2{margin:0;font-family:'Noto Sans KR',sans-serif;font-size:27px;line-height:1.45}
+.imgbox{height:150px;border:1.5px dashed #C9B8A8;border-radius:12px;background:#FFFFFF;color:#6E625A;display:flex;align-items:center;justify-content:center;font-size:15px}
+.two{display:flex;gap:16px}.two>*{flex:1}
+.side{width:340px;flex:none;display:flex;flex-direction:column;gap:16px}
+.side h3{margin:0;font-size:16px;font-weight:700}
+.ck{display:flex;align-items:center;gap:10px;font-size:14px}
+.ck i{width:18px;height:18px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;color:#FFFFFF}
+.ck i.ok{background:#2F7A45}.ck i.no{background:#D8CCBF}.ck i.bad{background:#B4553A}
+.ck span:last-child{margin-left:auto;color:#6E625A}
+.ck span.badt{color:#B4553A!important;font-weight:700}
+.tip{position:absolute;background:#2A211C;color:#FFF8EC;font-size:13px;line-height:1.6;padding:10px 14px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:4}
+.tip:after{content:'';position:absolute;width:10px;height:10px;background:#2A211C;transform:rotate(45deg)}
+.tip.d:after{left:24px;bottom:-5px}.tip.u:after{left:24px;top:-5px}.tip.l:after{left:-5px;top:16px}
+.caret{display:inline-block;width:2px;height:22px;background:#B4553A;vertical-align:-4px;margin-left:1px}
+.focus{outline:2px solid #B4553A;outline-offset:6px;border-radius:4px}
+.hl{background:#FBE3A8;border-bottom:2px solid #B4553A}
+</style>
+</head>
+<body style="margin:0">
+<div class="r" style="position:relative"><header class="top"><a class="back" href="Columns.dc.html">← 칼럼 목록</a><span class="sv"><span style="color:#2F7A45">●</span> 저장됨 · 21:40</span><div class="acts"><span class="b">미리보기</span><span class="b">임시저장</span><span class="b p">발행하기</span></div></header>
+<div class="wrap" style="filter:saturate(.8)"><div class="doc"><div class="hero"><div class="crumb"><span>원장 칼럼</span><span>›</span><span>처짐·탄력</span></div><h1 class="h1">세르프(XERF)와 써마지FLX의 차이,<br>누구에게 맞을까요?</h1><div class="meta"><span>대표원장 이호</span><span>·</span><span>감수일 <span class="ph">날짜를 고르세요</span></span></div></div><div class="body"><section class="card ans"><span class="lab">핵심 답변</span><p class="p" style="font-size:18px;line-height:1.8">세르프는 써마지처럼 진피층에 에너지를 넣고,<br>DEEP 모드로 더 깊은 층까지 전달하는 고주파 장비입니다.</p></section><section style="display:flex;flex-direction:column;gap:16px"><h2 class="h2">세르프와 써마지의 차이는<br>에너지가 닿는 깊이입니다</h2><p class="p">[원장 작성 본문]</p><div class="imgbox" style="border-color:#B4553A;color:#B4553A">이미지를 넣는 중…</div></section></div></div><aside class="side"></aside></div>
+<div style="position:absolute;inset:68px 0 0 0;background:rgba(42,33,28,.45);display:flex;justify-content:center;padding-top:72px">
+<div style="width:640px;height:max-content;background:#FFFFFF;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.25);overflow:hidden">
+<div style="padding:22px 28px;border-bottom:1px solid #EFE8E0;display:flex;align-items:center"><b style="font-size:18px">이미지 넣기</b><span style="margin-left:auto;font-size:20px;color:#6E625A">✕</span></div>
+<div style="padding:24px 28px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;gap:16px;align-items:flex-start"><div style="width:200px;height:150px;border-radius:10px;background:repeating-linear-gradient(45deg,#EFE6DB 0 10px,#F6EFE6 10px 20px);display:flex;align-items:center;justify-content:center;font-size:13px;color:#8A7D74;flex:none">올린 이미지 미리보기</div>
+<div style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:#6E625A;line-height:1.7"><span>layers-diagram.png · 2.4MB</span><span>자동으로 가로 2400px로 줄여 저장합니다.</span><div style="display:flex;gap:6px;margin-top:4px"><span style="height:34px;padding:0 12px;border-radius:8px;background:#2A211C;color:#FFF8EC;font-size:13px;font-weight:700;display:flex;align-items:center">16:9</span><span style="height:34px;padding:0 12px;border-radius:8px;border:1px solid #D8CCBF;font-size:13px;display:flex;align-items:center">4:5</span><span style="height:34px;padding:0 12px;border-radius:8px;border:1px solid #D8CCBF;font-size:13px;display:flex;align-items:center">원본 비율</span></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><label style="font-size:14px;font-weight:500">대체텍스트 <span style="color:#B4553A">*</span> <span style="font-weight:400;color:#6E625A;font-size:13px">이미지를 못 보는 사람·AI가 읽는 설명</span></label><div style="height:48px;padding:0 14px;border:1px solid #A6854F;box-shadow:0 0 0 3px rgba(166,133,79,.18);border-radius:8px;display:flex;align-items:center;font-size:15px">피부층별로 세르프와 써마지 에너지가 닿는 깊이를 비교한 그림<span class="caret"></span></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><label style="font-size:14px;font-weight:500">캡션 <span style="color:#B4553A">*</span> <span style="font-weight:400;color:#6E625A;font-size:13px">이미지 아래 보이는 한 줄</span></label><div style="height:48px;padding:0 14px;border:1px solid #D8CCBF;border-radius:8px;display:flex;align-items:center;font-size:15px;color:#A99A8E">예: 에너지가 닿는 깊이 비교</div></div>
+<div style="background:#FBF3E0;border:1px solid #EBD9B0;border-radius:8px;padding:12px 14px;font-size:13px;color:#6B5420;line-height:1.6">시술 전후 사진은 의료광고 규정상 올리지 않습니다. 원리 그림·장비·공간 사진을 써 주세요.</div>
+</div>
+<div style="padding:18px 28px;border-top:1px solid #EFE8E0;display:flex;justify-content:flex-end;gap:8px"><span class="b">취소</span><span class="b off">캡션을 입력하세요</span></div>
+</div></div></div>
+<script>class DCLogic{setState(o){Object.assign(this.state||(this.state={}),o)}};
+class Component extends DCLogic { renderVals() { return {}; } }
+;window.addEventListener("load",()=>{try{const c=new Component();c.componentDidMount&&c.componentDidMount()}catch(e){}})</script></body></html>

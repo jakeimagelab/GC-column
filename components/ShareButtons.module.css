@@ -8,5 +8,10 @@
 .dark button { border-color:rgb(255 255 255 / 48%); background:transparent; color:#fff; }
 .dark .primary { background:#fff; border-color:#fff; color:#3a3028; }
 .dark span { color:#fff; }
-@media(max-width:640px){.share{align-items:stretch;flex-wrap:nowrap;gap:8px}.share button{min-width:0;min-height:48px;padding-inline:8px;display:flex;align-items:center;justify-content:center;gap:6px;flex:1}.share span{position:absolute;width:1px;height:1px;overflow:hidden}.kakaoIcon{width:16px;height:14px;display:block;flex:none}}
+@media (max-width:640px) {
+  .share { align-items:stretch; flex-wrap:wrap; gap:8px; }
+  .share button { min-width:0; min-height:48px; padding:10px 12px; display:flex; align-items:center; justify-content:center; gap:6px; flex:1 1 auto; white-space:normal; line-height:1.45; text-wrap:balance; }
+  .share span { position:absolute; width:1px; height:1px; overflow:hidden; }
+  .kakaoIcon { width:16px; height:14px; display:block; flex:none; }
+}
 @media (prefers-reduced-motion: reduce) { .share span { transition-duration: .01ms; } }

@@ -281,7 +281,12 @@ export function DevEditor({ page, content }: DevEditorProps) {
       if (!response.ok || !result.entry) throw new Error(result.error || "저장에 실패했습니다.");
       const saved = result.entry;
       setEntries((current) => withEditableEntry(current, id, saved));
-      applyDomEntry(id, saved);
+      if (id === "home.intro.title") {
+        // Let HomeHero render the character emphasis again after the title changes.
+        router.refresh();
+      } else {
+        applyDomEntry(id, saved);
+      }
       if (options.record !== false) recordHistory(id, before, saved);
       setSaveState("saved");
       return true;
@@ -290,7 +295,7 @@ export function DevEditor({ page, content }: DevEditorProps) {
       setError(saveError instanceof Error ? saveError.message : "저장에 실패했습니다.");
       return false;
     }
-  }, [entries]);
+  }, [entries, router]);
 
   const saveCollection = useCallback(async (
     id: typeof HERO_SLIDES_ID | typeof EQUIPMENT_ITEMS_ID | typeof TYPING_EXAMPLES_ID,

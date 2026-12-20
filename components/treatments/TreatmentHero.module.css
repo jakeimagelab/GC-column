@@ -50,6 +50,7 @@
 .copy h1 { margin: 22px 0 24px; font-size: 64px; font-weight: 300; line-height: 1.15; letter-spacing: 0; }
 .copy h1 strong { font-weight: 700; }
 .oneLiner { margin: 0; color: #ede7e0; font-size: 19px; font-weight: 300; line-height: 1.8; text-wrap: pretty; }
+.reviewDate { margin: 14px 0 0; color: var(--hero-accent-light); font-size: 13px; }
 
 .chips { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 7px; }
 .chips > span { min-height: 42px; padding: 0 15px; border: 1px solid rgb(255 255 255 / 22%); background: rgb(255 255 255 / 5%); display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }

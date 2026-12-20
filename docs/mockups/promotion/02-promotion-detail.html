@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>프로모션 — 세부페이지</title>
+
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&amp;family=Nanum+Myeongjo:wght@400;700&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBFAF7;word-break:keep-all}
+a{color:#3A3028}a:hover{color:#8C5A3C}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.en{font-family:'Montserrat',sans-serif;font-size:10px;font-weight:500;letter-spacing:.28em;text-transform:uppercase}
+.sk{font-family:'Nanum Myeongjo',serif;font-weight:400;letter-spacing:-.03em}
+.nav a{color:#FFFFFF;text-decoration:none;opacity:.88}.nav a:hover{opacity:1;color:#FFFFFF}
+.nav a.on{opacity:1;border-bottom:1px solid #FFFFFF;padding-bottom:4px}
+.qm{position:absolute;right:0;top:200px;width:96px;background:#FFFFFF;z-index:20;box-shadow:0 10px 30px rgba(31,24,19,.10)}
+.qm a{display:block;padding:12px 0;text-align:center;font-size:12px;color:#3A342E;text-decoration:none;border-bottom:1px solid #EEE8E1}
+.qm .sns{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 12px;background:#F6F2EC}
+.qm .sns a{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;padding:6px 0;width:100%;min-height:44px;box-sizing:border-box;font-size:10px;color:#5E554C}
+.qm .sns a:hover{color:#3A342E;background:#EFE8DF}
+.pc{display:flex;flex-direction:column;gap:14px;text-decoration:none;color:#3A3028}
+.pc .im{position:relative;aspect-ratio:1/1;overflow:hidden;background:#F2EDE6}
+.pc .im .bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .5s}
+.pc:hover .im .bg{transform:scale(1.04)}
+.tag{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border:1px solid #D6CEC3;border-radius:999px;font-size:12px;color:#5E554C;background:#FFFFFF}
+.pt{width:100%;border-collapse:collapse;font-size:15px}
+.pt th{font-weight:500;font-size:12px;color:#766E66;text-align:left;padding:10px 0;border-bottom:1px solid #3A3028}
+.pt td{padding:16px 0;border-bottom:1px solid #DDD7CE;vertical-align:middle}
+.pt .r{text-align:right}
+.pt s{color:#9A8F84;font-size:13px}
+.pt b{font-weight:700;font-size:18px;color:#8C5A3C}
+.rel{display:grid;grid-template-columns:120px minmax(0,1fr) 20px;gap:20px;align-items:center;padding:18px 0;border-bottom:1px solid #DDD7CE;text-decoration:none;color:#3A3028}
+.rel:hover{background:#F6F2EC}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;font-size:16px;font-weight:500;text-decoration:none;box-sizing:border-box}
+.btn-n{background:#3A342E;color:#FFFFFF}.btn-n:hover{background:#2B2621;color:#FFFFFF}
+.btn-l{border:1px solid #3A342E;color:#3A342E;background:#FFFFFF}
+.nm{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:#03C75A;color:#FFFFFF;font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px}
+@media (max-width:900px){.g3{grid-template-columns:minmax(0,1fr) !important}.hero2{grid-template-columns:minmax(0,1fr) !important}.nav{display:none !important}.qm{display:none}}
+</style>
+
+<div style="position:relative;font-family:'Noto Sans KR',sans-serif;color:#3A3028;background:#FBFAF7">
+<header style="background:#3A342E;color:#FFFFFF">
+<div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:24px;height:72px">
+<a href="#" style="display:flex;align-items:center;gap:12px;color:#FFFFFF;text-decoration:none"><span style="font-family:'Montserrat',sans-serif;font-size:20px">G</span><span style="font-size:17px;letter-spacing:.12em">글로리의원</span></a>
+<nav class="nav" aria-label="주요 메뉴" style="display:flex;align-items:center;gap:32px;font-size:14px"><a href="#">피부 고민</a><a href="#">리프팅</a><a href="#">색소·모공</a><a href="#">주사시술</a><a href="#">스페셜필러</a><a href="#">원장 칼럼</a><a href="#" class="on" aria-current="page">프로모션</a></nav>
+<a href="#" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.5);color:#FFFFFF;text-decoration:none;font-size:13px"><span class="nm" style="width:18px;height:18px;font-size:11px">N</span>네이버 예약</a>
+</div>
+</header>
+<nav class="qm" aria-label="빠른 메뉴"><a href="#" style="background:#B5A595;color:#FFFFFF;font-weight:700">네이버 예약<br><span style="font-size:10px;font-weight:400">● 진료 중</span></a><a href="#">전화</a><a href="#">카톡상담</a><a href="#">오시는길</a><a href="#" style="font-weight:700;color:#8C5A3C">프로모션</a><a href="#">원장 칼럼</a>
+<div class="sns"><a href="#" aria-label="글로리의원 유튜브"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#E62117"></rect><path d="M10 9l5 3-5 3z" fill="#FFFFFF"></path></svg><span>유튜브</span></a><a href="#" aria-label="글로리의원 인스타그램"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#C13584" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="#C13584" stroke="none"></circle></svg><span>인스타그램</span></a><a href="#" aria-label="글로리의원 블로그"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 5h18v11H9l-4 3v-3H3z" fill="#03C75A"></path><text x="12" y="13.6" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="6.6" font-weight="700" fill="#FFFFFF">blog</text></svg><span>블로그</span></a></div></nav>
+<main>
+<div class="wrap" style="padding:24px 32px 0;font-size:12px;color:#766E66"><a href="#" style="color:#766E66;text-decoration:none">홈</a> &#160;›&#160; <a href="01-promotion-list.html" style="color:#766E66;text-decoration:none">프로모션</a> &#160;›&#160; <span style="color:#3A3028">ONDA EVENT</span></div>
+<section class="wrap hero2" style="padding:32px 32px 96px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:start">
+<div style="position:relative;aspect-ratio:1/1;background:url(img/equip-onda-body.png) center calc(100% - 30px)/auto 84% no-repeat,url(../../../public/uploads/promotion-bg/onda-green.webp) center/cover">
+<span style="position:absolute;left:24px;top:20px;font-size:12px;color:#766E66">이벤트 이미지 — 관리자에서 업로드</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:22px;padding-top:8px">
+<span style="display:flex;gap:8px;align-items:center"><span class="tag">리프팅</span><span class="tag" style="border-color:#8C5A3C;color:#8C5A3C">진행 중</span></span>
+<h1 class="sk" style="margin:0;font-size:44px;line-height:1.25">ONDA EVENT</h1>
+<p style="margin:0;font-size:16px;line-height:1.85;color:#5E554C">온다는 극초단파 에너지를 지방층에 전달하는 리프팅 장비입니다. [이벤트 한 줄 소개 · 원장 확인]</p>
+<dl style="margin:0;display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px 16px;font-size:14px"><dt style="color:#766E66">기간</dt><dd style="margin:0">[시작일] – [종료일]</dd><dt style="color:#766E66">대상</dt><dd style="margin:0">[신규 · 기존 고객]</dd></dl>
+<table class="pt"><thead><tr><th>시술 구성</th><th class="r">정상가</th><th class="r">이벤트가</th></tr></thead><tbody><tr><td>[시술 구성 1]<br><span style="font-size:12px;color:#766E66">[부위 · 샷 수]</span></td><td class="r"><s>[정상가]</s></td><td class="r"><b>[이벤트가]</b></td></tr><tr><td>[시술 구성 2]<br><span style="font-size:12px;color:#766E66">[부위 · 샷 수]</span></td><td class="r"><s>[정상가]</s></td><td class="r"><b>[이벤트가]</b></td></tr><tr><td>[시술 구성 3]<br><span style="font-size:12px;color:#766E66">[부위 · 샷 수]</span></td><td class="r"><s>[정상가]</s></td><td class="r"><b>[이벤트가]</b></td></tr></tbody></table>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px"><a href="#" class="btn btn-n" style="flex:1 1 260px"><span class="nm">N</span>네이버 예약하기</a><a href="#" class="btn btn-l" style="flex:0 0 auto;white-space:nowrap">전화 문의 02-6958-7525</a></div>
+<p style="margin:0;font-size:12px;line-height:1.8;color:#766E66">· 가격은 VAT 포함 여부 등 [원장 확인] 기준으로 표기합니다.<br>· 시술 결과는 개인에 따라 다를 수 있으며, 부작용이 발생할 수 있습니다.</p>
+</div>
+</section>
+
+<section style="background:#F2EDE6;padding:96px 0">
+<div class="wrap" style="display:flex;flex-direction:column;align-items:center;gap:20px">
+<div class="en" style="color:#8C7B6B">Event Detail</div>
+<div style="width:720px;max-width:100%;height:900px;background:#FFFFFF;border:1px dashed #C9BFB2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#9A8F84;font-size:14px;text-align:center;box-sizing:border-box"><span class="en">Detail Image</span><span>상세 이미지 (선택)<br>기존 이벤트 상세 이미지를 그대로 올리는 자리</span></div>
+</div>
+</section>
+
+<section class="wrap" style="padding:96px 32px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:64px" >
+<div><div class="en" style="color:#8C7B6B">Related</div><h2 class="sk" style="margin:12px 0 0;font-size:30px;line-height:1.35">이벤트 시술,<br>먼저 알아보기</h2><p style="margin:14px 0 0;font-size:14px;line-height:1.8;color:#5E554C">시술 원리와 맞는 경우를 시술 페이지와 원장 칼럼에서 확인하세요.</p></div>
+<div>
+<a href="#" class="rel"><span style="height:80px;background:#E2EDD9 url(img/equip-onda-body.png) center/auto 90% no-repeat"></span><span><span class="en" style="color:#8C7B6B">Treatment</span><br><b style="font-weight:500;font-size:17px">온다 시술 자세히 보기</b><br><span style="font-size:13px;color:#766E66">극초단파 에너지를 지방층에 전달</span></span><span aria-hidden="true">→</span></a>
+<a href="#" class="rel"><span style="height:80px;background:#3A342E;display:flex;align-items:center;justify-content:center;color:#EDE5DA;font-family:'Montserrat',sans-serif;font-size:10px;letter-spacing:.2em">COLUMN</span><span><span class="en" style="color:#8C7B6B">Director's Column</span><br><b style="font-weight:500;font-size:17px">[관련 원장 칼럼 제목]</b><br><span style="font-size:13px;color:#766E66">칼럼과 연결하면 검색·AI 답변에 함께 노출됩니다</span></span><span aria-hidden="true">→</span></a>
+</div>
+</section>
+
+<section style="border-top:1px solid #DDD7CE;padding:88px 0 120px">
+<div class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:36px"><h2 class="sk" style="margin:0;font-size:30px">다른 진행 중인 이벤트</h2><a href="01-promotion-list.html" style="font-size:13px">전체 보기 →</a></div>
+<div class="g3" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px"><a href="02-promotion-detail.html" class="pc"><div class="im"><div class="bg" style="background:url(img/equip-thermage.png) center calc(100% - 22px)/auto 86% no-repeat,url(../../../public/uploads/promotion-bg/thermage-purple.webp) center/cover"></div></div><div style="display:flex;flex-direction:column;gap:8px"><span style="display:flex;gap:8px;align-items:center"><span class="tag">리프팅</span><span style="font-size:12px;color:#766E66">~ [종료일]</span></span><b style="font-weight:500;font-size:17px">시그니처 리프팅 × 물광주사</b><span style="font-size:13px;color:#766E66">리프팅과 물광주사를 함께</span></div></a><a href="02-promotion-detail.html" class="pc"><div class="im"><div class="bg" style="background-image:url(img/clinic-reception.jpg)"></div><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,26,22,0) 40%,rgba(30,26,22,.62))"></div><div style="position:absolute;left:24px;right:24px;bottom:22px;color:#FFFFFF"><div class="en" style="color:#EDE5DA">Glory Promotion</div><div class="sk" style="font-size:26px;line-height:1.3;margin-top:8px">글로리에서의 첫 시술, 부담 없이</div></div></div><div style="display:flex;flex-direction:column;gap:8px"><span style="display:flex;gap:8px;align-items:center"><span class="tag">첫 방문</span><span style="font-size:12px;color:#766E66">~ [종료일]</span></span><b style="font-weight:500;font-size:17px">글로리에서의 첫 시술, 부담 없이</b><span style="font-size:13px;color:#766E66">신규·기존 고객 모두 혜택</span></div></a><a href="02-promotion-detail.html" class="pc"><div class="im"><div class="bg" style="background:url(img/equip-ulthera.png) center calc(100% - 22px)/auto 86% no-repeat,url(../../../public/uploads/promotion-bg/ulthera-gold.webp) center/cover"></div></div><div style="display:flex;flex-direction:column;gap:8px"><span style="display:flex;gap:8px;align-items:center"><span class="tag">리프팅</span><span style="font-size:12px;color:#766E66">~ [종료일]</span></span><b style="font-weight:500;font-size:17px">프리미엄 리프팅 모음전</b><span style="font-size:13px;color:#766E66">울쎄라피 프라임 · 써마지 FLX · 온다</span></div></a></div>
+</div>
+</section>
+</main>
+<footer style="background:#2B2B2B;color:#CFC8BF;padding:56px 80px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;font-size:13px;line-height:1.9">
+<div><div style="display:flex;align-items:center;gap:10px;color:#FFFFFF"><span style="display:inline-flex;width:28px;height:28px;border:1px solid #FFFFFF;border-radius:50%;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-size:13px">G</span><b style="letter-spacing:.12em;font-weight:500">글로리의원</b></div>
+<p style="margin:14px 0 0">서울 강남구 봉은사로 207, KJ빌딩 3층 (논현동) · 대표원장 이호 · 02-6958-7525</p><p style="margin:0">개인정보처리방침 · 비급여 진료비 안내 · 환자의 권리와 의무</p><p style="margin:0;color:#9E968C">시술 결과는 개인에 따라 다를 수 있으며, 부작용이 발생할 수 있습니다. © 글로리의원</p></div>
+<nav style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><span style="display:flex;gap:14px"><a href="#" aria-label="유튜브" style="color:inherit">유튜브</a><a href="#" aria-label="인스타그램" style="color:inherit">인스타그램</a><a href="#" aria-label="블로그" style="color:inherit">블로그</a></span><a href="#" style="color:inherit">원장 칼럼</a></nav>
+</footer>
+<div style="position:sticky;bottom:0;z-index:30;background:#FFFFFF;border-top:1px solid #DDD7CE;box-shadow:0 -8px 24px rgba(31,24,19,.08)">
+<div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:80px;flex-wrap:wrap">
+<div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap"><b style="font-weight:500;font-size:16px">ONDA EVENT</b><span style="font-size:13px;color:#766E66">~ [종료일]</span><span style="font-size:15px;color:#8C5A3C;font-weight:700">[이벤트가]부터</span></div>
+<a href="#" class="btn btn-n" style="min-height:52px"><span class="nm">N</span>네이버 예약하기</a>
+</div>
+</div>
+</div>
+
+
+</body>
+</html>

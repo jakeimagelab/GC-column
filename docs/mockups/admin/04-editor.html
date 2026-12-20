@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- 글로리의원 관리자 확정 시안: 04-editor (2026-12-12 · 사이드바 로고 GLORY 모노그램, 글꼴 Noto Sans KR). 1440 폭으로 열어 구현과 1:1 비교. 숫자는 예시. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0;background:#EDE5DB}
+a{color:#B4553A}a:hover{color:#8E3F29}
+.ed{outline:1px dashed transparent;outline-offset:4px;border-radius:4px;cursor:text}
+.ed:hover{outline-color:#C9A99A}
+.ed:focus{outline:2px solid #B4553A;outline-offset:4px}
+</style>
+</head>
+<body style="margin:0">
+<div style="min-height: 100vh; display: flex; flex-direction: column; font-family: 'Noto Sans KR', sans-serif; color: #2A211C">
+  <header style="position: sticky; top: 0; z-index: 2; background: #FFFFFF; border-bottom: 1px solid #E6DDD3; padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+    <a href="Columns.dc.html" style="font-size: 15px; text-decoration: none; color: #2A211C">← 칼럼 목록</a>
+    <span style="font-size: 14px; color: #6E625A">{{saveLabel}}</span>
+    <div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px">
+      <a href="#" style="height: 44px; padding: 0 18px; display: flex; align-items: center; border-radius: 8px; border: 1px solid #D8CCBF; color: #2A211C; font-size: 15px; text-decoration: none">미리보기</a>
+      <button type="button" onClick="{{save}}" style="height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #D8CCBF; background: #FFFFFF; color: #2A211C; font-family: inherit; font-size: 15px; cursor: pointer">임시저장</button>
+      <button type="button" style="height: 44px; padding: 0 22px; border-radius: 8px; border: 0; background: #B4553A; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">발행하기</button>
+    </div>
+  </header>
+  <div style="flex: 1; display: flex; flex-wrap: wrap; gap: 24px; padding: 24px 32px; box-sizing: border-box">
+    <div style="flex: 999 1 560px; min-width: 0; background: #FBF7F3; border-radius: 12px; overflow: hidden; border: 1px solid #E6DDD3">
+      <div style="background: #F6DCD3; padding: 56px 64px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; gap: 8px; font-size: 14px; color: #7A4A3A">
+          <span>원장 칼럼</span><span>›</span><span class="ed" contentEditable="true">처짐·탄력</span>
+        </div>
+        <h1 class="ed" contentEditable="true" style="margin: 0; font-family: 'Noto Sans KR', sans-serif; font-size: 44px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; white-space: pre-line">세르프(XERF)와 써마지FLX의 차이,
+누구에게 맞을까요?</h1>
+        <div style="display: flex; align-items: center; gap: 12px; font-size: 14px; color: #7A4A3A">
+          <span>대표원장 이호</span><span>·</span><span>감수일 2026. 10. 16.</span>
+        </div>
+      </div>
+      <div style="padding: 48px 64px; display: flex; flex-direction: column; gap: 40px; max-width: 760px">
+        <section style="background: #FFFFFF; border: 1px solid #EBD3C9; border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+          <span style="font-size: 13px; font-weight: 700; color: #B4553A">핵심 답변</span>
+          <p class="ed" contentEditable="true" style="margin: 0; font-size: 18px; line-height: 1.8; white-space: pre-line">세르프는 써마지처럼 진피층에 에너지를 넣고,
+DEEP 모드로 더 깊은 층까지 전달하는 고주파 장비입니다.</p>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 16px">
+          <h2 class="ed" contentEditable="true" style="margin: 0; font-family: 'Noto Sans KR', sans-serif; font-size: 28px; line-height: 1.45; white-space: pre-line">세르프와 써마지의 차이는
+에너지가 닿는 깊이입니다</h2>
+          <p class="ed" contentEditable="true" style="margin: 0; font-size: 17px; line-height: 1.9; color: #8A7D74">본문을 입력하세요.</p>
+          <button type="button" style="height: 160px; border: 1.5px dashed #C9B8A8; border-radius: 12px; background: #FFFFFF; color: #6E625A; font-family: inherit; font-size: 15px; cursor: pointer">+ 이미지 올리기 (대체텍스트·캡션 필수)</button>
+        </section>
+        <section style="display: flex; flex-wrap: wrap; gap: 16px">
+          <div style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #E6DDD3; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 13px; font-weight: 700; color: #2F5D3A">이런 분께 권합니다</span>
+            <p class="ed" contentEditable="true" style="margin: 0; font-size: 16px; line-height: 1.8; color: #8A7D74">한 줄씩 입력하세요.</p>
+          </div>
+          <div style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #E6DDD3; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 13px; font-weight: 700; color: #7A4A2A">이런 분은 상담 후 결정하세요</span>
+            <p class="ed" contentEditable="true" style="margin: 0; font-size: 16px; line-height: 1.8; color: #8A7D74">한 줄씩 입력하세요.</p>
+          </div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 20px; font-weight: 700">자주 묻는 질문</h2>
+          <div style="background: #FFFFFF; border: 1px solid #E6DDD3; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 8px">
+            <p class="ed" contentEditable="true" style="margin: 0; font-size: 16px; font-weight: 700">Q. 세르프가 좋은가요, 써마지가 좋은가요?</p>
+            <p class="ed" contentEditable="true" style="margin: 0; font-size: 16px; line-height: 1.8; color: #8A7D74">답변을 입력하세요.</p>
+          </div>
+          <button type="button" style="height: 48px; border: 1px dashed #C9B8A8; border-radius: 10px; background: transparent; color: #6E625A; font-family: inherit; font-size: 15px; cursor: pointer">+ 질문 추가</button>
+        </section>
+      </div>
+    </div>
+    <aside aria-label="발행 점검" style="flex: 1 1 300px; max-width: 100%; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #FFFFFF; border: 1px solid #E6DDD3; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 700">발행 전 확인</h2>
+        <sc-for list="{{checks}}" as="c" hint-placeholder-count="6">
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 14px">
+            <span style="{{c.dot}}" aria-hidden="true"></span><span>{{c.label}}</span><span style="margin-left: auto; color: #6E625A">{{c.state}}</span>
+          </div>
+        </sc-for>
+      </section>
+      <section style="background: #FFF6F1; border: 1px solid #EBC9B9; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #8E3F29">의료광고 표현 점검</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 1.7; color: #5A4A40">'최고', '100%', '부작용 없음' 같은 표현이 있으면<br>여기에 표시하고 발행을 막습니다.</p>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E6DDD3; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 700">검색 노출</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 1.7; color: #5A4A40">제목·설명은 본문에서 자동으로 만듭니다.</p>
+        <a href="Seo.dc.html" style="font-size: 14px; font-weight: 500">직접 수정하기</a>
+      </section>
+    </aside>
+  </div>
+</div>
+<script>class DCLogic{setState(o){Object.assign(this.state||(this.state={}),o)}};
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { saved: false }; }
+  renderVals() {
+    const dot = (ok) => 'width: 10px; height: 10px; border-radius: 50%; background: ' + (ok ? '#2F7A45' : '#D8CCBF') + ';';
+    const checks = [['제목', true], ['핵심 답변', true], ['본문 섹션', false], ['권함 / 비권함', false], ['FAQ 답변', false], ['대표 이미지', false]].map(([label, ok]) => ({ label, state: ok ? '완료' : '비어 있음', dot: dot(ok) }));
+    return {
+      checks,
+      saveLabel: this.state.saved ? '임시저장됨 · 방금' : '저장되지 않은 변경 있음',
+      save: () => this.setState({ saved: true })
+    };
+  }
+}
+;window.addEventListener("load",()=>{try{const c=new Component();c.componentDidMount&&c.componentDidMount()}catch(e){}})</script></body></html>

@@ -1,13 +1,17 @@
 "use client";
 
+import { hasOriginalFeatureSummary, hasOriginalFeatureTitle } from "@/lib/column-display";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
-import { getConcernItems, getEquipmentItems, getHeroSlides, getImage, getText, getTypingExamples, getVisionPrinciples, type SiteContent } from "@/content/site-content-types";
+import { getConcernItems, getEquipmentItems, getImage, getText, getTypingExamples, getVisionPrinciples, type SiteContent } from "@/content/site-content-types";
 import { getTreatment, isTreatmentPageVisible } from "@/content/treatments";
 import { getTreatmentDetail } from "@/content/treatments/index";
+import { BrandMark } from "./BrandMark";
+import { renderRichText } from "./EditableRichText";
 import { HomeMobileMap } from "./HomeMobileMap";
+import { HomeQuestionTrigger } from "./HomeQuestionTrigger";
 import { FooterPolicyLinks } from "./FooterPolicyLinks";
 import { getSuggestions, SearchAutocomplete, type SearchSuggestion } from "./SearchAutocomplete";
 import type { HomeSearchColumn } from "./HomeQuestionSearch";
@@ -18,6 +22,7 @@ export type MobileHomeFeature = {
   category: string;
   title: string;
   image: string;
+  summary: string;
 };
 
 export type MobileHomeQuestion = {
@@ -38,6 +43,7 @@ type HomeMobileProps = {
   consultKakaoUrl: string;
   weekdayHours: string;
   saturdayHours: string;
+  customHours?: string;
 };
 
 const categoryCards = [
@@ -74,6 +80,7 @@ export function HomeMobile({
   consultKakaoUrl,
   weekdayHours,
   saturdayHours,
+  customHours,
 }: HomeMobileProps) {
   const router = useRouter();
   const questionInputRef = useRef<HTMLInputElement>(null);
@@ -85,8 +92,6 @@ export function HomeMobile({
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [careersOpen, setCareersOpen] = useState(false);
 
-  const slides = getHeroSlides(content);
-  const hero = slides[0];
   const concernItems = getConcernItems(content);
   const principles = getVisionPrinciples(content);
   const careers = [0, 1, 2, 3, 4, 5].map((index) => getText(content, `home.doctor.career.${index}`));
@@ -116,7 +121,10 @@ export function HomeMobile({
   ].map((item) => ({ ...item, image: getImage(content, `home.gallery.${item.key}`) }));
   const mapImage = getImage(content, "home.location.map");
   const phone = getText(content, "common.clinic.phone");
-  const phoneHref = `tel:${phone.replace(/[^0-9+]/g, "")}`;
+  const phoneNumber = phone.replace(/[^0-9+]/g, "");
+  const phoneHref = `tel:${phoneNumber}`;
+  const quickKakaoUrl = getText(content, "common.quick.kakaoUrl").trim();
+  const reserveUrl = getText(content, "common.quick.reserveUrl").trim();
 
   const selectSuggestion = (suggestion: SearchSuggestion) => {
     setInputFocused(false);
@@ -131,7 +139,7 @@ export function HomeMobile({
       return;
     }
     const trimmed = query.trim();
-    if (trimmed) router.push(`/column/all?q=${encodeURIComponent(trimmed)}`);
+    if (trimmed) router.push(`/column?q=${encodeURIComponent(trimmed)}#column-search-anchor`);
     else questionInputRef.current?.focus();
   };
 
@@ -192,18 +200,7 @@ export function HomeMobile({
 
   return (
     <div className={styles.mobileHome} data-home-mobile>
-      <section className={styles.hero} aria-labelledby="mobile-home-title">
-        <div className={styles.heroImage}>
-          <Image src={hero?.bgImage.src || "/uploads/glory-home-hero-director.jpg"} alt={hero?.bgImage.alt || "글로리의원 이호 대표원장이 고객을 진료하는 모습"} fill priority sizes="(max-width: 430px) 100vw, 430px" />
-        </div>
-        <div className={styles.heroOverlay} aria-hidden="true" />
-        <div className={styles.heroCopy}>
-          <span>{hero?.eyebrow || "NATURAL · PERSONAL · BY THE DIRECTOR"}</span>
-          <h1 id="mobile-home-title">{hero?.title || "자연스러운 아름다움,"}<br /><b>{hero?.titleStrong || "대표원장이 직접 진행합니다"}</b></h1>
-        </div>
-      </section>
-
-      <section className={styles.questionCard} id="mobile-question" aria-labelledby="mobile-question-title">
+      <section className={styles.questionCard} data-home-intro-search id="mobile-question" aria-labelledby="mobile-question-title">
         <span className={styles.eyebrow}>Ask before treatment</span>
         <b id="mobile-question-title">시술 이름보다,<br />지금의 고민을 들려주세요</b>
         <form className={styles.questionForm} role="search" onSubmit={submitQuestion}>
@@ -254,25 +251,25 @@ export function HomeMobile({
       </section>
 
       <section className={`${styles.section} ${styles.column}`} id="mobile-column">
-        <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>Doctor&apos;s column</span><h2 className={styles.sectionTitle}>진료실 질문에<br /><b>원장이 직접 답합니다</b></h2></div><Link href="/column/all">전체 보기 →</Link></div>
+        <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>Doctor&apos;s column</span><h2 className={styles.sectionTitle}>진료실 질문에<br /><b>원장이 직접 답합니다</b></h2></div><Link href="/column">전체 보기 →</Link></div>
         {feature ? <Link href={`/column/${feature.slug}`} className={styles.featureLink}>
           <span className={styles.featureImage}><Image src={feature.image} alt={`${feature.title} 대표 이미지`} fill sizes="calc(100vw - 40px)" /></span>
           <span className={styles.featureCategory}>{feature.category} · 비교</span>
-          <b className={styles.featureTitle}>세르프와 써마지,<br />무엇이 다르고 누구에게 맞나요?</b>
-          <span className={styles.featureDescription}>세르프는 써마지처럼 진피층에 에너지를 넣고,<br />DEEP 모드로 조금 더 깊은 층까지 전달하는 고주파 장비입니다.</span>
+          <b className={styles.featureTitle}>{hasOriginalFeatureTitle(feature) ? <>세르프와 써마지,<br />무엇이 다르고 누구에게 맞나요?</> : feature.title}</b>
+          <span className={styles.featureDescription}>{hasOriginalFeatureSummary(feature) ? <>세르프는 써마지처럼 진피층에 에너지를 넣고,<br />DEEP 모드로 조금 더 깊은 층까지 전달하는 고주파 장비입니다.</> : feature.summary}</span>
         </Link> : null}
         <div className={styles.questionListHeading}><b>원장이 답한 질문</b><span>지금까지 <b>{answerCount}</b>개 답변</span></div>
         {questions.slice(0, 3).map((question, index) => <details className={styles.answerQuestion} key={question.q}>
-          <summary><small>Q{index + 1}</small><b>{index === 0 ? lines(question.q.replace(", ", ",\n")) : question.q}</b><i aria-hidden="true">→</i></summary>
+          <summary><small>Q{index + 1}</small><b>{question.q}</b><i aria-hidden="true">→</i></summary>
           <div className={styles.answerPanel}><p className={styles.answerText}>{lines(question.a)}</p><Link href={question.href}>칼럼에서 자세히 보기 →</Link></div>
         </details>)}
-        <a href="#mobile-question" className={`${styles.primaryButton} ${styles.questionAction}`}>원장님께 질문 남기기</a>
+        <HomeQuestionTrigger className={`${styles.primaryButton} ${styles.questionAction}`} editId="home.latest.ctaButton" label={getText(content, "home.latest.ctaButton")} />
       </section>
 
       <section className={`${styles.section} ${styles.director}`} id="mobile-director">
         <div className={styles.directorIntro}>
           <div className={styles.directorPhoto}><Image src={getImage(content, "home.doctor.photo").src || "/uploads/glory-director-lee-ho-profile.jpg"} alt={getImage(content, "home.doctor.photo").alt} fill sizes="132px" /></div>
-          <div><span className={styles.eyebrow}>About the director</span><h2 className={`${styles.sectionTitle} ${styles.directorTitle}`}>대표원장 <b>이호</b></h2><p className={styles.years}><b>{getText(content, "home.doctor.years").match(/\d+/)?.[0]}</b>년 피부 진료</p></div>
+          <div><span className={styles.eyebrow}>About the director</span><h2 className={`${styles.sectionTitle} ${styles.directorTitle}`}>대표원장 <b>이호</b></h2><p className={styles.years}>{renderRichText(getText(content, "home.doctor.years"))}</p></div>
         </div>
         <div className={styles.careerList}>
           {careers.slice(0, 3).map((career) => <div key={career}>{career}</div>)}
@@ -308,7 +305,7 @@ export function HomeMobile({
 
       <section className={`${styles.section} ${styles.facility}`} id="mobile-facility">
         <div className={styles.sectionHeading}>
-          <div><span className={styles.eyebrow}>Facility</span><h2 className={styles.sectionTitle}>쾌적한 시술 환경을 위한<br /><b>시설과 장비</b></h2></div>
+          <div><span className={styles.eyebrow}>{getText(content, "home.gallery.eyebrow")}</span><h2 className={styles.sectionTitle}>{renderRichText(getText(content, "home.gallery.title"))}</h2></div>
           <span className={styles.facilityCount}>{String(facilityIndex + 1).padStart(2, "0")} / {String(gallery.length).padStart(2, "0")}</span>
         </div>
         <div className={`${styles.horizontalRow} ${styles.facilityTrack}`} onScroll={(event) => {
@@ -329,8 +326,8 @@ export function HomeMobile({
         <span className={styles.eyebrow}>Visit &amp; Consultation</span><h2 className={styles.sectionTitle}>진료 안내와 <b>상담</b></h2>
         <dl className={styles.locationList}>
           <div><dt>주소</dt><dd>서울 강남구 봉은사로 207, KJ빌딩 3층</dd></div>
-          <div><dt>지하철</dt><dd>언주역(9호선) 4번 출구에서 30m</dd></div>
-          <div><dt>진료</dt><dd>월–금 {weekdayHours} · 토 {saturdayHours}<br />일·공휴일 휴무</dd></div>
+          <div><dt>지하철</dt><dd>{getText(content, "home.location.subway")}</dd></div>
+          <div><dt>진료</dt><dd>{customHours ?? <>월–금 {weekdayHours} · 토 {saturdayHours}<br />일·공휴일 휴무</>}</dd></div>
           <div><dt>전화</dt><dd><a href={phoneHref}><b>{phone}</b></a></dd></div>
         </dl>
         <div className={styles.mapButtons}><a className={styles.outlineButton} href={naverUrl} target="_blank" rel="noopener noreferrer">네이버 지도</a><a className={styles.outlineButton} href={kakaoMapUrl} target="_blank" rel="noopener noreferrer">카카오맵</a><a className={styles.outlineButton} href={googleUrl} target="_blank" rel="noopener noreferrer">구글 지도</a></div>
@@ -339,17 +336,24 @@ export function HomeMobile({
       </section>
 
       <footer className={styles.footer}>
-        <b>G 글로리의원</b>
+        <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} footer />
         <p>서울 강남구 봉은사로 207, KJ빌딩 3층 · 대표원장 이호 · {phone}</p>
-        <FooterPolicyLinks content={content} includePatientRights={false}><Link href="/column">원장 칼럼</Link></FooterPolicyLinks>
+        <FooterPolicyLinks content={content} includePatientRights={false}>
+          <Link href="/column">원장 칼럼</Link>
+          {getText(content, "clinic.sameAs.instagram") ? <a href={getText(content, "clinic.sameAs.instagram")} target="_blank" rel="noreferrer">인스타그램</a> : null}
+          {getText(content, "clinic.sameAs.youtube") ? <a href={getText(content, "clinic.sameAs.youtube")} target="_blank" rel="noreferrer">유튜브</a> : null}
+          {getText(content, "clinic.sameAs.blog") ? <a href={getText(content, "clinic.sameAs.blog")} target="_blank" rel="noreferrer">블로그</a> : null}
+        </FooterPolicyLinks>
         <p className={styles.notice}>시술 결과는 개인에 따라 다를 수 있으며,<br />부작용이 발생할 수 있습니다.</p>
       </footer>
 
-      <nav className={`${styles.fixedBar} ${styles.bottomBar}`} aria-label="모바일 빠른 상담" data-mobile-bottom-bar="phone">
-        <a href={phoneHref}>전화</a>
-        <a href="#mobile-location">오시는길</a>
-        {consultKakaoUrl ? <a href={consultKakaoUrl} target="_blank" rel="noopener noreferrer">카톡 상담</a> : <a href="#mobile-question">질문하기</a>}
-      </nav>
+      {phoneNumber || quickKakaoUrl || reserveUrl ? (
+        <nav className={`${styles.fixedBar} ${styles.bottomBar}`} aria-label="모바일 빠른 상담" data-mobile-bottom-bar="phone">
+          {phoneNumber ? <a href={phoneHref} data-contact-type="phone">전화</a> : null}
+          {quickKakaoUrl ? <a href={quickKakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao">카톡 상담</a> : null}
+          {reserveUrl ? <a className={styles.reservation} href={reserveUrl} target="_blank" rel="noopener noreferrer" data-contact-type="reservation">네이버 예약</a> : null}
+        </nav>
+      ) : null}
     </div>
   );
 }

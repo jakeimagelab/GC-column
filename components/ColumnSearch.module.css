@@ -113,6 +113,25 @@
 .bookmark .resultContent { padding: 20px; }
 .bookmark .empty { align-items: stretch; flex-direction: column; }
 
+:global([data-column-search-dock]) .inputRow {
+  height: calc(var(--column-search-height) - 2 * var(--column-search-inset));
+  box-shadow: 0 20px 50px rgb(31 24 19 / calc(.18 * (1 - var(--column-dock-progress))));
+}
+:global([data-column-search-dock]) .popular { opacity: calc(1 - var(--column-dock-progress)); }
+:global([data-column-search-docked]) .popular { visibility: hidden; }
+:global([data-column-search-dock]) :is(.results, .empty) {
+  top: calc(88px + (var(--column-search-height) - 87px) * var(--column-dock-progress) - var(--column-search-inset));
+}
+:global([data-column-search-docked]) :is(.results, .empty) {
+  max-height: calc(100dvh - var(--column-search-height) - 16px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+@media (min-width: 641px) {
+  :global([data-column-search-dock]) .submit { height: calc(58px - 14px * var(--column-dock-progress)); }
+}
+
 @media (max-width: 640px) {
   .inputRow { height: 56px; padding: 6px 6px 6px 16px; gap: 9px; }
   .inputRow label { display: none; }

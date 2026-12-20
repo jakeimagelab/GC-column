@@ -7,10 +7,12 @@ import styles from "./ScrollToTopButton.module.css";
 
 export function ScrollToTopButton() {
   const pathname = usePathname();
+  const isSiteSettings = pathname === "/admin/settings";
   const [visible, setVisible] = useState(false);
   const visibleRef = useRef(false);
 
   useEffect(() => {
+    if (isSiteSettings) return;
     const mobileHome = pathname === "/" ? window.matchMedia("(max-width: 767px)") : null;
     let frame = 0;
     const update = () => {
@@ -47,7 +49,9 @@ export function ScrollToTopButton() {
       stop();
       mobileHome?.removeEventListener("change", sync);
     };
-  }, [pathname]);
+  }, [pathname, isSiteSettings]);
+
+  if (isSiteSettings) return null;
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "auto" });

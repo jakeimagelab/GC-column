@@ -1,4 +1,4 @@
-import { getPublishedColumns } from "@/content/columns";
+import { getPublishedColumns } from "@/lib/columnsRepo";
 import { SITE_URL } from "@/content/site";
 import { stripMotionMarkup } from "@/lib/motion";
 
@@ -8,8 +8,8 @@ function xml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-export function GET() {
-  const items = getPublishedColumns().slice(0, 20).map((column) => {
+export async function GET() {
+  const items = (await getPublishedColumns()).slice(0, 20).map((column) => {
     const url = `${SITE_URL}/column/${column.slug}`;
     const pubDate = new Date(`${column.publishedAt}T00:00:00+09:00`).toUTCString();
     return `<item><title>${xml(stripMotionMarkup(column.title))}</title><link>${url}</link><guid isPermaLink="true">${url}</guid><description>${xml(stripMotionMarkup(column.summary))}</description><pubDate>${pubDate}</pubDate><dc:creator>${xml(stripMotionMarkup(column.author))}</dc:creator></item>`;

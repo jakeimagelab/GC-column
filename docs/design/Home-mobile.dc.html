@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>글로리의원 홈 모바일 개편 시안 (2026-12-01)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@300;400&family=Montserrat:wght@300;400;700&display=swap">
+<style>
+body{margin:0;background:#F3F0EB;word-break:keep-all}
+h1,h2,h3,p{text-wrap:balance}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.row:hover{background:#FAF8F5}
+.chip:hover{border-color:#6E6052}
+a{color:#2B2B2B}a:hover{color:#000000}
+strong{font-weight:700}
+.rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 24px;scroll-padding:0 24px;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.eb{font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:3px;color:#6E6052;text-transform:uppercase}
+.h2{margin:0;font-size:28px;font-weight:300;letter-spacing:-0.6px;line-height:1.4}
+.outline{font-family:'Montserrat',sans-serif;font-weight:300;font-size:64px;letter-spacing:3px;line-height:1;color:transparent;-webkit-text-stroke:1px #DDD5CB}
+.bar{margin:0 24px;height:1px;background:#DDD5CB;position:relative}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-top:1px solid #DDD5CB;font-size:15px;text-decoration:none;color:#2B2B2B}
+.btn{height:48px;display:flex;align-items:center;justify-content:center;font-size:15px;text-decoration:none;border:1px solid #2B2B2B}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 8000px; background: #FFFFFF; color: #2B2B2B; font-family: 'Noto Sans KR', sans-serif; font-weight: 300">
+
+  <section aria-label="메인 슬라이드" style="position: relative; overflow: hidden; background: #3A342E; color: #FFFFFF; padding: 64px 0 76px">
+    <div class="rail" onScroll="{{heroScroll}}" style="padding: 0; gap: 0; scroll-padding: 0">
+      <sc-for list="{{slides}}" as="s" hint-placeholder-count="3">
+        <article style="flex: 0 0 390px; scroll-snap-align: start; display: flex; flex-direction: column">
+          <img src="{{s.img}}" alt="{{s.alt}}" style="{{s.imgStyle}}">
+          <div class="rise" style="height: 214px; box-sizing: border-box; padding: 30px 24px 0; display: flex; flex-direction: column; gap: 14px">
+            <span style="font-family: 'Montserrat', sans-serif; font-size: 10px; letter-spacing: 3px; color: #E3DCD3">{{s.eyebrow}}</span>
+            <h1 style="margin: 0; font-size: 30px; font-weight: 300; line-height: 1.35">{{s.title}}<br><b style="font-weight: 700">{{s.strong}}</b></h1>
+            <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #EDE7E0; white-space: pre-line">{{s.desc}}</p>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+    <header style="position: absolute; top: 0; left: 0; right: 0; height: 64px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; background: #3A342E">
+      <span style="display: flex; align-items: center; gap: 10px"><span style="width: 28px; height: 28px; border: 1px solid #FFFFFF; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Montserrat', sans-serif; font-size: 13px">G</span><b style="font-size: 15px; font-weight: 400; letter-spacing: 3px">글로리의원</b></span>
+      <button type="button" aria-label="메뉴 열기" style="width: 44px; height: 44px; margin-right: -12px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.2" aria-hidden="true"><path d="M4 9h16M4 15h16"></path></svg></button>
+    </header>
+    <div style="position: absolute; left: 24px; bottom: 32px; display: flex; align-items: center; gap: 14px; font-family: 'Montserrat', sans-serif; font-size: 12px; color: #E3DCD3">
+      <b style="color: #FFFFFF; font-weight: 400">{{heroNum}}</b>
+      <span style="position: relative; width: 140px; height: 1px; background: rgba(255,255,255,0.35)"><i style="{{heroBar}}"></i></span>
+      <span>03</span>
+    </div>
+  </section>
+
+  <section style="padding: 64px 24px 56px; background: #F3F0EB; display: flex; flex-direction: column; gap: 16px">
+    <span class="eb">Ask before treatment</span>
+    <h2 class="h2">시술 이름보다,<br><strong>지금의 고민을 들려주세요</strong></h2>
+    <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #5E5E5E">대표원장 칼럼에서 가장 가까운 답과<br>선택 기준을 찾아드립니다.</p>
+    <label style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 6px 0 16px; background: #FFFFFF; border: 1px solid #DDD5CB; margin-top: 6px">
+      <input type="text" aria-label="질문 입력" placeholder="세르프랑 써마지 중에 뭐가 맞나요?" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-family: inherit; font-size: 15px; font-weight: 300; color: #2B2B2B">
+      <button type="button" style="height: 40px; padding: 0 14px; border: 0; background: #3A342E; color: #FFFFFF; font-family: inherit; font-size: 14px; cursor: pointer">질문하기</button>
+    </label>
+    <span style="font-size: 12px; color: #6E6052; margin-top: 4px">많이 묻는 질문</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <a href="#" style="padding: 9px 12px; background: #FFFFFF; border: 1px solid #DDD5CB; font-size: 13px; text-decoration: none">볼륨이 적은 얼굴도 울쎄라 괜찮나요?</a>
+      <a href="#" style="padding: 9px 12px; background: #FFFFFF; border: 1px solid #DDD5CB; font-size: 13px; text-decoration: none">세르프랑 써마지 중에 뭐가 맞나요?</a>
+      <a href="#" style="padding: 9px 12px; background: #FFFFFF; border: 1px solid #DDD5CB; font-size: 13px; text-decoration: none">리프팅 후 붓기는 며칠 가나요?</a>
+      <a href="#" style="padding: 9px 12px; background: #FFFFFF; border: 1px solid #DDD5CB; font-size: 13px; text-decoration: none">리쥬란 몇 번 맞아야 하나요?</a>
+    </div>
+  </section>
+
+  <section style="padding: 64px 24px 72px; display: flex; flex-direction: column; gap: 16px">
+    <span class="eb">Find by concern</span>
+    <h2 class="h2">시술 이름을 몰라도,<br><strong>고민으로 찾아보세요</strong></h2>
+    <div style="margin-top: 10px; border-bottom: 1px solid #DDD5CB">
+      <sc-for list="{{concerns}}" as="c" hint-placeholder-count="6">
+        <a href="#" class="row"><span style="display: flex; gap: 14px; align-items: baseline"><span style="font-family: 'Montserrat', sans-serif; font-size: 13px; color: #B5A595">{{c.num}}</span><span style="font-size: 17px; font-weight: 500">{{c.name}}</span></span><span style="font-size: 12px; color: #6E6052">{{c.desc}} →</span></a>
+      </sc-for>
+    </div>
+  </section>
+
+  <section id="doctor" style="position: relative; padding: 56px 24px 64px; overflow: hidden; display: flex; flex-direction: column; gap: 22px">
+    <span class="outline" aria-hidden="true" style="position: absolute; top: 18px; right: -6px; font-size: 56px">DIRECTOR</span>
+    <div style="position: relative; display: flex; flex-direction: column; gap: 12px">
+      <span class="eb">About the director</span>
+      <h2 style="margin: 0; font-size: 30px; font-weight: 300; line-height: 1.3">대표원장 <strong>이호</strong></h2>
+    </div>
+    <div style="display: flex; gap: 18px; align-items: stretch">
+      <div style="flex: none; width: 150px; height: 210px; background: #F3F0EB; display: flex; align-items: flex-end; justify-content: center; overflow: hidden">
+        <img src="/uploads/glory-director-home-profile.webp" alt="대표원장 이호 프로필 사진" style="display: block; width: 150px; height: 210px; object-fit: contain; object-position: center bottom">
+      </div>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 0">
+        <div><strong style="font-family: 'Montserrat', sans-serif; font-size: 64px; font-weight: 300; color: #B5A595; line-height: 0.95; display: block">13</strong><span style="font-size: 14px; line-height: 1.5; display: block; margin-top: 8px">년 피부 진료 경험</span></div>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #2B2B2B">자연스러운 변화를<br>지향하는 1:1 진료</p>
+      </div>
+    </div>
+    <ul style="margin: 0; padding: 14px 0 0; list-style: none; border-top: 1px solid #DDD5CB; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; font-size: 13px; line-height: 1.45; color: #5E5E5E">
+      <li><b style="font-weight: 500; color: #2B2B2B">現</b> 글로리의원 대표원장</li><li>한양대학교 의과대학 졸업</li><li>前 리쥬미의원 원장</li><li>前 바오밥성형외과 원장</li><li>前 에이스의원 원장</li>
+    </ul>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <a href="#" class="btn" style="font-size: 14px">원장 프로필</a>
+      <a href="#" class="btn" style="font-size: 14px; background: #3A342E; color: #FFFFFF; border-color: #3A342E">원장이 쓴 칼럼</a>
+    </div>
+  </section>
+
+  <section id="vision" style="position: relative; overflow: hidden; color: #FFFFFF; background: #3A342E">
+    <img src="/uploads/glory-treatment-pigment-1.webp" alt="대표원장이 누워 있는 환자에게 장비로 직접 시술하는 장면" style="display: block; width: 390px; height: 300px; object-fit: cover; object-position: 50% 40%">
+    <div style="position: relative; padding: 48px 24px 32px; display: flex; flex-direction: column; gap: 18px">
+      <span class="eb" style="color: #E3DCD3">Our vision</span>
+      <h2 class="h2" style="color: #FFFFFF; line-height: 1.55">가족에게 할 수 있는 시술만<br><strong>권해드립니다</strong></h2>
+      <p style="margin: 0; font-size: 14px; line-height: 1.75; color: #EDE7E0">자연스러운 아름다움을 지향하고<br>개개인의 얼굴에 맞춘 시술을 추구합니다.<br>상담부터 시술까지,<br>글로리의원의 모든 시술은 대표원장이 직접 진행합니다.</p>
+      <div style="display: flex; align-items: center; gap: 14px; margin-top: 4px"><span style="font-size: 13px; color: #E3DCD3">글로리의원 대표원장</span><img src="/uploads/glory-director-lee-ho-signature.png" alt="이호 원장 서명" style="width: 110px; height: 40px; object-fit: contain; filter: invert(1)"></div>
+    </div>
+    <div class="rail" onScroll="{{principleScroll}}" style="position: relative; padding-bottom: 20px">
+      <sc-for list="{{principles}}" as="c" hint-placeholder-count="3">
+        <article style="flex: 0 0 290px; scroll-snap-align: start; box-sizing: border-box; padding: 24px; background: rgba(255,255,255,0.92); color: #2B2B2B">
+          <small style="font-family: 'Montserrat', sans-serif; font-size: 40px; font-weight: 300; color: #B5A595; line-height: 1">{{c.n}}</small>
+          <h3 style="margin: 22px 0 8px; font-size: 19px; font-weight: 500; line-height: 1.45">{{c.title}}</h3>
+          <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #5E5E5E; white-space: pre-line">{{c.body}}</p>
+        </article>
+      </sc-for>
+    </div>
+    <div class="bar" style="background: rgba(255,255,255,0.35); margin-bottom: 56px"><i style="{{principleBar}}"></i></div>
+  </section>
+
+  <section id="equipment" style="padding: 72px 0 72px; background: #F3F0EB; display: flex; flex-direction: column; gap: 18px">
+    <div style="padding: 0 24px; display: flex; flex-direction: column; gap: 16px"><span class="eb">Equipment</span><h2 class="h2">글로리의원 <strong>보유 장비</strong></h2><p style="margin: 0; font-size: 14px; color: #5E5E5E">장비별 시술 안내를 확인하세요.</p></div>
+    <div class="rail" onScroll="{{equipScroll}}">
+      <sc-for list="{{equipment}}" as="e" hint-placeholder-count="8">
+        <a href="#" style="{{e.card}}">
+          <img src="{{e.img}}" alt="{{e.alt}}" style="display: block; width: 230px; height: 230px; object-fit: contain; padding: 28px 24px 16px; box-sizing: border-box">
+          <div style="padding: 14px 20px 22px; border-top: 1px solid #EEE8E1; display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Montserrat', sans-serif; font-size: 9px; letter-spacing: 2px; color: #6E6052">{{e.kind}}</span><span style="font-size: 17px; font-weight: 500">{{e.name}}</span><span style="font-size: 13px; line-height: 1.55; color: #5E5E5E; white-space: pre-line">{{e.desc}}</span><span style="font-size: 13px; color: #6E6052; margin-top: 6px">시술 안내 →</span></div>
+        </a>
+      </sc-for>
+    </div>
+    <div class="bar"><i style="{{equipBar}}"></i></div>
+  </section>
+
+  <section id="latest-column" style="position: relative; padding: 72px 0 72px; overflow: hidden">
+    <span class="outline" aria-hidden="true" style="position: absolute; top: 28px; left: 18px; -webkit-text-stroke-color: #ECE7E1">COLUMN</span>
+    <div style="position: relative; padding: 0 24px; display: flex; flex-direction: column; gap: 16px">
+      <span class="eb">Doctor's column</span>
+      <h2 class="h2">진료실 질문에<br><strong>원장이 직접 답합니다</strong></h2>
+    </div>
+    <img src="/uploads/glory-home-column-doctor-consultation-02.webp" alt="이호 대표원장이 환자와 상담하는 모습" style="display: block; width: 342px; height: 214px; object-fit: cover; margin: 28px 24px 0">
+    <div style="padding: 28px 24px 0; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h3 style="margin: 0; font-size: 17px; font-weight: 700">원장이 답한 질문</h3><a href="#" style="font-size: 13px; color: #6E6052; text-decoration: none">전체 칼럼 보기 →</a></div>
+      <div style="border-bottom: 1px solid #DDD5CB">
+        <sc-for list="{{columns}}" as="c" hint-placeholder-count="5">
+          <a href="#" class="row" style="justify-content: flex-start; gap: 14px">
+            <span aria-hidden="true" style="{{c.tile}}">
+              <sc-for list="{{c.imgs}}" as="im" hint-placeholder-count="1"><img src="{{im.src}}" alt="" style="{{im.style}}"></sc-for>
+              <sc-if value="{{c.icon}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6E6052" stroke-width="1.3"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"></path></svg></sc-if>
+            </span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><small style="font-family: 'Montserrat', sans-serif; font-size: 10px; letter-spacing: 1.5px; color: #6E6052">{{c.label}}</small><b style="font-size: 15px; font-weight: 500; line-height: 1.45; word-break: keep-all">{{c.t}}</b></span>
+            <span style="font-size: 13px; color: #6E6052">→</span>
+          </a>
+        </sc-for>
+      </div>
+      <div style="margin-top: 12px; padding: 24px; background: #F3F0EB; display: flex; flex-direction: column; gap: 16px">
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #5E5E5E">궁금한 점을 남기면<br><strong style="color: #2B2B2B; font-weight: 500">대표원장이 칼럼으로 답합니다.</strong></p>
+        <a href="#" class="btn" style="background: #3A342E; color: #FFFFFF; border-color: #3A342E">원장님께 질문 남기기</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery" style="padding: 72px 0 72px; background: #F3F0EB; display: flex; flex-direction: column; gap: 16px">
+    <div style="padding: 0 24px; display: flex; flex-direction: column; gap: 16px"><span class="eb">Facility</span><h2 class="h2">쾌적한 시술 환경을 위한<br><strong>시설과 장비</strong></h2></div>
+    <div role="tablist" aria-label="시설 공간 선택" class="rail" style="gap: 18px; scroll-snap-type: none; margin-top: 4px">
+      <sc-for list="{{rooms}}" as="r" hint-placeholder-count="6">
+        <button type="button" role="tab" onClick="{{r.pick}}" style="{{r.tab}}">{{r.label}}</button>
+      </sc-for>
+    </div>
+    <figure style="margin: 0; position: relative">
+      <img src="{{room.img}}" alt="{{room.alt}}" style="{{room.imgStyle}}">
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; background: rgba(30,26,22,0.55); color: #FFFFFF">
+        <figcaption style="font-size: 15px; font-weight: 400">{{room.label}}</figcaption>
+        <div style="display: flex; align-items: center; gap: 4px">
+          <span style="font-family: 'Montserrat', sans-serif; font-size: 12px; margin-right: 6px">{{roomCount}}</span>
+          <button type="button" aria-label="이전 공간" onClick="{{prevRoom}}" style="width: 44px; height: 44px; border: 1px solid rgba(255,255,255,0.6); background: transparent; color: #FFFFFF; font-size: 16px; cursor: pointer">‹</button>
+          <button type="button" aria-label="다음 공간" onClick="{{nextRoom}}" style="width: 44px; height: 44px; border: 1px solid rgba(255,255,255,0.6); background: transparent; color: #FFFFFF; font-size: 16px; cursor: pointer">›</button>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="location" style="padding: 72px 24px 72px; display: flex; flex-direction: column; gap: 16px">
+    <span class="eb">Location</span>
+    <h2 class="h2">오시는 <strong>길</strong></h2>
+    <div style="display: flex; align-items: baseline; gap: 10px; margin-top: 4px"><span style="font-size: 14px; color: #5E5E5E">언주역 4번 출구에서 도보</span><strong style="font-family: 'Montserrat', sans-serif; font-size: 44px; font-weight: 300; color: #B5A595; line-height: 1">30m</strong></div>
+    <div style="position: relative; width: 390px; height: 280px; margin: 8px -24px 0; overflow: hidden; background: #F3F0EB">
+      <img src="/uploads/gloryclinic-location-map.svg" alt="언주역 4번 출구에서 글로리의원까지 오는 길 약도" style="{{mapStyle}}">
+      <div role="group" aria-label="지도 확대 축소" style="position: absolute; top: 14px; right: 14px; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #DDD5CB; box-shadow: 0 6px 18px rgba(58,52,46,0.12)">
+        <button type="button" aria-label="지도 확대" onClick="{{zoomIn}}" style="{{zoomInStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg></button>
+        <span style="height: 1px; margin: 0 9px; background: #EEE8E1"></span>
+        <button type="button" aria-label="지도 축소" onClick="{{zoomOut}}" style="{{zoomOutStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 8h10"></path></svg></button>
+      </div>
+      <span style="position: absolute; left: 14px; bottom: 12px; padding: 5px 8px; background: rgba(255,255,255,0.9); font-family: 'Montserrat', sans-serif; font-size: 10px; letter-spacing: 1px; color: #6E6052">{{zoomLabel}}</span>
+    </div>
+    <dl style="margin: 8px 0 0; border-bottom: 1px solid #DDD5CB">
+      <div class="row" style="font-size: 14px; align-items: flex-start"><dt style="font-weight: 700; width: 64px; flex: none">주소</dt><dd style="margin: 0; flex: 1; line-height: 1.5">서울 강남구 봉은사로 207,<br>KJ빌딩 3층 (논현동)</dd></div>
+      <div class="row" style="font-size: 14px"><dt style="font-weight: 700; width: 64px; flex: none">지하철</dt><dd style="margin: 0; flex: 1">언주역 인근</dd></div>
+      <div class="row" style="font-size: 14px; align-items: flex-start"><dt style="font-weight: 700; width: 64px; flex: none">진료시간</dt><dd style="margin: 0; flex: 1; line-height: 1.6">월–금 11:00–20:00<br>점심 13:00–14:00<br>토 10:00–16:00 (점심시간 없음)<br>일요일·공휴일 휴무</dd></div>
+      <div class="row" style="font-size: 14px"><dt style="font-weight: 700; width: 64px; flex: none">주차</dt><dd style="margin: 0; flex: 1">병원으로 문의해 주세요</dd></div>
+      <div class="row" style="font-size: 14px"><dt style="font-weight: 700; width: 64px; flex: none">전화</dt><dd style="margin: 0; flex: 1"><a href="#" style="font-size: 20px; font-weight: 700; text-decoration: none">02-6958-7525</a></dd></div>
+    </dl>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <a href="#" class="btn" style="font-size: 13px; border-color: #DDD5CB">네이버 지도</a><a href="#" class="btn" style="font-size: 13px; border-color: #DDD5CB">카카오맵</a><a href="#" class="btn" style="font-size: 13px; border-color: #DDD5CB">구글 지도</a>
+    </div>
+  </section>
+
+  <section style="background: #3A342E; color: #FFFFFF; padding: 56px 24px; display: flex; flex-direction: column; gap: 16px">
+    <span class="eb" style="color: #F4EFE9">Consultation</span>
+    <h2 class="h2" style="color: #FFFFFF; line-height: 1.45">상담부터 시술까지,<br><strong>대표원장이 직접 진행합니다</strong></h2>
+    <p style="margin: 0; font-size: 13px; line-height: 1.7; color: #E3DCD3">월–금 11:00–20:00 · 토 10:00–16:00</p>
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px">
+      <a href="#" class="btn" style="background: #FFFFFF; color: #2B2B2B; border-color: #FFFFFF">카카오톡 상담</a>
+      <a href="#" class="btn" style="color: #FFFFFF; border-color: rgba(255,255,255,0.6)">전화 02-6958-7525</a>
+    </div>
+  </section>
+
+  <footer style="padding: 36px 24px 48px; background: #2B2B2B; color: #BDB5AC; display: flex; flex-direction: column; gap: 12px; font-size: 12px; line-height: 1.65">
+    <span style="display: flex; align-items: center; gap: 10px; color: #FFFFFF"><span style="width: 32px; height: 32px; border: 1px solid #FFFFFF; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Montserrat', sans-serif">G</span><b style="font-size: 15px; font-weight: 400; letter-spacing: 3px">글로리의원</b></span>
+    <span>서울 강남구 봉은사로 207, KJ빌딩 3층 (논현동)<br>대표원장 이호 · 02-6958-7525</span>
+    <span style="color: #FFFFFF">원장 칼럼 · 블로그 · 인스타그램 · 유튜브</span>
+    <span>개인정보처리방침 · 비급여 진료비 안내 · 환자의 권리와 의무</span>
+    <span>시술 결과는 개인에 따라 다를 수 있으며,<br>부작용이 발생할 수 있습니다. © 글로리의원</span>
+  </footer>
+
+  <nav aria-label="빠른 상담" style="position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: rgba(255,255,255,0.96); border-top: 1px solid #DDD5CB; backdrop-filter: blur(8px)">
+    <a href="#" style="height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="1.3" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z"></path></svg>전화</a>
+    <a href="#" style="height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; text-decoration: none; border-left: 1px solid #EEE8E1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="1.3" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0112 0c0 5.5-6 11-6 11z"></path><circle cx="12" cy="10" r="2"></circle></svg>오시는 길</a>
+    <a href="#" style="height: 60px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; text-decoration: none; background: #3A342E; color: #FFFFFF">카카오톡 상담</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":8000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { hero: 0, principle: 0, equip: 0, room: 0 }; }
+  renderVals() {
+    const st = this.state;
+    const bar = (p, n, color) => { const w = 100 / n; return 'position: absolute; top: -1px; height: 3px; background: ' + color + '; width: ' + w + '%; left: ' + (p * (100 - w)) + '%; transition: left 0.2s ease-out;'; };
+    const track = (key) => (e) => { const el = e.currentTarget; const max = el.scrollWidth - el.clientWidth; this.setState({ [key]: max > 0 ? el.scrollLeft / max : 0 }); };
+    const slides = [
+      ['/uploads/glory-home-hero-director.jpg', '60% 30%', '글로리의원 이호 대표원장이 고객을 진료하는 모습', 'NATURAL · PERSONAL · BY THE DIRECTOR', '자연스러운 아름다움,', '대표원장이 직접 진행합니다', '개개인의 얼굴에 맞춘 시술을 추구합니다.'],
+      ['/uploads/glory-home-hero-equipment.webp', '68% 45%', '이호 대표원장이 리프팅 장비 옆에 서 있는 모습', 'QUESTION FIRST · BY THE DIRECTOR', '무엇이 더 좋은지보다,', '누구에게 무엇이 다른지', '효과뿐 아니라 선택 기준과\n다른 선택이 필요한 경우까지 함께 설명합니다.'],
+      ['/uploads/glory-home-hero-direct-care.webp', '60% 40%', '이호 대표원장이 환자의 얼굴을 직접 살펴보는 모습', 'READ · COMPARE · ASK', '진료실에 들어가기 전,', '질문이 선명해지도록', '짧은 답부터 비교표와 원장 판단까지,\n필요한 깊이로 읽어보세요.']
+    ].map(([id, pos, alt, eyebrow, title, strong, desc]) => ({ img: id, alt, eyebrow, title, strong, desc, imgStyle: 'display: block; width: 390px; height: 400px; object-fit: cover; object-position: ' + pos + ';' }));
+    const concerns = [['01', '처짐·탄력', '어느 층이 느슨해졌는지부터'], ['02', '턱선·볼륨', '무거워 보이는 하안면'], ['03', '색소', '원인이 다릅니다'], ['04', '모공·흉터', '진피의 문제'], ['05', '피부결·재생', '속부터 차오르는 피부'], ['06', '주름·볼륨', '움직임 주름과 꺼짐']].map(([num, name, desc]) => ({ num, name, desc }));
+    const principles = [
+      { n: '01', title: '상담부터 시술까지', body: '글로리의원의 모든 시술은\n대표원장이 직접 진행합니다.' },
+      { n: '02', title: '다른 선택까지 설명', body: '효과뿐 아니라 선택 기준과\n다른 선택이 필요한 경우까지\n함께 설명합니다.' },
+      { n: '03', title: '얼굴에 맞춘 시술', body: '개개인의 얼굴에 맞춘,\n자연스러운 변화를 지향합니다.' }
+    ];
+    const equipment = [
+      ['/uploads/glory-equipment-onda.png', '온다', '지방 세포 파괴로\n리프팅 효과와 지방감소'],
+      ['/uploads/glory-equipment-thermage-flx.png', '써마지FLX', '핵심 쿨링 기술로\n피부 데미지 최소화'],
+      ['/uploads/glory-equipment-ulthera-prime.png', '울쎄라피 프라임', '더 정밀해진 초음파 리프팅\n미국 FDA 승인'],
+      ['/uploads/glory-equipment-soprano-titanium.png', '티타늄레이저', '3파장 리프팅'],
+      ['/uploads/glory-equipment-tuneface.png', '튠페이스', '고주파와 입체초음파로\n리프팅'],
+      ['/uploads/glory-equipment-xerf.png', '세르프', '고주파에 더 깊은 층\n모드를 더한 리프팅'],
+      ['/uploads/glory-equipment-shurink-universe.png', '슈링크', '초음파 리프팅'],
+      ['/uploads/glory-equipment-oligio.png', '올리지오', '고주파 리프팅']
+    ].map(([id, name, desc]) => {
+      const brand = { '세르프': '#F2B6A6', '써마지FLX': '#4A2C6A', '울쎄라피 프라임': '#F2C94C' }[name] || '#D9CFC4';
+      const kind = { '온다': 'MICROWAVE', '써마지FLX': 'RADIO FREQUENCY', '울쎄라피 프라임': 'ULTRASOUND', '티타늄레이저': 'LASER', '튠페이스': 'RF · ULTRASOUND', '세르프': 'RADIO FREQUENCY', '슈링크': 'ULTRASOUND', '올리지오': 'RADIO FREQUENCY' }[name] || '';
+      return {
+        img: id, name, desc, kind, alt: name + ' 장비 사진',
+        card: 'flex: 0 0 230px; scroll-snap-align: start; position: relative; background: #FFFFFF; text-decoration: none; display: flex; flex-direction: column; border-top: 3px solid ' + brand + ';'
+      };
+    });
+    const EQ = {
+      xerf: { src: '/uploads/glory-equipment-xerf.png', bg: '#F2B6A6', name: 'XERF' },
+      thermage: { src: '/uploads/glory-equipment-thermage-flx.png', bg: '#4A2C6A', name: 'THERMAGE' },
+      ulthera: { src: '/uploads/glory-equipment-ulthera-prime.png', bg: '#F2C94C', name: 'ULTHERA' }
+    };
+    const tileBase = 'flex: none; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; overflow: hidden;';
+    const columns = [
+      ['세르프(XERF)와 써마지FLX의 차이, 누구에게 맞을까요?', ['xerf', 'thermage']],
+      ['울쎄라 써마지, 어떤 시술이 내게 잘 맞을까?', ['ulthera', 'thermage']],
+      ['울쎄라 300샷과 400샷, 효과 차이?', ['ulthera']],
+      ['울쎄라 볼패임이 생기는 이유와 예방법', ['ulthera']],
+      ['리프팅 시술 후 냉찜질에 대해서 궁금한 점', []]
+    ].map(([t, keys]) => {
+      const eq = keys.map((k) => EQ[k]);
+      const bg = eq.length === 2 ? 'linear-gradient(135deg, ' + eq[0].bg + ' 50%, ' + eq[1].bg + ' 50%)' : eq.length ? eq[0].bg : '#EEE8E1';
+      const w = eq.length === 2 ? 26 : 44;
+      return {
+        t, icon: eq.length === 0,
+        label: eq.length ? eq.map((e) => e.name).join(' · ') : 'AFTERCARE',
+        tile: tileBase + ' gap: 0; background: ' + bg + ';',
+        imgs: eq.map((e) => ({ src: e.src, style: 'display: block; width: ' + w + 'px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.18));' }))
+      };
+    });
+    const zoom = st.zoom || 1;
+    const zbtn = (off) => 'width: 40px; height: 40px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: ' + (off ? 'default' : 'pointer') + '; color: ' + (off ? '#CFC5B8' : '#2B2B2B') + ';';
+    const roomData = [
+      ['/uploads/glory-gallery-exterior.webp', '건물 외관', '봉은사로에 위치한 건물 외관'],
+      ['/uploads/glory-gallery-overview.webp', '병원 전경', '리셉션과 대기 공간 전체 전경'],
+      ['/uploads/glory-gallery-reception.webp', '리셉션', '로고가 보이는 리셉션 데스크'],
+      ['/uploads/glory-gallery-waiting.webp', '대기실', '소파와 조명이 있는 대기실'],
+      ['/uploads/glory-gallery-laser-room.webp', '레이저실', '레이저 장비가 배치된 시술실'],
+      ['/uploads/glory-gallery-director-office.webp', '원장실', '대표원장 상담 공간']
+    ].map(([id, label, alt], i) => ({ img: id, label, alt: '글로리의원 ' + alt, imgStyle: 'display: block; width: 390px; height: 300px; object-fit: cover; object-position: ' + (i === 0 ? '50% 38%' : '50% 50%') + ';' }));
+    const ri = st.room, n = roomData.length;
+    const rooms = roomData.map((r, i) => ({ ...r, pick: () => this.setState({ room: i }), tab: 'flex: none; height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 15px; cursor: pointer; font-weight: ' + (i === ri ? '500; color: #2B2B2B; border-bottom: 1px solid #2B2B2B;' : '300; color: #6E6052; border-bottom: 1px solid transparent;') }));
+    const heroIdx = Math.round(st.hero * 2) + 1;
+    return {
+      slides, concerns, principles, equipment, columns, rooms,
+      mapStyle: 'display: block; width: 390px; height: 280px; object-fit: cover; transform: scale(' + zoom + '); transform-origin: 50% 45%; transition: transform 0.25s ease-out;',
+      zoomIn: () => this.setState({ zoom: Math.min(2.5, zoom + 0.5) }), zoomOut: () => this.setState({ zoom: Math.max(1, zoom - 0.5) }),
+      zoomInStyle: zbtn(zoom >= 2.5), zoomOutStyle: zbtn(zoom <= 1), zoomLabel: '× ' + zoom.toFixed(1),
+      room: roomData[ri], roomCount: String(ri + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0'),
+      prevRoom: () => this.setState({ room: (ri - 1 + n) % n }), nextRoom: () => this.setState({ room: (ri + 1) % n }),
+      heroScroll: track('hero'), principleScroll: track('principle'), equipScroll: track('equip'),
+      heroNum: '0' + heroIdx,
+      heroBar: bar(st.hero, 3, '#FFFFFF'), principleBar: bar(st.principle, 3, '#FFFFFF'), equipBar: bar(st.equip, 4, '#2B2B2B')
+    };
+  }
+}
+</script>
+</body>
+</html>

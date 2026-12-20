@@ -19,6 +19,7 @@ import {
   type SiteContentEntry,
   type VisionPrincipleContentItem,
 } from "@/content/site-content-types";
+import { applyPublicProfile, getSiteSettings } from "@/lib/siteSettings";
 import { normalizePlacementTransform } from "@/lib/imagePlacement";
 
 const contentPath = path.join(process.cwd(), "content", "site-content.json");
@@ -26,6 +27,11 @@ const uploadsPath = path.join(process.cwd(), "public", "uploads");
 
 export async function readSiteContent(): Promise<SiteContent> {
   return JSON.parse(await readFile(contentPath, "utf8")) as SiteContent;
+}
+
+export async function readPublicSiteContent(): Promise<SiteContent> {
+  const [content, settings] = await Promise.all([readSiteContent(), getSiteSettings()]);
+  return applyPublicProfile(content, settings);
 }
 
 async function writeSiteContent(content: SiteContent) {
@@ -65,7 +71,7 @@ function validateHeroSlides(value: SiteContentCollection): asserts value is Hero
 
 function validateEquipmentItems(value: SiteContentCollection): asserts value is EquipmentContentItem[] {
   if (!Array.isArray(value) || value.length < 1) throw new Error("장비는 1개 이상이어야 합니다.");
-  if (!value.every((item) => typeof item === "object" && item !== null && "image" in item)) throw new Error("장비 형식이 올바르지 않습니다.");
+  if (!value.every((item) => typeof item === "object" && item !== null && "id" in item && "image" in item)) throw new Error("장비 형식이 올바르지 않습니다.");
   const ids = new Set<string>();
   value.forEach((item) => {
     if (!item.id || ids.has(item.id)) throw new Error("장비 ID가 올바르지 않습니다.");
@@ -88,6 +94,9 @@ function validateConcernItems(value: SiteContentCollection): asserts value is Co
   }
   if (!value.every((item) => [item.num, item.name, item.desc, item.link].every((field) => typeof field === "string" && field.trim()))) {
     throw new Error("고민 항목 문구가 올바르지 않습니다.");
+  }
+  for (const item of value) {
+    if (item.image) validateImage(item.image, "image");
   }
 }
 

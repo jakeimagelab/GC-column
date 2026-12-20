@@ -1,12 +1,11 @@
+import { editorialSlug, hasOriginalFeatureTitle, hasOriginalFeatureSummary } from "@/lib/column-display";
 import { ColumnMainMotion } from "@/components/motion/ColumnMainMotion";
 import type { CSSProperties } from "react";
-import { byPublication, concernKeys } from "@/lib/column-filters";
+import { byPublication, concernKeys, filterColumns } from "@/lib/column-filters";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChatBubbleLeftEllipsisIcon } from "@heroicons/react/24/solid";
 import { ColumnFooter } from "@/components/ColumnFooter";
-import { ColumnBookmark } from "@/components/ColumnBookmark";
-import { ColumnHeader } from "@/components/ColumnHeader";
+import { ColumnHomeLink } from "@/components/ColumnHomeLink";
 import { ColumnList } from "@/components/ColumnList";
 import { ColumnSearch, type SearchColumn } from "@/components/ColumnSearch";
 import { DevEditorMount } from "@/components/DevEditorMount";
@@ -14,36 +13,43 @@ import { FaqList, type FaqListItem } from "@/components/FaqList";
 import { ImageSlot } from "@/components/ImageSlot";
 import { JsonLd } from "@/components/JsonLd";
 import { MotionGroup } from "@/components/motion/MotionGroup";
-import { getPublishedColumns } from "@/content/columns";
+import { getPublishedColumns } from "@/lib/columnsRepo";
 import { columnExcerpts, columnTreatmentSearchNames } from "@/content/site";
 import { getConcernItems, getImage, getText, textEditProps } from "@/content/site-content-types";
 import { getCategory, getTreatment, isTreatmentPageVisible } from "@/content/treatments";
-import { readSiteContent } from "@/lib/contentStore";
-import { buildMetadata, collectionNodes, formatDateKo, graph } from "@/lib/seo";
+import { readPublicSiteContent } from "@/lib/contentStore";
+import { collectionNodes, formatDateKo, graph } from "@/lib/seo";
+import { buildPublicMetadata } from "@/lib/seoSettings";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const content = await readSiteContent();
-  return buildMetadata(content, {
+  const content = await readPublicSiteContent();
+  return buildPublicMetadata(content, {
     title: getText(content, "seo.column.title"),
     description: getText(content, "seo.column.description"),
     pathname: "/column",
   });
 }
 
-export default async function ColumnMainPage({ searchParams }: { searchParams: Promise<{ concern?: string | string[] }> }) {
-  const [content, params] = await Promise.all([readSiteContent(), searchParams]);
-  const activeConcern = concernKeys.find((key) => key === params.concern);
+export default async function ColumnMainPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [content, params] = await Promise.all([readPublicSiteContent(), searchParams]);
+  const read = (key: string) => typeof params[key] === "string" ? params[key].trim() : "";
+  const filterConcern = read("concern");
+  const activeConcern = concernKeys.find((key) => key === filterConcern);
+  const filterQuery = read("q");
+  const filterTreatment = read("treatment");
+  const filterLabel = read("label");
+  const hasFilter = Boolean(filterQuery || filterTreatment || filterLabel);
   const showReview = process.env.NEXT_PUBLIC_SHOW_REVIEW === "true";
-  const published = getPublishedColumns().sort(byPublication);
+  const published = (await getPublishedColumns()).sort(byPublication);
   const featureSlug = getText(content, "column.feature.slug");
-  const feature = published.find((column) => column.slug === featureSlug) ?? published[0];
+  const feature = published.find((column) => editorialSlug(column) === featureSlug) ?? published[0];
   const featureImage = getImage(content, "column.feature.image");
   const searchColumns: SearchColumn[] = published.map((column) => ({
     slug: column.slug,
     category: getCategory(column.categorySlug)?.name ?? "",
     title: column.title,
-    answer: columnExcerpts.main[column.slug] ?? column.summary,
+    answer: columnExcerpts.main[editorialSlug(column)] ?? column.summary,
     keywords: column.keywords,
     summary: column.summary,
     concerns: column.concerns,
@@ -66,6 +72,8 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
   const answeredThisWeek = faqRecords.filter((faq) => faq.answeredAt && new Date(`${faq.answeredAt}T23:59:59+09:00`) >= sevenDaysAgo).length;
   const latestFaq = latestFaqs[0];
+  const coverTitleTop = getText(content, "column.cover.titleTop");
+  const coverTitleBottom = getText(content, "column.cover.titleBottom");
   const coverDescription = getText(content, "column.cover.description");
   const coverDescriptionBreak = coverDescription.indexOf(". ");
   const coverDescriptionLead = coverDescriptionBreak >= 0 ? coverDescription.slice(0, coverDescriptionBreak + 1) : coverDescription;
@@ -92,11 +100,10 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
   return (
     <main className={styles.page} data-column-page>
       <ColumnMainMotion />
-      <ColumnBookmark columns={searchColumns} content={content} faqIndex={faqIndex} treatments={columnTreatmentSearchNames} />
-      <ColumnHeader content={content} variant="overlay" page="main" />
+      <ColumnHomeLink content={content} overlay />
       <div className={styles.heroStage} data-column-hero>
         <section className={styles.cover}>
-          <span className={styles.verticalLabel} data-column-bookmark-fade>
+          <span className={styles.verticalLabel}>
             <span data-column-entry="meta" {...textEditProps("column.cover.vertical")}>{getText(content, "column.cover.vertical")}</span>
           </span>
           <div className={styles.coverInner}>
@@ -104,15 +111,15 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
               <span {...textEditProps("column.cover.kicker")}>{getText(content, "column.cover.kicker")}</span>
               <span {...textEditProps("column.cover.issue")}>{getText(content, "column.cover.issue")}</span>
             </div>
-            <h1 className={`${styles.masthead} ${styles.desktopMasthead}`} data-column-bookmark-title>
-              <span className={styles.mastheadLine}><span data-column-entry="title-top" {...textEditProps("column.cover.titleTop")}>{getText(content, "column.cover.titleTop")}</span></span>
-              <span className={styles.mastheadLine}><span data-column-entry="title-bottom" {...textEditProps("column.cover.titleBottom")}>{getText(content, "column.cover.titleBottom")}</span></span>
+            <h1 className={`${styles.masthead} ${styles.desktopMasthead}`}>
+              <span className={styles.mastheadLine}><span data-column-entry="title-top" {...textEditProps("column.cover.titleTop")}>{coverTitleTop}</span></span>
+              <span className={styles.mastheadLine}><span data-column-entry="title-bottom" {...textEditProps("column.cover.titleBottom")}>{coverTitleBottom}</span></span>
             </h1>
-            <h1 className={styles.mobileMasthead} aria-label="Glory's Column">
-              <span className={styles.mastheadLine}><span data-column-entry="title-top" {...textEditProps("column.cover.titleTop")}>{getText(content, "column.cover.titleTop")}</span></span>
-              <span className={styles.mastheadLine}><span data-column-entry="title-bottom" {...textEditProps("column.cover.titleBottom")}>{getText(content, "column.cover.titleBottom")}</span></span>
+            <h1 className={styles.mobileMasthead} aria-label={`${coverTitleTop} ${coverTitleBottom}`}>
+              <span className={styles.mastheadLine}><span data-column-entry="title-top" {...textEditProps("column.cover.titleTop")}>{coverTitleTop}</span></span>
+              <span className={styles.mastheadLine}><span data-column-entry="title-bottom" {...textEditProps("column.cover.titleBottom")}>{coverTitleBottom}</span></span>
             </h1>
-            <div className={styles.descriptionFade} data-column-bookmark-fade>
+            <div className={styles.descriptionFade}>
               <p data-column-entry="description" {...textEditProps("column.cover.description")}>
                 {coverDescriptionLead}
                 {coverDescriptionRest ? <><br className={styles.mobileBreak} /><span className={styles.desktopSpace}> </span>{coverDescriptionRest}</> : null}
@@ -120,11 +127,15 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
             </div>
           </div>
         </section>
+      </div>
 
-        <div className={styles.searchShell} data-column-entry="search" data-column-bookmark-search>
+      <div id="column-search-anchor" className={styles.searchAnchor} data-column-search-anchor aria-hidden="true" />
+      <header className={styles.searchDock} data-column-search-dock>
+        <div className={styles.searchShell} data-column-entry="search">
           <ColumnSearch columns={searchColumns} content={content} faqIndex={faqIndex} treatments={columnTreatmentSearchNames} />
         </div>
-      </div>
+      </header>
+      <div className={styles.searchGutter} aria-hidden="true" />
 
       <div className={styles.issueBar} aria-label="발행 정보" data-column-section-motion="issue">
         <span {...textEditProps("column.cover.issueShort")}>{getText(content, "column.cover.issueShort")}</span>
@@ -158,10 +169,10 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
             <MotionGroup className={styles.featureCardMotion} scrollWorldLayer="depth">
               <article data-motion-item>
                 <span className={styles.featureCardMeta} {...textEditProps("column.feature.readMeta")}>{getText(content, "column.feature.readMeta")}</span>
-                <h3><Link href={`/column/${feature.slug}`}><span className={styles.desktopFeatureTitle}>{feature.title} →</span><span className={styles.mobileFeatureTitle}>{feature.slug === "xerf-vs-thermage" ? <><span>세르프(XERF)와</span><span>써마지FLX의 차이,</span><span>누구에게 맞을까요? →</span></> : feature.title}</span></Link></h3>
+                <h3><Link href={`/column/${feature.slug}`}><span className={styles.desktopFeatureTitle}>{feature.title} →</span><span className={styles.mobileFeatureTitle}>{hasOriginalFeatureTitle(feature) ? <><span>세르프(XERF)와</span><span>써마지FLX의 차이,</span><span>누구에게 맞을까요? →</span></> : feature.title}</span></Link></h3>
                 <i aria-hidden="true" />
                 <b {...textEditProps("column.feature.conclusion")}>{getText(content, "column.feature.conclusion")}</b>
-                <p>{feature.slug === "xerf-vs-thermage" ? <>
+                <p>{hasOriginalFeatureSummary(feature) ? <>
                   세르프는 울쎄라·써마지를 합친 효과를<br className={styles.mobileBreak} /><span className={styles.desktopSpace}> </span>
                   어느 정도는 내줄 수 있지만,<br className={styles.mobileBreak} /><span className={styles.desktopSpace}> </span>
                   울쎄라의 효과를 완벽하게 따라갈 순 없습니다.
@@ -179,7 +190,9 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
         </section>
       ) : null}
 
-      <ColumnList columns={published} content={content} concernMode activeConcern={activeConcern} />
+      {hasFilter
+        ? <ColumnList columns={filterColumns(published, filterQuery, filterConcern, filterTreatment)} />
+        : <ColumnList columns={published} content={content} concernMode activeConcern={activeConcern} />}
 
       {questionItems.length ? (
         <section className={styles.questions} aria-labelledby="questions-heading" data-column-section-motion="questions">
@@ -258,7 +271,7 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
                 <i aria-hidden="true">·</i>
                 <span>{column.concerns.map((concern) => concernNames.get(concern)).filter(Boolean).join(" · ") || getCategory(column.categorySlug)?.name}</span>
               </div>
-              <b><span className={styles.desktopArchiveTitle}>{column.title}</span><span className={styles.mobileArchiveTitle}>{column.slug === "xerf-vs-thermage" ? <><span>세르프(XERF)와</span><span>써마지FLX의 차이,</span><span>누구에게 맞을까요?</span></> : column.title}</span></b>
+              <b><span className={styles.desktopArchiveTitle}>{column.title}</span><span className={styles.mobileArchiveTitle}>{hasOriginalFeatureTitle(column) ? <><span>세르프(XERF)와</span><span>써마지FLX의 차이,</span><span>누구에게 맞을까요?</span></> : column.title}</span></b>
               <small>READ {String(column.readMinutes).padStart(2, "0")} MIN</small>
             </Link>
           ))}
@@ -282,10 +295,6 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
       </section>
 
       <ColumnFooter content={content} />
-      <nav className={styles.mobileBottomBar} aria-label="빠른 상담" data-mobile-bottom-bar="phone">
-        <a href={"https://pf.kakao.com/_xkRRPG"} target="_blank" rel="noopener noreferrer"><ChatBubbleLeftEllipsisIcon aria-hidden="true" />카카오톡 상담</a>
-        <a href="tel:0269587525">전화 02-6958-7525</a>
-      </nav>
       <DevEditorMount page="column" content={content} />
       <JsonLd value={pageGraph} />
     </main>

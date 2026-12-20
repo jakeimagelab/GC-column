@@ -1170,3 +1170,243 @@ blocked
 ## 최종 결과
 
 blocked
+
+## 공개 페이지 스크롤 연출 제거 및 화면 정돈
+
+| 화면 | 변경 전 코드 | 변경 후 빌드 또는 코드에서 확인한 내용 |
+| --- | --- | --- |
+| 홈 | 진료 철학의 260vh 고정 구간과 모바일 시설 장면 전환 | 기존 섹션 순서 유지. 철학과 시설은 일반 문서 흐름에 배치했고 모바일 사진은 직접 옆으로 넘길 수 있다. |
+| 칼럼 허브 | 첫 화면의 100svh 고정 영역과 제목·검색의 책갈피 변형 | 기존 제목과 검색 위치에 정적인 크기를 적용했다. 검색 책갈피는 독립 버튼으로 유지하고 관련 시술과 최근 발행 영역을 복원했다. |
+| 칼럼 상세 | 본문 및 사진을 가리는 등장 효과와 스크립트 스크롤 | 본문과 이미지는 스크롤과 무관하게 표시된다. 읽기 버튼과 목차는 실제 본문 ID로 연결된다. 질문 폼과 공유 진입은 기존 위치를 유지한다. |
+| 시술 안내·원장 소개 | 섹션과 장비 삽화의 스크롤 등장과 시술 히어로 패럴랙스 | 기존 콘텐츠와 이미지는 유지하고 보이는 상태에서 렌더링한다. |
+| 내원 전 가이드 | 큰 제목 및 결과 패널 최소 높이 | 폼과 결과 위치 및 결과 표시 조건을 유지하고 제목의 크기와 패널 여백을 줄였다. |
+
+- 소스 및 생성 HTML에서 홈 섹션 순서, 연락·푸터·시술 목적지, 칼럼 5편의 현재 위치와 목차·읽기 링크 15그룹, 가이드의 초기 결과 미표시 상태를 확인했다.
+- 실제 칼럼 데이터에서 색소 검색과 고민 필터 0건, 써마지 3편, 세르프 1편, 게시일 내림차순을 확인했다.
+- 운영 문의나 상담을 제출하지 않았다.
+- 1440·1280·768·390·360px에서 동일 화면 캡처와 비교는 수행하지 못했다. 인앱 브라우저 호스트가 연결되지 않았고 로컬 Next 서버 포트는 EPERM으로 열리지 않았다. 가로 넘침, 고정 UI 겹침, 사진 크롭과 실제 조작은 브라우저에서 확인해야 한다.
+
+### 변경 경로
+
+- `app/column/[slug]/page.module.css`
+- `app/column/[slug]/page.tsx`
+- `app/column/page.module.css`
+- `app/column/page.tsx`
+- `app/consultation/page.module.css`
+- `app/globals.css`
+- `app/layout.tsx`
+- `app/page.module.css`
+- `app/page.tsx`
+- `app/seo-pages.module.css`
+- `components/ArticleToc.tsx`
+- `components/ColumnBookmark.module.css`
+- `components/ColumnBookmark.tsx`
+- `components/ColumnList.module.css`
+- `components/ColumnTransitionOverlay.module.css`
+- `components/ColumnTransitionOverlay.tsx`
+- `components/ConsultationGuide.module.css`
+- `components/EquipmentCarousel.module.css`
+- `components/EquipmentCarousel.tsx`
+- `components/FacilityGallery.tsx`
+- `components/HomeHero.module.css`
+- `components/HomeHero.tsx`
+- `components/HomeMobile.module.css`
+- `components/HomeMobile.tsx`
+- `components/HomeQuestionSearch.module.css`
+- `components/HomeQuestionSearch.tsx`
+- `components/HomeQuestionTrigger.tsx`
+- `components/QuestionForm.module.css`
+- `components/ScrollToTopButton.tsx`
+- `components/motion/ColumnDetailMotion.tsx`
+- `components/motion/ColumnMainMotion.tsx`
+- `components/motion/DoctorReveal.module.css`
+- `components/motion/DoctorReveal.tsx`
+- `components/motion/HighlightedText.module.css`
+- `components/motion/HighlightedText.tsx`
+- `components/motion/HomeVisionDissolve.tsx`
+- `components/motion/MotionGroup.module.css`
+- `components/motion/MotionGroup.tsx`
+- `components/motion/OutlineWord.module.css`
+- `components/motion/OutlineWord.tsx`
+- `components/motion/ScrollWorldJourney.module.css`
+- `components/motion/ScrollWorldJourney.tsx`
+- `components/motion/SignatureMotion.module.css`
+- `components/motion/SignatureMotion.tsx`
+- `components/motion/useMotionOnce.ts`
+- `components/treatments/TreatmentDetailTemplate.module.css`
+- `components/treatments/TreatmentDetailTemplate.tsx`
+- `components/treatments/TreatmentHero.module.css`
+- `components/treatments/TreatmentHero.tsx`
+- `components/treatments/TreatmentReveal.tsx`
+- `design-qa.md`
+
+final result: blocked
+
+## 관리자 사이드바 로고 · 12/12 시안 대조
+
+- 기준은 [02-dashboard.html](docs/mockups/admin/02-dashboard.html)입니다. 시안과 구현 캡처 모두 1440×900 CSS px, DPR 1입니다. 왼쪽 시안과 오른쪽 구현의 사이드바를 각각 240×350px로 잘라 [나란히 비교](output/playwright/admin-logo/sidebar-compare-1440.png)했습니다. 구현 캡처에서는 개발 미리보기 띠 26px을 잘랐습니다.
+- [1440 전체 화면](output/playwright/admin-logo/dashboard-1440.png) · [390 전체 화면](output/playwright/admin-logo/dashboard-390.png) · [390 상단 확대](output/playwright/admin-logo/sidebar-390.png). 390×844, DPR 1에서는 시안의 데스크톱 배치와 별도로 모바일 명세를 대조했습니다.
+- 동일 SVG의 3겹 G, 흰색, 로고 간격 10px, 좌우 8px, Noto Sans KR 300의 22px·18px와 문자 간격 3px을 확인했습니다. 실제 300 서체가 로드된 구현은 시안 화면보다 글자 획이 가늘게 보입니다. 모노그램은 42×40px·32×32px입니다. 두 폭에서 문서 가로 넘침이 없습니다.
+- 로고를 클릭해 사이트 설정에서 대시보드로 이동했습니다. 마우스를 올렸을 때 공통 링크 스타일 때문에 갈색으로 바뀌던 부분을 수정한 후 흰색을 다시 확인했습니다. 메뉴명은 사이트 설정입니다.
+- 로그인 패널에서 28px 모노그램을 확인했습니다. [1440 로그인](output/playwright/admin-logo/login-1440.png) · [390 로그인](output/playwright/admin-logo/login-390.png)
+- 브라우저에서 기본 `/icon.svg`를 확인했습니다. 업로드·저장·기본값 복원은 로컬 모의 저장소로 검증했습니다.
+
+final result: passed
+
+## 관리자 사이드바 높이와 칼럼별 SEO
+
+- [06-1 기본 정보 시안](docs/mockups/admin/06-1-settings-basic.html)과 [칼럼별 SEO 구현](output/playwright/admin-sidebar-seo/column-1440.png)을 Chrome 1440 × 900 CSS px, DPR 1로 캡처했습니다. 원본 전체 이미지 크기는 각각 1440 × 1565px, 1440 × 1342px입니다. 비교에서는 구현의 로컬 미리보기 띠 26px을 잘라낸 뒤 두 이미지를 똑같이 50% 축소했습니다. [기본 정보와 나란히](output/playwright/admin-sidebar-seo/column-vs-basic-1440.png) · [06-4 칼럼별 SEO 시안과 나란히](output/playwright/admin-sidebar-seo/column-vs-mockup-1440.png)
+- 칼럼별 SEO에서 빠져 있던 상단 설명을 복원했습니다. 구현의 기본 정보와 칼럼별 SEO에서 탭 시작 높이가 일치했습니다. 입력칸·라벨·글자수는 공통 서체와 스타일을 따릅니다. 240 × 126px 이미지 미리보기에 실제 칼럼 사진이 표시되고, 보조 버튼으로 파일 선택을 열 수 있습니다. 기존 SEO 검색 미리보기와 키워드 칩은 두 열 레이아웃에 남아 있습니다.
+- [대시보드 하단](output/playwright/admin-sidebar-seo/dashboard-bottom-1440.png)과 [GEO 하단](output/playwright/admin-sidebar-seo/geo-bottom-1440.png)에서 골드 배경 높이가 본문 영역과 각각 1291px, 2040px로 일치했습니다. 두 화면 모두 스크롤 끝에서 사이트 보기와 로그아웃이 보였습니다.
+- GEO 하단에 ‘맨 위로’ 버튼이 저장 버튼을 덮는 것을 발견했습니다. 설정 경로에서 이 버튼을 제외한 뒤 GEO와 칼럼별 SEO 모두 저장 버튼 오른쪽 끝을 클릭할 수 있음을 확인했습니다.
+- 제목 미리보기 갱신, 주소 변경 경고, 키워드 삭제, 취소 시 원래 입력값 복원과 파일 선택 버튼을 확인했습니다. 미리보기 모드의 저장 요청은 기존 로그인 검증에서 멈췄습니다. 390px에서 문서 가로 넘침과 브라우저 오류가 없었습니다.
+
+final result: passed
+
+## 사이트 설정 데스크톱 높이 조정
+
+- 변경 전후 브라우저 캡처를 1440 × 900 CSS px, DPR 1에서 같은 위치의 뷰포트로 잘라 50% 축소했습니다. 왼쪽이 변경 전입니다. [기본 정보 비교](output/playwright/admin-settings-compact/basic-comparison.png) · [칼럼별 SEO 비교](output/playwright/admin-settings-compact/column-comparison.png)
+- 제목을 30px에서 26px로 조정하고 탭을 제목 옆에 배치했습니다. 입력 항목은 가로 공간을 사용해 묶고, 이미지 미리보기는 비율을 유지하며 줄였습니다. 기존 글꼴, 라벨, 버튼 색상과 44px 저장 버튼을 유지했습니다.
+- 변경 전 1440 × 900에서 저장 버튼 하단이 문서의 1171~2026px에 있었습니다. 변경 후 1440 × 900과 1280 × 800 기본 상태에서 네 탭 모두 저장 버튼이 뷰포트 안에 들어왔고, 문서의 가로·세로 넘침이 0px이었습니다.
+- 390px에서는 일반 세로 스크롤로 확인했으며 가로 넘침이 없었습니다. 진료 시간의 7개 입력칸을 펼치면 세로 스크롤로 접근할 수 있습니다. 기본 정보의 변경 취소 동작과 브라우저 오류가 없음을 확인했습니다.
+
+final result: passed
+
+## 대시보드, 새 글 쓰기, GEO 레이더 여백과 글자 굵기
+
+- Chrome에서 로컬 미리보기 데이터로 변경 전후를 1440 × 900 CSS px, DPR 1로 캡처했습니다. 비교 이미지 왼쪽과 오른쪽은 각각 변경 전과 후이며 같은 비율로 50% 축소했습니다. [대시보드](output/playwright/admin-overview-compact/dashboard-comparison.png) · [새 글 쓰기](output/playwright/admin-overview-compact/write-comparison.png) · [기본 정보 단계](output/playwright/admin-overview-compact/format-comparison.png) · [GEO 레이더](output/playwright/admin-overview-compact/geo-comparison.png)
+- 제목은 Noto Sans KR 500으로 적용했습니다. 대시보드는 차트와 범례의 배치를 조정하고 AI 카드의 진한 배경을 옅은 골드로 변경했습니다. 새 글 쓰기는 포맷 항목과 AI 예시 버튼을 가로로 배치했습니다. GEO 레이더는 보조 메뉴를 가로 도구 모음으로 옮겼습니다.
+- 1440 × 900과 1280 × 800에서 네 화면 모두 문서 넘침 0px을 확인했습니다. 390 × 844에서는 세로 스크롤로 전체 내용에 접근하며 가로 넘침은 0px이었습니다.
+- 대시보드 기간 변경과 새 글 쓰기의 기본 포맷·복제 목록 진입을 확인했습니다. GEO 레이더에는 예시 순위 5개와 준비 중 상태가 표시됐습니다. 브라우저 오류가 없었으며 빌드와 린트가 통과했습니다.
+- 후속 Chrome 캡처에서 이전 GEO 스타일의 200px 열과 음수 여백이 새 화면에 적용되는 현상을 확인했습니다. 이전 CSS 규칙을 적용해 같은 배치를 재현한 뒤 GEO 화면의 모듈을 분리하고 바깥 그리드를 한 열로 지정했습니다. 이전 규칙을 남긴 상태에서 1980 × 1050과 1280 × 800의 가로·세로 넘침이 0px이었으며, Chrome 창에서도 네 지표 카드와 순위표가 정상 배치되는 것을 확인했습니다. [수정 화면](output/playwright/admin-overview-compact/geo-chrome-fixed.png)
+
+final result: passed
+
+## 플로팅 바와 홈 팝업 배치
+
+- 시안은 `docs/mockups/promotion/01-promotion-list.html`의 오른쪽 `.qm` 영역입니다. Chrome에서 1440×900, 390×900 CSS px로 캡처했습니다. 저장한 원본은 각각 2880×1800, 780×1800 px입니다.
+- [화면 캡처](output/playwright/floating-quick-menu/)에는 홈, 써마지 상세, 전체 칼럼의 두 폭과 팝업 편집 화면을 담았습니다. [오른쪽 바 비교](output/playwright/floating-quick-menu/bar-side-by-side.png)는 왼쪽 시안과 오른쪽 구현을 같은 2배 밀도로 잘라 비교했습니다.
+- 첫 대조에서 본문 기본 줄 높이로 인해 칸이 약 2px씩 높았고 진료 상태 점이 작았습니다. 메뉴와 SNS 라벨 줄 높이, 점 크기를 조정해 같은 폭에서 다시 캡처했습니다. 96px 폭, 테두리, 색상, 시안의 SNS SVG, 아이콘 간격을 확인했습니다. 캡처 시점의 상태는 진료 종료이며 프로모션 행은 사용 설정에 따라 숨겨집니다.
+- 로컬 테스트 링크를 입력한 상태와 비운 상태 모두 검증했습니다. 네이버 예약은 PC와 모바일에서 같은 주소를 사용합니다. 유튜브·인스타그램·블로그는 주소가 있는 경우만 나타납니다. 전체 칼럼에는 두 폭 모두 바가 없습니다. 테스트 링크는 제거했습니다.
+- 팝업 관리에서는 순서 카드 드래그로 첫 창을 바꾸고, 홈 미리보기 위에서 창을 이동한 뒤, 저장과 새로고침 후 좌표가 유지되는 것을 확인했습니다. 모바일 탭은 순서를 유지하면서 PC와 별도의 위치를 표시합니다. 팝업 테스트 배치는 초기 상태로 복원했습니다.
+- `tsc` 및 `lint`가 통과했습니다. 브라우저와 서버 렌더링 검사에서 링크 및 팝업의 개별 표시를 확인했습니다. 프로덕션 빌드는 실행 환경의 Google Fonts 연결 제한으로 멈췄습니다. 운영 DB에는 마이그레이션을 적용하지 않았습니다.
+
+final result: passed
+
+## 팝업 표시 전환과 관리자 배치
+
+- 캡처는 [팝업 화면](output/playwright/popup-responsive/)에 있습니다. 1440×900과 1280×800 CSS px에서 전체 페이지를 캡처했습니다. 2배 밀도 원본의 높이가 각각 1800px과 1600px로 뷰포트와 같았으며, 목록·배치 미리보기·저장 버튼이 스크롤 없이 보였습니다. 390×844 CSS px에서는 두 영역이 위아래로 정렬됩니다.
+- PC 미리보기에서 비율이 다른 두 이미지의 팝업 프레임 크기가 같음을 확인했습니다. 위치를 끌어 세로 36%로 이동한 다음 중앙 가까이로 되돌리자 50%에 맞춰졌습니다. 서버 렌더링 검사에서는 활성 팝업 5개가 들어와도 PC가 앞의 3개만 렌더했습니다.
+- 모바일 미리보기에서 다음 화살표로 두 번째 이미지를 표시했습니다. 선택된 슬라이드만 접근성 트리에 들어가는지 확인했습니다.
+- 타입 검사와 린트는 통과했습니다. 빌드는 현재 실행 환경의 Google Fonts 연결 제한으로 중단됐습니다.
+
+final result: passed
+
+## 프로모션 목록·상세·관리자
+
+- 1440×900과 390×900 CSS px에서 시안과 공개 화면을 캡처했습니다. 비교 이미지의 왼쪽은 시안, 오른쪽은 구현입니다. 모바일 시안은 390px 레이아웃을 확인하도록 캡처용 사본에 뷰포트 메타 태그를 사용했습니다. [목록 1440px](output/playwright/promotions/list-compare-1440.png) · [목록 390px](output/playwright/promotions/list-compare-390.png) · [온다 상세 1440px](output/playwright/promotions/detail-compare-1440.png) · [온다 상세 390px](output/playwright/promotions/detail-compare-390.png)
+- 목록 제목과 카드 시작 위치, 정사각형 썸네일, 3열·1열 전환, 상세 썸네일과 하단 바를 비교했습니다. 모바일은 기존 메뉴·플로팅 바를 사용합니다. 기간·소개·예약·SNS·상세 포스터 등 입력값이 없는 항목은 표시하지 않아 시안의 예시 문구와 달라집니다. 온다 상세 썸네일은 목록과 같은 위치 설정을 사용합니다.
+- 온다 장비 크기를 86%에서 150%로 바꾸고 저장한 뒤 공개 상세의 이미지가 바뀌는 것을 확인했습니다. 팝업 편집에서 온다를 선택하면 주소가 `/promotion/onda-event`로 입력됩니다. 온다 샘플의 종료일을 과거로 바꿔 상세가 목록으로 이동하고 목록과 사이트맵에서 빠지는 것을 확인했습니다. 307 응답과 날짜 경계에서의 팝업 제외 규칙은 별도로 확인했습니다. 로컬 샘플은 초기 상태로 복원했습니다. [관리자 편집](output/playwright/promotions/admin-editor-1440.png) · [150% 적용 화면](output/playwright/promotions/detail-slider-1440.png)
+- 타입 검사와 린트는 통과했습니다. 린트에는 기존 경고 7건이 있습니다. 운영 빌드는 기존 Google Fonts 다섯 종을 가져오지 못해 중단됐습니다. 운영 DB 적용과 Storage 연동 검증은 마이그레이션 적용 후 가능합니다. [빌드 로그](output/playwright/promotions/build.log)
+
+## 프로모션 보완
+
+- 요청의 스킨부스터 카드와 기존 목록 시안 `docs/mockups/promotion/01-promotion-list.html`을 기준으로 확인했습니다. Chrome에서 1440×900 CSS px, DPR 2로 열었습니다. [전체 목록](output/playwright/promotions-overlay/promotion-1440.png) 원본은 2880×3482px입니다. 스킨부스터 사진의 그라데이션과 제목은 숨겨졌고 사진 아래 제목은 표시됩니다. 주변 카드의 글꼴, 간격, 색상과 이미지 배치는 유지됐습니다.
+- 기존 전역 링크 색 때문에 잘 보이지 않던 개인정보처리방침과 비급여 진료비 안내를 푸터 글자 색으로 표시했습니다. [푸터 확대](output/playwright/promotions-overlay/footer-1440.png)
+- [관리자 전환 비교](output/playwright/promotions-overlay/editor-overlay-comparison.png)의 왼쪽은 제목 끔, 오른쪽은 제목 켬입니다. 양쪽 2880×1800px 원본을 같은 비율로 축소했습니다. 켜서 저장하고 편집 창을 다시 열었을 때 값이 유지됐으며 확인 후 샘플은 제목을 끈 상태로 복원했습니다. `ADMIN_PREVIEW=1`에서 발행 샘플 칼럼 3개가 표시됐습니다. 조회 실패를 모의한 검사에서도 관리자 페이지가 목록을 계속 렌더했습니다.
+- 타입 검사는 통과했고 린트는 오류 0건, 기존 경고 7건입니다. 프로덕션 빌드는 Google Fonts 다운로드 오류로 중단됐습니다. 0008 SQL은 작성했으며 운영 DB에는 실행하지 않았습니다. [빌드 로그](output/playwright/promotions-overlay/build.log)
+
+final result: passed
+
+## 홈과 칼럼 일괄 보완
+
+- Chrome에서 시안과 로컬 칼럼 상세를 나란히 확인했습니다. 양쪽 프레임은 1440×900과 390×900 CSS px로 맞췄습니다. 화면 배율은 각 비교 안에서 동일하게 적용했습니다. Chrome 화면 캡처는 작업 기록에 있으며 비교 페이지는 로컬 서버가 열린 상태에서 다시 볼 수 있습니다. [상세 하단 시안](docs/mockups/column/03-column-detail-lower.html) · [1440px 비교](/private/tmp/glory-batch-qa.2EhnLv/comparison-1440.html) · [390px 비교](/private/tmp/glory-batch-qa.2EhnLv/comparison-390.html)
+- 두 폭에서 FAQ 제목과 번호의 크기, 질문과 답변의 대비와 줄바꿈, `원장 답변` 칩과 토글을 확인했습니다. 첫 답변 전체가 굵게 보였던 초기 구현을 16px 일반 굵기와 78% 흰색으로 맞췄고, 펼침 상태의 아이콘을 시안의 가로선으로 수정한 뒤 두 폭에서 다시 확인했습니다.
+- 칼럼 상세의 여섯 섹션에 같은 좌측 기준선을 적용했습니다. 관련 글 카드는 4:3 썸네일과 기존 칼럼 데이터를 사용합니다. 공통 시술 태그 우선순위에 따라 시안 예시와 카드 순서가 달라질 수 있습니다. 작성자 사진은 기존 자산의 88px 원형 크롭을 사용합니다. 390px에서 질문 상자의 세로 배치와 버튼으로 기존 폼이 열리는 것을 확인했습니다. 폼은 제출하지 않았습니다.
+- 홈의 칼럼 소개와 질문 목록, 장비 카드 링크 및 발렛파킹 문구를 확인했습니다. 칼럼 메인 아코디언의 모바일 질문, 굵은 첫 문장, 75% 흰색 본문을 확인했습니다. 칼럼의 홈페이지 버튼을 눌러 홈으로 돌아가는 동작을 확인했습니다. 전환은 CSS에서 모션 줄이기 설정을 따릅니다. 개발 도구에서 기존 스타일시트 preload 경고를 확인했습니다.
+- `tsc`, 변경 코드 ESLint, 운영 빌드, 소스의 이전 도메인 검색을 통과했습니다. 로컬 응답에서 운영 호스트의 공개 페이지와 그 외 호스트의 `X-Robots-Tag: noindex`를 구분했습니다. DNS와 운영 배포에는 변경을 적용하지 않았습니다.
+
+final result: passed
+
+## 관리자 글쓰기 STEP 1과 포맷 미리보기
+
+- 시안과 구현을 Chrome에서 나란히 캡처했습니다. 양쪽 프레임은 각각 1440×900, 390×900 CSS px이며 비교 PNG는 2880×1800px입니다. 쌍마다 동일하게 46%, 94% 배율을 적용했습니다. [STEP 1 시안](docs/mockups/admin/08-write-step1-simple.html) · [포맷 시안](docs/mockups/admin/03-1-new-column.html)
+- 1440px에서는 폼의 시작선과 너비, 칩 6개 및 주소와 버튼의 배치를 확인했습니다. 390px에서는 칩과 하단 버튼 줄이 가로로 넘치지 않는 것을 확인했습니다. 시안에는 질문과 시술 선택 예시가 채워져 있고 구현 비교 화면은 초기 상태입니다. 구현은 기존 관리자 서체와 테라코타 강조색을 사용하며, 시안의 고정 너비는 모바일에서 화면 너비에 맞춰 조정했습니다. [STEP 1 1440px](output/playwright/admin-write-step1/step1-1440.png) · [STEP 1 390px](output/playwright/admin-write-step1/step1-390.png)
+- 포맷 시작 화면은 기존 관리자 레이아웃을 사용합니다. 1440px의 요약·영상과 390px의 짧은 답 팝업에서 문구, 대비, 강조선, CSS 와이어프레임과 버튼 위치를 확인했습니다. 포맷 칸을 눌러도 주소가 유지되고 Escape로 팝업이 닫혔습니다. [포맷 1440px](output/playwright/admin-write-step1/format-1440.png) · [포맷 390px](output/playwright/admin-write-step1/format-390.png)
+- `ADMIN_PREVIEW=1`에서 추가 목록의 색소 시술을 먼저 선택하고 기본 목록의 리프팅 시술을 추가했습니다. 안내는 색소·모공과 색소를 표시했습니다. 생성한 숫자 주소 초안에서 주사시술과 피부결·재생을 선택해 저장한 뒤 새로고침과 로컬 저장값에서 유지되는 것을 확인했습니다. 검증에 쓴 초안은 미리보기 목록에서 옮겼습니다. 콘솔에는 기존 스타일시트 preload 경고가 표시됐습니다.
+- 인증 분기는 로그인한 관리자 응답을 모의한 통합 검사로 확인했습니다. 같은 번호의 동시 생성 재시도, 일반 작성·AI 초안·복제, 발행 설정 저장, 숫자 주소 변경 거부, 발행된 숫자 주소의 공개 조회와 사이트맵 반영을 검사했습니다. 미리보기 모드를 끈 상태에서 브라우저가 관리자 로그인 화면으로 이동하는 것도 확인했습니다. 이 환경에 관리자 로그인 세션이 없어 실제 계정으로 로그인한 뒤 저장하는 검증은 남아 있습니다.
+- 타입 검사, 변경 코드 ESLint와 프로덕션 빌드가 통과했습니다.
+
+final result: passed
+
+## 홈 인트로 스크롤 전환 — 2026-12-19
+
+- 기준 시안은 [04-home-intro.html](docs/mockups/home/04-home-intro.html)입니다. 실제 홈의 첫 번째 슬라이드 이미지 및 기존 편집 데이터를 사용했습니다.
+- 화면 비교는 로컬 Safari에서 실제 React 컴포넌트와 Next.js CSS Modules 변환 결과를 사용한 별도 HTML 문서로 수행했습니다. 각 화면의 좌측은 기준 시안, 우측은 구현입니다. 1440×900 및 390×844 CSS px에서 scrollY 0, 210, 420, 700을 비교했습니다. 화면 캡처는 도구 작업 기록에 있습니다. [1440px 비교](/private/tmp/glory-intro-qa/compare-1440.html) · [390px 비교](/private/tmp/glory-intro-qa/compare-390.html)
+- PC는 p=0에서 헤더·상담 메뉴·검색창 숨김, p=.3에서 로고와 중앙 메뉴 등장, p=.6에서 메뉴·국기·상담 메뉴 진입, p=1에서 검색창 116px 진입을 확인했습니다. 이미지의 확대율, 중심 정렬 문구, 상하 이동과 오버레이를 기준 시안과 대조했습니다. 실제 검색창과 국기·로고·상담 링크를 사용했으며, 검색창 좌우 여백을 1440px 기준 120px로 맞췄습니다.
+- 시안 파일에는 모바일 전용 미디어 쿼리가 없으므로 390px 시안 원본에서 큰 글씨와 데스크톱 메뉴가 겹칩니다. 구현은 요청한 모바일 규칙에 맞춰 글씨를 축소하고 로고·햄버거 및 하단 전화/카톡 상담바를 사용합니다. p=1 화면에서는 검색 버튼과 입력줄까지 표시됩니다.
+- 역방향 700→420→210→0→700 스크롤, sticky top=0, DevEditor p=1 및 스크롤 거리 0, 모바일 열린 메뉴의 흰 헤더, 홈 외 칼럼형 공통 헤더와 플로팅 바가 1440/390에서 스크롤 후 표시되는 상태를 검사했습니다. [동작 검증](/private/tmp/glory-intro-qa/behavior.html)
+- HomeHero의 실제 스크롤 effect 단위 실행으로 passive listener, rAF 중복 예약 방지, 중앙 우선 메뉴 순번과 구간 수치, 역방향, reduced motion, DevEditor, 이벤트 및 CSS 변수 정리를 확인했습니다. 비교 HTML에서는 Safari의 백그라운드 iframe rAF 제한 때문에 프레임 타이머를 사용하여 동일한 콜백의 각 진행도 상태를 렌더링했습니다. Next Image와 Link는 로컬 테스트에서 DOM 어댑터로 처리했습니다.
+- TypeScript 오류 0건입니다. 변경한 TSX 파일 ESLint 오류 및 경고 0건입니다. 전체 npm run lint는 오류 0건, 기존 경고 7건으로 통과했습니다.
+- 실제 Next.js 서버 실행 및 프리뷰 전체 라우트 확인은 로컬 환경의 서버 바인딩 제한과 GitHub 프리뷰 소스 업로드 자동 승인 검토 거절로 완료하지 못했습니다. 화면 캡처를 별도 이미지 파일로 저장하는 OS 스크린 캡처 권한 검사도 제한되어 비교 HTML과 브라우저 도구 캡처를 증거로 사용했습니다.
+
+final result: blocked
+
+### 운영 배포 후 추가 확인
+
+- 커밋 `1822b031605d45ee060787de6183460ae335074a`의 main 푸시와 Vercel 운영 빌드가 성공했습니다. `www.gloryclinic.kr` 및 `gloryclinic.kr`이 해당 배포를 가리키는 것을 확인했습니다.
+- 운영 사이트를 Safari에서 직접 열어 전체 화면 히어로, 처음에 숨겨진 헤더·검색창·상담 메뉴, 스크롤 중 헤더·국기·상담 메뉴와 검색창 진입, 역방향 스크롤 후 첫 화면 복원을 확인했습니다. 1440/390의 정확한 진행도별 비교는 앞서 기록한 로컬 컴포넌트 검증 자료에 있습니다.
+
+## 칼럼 웹진 및 홈 여백 — 2026-12-19
+
+- 기준 [읽기 화면](docs/mockups/column/04-column-webzine.html), [편집 화면](docs/mockups/column/05-column-webzine-edit.html). 실제 운영 `xerf-vs-thermage` 공개 JSON과 변경된 React 컴포넌트 및 CSS를 사용한 Safari 로컬 검증입니다. [시안 비교](/private/tmp/glory-webzine-qa/visual.html) · [기능 검증](/private/tmp/glory-webzine-qa/behavior.html)
+- 1440px와 390px에서 읽기 화면을 확인했습니다. 720px 본문 폭, 1040px 넓은 그림 폭, 모바일 가로 넘침 없음, 단일 H1, 공개 원문 본문 문장 보존, 괄호 밖 쉼표 분리, 소수점 분리 방지, 칼럼별 meta description, 언주역·13년·dateModified 및 speakable을 검사했습니다. 시안 원본은 모바일 대응 규칙이 없고 일부 참조 이미지가 로컬 비교에서 표시되지 않았습니다.
+- 모바일에서 이전 영웅 영역의 고정 높이와 목차 상단 예약 여백을 제거했습니다. 편집 화면의 발행 확인 안내는 모바일에서 버튼 줄 전체 폭을 사용하도록 보완했습니다.
+- 편집 fixture에서 문단 분리, 단일 줄바꿈, 붙여넣기, 핵심 문장 확정, 그림 크기, 핀 추가·이동·삭제, 빈 범례, 출처 경고, 자동 저장 요청 자료 및 API 키 없음 상태를 확인했습니다. 실제 공개 데이터는 읽기 전용으로 사용했으며 저장 동작은 오프라인 서버 액션 대체로 테스트했습니다. 홈 로고에서 최상단으로 이동하는 동작은 최초 기능 검증에서 통과했으며 이후 반복 검증에서 Safari iframe 로드·스크롤 타이밍에 따라 제한 시간이 발생했습니다.
+- 홈 원장 소개부터 칼럼·오시는 길의 `--section-space`를 1.2배, 보유 장비 상단 여백 40→48px 및 태블릿 하단 70→84px로 조정했습니다. 모바일 원장 소개·장비·시설·오시는 길과 상담 띠 여백도 각각 1.2배 적용했습니다. 기존 비전 스크롤 구간의 높이는 유지했습니다.
+- TypeScript 0 오류, 변경된 TypeScript/TSX 파일 ESLint 및 프로젝트 기본 `npm run build`(Turbopack) 통과. 로컬 Next.js 개발 서버의 포트 바인딩이 EPERM으로 차단되어 실제 인증 로그인·Supabase 저장·발행, 운영 사이트의 최종 홈 여백 및 AI API 호출은 별도 검증이 필요합니다. DB 마이그레이션과 이번 코드의 원격 배포는 아직 실행하지 않았습니다.
+
+final result: blocked (실제 서버의 통합 검증 제한)
+
+## 지도 고정 안내와 웹진 배포 전 재검증 — 2026-12-19
+
+- 제공된 원본 SVG는 보존하고 지도 벡터와 도보·차량 안내를 별도 이미지로 구성했습니다. 실제 홈 컴포넌트의 확대 영역 바깥에 안내를 배치했습니다.
+- [지도·편집 기능 점검](/private/tmp/glory-release-qa/release.html)에서 PC 180%, 모바일 390px 및 320px의 400% 확대와 드래그 후 안내 박스 위치·크기가 유지되며 지도 경계와 모바일 확대 버튼에 겹치지 않는 것을 확인했습니다. 기존 도안의 아이콘과 문구를 사용합니다.
+- 소제목·그림 사이 연속 문단은 한 편집 영역에서 수정하고, 문단 사이에는 삽입 버튼을 표시합니다. Enter로 문단 추가, 핵심 문장 지정, 그룹 미리보기 및 자동 저장 자료를 오프라인 테스트로 확인했습니다.
+- 운영 Supabase의 `key_sentences`, `ai_usage.kind`, 이미지·텍스트 사용량 함수 존재 확인. 사용자가 SQL Editor에서 마이그레이션을 적용했습니다.
+- 변경 코드 TypeScript 및 ESLint 통과. 프로젝트 기본 프로덕션 빌드 통과.
+
+## 칼럼 상세 5종 공통 웹진 틀 — 2026-12-20
+
+### 범위와 기준
+
+- 기준 시안: `docs/mockups/column/04-column-webzine.html`.
+- 대상: `xerf-vs-thermage`, `ulthera-prime-shots`, `ulthera-low-volume-face`, `thermage-vs-ulthera`, `lifting-cold-compress`.
+- 코드에 저장된 원본과 읽기 전용 운영 공개 데이터 스냅샷을 비교 기준으로 사용했다. 운영 DB는 변경하지 않았다.
+
+### 구현 및 검증
+
+- 기존 4종의 본문 내 소제목을 공통 섹션으로 변환하고, 기존 앵커·문장·그림·표·FAQ·리다이렉트 정보를 보존했다. 공개 DB 데이터와 관리 화면의 편집 자료도 동일한 정규화를 거친다. 본문 없는 상위 제목은 뒤의 하위 섹션과 함께 유효한 공개 구조로 처리한다.
+- 공통 렌더러에는 배경 사진 위에 제목이 선명한 히어로, 신뢰 줄·날짜·근거 칩, 짧은 답, 핵심 요약(최대 3개 항목에 기존 문구 모두 보존), 접힌 목차, 순번 소제목, 판단·주의·FAQ·작성자·관련 칼럼을 통일했다. 데이터 없는 선택 블록은 숨긴다.
+- CSS 설정: 가운데 본문 720px, 17px / 줄간격 1.9 / 문단 간격 22px, 섹션 간격 96px, Nanum Myeongjo 28px 소제목, Montserrat 13px 테라코타 번호, 본문 폭 표와 그림, 넓은 도해 최대 1040px. 모바일에는 유연한 본문 폭과 가로 슬라이드, 작성자 사진·텍스트 격리를 적용했다. 본문·표·그림의 스크롤 등장 애니메이션은 제거했다.
+- `tests/columnLayout.test.mjs`: 5종의 원문 SHA-256 고정값, 수정 전 파일 및 공개 DB 스냅샷과의 텍스트 비교, JSON-LD·SEO·기존 URL 비교, 정규화의 반복 안전성·발행 가능 여부·문장 줄바꿈·강조 테스트 통과.
+- `tests/columnLayoutRender.test.mjs`: 실제 React 컴포넌트를 서버 렌더링하여 5종의 로컬 원본 및 공개 DB 스냅샷에서 H1, 히어로, 목차, 소제목과 번호, 본문·인용·표·FAQ 문장, 그림 번호, 작성자·관련 칼럼 순서와 JSON-LD를 검사했다. Next.js 호스트 컴포넌트만 오프라인 어댑터를 사용했다. 두 테스트 파일 합계 14개 통과, 실패 0개.
+- TypeScript 검사 통과. 전체 ESLint 오류 0개(기존 경고 7개).
+
+### 캡처 및 잔여 확인
+
+- `npm run shots:columns`를 추가하여 기존 `scripts/shots.mjs`에서 5종 × 1440px/390px 전체 캡처, 나란히 비교 이미지 및 실제 DOM 폭·정렬·간격·글꼴·가로 넘침 검사를 수행하도록 했다. 출력 경로는 `output/playwright/column-template/`이며 자동 검사 결과는 `report.md`에 기록된다.
+- 이번 환경에서는 Next.js 로컬 포트 바인딩이 EPERM으로 차단되고 Chrome 실행이 중단되었으며 Playwright 자체 Chromium도 설치되어 있지 않았다. 브라우저 호스트 역시 연결되지 않았다. 따라서 10장의 실제 화면을 캡처하거나 시각 비교할 수 없었으며, 브라우저 검사 결과는 BLOCKED다. 기본 프로덕션 빌드도 포트 바인딩 제한으로 완료하지 못했다. 위 CSS 수치는 구현값이지 브라우저 실측값이 아니다.
+- 재검증: 로컬 서버 `npm run dev` 실행 후 별도 터미널에서 `npm run shots:columns`. 생성된 `comparison-1440.png`, `comparison-390.png`와 `report.md`로 확인한다.
+
+final result: blocked (브라우저 시각 검증 미완료; 원문·마크업·구조화 데이터·정적 코드 검사 통과)
+
+## 칼럼 상세 목차 질문 버튼·오른쪽 빠른 메뉴 — 2026-12-20
+
+- 기준: 사용자가 제공한 왼쪽 CONTENTS 목차 캡처와 기존 메인 홈페이지의 빠른 상담 메뉴. 기존 본문, 목차 구조 및 칼럼 데이터는 변경하지 않았다.
+- 기존 홈 질문 팝업을 재사용하되 현재 칼럼의 slug를 전달한다. 목차 아래에 질문 버튼을 배치하고 좁은 화면에서는 본문 목차 아래에 배치한다. 팝업의 닫기, Escape, 바깥 클릭 및 포커스 복원은 기존 동작을 유지한다.
+- 메인과 동일한 상담·예약·전화·오시는 길·프로모션·칼럼·SNS 링크와 아이콘을 오른쪽에 재사용한다. 칼럼 전용 폭 64px(메인 76px), 작은 글자와 아이콘을 사용하고 1240px 미만에서는 숨겨 본문 및 넓은 그림 위에 메뉴가 겹치지 않도록 한다. 모바일 하단 메뉴는 추가하지 않는다.
+- 실제 React SSR 테스트에서 5종 로컬·공개 데이터의 목차 버튼, 팝업의 칼럼별 입력 ID, 홈 메뉴와 링크·문구 일치, 모바일 고정 메뉴 미추가, 원문·JSON-LD 일치를 확인했다. 총 14개 테스트 성공, TypeScript 오류 0건, ESLint 오류 0건(기존 경고 7건).
+- 기존 공통 레이아웃 커밋 `9ca014dd748bb19260bd4812a2a016724efe8aa5`은 Vercel 운영 READY 확인. 추가 변경의 로컬 서버는 시작하고 상세 라우트 HEAD 200을 확인했으나 Playwright Chrome 실행 실패 및 Chromium 미설치, 브라우저 호스트 미연결로 실제 크기별 스크린샷·모달 클릭 검증은 완료하지 못했다. 운영 질문 제출 시험은 수행하지 않았다.
+
+final result: blocked

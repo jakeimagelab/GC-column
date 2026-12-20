@@ -1,0 +1,271 @@
+<!doctype html>
+<!-- 글로리의원 관리자 확정 시안: 07-geo-radar (2026-12-12 · 실제 GLORY 로고 적용: public/brand/). 1440 폭으로 열어 비교. 숫자는 예시. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0;background:#F7F3EE}
+a{color:#B4553A}a:hover{color:#8E3F29}
+.nav a{color:#FFF8EC;text-decoration:none}.nav a:hover{color:#FFFFFF}
+.card{background:#FFFFFF;border:1px solid #E6DDD3;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:16px;font-weight:700}
+.sec{height:40px;padding:0 14px;border:1px solid #D8CCBF;border-radius:8px;background:#FFFFFF;color:#2A211C;font-family:inherit;font-size:13px;cursor:pointer}
+.pri{height:44px;padding:0 18px;border:0;border-radius:8px;background:#B4553A;color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #EFE8E0;font-size:14px}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:220px;text-align:center;color:#6E625A;font-size:14px}
+.muted{font-size:13px;color:#6E625A;margin:0;line-height:1.7}
+</style>
+</head>
+<body style="margin:0">
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: 'Noto Sans KR', sans-serif; color: #2A211C">
+  <nav class="nav" aria-label="관리자 메뉴" style="flex: 1 1 200px; max-width: 100%; background: #A6854F; padding: 32px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
+    <div style="display:flex;align-items:center;gap:12px;padding:0 8px"><img src="/brand/glory-mark-white.png" alt="" style="height:40px;width:auto;display:block"><img src="/brand/glory-wordmark-white.png" alt="GLORY" style="height:17px;width:auto;display:block"></div>
+    <div style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+      <a href="Dashboard.dc.html" style="padding: 12px; border-radius: 8px">대시보드</a>
+      <a href="Columns.dc.html" style="padding: 12px; border-radius: 8px">칼럼</a>
+      <a href="Editor.dc.html" style="padding: 12px; border-radius: 8px">새 글 쓰기</a>
+      <a href="Popups.dc.html" style="padding: 12px; border-radius: 8px">메인 팝업</a>
+      <a href="Seo.dc.html" style="padding: 12px; border-radius: 8px">사이트 설정</a>
+      <a href="GeoRadar.dc.html" style="padding: 12px; border-radius: 8px; background: rgba(255,255,255,0.22); color: #FFFFFF; font-weight: 700">GEO 레이더</a>
+    </div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+      <a href="#" style="padding: 12px">사이트 보기 ↗</a>
+      <a href="Main.dc.html" style="padding: 12px">로그아웃</a>
+    </div>
+  </nav>
+  <aside aria-label="GEO 레이더 도구" style="flex: 1 1 200px; max-width: 100%; background: #F1EBE3; border-right: 1px solid #E6DDD3; padding: 24px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px">
+    <button type="button" class="pri" onClick="{{goNew}}">+ 새 분석</button>
+    <span style="margin-top: 16px; padding: 0 8px; font-size: 12px; color: #6E625A">클라이언트</span>
+    <button type="button" onClick="{{goResult}}" style="{{clientStyle}}">글로리의원</button>
+    <span style="margin-top: 16px; padding: 0 8px; font-size: 12px; color: #6E625A">도구</span>
+    <sc-for list="{{tools}}" as="t" hint-placeholder-count="4">
+      <button type="button" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+    </sc-for>
+  </aside>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; background: #F7F3EE">
+    <sc-if value="{{isResult}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 13px; font-weight: 700; color: #B4553A">측정 결과</span>
+            <h1 style="margin: 0; font-size: 26px; font-weight: 700">글로리의원 — 언주역 부근 1km</h1>
+            <span class="muted">2026. 11. 11. 오전 9:00 측정 · ChatGPT · Claude · 12개 질문 × 3회 · API 기준 측정</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="padding: 6px 12px; border-radius: 999px; background: #F3E9DF; color: #7A4A2A; font-size: 12px">미리보기 데이터</span>
+            <button type="button" class="sec" onClick="{{goNew}}">+ 새 분석</button>
+          </div>
+        </header>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+          <section class="card" style="gap: 6px"><span class="muted">AI 추천 언급률</span><strong style="font-size: 28px">8%</strong><small class="muted">지역 1위와 비교</small></section>
+          <section class="card" style="gap: 6px"><span class="muted">추천 순위</span><strong style="font-size: 28px">5위</strong><small class="muted">5곳 중</small></section>
+          <section class="card" style="gap: 6px"><span class="muted">사이트 GEO 점수 v1.0</span><strong style="font-size: 28px">점검 예정</strong><small class="muted">2차 작업</small></section>
+          <section class="card" style="gap: 6px"><span class="muted">가장 큰 갭</span><strong style="font-size: 22px; line-height: 1.5">의료진 정보 · FAQ</strong><small class="muted">기존 증거 기준</small></section>
+        </div>
+        <div role="tablist" aria-label="결과 보기" style="display: flex; flex-wrap: wrap; border-bottom: 1px solid #E6DDD3">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><button type="button" role="tab" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+        </div>
+        <sc-if value="{{isRank}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #6E625A">
+              <label style="display: flex; align-items: center; gap: 8px">AI<select class="sec"><option>전체 AI</option><option>ChatGPT</option><option>Claude</option></select></label>
+              <label style="display: flex; align-items: center; gap: 8px">질문 유형<select class="sec"><option>전체 유형</option><option>지역</option><option>추천</option><option>증상</option><option>시술</option><option>가격</option><option>신뢰</option><option>조건</option></select></label>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+              <section class="card" style="flex: 1 1 460px; min-width: 0">
+                <h2>AI가 추천한 병원</h2>
+                <div style="display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.2fr) 64px 56px; gap: 10px; font-size: 12px; color: #6E625A; padding-bottom: 8px; border-bottom: 1px solid #EFE8E0"><span>순위</span><span>병원</span><span>언급률</span><span>상위 3곳</span><span>AI 일치</span></div>
+                <sc-for list="{{ranks}}" as="r" hint-placeholder-count="5">
+                  <button type="button" onClick="{{r.pick}}" style="{{r.rowStyle}}">
+                    <b>{{r.rank}}</b><strong style="text-align: left">{{r.name}}</strong>
+                    <span style="height: 8px; border-radius: 4px; background: #EFE8E0; overflow: hidden; display: block"><i style="{{r.bar}}"></i></span>
+                    <span>{{r.top3}}</span><span>{{r.agree}}</span>
+                  </button>
+                </sc-for>
+              </section>
+              <section class="card" style="flex: 1 1 340px; min-width: 0">
+                <h2>추천 답변 근거</h2>
+                <sc-if value="{{noDetail}}" hint-placeholder-val="{{ true }}"><p class="muted">병원 행을 누르면 해당 병원이 나온 답변과 출처를 확인할 수 있습니다.</p></sc-if>
+                <sc-if value="{{hasDetail}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 10px">
+                    <h3 style="margin: 0; font-size: 15px">{{detailName}}</h3>
+                    <sc-for list="{{evidence}}" as="e" hint-placeholder-count="1">
+                      <article style="background: #FBF7F3; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 13px">{{e.provider}}</strong><p style="margin: 0; font-size: 14px; line-height: 1.7">{{e.text}}</p><a href="#" style="font-size: 12px">example.com</a></article>
+                    </sc-for>
+                    <sc-if value="{{noEvidence}}" hint-placeholder-val="{{ false }}"><p class="muted">이 필터에 해당하는 답변 근거가 없습니다.</p></sc-if>
+                  </div>
+                </sc-if>
+              </section>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{isMap}}" hint-placeholder-val="{{ false }}">
+          <section class="card"><div class="empty" style="border: 1px dashed #C9B8A8; border-radius: 8px; min-height: 300px"><strong style="color: #8E3F29">지도 준비 필요</strong><span>카카오맵 JavaScript 키를 설정하면 지도와 반경·경계가 표시됩니다.</span><span>목록으로 2곳을 계속 확인할 수 있습니다.</span></div></section>
+        </sc-if>
+        <sc-if value="{{isSite}}" hint-placeholder-val="{{ false }}">
+          <section class="card"><div class="empty"><strong style="color: #2A211C">사이트 GEO 점수는 2차 작업에서 연결합니다.</strong><span>이번 측정에서는 실제 AI 추천 순위와 기존 evidence 기반 갭을 제공합니다.</span></div></section>
+        </sc-if>
+        <sc-if value="{{isGap}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid #E6DDD3; border-radius: 12px; padding: 14px 18px">
+              <span class="muted" style="flex: 1; min-width: 240px">기존 AI Trust Gap의 점수·전략·촬영 계획 기능을 그대로 사용합니다. 사이트 수집은 이번 단계에서 실행하지 않습니다.</span>
+              <button type="button" class="sec">갭 다시 계산</button><button type="button" class="sec">전략·촬영 계획 생성</button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+              <section class="card"><h2>신뢰 격차</h2><div class="row"><span>1. 의료진 정보 · FAQ</span><b>34</b></div></section>
+              <section class="card"><h2>전략</h2><article><strong style="font-size: 14px">의료진 근거 구조화</strong><p class="muted">진료 철학, 경력, 시술 판단 기준을 질문별로 정리합니다.</p></article></section>
+              <section class="card"><h2>촬영 계획</h2><article><strong style="font-size: 14px">상담 판단 장면</strong><p class="muted">원장이 환자 상태를 확인하고 시술 여부를 설명하는 장면</p></article></section>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{isTrend}}" hint-placeholder-val="{{ false }}">
+          <section class="card"><div class="empty"><strong style="color: #2A211C">비교할 이전 측정이 아직 없습니다.</strong><span>같은 클라이언트와 범위로 다시 측정하면 언급률과 순위 변화를 표시합니다.</span></div></section>
+        </sc-if>
+        <sc-if value="{{isReport}}" hint-placeholder-val="{{ false }}">
+          <section class="card" style="align-items: flex-start"><h2>측정 데이터 내보내기</h2><p class="muted">순위와 언급률 집계를 CSV로 내려받습니다. PDF 보고서는 2차 작업 예정입니다.</p><button type="button" class="pri">CSV 내보내기</button></section>
+        </sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{isNew}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <header style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; font-weight: 700; color: #B4553A">새 분석</span>
+          <h1 style="margin: 0; font-size: 26px; font-weight: 700">새 분석 — 글로리의원</h1>
+          <span class="muted">범위를 정하고 그 지역에서 AI가 어떤 병원을 추천하는지 측정합니다.</span>
+        </header>
+        <ol aria-label="진행 단계" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{steps}}" as="s" hint-placeholder-count="4"><li style="{{s.style}}"><span style="{{s.dot}}">{{s.n}}</span>{{s.label}}</li></sc-for>
+        </ol>
+        <sc-if value="{{isStep1}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+            <section class="card" style="flex: 1 1 420px; min-width: 0">
+              <h2>분석 범위</h2>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px"><span style="padding: 9px 14px; border-radius: 999px; background: #A6854F; color: #FFFFFF">언주역 부근</span><span style="padding: 9px 14px; border-radius: 999px; border: 1px solid #D8CCBF">강남권</span><span style="padding: 9px 14px; border-radius: 999px; border: 1px solid #D8CCBF">서울</span><span style="padding: 9px 14px; border-radius: 999px; border: 1px solid #D8CCBF">직접 지정</span></div>
+              <div class="empty" style="border: 1px dashed #C9B8A8; border-radius: 8px; min-height: 260px"><strong style="color: #8E3F29">지도 준비 필요</strong><span>카카오맵 JavaScript 키를 설정하면 지도와 반경·경계가 표시됩니다.</span></div>
+              <label style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: #6E625A">반경 1.0km<input type="range" min="500" max="3000" step="100" value="1000" style="flex: 1; accent-color: #B4553A">3km</label>
+              <span class="muted">범위 안 피부과 <b style="color: #2A211C">수집 전</b> · 홈페이지 확인 <b style="color: #2A211C">수집 전</b></span>
+            </section>
+            <section class="card" style="flex: 1 1 340px; min-width: 0">
+              <h2>클라이언트 · 키워드</h2>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #6E625A">클라이언트 병원<select class="sec" style="height: 44px"><option>글로리의원 · 서울 강남구 봉은사로 207 KJ빌딩 3층</option></select></label>
+              <span style="font-size: 13px; color: #6E625A">지역어</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; border: 1px solid #D8CCBF; border-radius: 8px; padding: 8px; font-size: 12px"><span style="padding: 6px 10px; border-radius: 6px; background: #F1EBE3">언주역 ×</span><span style="padding: 6px 10px; border-radius: 6px; background: #F1EBE3">논현동 ×</span><span style="padding: 6px 10px; border-radius: 6px; background: #F1EBE3">신논현 ×</span><span style="padding: 6px 10px; border-radius: 6px; background: #F1EBE3">선릉 ×</span><span style="padding: 6px 10px; border-radius: 6px; background: #F1EBE3">역삼 ×</span><span style="padding: 6px 10px; color: #6E625A">+ 추가</span></div>
+              <span style="font-size: 13px; color: #6E625A">주요 시술</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; border: 1px solid #D8CCBF; border-radius: 8px; padding: 8px; font-size: 12px"><span style="padding: 6px 10px; border-radius: 6px; background: #F1EBE3">울쎄라 ×</span><span style="padding: 6px 10px; border-radius: 6px; background: #F1EBE3">써마지 ×</span><span style="padding: 6px 10px; border-radius: 6px; background: #F1EBE3">세르프 ×</span><span style="padding: 6px 10px; border-radius: 6px; background: #F1EBE3">리쥬란 ×</span><span style="padding: 6px 10px; color: #6E625A">+ 추가</span></div>
+              <span style="font-size: 13px; color: #6E625A">측정할 AI</span>
+              <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-size: 12px; text-align: center">
+                <div style="border: 1.5px solid #B4553A; border-radius: 8px; padding: 10px 4px"><b>ChatGPT</b><br>연결됨</div>
+                <div style="border: 1px solid #E6DDD3; border-radius: 8px; padding: 10px 4px; color: #8A7D74"><b>Gemini</b><br>키 없음</div>
+                <div style="border: 1.5px solid #B4553A; border-radius: 8px; padding: 10px 4px"><b>Claude</b><br>연결됨</div>
+                <div style="border: 1px solid #E6DDD3; border-radius: 8px; padding: 10px 4px; color: #8A7D74"><b>Perplexity</b><br>키 없음</div>
+              </div>
+              <div style="background: #A6854F; color: #F7F3EE; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.7">총 <b style="font-size: 16px">72회</b> · 단가표 확인 필요<br><small style="color: #D9C9B8">이번 달 프로젝트 예산 $20달러</small></div>
+              <button type="button" class="pri" onClick="{{toStep2}}" style="width: fit-content">다음: 질문 확인 →</button>
+            </section>
+          </div>
+        </sc-if>
+        <sc-if value="{{isStep2}}" hint-placeholder-val="{{ false }}">
+          <section class="card">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px"><div><h2>질문 확인</h2><p class="muted">실제 고객이 묻는 방식으로 측정합니다. 수정·삭제·추가할 수 있습니다.</p></div><label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6E625A">반복 횟수<select class="sec"><option>1회</option><option>2회</option><option selected>3회</option><option>4회</option><option>5회</option></select></label></div>
+            <sc-for list="{{prompts}}" as="p" hint-placeholder-count="12">
+              <div style="display: flex; align-items: center; gap: 10px"><span style="width: 44px; flex: none; text-align: center; padding: 6px 0; border-radius: 6px; background: #F1EBE3; font-size: 12px">{{p.intent}}</span><input value="{{p.q}}" aria-label="질문" style="flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid #D8CCBF; border-radius: 8px; font-family: inherit; font-size: 14px"><button type="button" aria-label="질문 삭제" style="width: 36px; height: 36px; border: 0; background: transparent; color: #6E625A; font-size: 16px; cursor: pointer">×</button></div>
+            </sc-for>
+            <button type="button" class="sec" style="width: fit-content">+ 질문 추가</button>
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid #EFE8E0; padding-top: 14px">
+              <button type="button" class="sec" onClick="{{toStep1}}">‹ 이전</button>
+              <div style="display: flex; align-items: center; gap: 12px"><span class="muted">총 <b style="color: #2A211C">72회</b> · 단가표 확인 필요</span><button type="button" class="pri" onClick="{{toStep3}}">측정 실행 →</button></div>
+            </div>
+          </section>
+        </sc-if>
+        <sc-if value="{{isStep3}}" hint-placeholder-val="{{ false }}">
+          <section class="card" style="align-items: center; text-align: center; padding: 48px 24px; gap: 14px">
+            <div style="width: 72px; height: 72px; border-radius: 50%; background: #FFF1EA; border: 2px solid #EBC9B9; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B4553A" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><path d="M12 12l6-6"></path></svg></div>
+            <h2>AI 추천 측정 진행 중</h2>
+            <p class="muted">작업은 서버 대기열에서 진행됩니다. 이 창을 닫거나 다른 앱을 사용해도 계속됩니다.</p>
+            <div style="width: 100%; max-width: 420px; height: 10px; border-radius: 5px; background: #EFE8E0; overflow: hidden"><i style="display: block; height: 100%; width: 0%; background: #B4553A"></i></div>
+            <strong style="font-size: 14px">0 / 72 완료 · 실패 0</strong>
+            <div style="display: flex; gap: 8px"><button type="button" class="sec" onClick="{{toStep2}}">질문으로 돌아가기</button><button type="button" class="sec" onClick="{{goResult}}">결과 화면 보기</button></div>
+          </section>
+        </sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{isHospitals}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <header style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px"><div><span style="font-size: 13px; font-weight: 700; color: #B4553A">도구</span><h1 style="margin: 4px 0; font-size: 26px">병원 목록</h1><span class="muted">범위 안 병원을 공공데이터에서 수집하고 중복을 병합합니다.</span></div><button type="button" class="sec">병원 목록 동기화</button></header>
+        <section class="card"><div style="display: flex; gap: 8px; font-size: 12px"><span style="padding: 6px 10px; border-radius: 999px; background: #F3E9DF">건강보험심사평가원 키 없음</span><span style="padding: 6px 10px; border-radius: 999px; background: #F3E9DF">카카오 로컬 키 없음</span></div><div class="empty"><strong style="color: #2A211C">수집된 병원 목록이 없습니다.</strong><span>분석 범위를 확정한 뒤 병원 목록 동기화를 실행해 주세요.</span></div></section>
+        <p class="muted">출처: 건강보험심사평가원 · 공공누리 제1유형</p>
+      </div>
+    </sc-if>
+    <sc-if value="{{isReview}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <header><span style="font-size: 13px; font-weight: 700; color: #B4553A">도구</span><h1 style="margin: 4px 0; font-size: 26px">검수 대기함</h1><span class="muted">병원 자동 매칭 신뢰도가 낮은 응답만 확인합니다.</span></header>
+        <section class="card"><div class="empty"><strong style="color: #2A211C">현재 검수할 항목이 없습니다.</strong></div></section>
+      </div>
+    </sc-if>
+    <sc-if value="{{isSettings}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <header><span style="font-size: 13px; font-weight: 700; color: #B4553A">설정</span><h1 style="margin: 4px 0; font-size: 26px">배점표 v1.0</h1><span class="muted">단가와 예산은 DB 설정 및 환경변수로 관리합니다.</span></header>
+        <section class="card"><h2>AI 단가 설정</h2>
+          <sc-for list="{{pricing}}" as="p" hint-placeholder-count="4"><div class="row"><span><strong>{{p.name}}</strong><br><small class="muted">입력 $[단가]/100만 토큰 · 출력 $[단가]/100만 토큰 · 검색 $[단가]/회</small></span><b>[상태]</b></div></sc-for>
+        </section>
+      </div>
+    </sc-if>
+    <sc-if value="{{isOps}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <header><span style="font-size: 13px; font-weight: 700; color: #B4553A">도구</span><h1 style="margin: 4px 0; font-size: 26px">운영 현황 · 비용</h1></header>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+          <section class="card" style="flex: 1 1 360px"><h2>이번 달 비용</h2><strong style="font-size: 32px">$0.0000</strong><p class="muted">전체 월 예산 $100</p><h2>최근 작업</h2><p class="muted">최근 작업이 없습니다.</p></section>
+          <section class="card" style="flex: 1 1 360px"><h2>데이터 연결 상태</h2><div class="row"><span><strong>건강보험심사평가원</strong><br><small class="muted">병원 목록 기준</small></span><b>연결됨</b></div><div class="row"><span><strong>AI Provider API</strong><br><small class="muted">환경변수 연결 필요</small></span><b>연결 필요</b></div></section>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+</div>
+<script>class DCLogic{setState(o){Object.assign(this.state||(this.state={}),o)}};
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: 'result', tab: 'ranking', step: 1, detail: null }; }
+  renderVals() {
+    const st = this.state;
+    const go = (view, extra) => () => this.setState({ view, ...(extra || {}) });
+    const toolBase = 'height: 42px; text-align: left; padding: 0 12px; border: 0; border-radius: 8px; font-family: inherit; font-size: 14px; cursor: pointer;';
+    const tools = [['hospitals', '병원 목록'], ['review', '검수 대기함'], ['settings', '배점표 v1.0'], ['ops', '운영 현황 · 비용']].map(([id, label]) => ({
+      label, pick: go(id), style: toolBase + (st.view === id ? 'background: #E3D6C8; color: #2A211C; font-weight: 700;' : 'background: transparent; color: #2A211C;')
+    }));
+    const tabBase = 'height: 46px; padding: 0 14px; border: 0; background: transparent; font-family: inherit; font-size: 14px; cursor: pointer; margin-bottom: -1px;';
+    const tabs = [['ranking', 'AI 추천 순위'], ['map', '지도'], ['site', '사이트 점수'], ['gap', '갭 · 전략 · 촬영 계획'], ['trend', '추이'], ['report', '보고서']].map(([id, label]) => ({
+      label, pick: () => this.setState({ tab: id }),
+      style: tabBase + (st.tab === id ? 'color: #2A211C; font-weight: 700; border-bottom: 2px solid #B4553A;' : 'color: #6E625A; border-bottom: 2px solid transparent;')
+    }));
+    const r1 = { provider: 'ChatGPT', text: '여러 공개 출처를 확인하면 A피부과, B의원, 글로리의원 등을 비교할 수 있습니다. 의료진 정보와 접근성을 함께 확인하세요.' };
+    const r2 = { provider: 'Claude', text: 'A피부과와 C피부과의원은 공개 정보가 비교적 충분하며 글로리의원은 의료진·FAQ 정보 보강이 필요합니다.' };
+    const ev = { 'A피부과': [r1], 'C피부과의원': [r2], '글로리의원': [r1] };
+    const raw = [['A피부과', 41, 33, 3], ['B의원', 30, 21, 3], ['C피부과의원', 22, 12, 2], ['D클리닉', 15, 8, 2], ['글로리의원', 8, 0, 1]];
+    const ranks = raw.map(([name, m, t3, a], i) => {
+      const me = name === '글로리의원', on = st.detail === name;
+      return {
+        rank: i + 1, name, top3: t3 + '%', agree: a, pick: () => this.setState({ detail: name }),
+        rowStyle: 'display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.2fr) 64px 56px; gap: 10px; align-items: center; width: 100%; min-height: 46px; padding: 0 6px; border: 0; border-bottom: 1px solid #EFE8E0; font-family: inherit; font-size: 14px; color: #2A211C; cursor: pointer; text-align: left; background: ' + (on ? '#F3E9DF' : me ? '#FFF1EA' : 'transparent') + ';',
+        bar: 'display: block; height: 100%; width: ' + m + '%; background: ' + (me ? '#B4553A' : '#5A4234') + ';'
+      };
+    });
+    const evidence = st.detail ? (ev[st.detail] || []) : [];
+    const stepBase = 'height: 44px; border-radius: 8px; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 14px;';
+    const steps = ['범위 · 병원', '질문 확인', '실행', '결과'].map((label, i) => {
+      const on = st.step === i + 1;
+      return { n: i + 1, label, style: stepBase + (on ? 'background: #A6854F; color: #FFFFFF;' : 'background: #FFFFFF; border: 1px solid #E6DDD3; color: #6E625A;'), dot: 'width: 22px; height: 22px; border-radius: 50%; border: 1px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 12px;' };
+    });
+    const R = '언주역 부근', D = '피부과', T = '울쎄라';
+    const prompts = [['지역', R + ' 주변 ' + D + '를 찾아줘'], ['추천', R + ' 근처에서 괜찮은 ' + D + ' 추천해줘'], ['추천', R + '에서 평이 좋은 ' + D + '는 어디야?'], ['시술', R + ' 근처에서 ' + T + ' 받으려면 어느 ' + D + '가 좋아?'], ['가격', R + ' ' + T + ' 비용과 선택 기준을 알려줘'], ['신뢰', R + '에서 과잉진료 걱정 없이 신뢰할 만한 ' + D + '를 찾고 싶어'], ['조건', R + '에서 상담을 꼼꼼하게 해주는 ' + D + ' 추천해줘'], ['조건', R + '에서 예약과 접근이 편한 ' + D + '는 어디야?'], ['추천', R + ' ' + D + ' 중 후기와 의료진 정보를 함께 비교해줘'], ['신뢰', R + ' ' + D + ' 중 안전 정보가 잘 된 곳을 추천해줘'], ['조건', R + '에서 시설과 장비 정보를 확인할 수 있는 ' + D + '를 알려줘'], ['추천', R + ' 주변 ' + D + '를 여러 출처를 바탕으로 순위와 이유를 함께 추천해줘']].map(([intent, q]) => ({ intent, q }));
+    return {
+      tools, tabs, ranks, steps, prompts, evidence,
+      pricing: ['ChatGPT', 'Gemini', 'Claude', 'Perplexity'].map((name) => ({ name })),
+      clientStyle: toolBase + (st.view === 'result' ? 'background: #E3D6C8; font-weight: 700;' : 'background: transparent;') + ' color: #2A211C;',
+      isResult: st.view === 'result', isNew: st.view === 'new', isHospitals: st.view === 'hospitals', isReview: st.view === 'review', isSettings: st.view === 'settings', isOps: st.view === 'ops',
+      isRank: st.tab === 'ranking', isMap: st.tab === 'map', isSite: st.tab === 'site', isGap: st.tab === 'gap', isTrend: st.tab === 'trend', isReport: st.tab === 'report',
+      isStep1: st.step === 1, isStep2: st.step === 2, isStep3: st.step === 3,
+      noDetail: !st.detail, hasDetail: !!st.detail, detailName: st.detail || '', noEvidence: !!st.detail && evidence.length === 0,
+      goNew: go('new', { step: 1 }), goResult: go('result'),
+      toStep1: () => this.setState({ step: 1 }), toStep2: () => this.setState({ step: 2 }), toStep3: () => this.setState({ step: 3 })
+    };
+  }
+}
+;window.addEventListener("load",()=>{try{const c=new Component();c.componentDidMount&&c.componentDidMount()}catch(e){}})</script></body></html>

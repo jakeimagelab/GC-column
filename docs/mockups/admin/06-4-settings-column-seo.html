@@ -1,0 +1,117 @@
+<!doctype html>
+<!-- 글로리의원 관리자 확정 시안: 06-4-settings-column-seo (2026-12-12 · 실제 GLORY 로고 적용: public/brand/). 1440 폭으로 열어 비교. 숫자는 예시. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0;background:#F7F3EE}
+a{color:#B4553A}a:hover{color:#8E3F29}
+.nav a{color:#FFF8EC;text-decoration:none}.nav a:hover{color:#FFFFFF}
+input:focus,textarea:focus,select:focus{outline:2px solid #B4553A;outline-offset:1px}
+.f{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #D8CCBF;border-radius:8px;font-family:inherit;font-size:15px;color:#2A211C;background:#FFFFFF}
+</style>
+</head>
+<body style="margin:0">
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: 'Noto Sans KR', sans-serif; color: #2A211C; background: #F7F3EE">
+  <nav class="nav" aria-label="관리자 메뉴" style="flex: 1 1 220px; max-width: 100%; background: #A6854F; padding: 32px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
+    <div style="display:flex;align-items:center;gap:12px;padding:0 8px"><img src="/brand/glory-mark-white.png" alt="" style="height:40px;width:auto;display:block"><img src="/brand/glory-wordmark-white.png" alt="GLORY" style="height:17px;width:auto;display:block"></div>
+    <div style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+      <a href="Dashboard.dc.html" style="padding: 12px; border-radius: 8px">대시보드</a>
+      <a href="Columns.dc.html" style="padding: 12px; border-radius: 8px">칼럼</a>
+      <a href="Editor.dc.html" style="padding: 12px; border-radius: 8px">새 글 쓰기</a>
+      <a href="Popups.dc.html" style="padding: 12px; border-radius: 8px">메인 팝업</a>
+      <a href="Seo.dc.html" style="padding: 12px; border-radius: 8px; background: rgba(255,255,255,0.22); color: #FFFFFF; font-weight: 700">사이트 설정</a>
+      <a href="GeoRadar.dc.html" style="padding: 12px; border-radius: 8px">GEO 레이더</a>
+    </div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+      <a href="#" style="padding: 12px">사이트 보기 ↗</a>
+      <a href="Main.dc.html" style="padding: 12px">로그아웃</a>
+    </div>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">사이트 설정</h1>
+    <div role="tablist" aria-label="설정 범위" style="display: flex; gap: 4px; background: #EDE5DB; padding: 4px; border-radius: 10px; width: fit-content">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+        <button type="button" role="tab" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+    <sc-if value="{{isColumn}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <section style="flex: 3 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #E6DDD3; border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="col" style="font-size: 14px; font-weight: 500">칼럼 선택</label>
+            <select id="col" class="f"><option>세르프(XERF)와 써마지FLX의 차이, 누구에게 맞을까요?</option><option>울쎄라 써마지, 어떤 시술이 내게 잘 맞을까?</option></select>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between"><label for="t1" style="font-size: 14px; font-weight: 500">검색 제목</label><span style="font-size: 13px; color: #2F5D3A">적정 길이</span></div>
+            <input id="t1" class="f" value="세르프(XERF)와 써마지FLX의 차이, 누구에게 맞을까요? | 글로리의원 원장 칼럼">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between"><label for="d1" style="font-size: 14px; font-weight: 500">검색 설명</label><span style="font-size: 13px; color: #6E625A">비우면 핵심 답변에서 자동 생성</span></div>
+            <textarea id="d1" class="f" rows="3" placeholder="핵심 답변에서 자동으로 만듭니다." style="resize: vertical"></textarea>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="k1" style="font-size: 14px; font-weight: 500">키워드</label>
+            <input id="k1" class="f" value="세르프, 써마지FLX, 세르프 써마지 차이, 고주파 리프팅">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="s1" style="font-size: 14px; font-weight: 500">주소</label>
+            <div style="display: flex; align-items: center; border: 1px solid #D8CCBF; border-radius: 8px; overflow: hidden; background: #FFFFFF">
+              <span style="padding: 12px 0 12px 14px; font-size: 15px; color: #6E625A; white-space: nowrap">gloryclinic.kr/column/</span>
+              <input id="s1" value="xerf-vs-thermage" style="flex: 1; min-width: 0; border: 0; padding: 12px 14px 12px 2px; font-family: inherit; font-size: 15px">
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="a1" style="font-size: 14px; font-weight: 500">대표 이미지 설명 (대체텍스트)</label>
+            <input id="a1" class="f" placeholder="이미지에 보이는 내용을 한 문장으로">
+          </div>
+        </section>
+        <section aria-label="검색 결과 미리보기" style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <span style="font-size: 14px; font-weight: 700">검색 결과 미리보기</span>
+          <div style="background: #FFFFFF; border: 1px solid #E6DDD3; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 13px; color: #4D5156">gloryclinic.kr › column</span>
+            <span style="font-size: 19px; color: #1A0DAB; line-height: 1.4">세르프(XERF)와 써마지FLX의 차이, 누구에게 맞을까요? | 글로리의원 원장 칼럼</span>
+            <span style="font-size: 14px; color: #4D5156; line-height: 1.6">세르프는 써마지처럼 진피층에 에너지를 넣고, DEEP 모드로 더 깊은 층까지 전달하는 고주파 장비입니다.</span>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E6DDD3; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+            <span style="font-weight: 700">AI 검색용 정보 (자동)</span>
+            <span style="color: #5A4A40">FAQ · 작성자 · 감수일 · 관련 시술이 구조화 데이터로 들어갑니다.</span>
+          </div>
+        </section>
+      </div>
+    </sc-if>
+    <sc-if value="{{isSite}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <section style="flex: 3 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #E6DDD3; border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 700">검색엔진 소유 확인</h2>
+          <div style="display: flex; flex-direction: column; gap: 8px"><label for="g" style="font-size: 14px; font-weight: 500">구글 서치콘솔 인증 코드</label><input id="g" class="f" placeholder="google-site-verification 값"></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><label for="n" style="font-size: 14px; font-weight: 500">네이버 서치어드바이저 인증 코드</label><input id="n" class="f" placeholder="naver-site-verification 값"></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><label for="b" style="font-size: 14px; font-weight: 500">빙 웹마스터 인증 코드</label><input id="b" class="f" placeholder="msvalidate.01 값"></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><label for="ga" style="font-size: 14px; font-weight: 500">GA4 측정 ID</label><input id="ga" class="f" placeholder="G-XXXXXXXXXX"></div>
+          <button type="button" style="height: 48px; width: fit-content; padding: 0 24px; border-radius: 8px; border: 0; background: #B4553A; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">저장</button>
+        </section>
+        <section style="flex: 2 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #E6DDD3; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px; font-size: 14px">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 700">색인 상태</h2>
+          <div style="display: flex; justify-content: space-between"><span>sitemap.xml</span><span style="color: #6E625A">발행 시 자동 갱신</span></div>
+          <div style="display: flex; justify-content: space-between"><span>IndexNow 요청</span><span style="color: #6E625A">발행 시 자동</span></div>
+          <div style="display: flex; justify-content: space-between"><span>llms.txt</span><span style="color: #6E625A">발행 시 자동 갱신</span></div>
+          <div style="display: flex; justify-content: space-between"><span>마지막 요청</span><span style="color: #6E625A">[날짜·시간]</span></div>
+          <button type="button" style="height: 44px; border-radius: 8px; border: 1px solid #D8CCBF; background: #FFFFFF; color: #2A211C; font-family: inherit; font-size: 14px; cursor: pointer">지금 다시 색인 요청</button>
+        </section>
+      </div>
+    </sc-if>
+  </main>
+</div>
+<script>class DCLogic{setState(o){Object.assign(this.state||(this.state={}),o)}};
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'column' }; }
+  renderVals() {
+    const base = 'height: 40px; padding: 0 16px; border: 0; border-radius: 8px; font-family: inherit; font-size: 14px; cursor: pointer;';
+    const tabs = [{ id: 'column', label: '칼럼별' }, { id: 'site', label: '사이트 전체' }].map((t) => ({
+      ...t,
+      style: base + (this.state.tab === t.id ? 'background: #FFFFFF; color: #2A211C; font-weight: 700;' : 'background: transparent; color: #6E625A;'),
+      pick: () => this.setState({ tab: t.id })
+    }));
+    return { tabs, isColumn: this.state.tab === 'column', isSite: this.state.tab === 'site' };
+  }
+}
+;window.addEventListener("load",()=>{try{const c=new Component();c.componentDidMount&&c.componentDidMount()}catch(e){}})</script></body></html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- 글로리의원 관리자 확정 시안: 03-columns (2026-12-12 · 실제 GLORY 로고 적용: public/brand/). 1440 폭으로 열어 비교. 숫자는 예시. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0;background:#F7F3EE}
+a{color:#B4553A}a:hover{color:#8E3F29}
+.nav a{color:#FFF8EC;text-decoration:none}.nav a:hover{color:#FFFFFF}
+.row a{color:#2A211C;text-decoration:none}.row a:hover{color:#B4553A}
+</style>
+</head>
+<body style="margin:0">
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: 'Noto Sans KR', sans-serif; color: #2A211C; background: #F7F3EE">
+  <nav class="nav" aria-label="관리자 메뉴" style="flex: 1 1 220px; max-width: 100%; background: #A6854F; padding: 32px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
+    <div style="display:flex;align-items:center;gap:12px;padding:0 8px"><img src="/brand/glory-mark-white.png" alt="" style="height:40px;width:auto;display:block"><img src="/brand/glory-wordmark-white.png" alt="GLORY" style="height:17px;width:auto;display:block"></div>
+    <div style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+      <a href="Dashboard.dc.html" style="padding: 12px; border-radius: 8px">대시보드</a>
+      <a href="Columns.dc.html" style="padding: 12px; border-radius: 8px; background: rgba(255,255,255,0.22); color: #FFFFFF; font-weight: 700">칼럼</a>
+      <a href="Editor.dc.html" style="padding: 12px; border-radius: 8px">새 글 쓰기</a>
+      <a href="Popups.dc.html" style="padding: 12px; border-radius: 8px">메인 팝업</a>
+      <a href="Seo.dc.html" style="padding: 12px; border-radius: 8px">사이트 설정</a>
+      <a href="GeoRadar.dc.html" style="padding: 12px; border-radius: 8px">GEO 레이더</a>
+    </div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+      <a href="#" style="padding: 12px">사이트 보기 ↗</a>
+      <a href="Main.dc.html" style="padding: 12px">로그아웃</a>
+    </div>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+      <h1 style="margin: 0; font-size: 30px; font-weight: 700">칼럼</h1>
+      <a href="Editor.dc.html" style="height: 48px; padding: 0 24px; display: flex; align-items: center; border-radius: 8px; background: #B4553A; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">+ 새 칼럼 쓰기</a>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+      <div role="group" aria-label="상태 필터" style="display: flex; gap: 4px; background: #EDE5DB; padding: 4px; border-radius: 10px">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+          <button type="button" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+        </sc-for>
+      </div>
+      <label style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1px solid #D8CCBF; border-radius: 8px; background: #FFFFFF; min-width: 260px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E625A" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input type="search" placeholder="제목·시술명 검색" aria-label="칼럼 검색" style="border: 0; outline: none; font-family: inherit; font-size: 14px; flex: 1; background: transparent">
+      </label>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #E6DDD3; border-radius: 12px; overflow-x: auto">
+      <div style="min-width: 760px">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 120px 110px 120px 80px; gap: 16px; padding: 14px 24px; font-size: 13px; color: #6E625A; border-bottom: 1px solid #E6DDD3">
+          <span>제목</span><span>카테고리</span><span>상태</span><span>수정일</span><span>조회</span>
+        </div>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+          <div class="row" style="display: grid; grid-template-columns: minmax(0, 1fr) 120px 110px 120px 80px; gap: 16px; padding: 18px 24px; align-items: center; font-size: 15px; border-bottom: 1px solid #EFE8E0">
+            <a href="Editor.dc.html" style="font-weight: 500">{{r.title}}</a>
+            <span style="font-size: 14px; color: #6E625A">{{r.cat}}</span>
+            <span style="{{r.badge}}">{{r.status}}</span>
+            <span style="font-size: 14px; color: #6E625A">{{r.date}}</span>
+            <span style="font-size: 14px; color: #6E625A">—</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+</div>
+<script>class DCLogic{setState(o){Object.assign(this.state||(this.state={}),o)}};
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'all' }; }
+  renderVals() {
+    const all = [
+      { title: '세르프(XERF)와 써마지FLX의 차이, 누구에게 맞을까요?', cat: '리프팅', s: 'pub', date: '2026. 10. 16.' },
+      { title: '리프팅 시술 후 냉찜질에 대해서 궁금한 점', cat: '리프팅', s: 'pub', date: '2026. 10. 15.' },
+      { title: '울쎄라 써마지, 어떤 시술이 내게 잘 맞을까?', cat: '리프팅', s: 'pub', date: '2026. 10. 14.' },
+      { title: '울쎄라 300샷과 400샷, 효과 차이?', cat: '리프팅', s: 'pub', date: '2026. 10. 13.' },
+      { title: '울쎄라 볼패임이 생기는 이유와 예방법', cat: '리프팅', s: 'pub', date: '2026. 10. 13.' },
+      { title: '울쎄라만 받으면 세르프는 필요 없나요?', cat: '리프팅', s: 'draft', date: '—' },
+      { title: '리쥬란, 몇 번 맞아야 하나요?', cat: '주사시술', s: 'draft', date: '—' }
+    ];
+    const pill = 'display: inline-flex; width: fit-content; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 500;';
+    const rows = all.filter((r) => this.state.tab === 'all' || r.s === this.state.tab).map((r) => ({
+      ...r,
+      status: r.s === 'pub' ? '발행됨' : '임시저장',
+      badge: pill + (r.s === 'pub' ? 'background: #E7F0E8; color: #2F5D3A;' : 'background: #F3E9DF; color: #7A4A2A;')
+    }));
+    const base = 'height: 40px; padding: 0 16px; border: 0; border-radius: 8px; font-family: inherit; font-size: 14px; cursor: pointer;';
+    const tabs = [{ id: 'all', label: '전체 7' }, { id: 'pub', label: '발행됨 5' }, { id: 'draft', label: '임시저장 2' }].map((t) => ({
+      ...t,
+      style: base + (this.state.tab === t.id ? 'background: #FFFFFF; color: #2A211C; font-weight: 700;' : 'background: transparent; color: #6E625A;'),
+      pick: () => this.setState({ tab: t.id })
+    }));
+    return { rows, tabs };
+  }
+}
+;window.addEventListener("load",()=>{try{const c=new Component();c.componentDidMount&&c.componentDidMount()}catch(e){}})</script></body></html>

@@ -48,12 +48,29 @@ body {
   line-break: strict;
 }
 
-h1, h2, h3, h4, h5, h6, [class*="card"] b, [class*="Card"] b {
+h4, h5, h6, [class*="card"] b, [class*="Card"] b {
   text-wrap: balance;
 }
 
-p, li, dd, figcaption {
+h1, h2, h3, p, li, summary, dd, figcaption {
   text-wrap: pretty;
+}
+
+/* InlineRichText also appears outside HighlightedParagraph, for example in FAQs. */
+.br-d { display: none; }
+@media (min-width: 1024px) {
+  .br-d { display: inline; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main:is([data-home-navigation-scope], [data-column-page], [data-column-archive]) {
+    animation: pageEntryFade .4s ease-out;
+  }
+}
+
+@keyframes pageEntryFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 button,

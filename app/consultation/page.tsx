@@ -6,12 +6,12 @@ import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
 import { getText } from "@/content/site-content-types";
 import { readConsultationGuide } from "@/lib/consultationStore";
 import { readSiteContent } from "@/lib/contentStore";
-import { buildMetadata } from "@/lib/seo";
+import { buildPublicMetadata } from "@/lib/seoSettings";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await readSiteContent();
-  return buildMetadata(content, {
+  return buildPublicMetadata(content, {
     title: getText(content, "consultation.seo.title"),
     description: getText(content, "consultation.seo.description"),
     pathname: "/consultation",
@@ -28,7 +28,7 @@ export default async function ConsultationPage() {
 
   return (
     <main className="pageFrame">
-      <ColumnHeader content={content} page="detail" />
+      <ColumnHeader content={content} page="detail" lightOnScroll />
       <section className={styles.hero}>
         <span>PRE-VISIT GUIDE</span>
         <h1>{getText(content, "consultation.hero.title")}</h1>

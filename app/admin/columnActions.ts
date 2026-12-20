@@ -1,0 +1,382 @@
+"use server";
+
+import sharp from "sharp";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getCategory, getTreatment } from "@/content/treatments";
+import type { Column, ColumnSection, ColumnFigureImage, ColumnFigureDetails } from "@/content/types";
+import { concernKeys } from "@/lib/column-filters";
+import { assessColumn, columnDefaults, inlineColumnImage, koreanDate, newColumn, numberArticleSections } from "@/lib/adminColumns";
+import { createPreviewDraft, readPreviewDraft, savePreviewDraft } from "@/lib/adminPreviewDrafts";
+import { isAdminPreview } from "@/lib/adminPreview";
+import { adminSession, readAdminColumn, readNextColumnNumber } from "@/lib/adminColumnStore";
+import { aiDraftConfig, aiDraftToColumn, requestAiDraft } from "@/lib/aiColumnDraft";
+import { confirmedKeySentences, normalizeColumnLayout } from "@/lib/columnWebzine";
+import { computeLineGroups } from "@/lib/lineBreakGroups";
+import { automaticColumnSeo } from "@/lib/seo";
+import { revalidatePublicColumn } from "@/lib/indexing";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { getSupabaseConfig } from "@/lib/supabase/config";
+import { writePreviewColumnImage } from "@/lib/adminPreviewImages";
+import { allowedQuestion } from "@/lib/geo-radar/keywordClassify";
+import { compactTopic } from "@/lib/geo-radar/treatmentAliases";
+
+type SaveResult = { ok: true; version: string; publishedUrl?: string } | { ok: false; message: string; conflict?: boolean };
+const conflict = { ok: false, conflict: true, message: "다른 곳에서 수정됨, 새로고침 필요" } as const;
+const unauthorized = { ok: false, message: "관리자 로그인이 필요합니다." } as const;
+const invalidInput = { ok: false, message: "저장할 내용을 확인해 주세요." } as const;
+
+function text(value: unknown, max = 20000): string {
+  if (typeof value !== "string" || value.length > max || value.includes("\0")) throw new Error("invalid text");
+  return value;
+}
+
+function optionalText(value: unknown, max = 20000) {
+  return value == null ? undefined : text(value, max);
+}
+
+function lines(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > 120) throw new Error("invalid list");
+  return value.map((item) => text(item));
+}
+
+function columnListError(code: string): never {
+  redirect(`/admin/columns?error=${code}`);
+}
+
+async function insertColumn(input: Column, actor: string) {
+  const client = createSupabaseAdminClient();
+  let number = await readNextColumnNumber(client);
+  for (let attempt = 0; attempt < 100; attempt++, number += BigInt(1)) {
+    const slug = number.toString();
+    const data = {
+      ...input, slug, originalSlug: undefined, status: "draft" as const,
+      publishedAt: undefined, updatedAt: koreanDate(),
+    };
+    const { data: row, error } = await client.from("columns").insert({
+      slug, status: "draft", title: data.title, category_slug: data.categorySlug,
+      concerns: data.concerns, treatment_slugs: data.treatmentSlugs, keywords: data.keywords,
+      meta_title: data.metaTitle ?? null, meta_description: data.metaDescription ?? null,
+      og_image: data.ogImage ?? null, og_image_alt: data.ogImageAlt ?? null, data,
+      reviewed_at: data.reviewedAt || null, created_by: actor, updated_by: actor,
+    }).select("id").single<{ id: string }>();
+    if (!error) return row.id;
+    if (error.code !== "23505") break;
+  }
+  return null;
+}
+
+export async function createColumn(form: FormData) {
+  const session = await adminSession();
+  const preview = isAdminPreview();
+  if (!session && !preview) redirect("/admin/login");
+  const value = form.get("title");
+  const title = typeof value === "string" ? value.trim() : "";
+  const selectedTreatments = [...new Set(form.getAll("treatments"))]
+    .map((slug) => typeof slug === "string" ? getTreatment(slug)?.slug : undefined);
+  const requestedFaqs = form.getAll("faqQuestions");
+
+  if (!title || title.length > 180 || title.includes("\0") ||
+      !selectedTreatments.every((slug) => slug !== undefined) || requestedFaqs.length > 5 ||
+      !requestedFaqs.every((question) => typeof question === "string") ||
+      !requestedFaqs.every(allowedQuestion)) {
+    redirect("/admin/columns/new?error=input");
+  }
+  const { categorySlug, concern } = columnDefaults(selectedTreatments[0]);
+  const draft = newColumn(title, "", categorySlug, selectedTreatments, [concern]);
+  const faqQuestions = [...new Map(requestedFaqs.map((question) => [compactTopic(question), question.trim()])).values()]
+    .filter((question) => compactTopic(question) !== compactTopic(title));
+  if (faqQuestions.length) draft.faqs = faqQuestions.map((q) => ({ q, a: "", needsReview: true }));
+  const id = await (session ? insertColumn(draft, session.account.user_id) : createPreviewDraft(draft)).catch(() => null);
+  if (!id) redirect("/admin/columns/new?error=save");
+  revalidatePath("/admin/columns");
+  redirect(`/admin/columns/${id}/edit`);
+}
+
+export async function createAiDraft(_previous: { message: string }, form: FormData) {
+  const preview = isAdminPreview();
+  const session = await adminSession().catch(() => null);
+  if (!session && !preview) return { message: "관리자 로그인 상태를 확인해 주세요." };
+
+  const title = form.get("question");
+  const memo = form.get("notes");
+  const question = typeof title === "string" ? title.trim() : "";
+  const notes = typeof memo === "string" ? memo.trim() : "";
+  if (!question || question.length > 179 || question.includes("\0")) return { message: "질문을 1~179자로 입력해 주세요." };
+  if (notes.length > 4000 || notes.includes("\0")) return { message: "핵심 내용은 4,000자 이내로 입력해 주세요." };
+  const treatments = [...new Set(form.getAll("treatments"))].map((slug) => typeof slug === "string" ? getTreatment(slug) : undefined);
+  const selected = treatments.filter((item) => item !== undefined);
+  if (selected.length !== treatments.length) return { message: "대표 시술을 목록에서 골라 주세요." };
+
+  const config = aiDraftConfig();
+  const actor = session?.account.user_id;
+  const author = session?.account.name.trim() || "대표원장 이호";
+  let id: string | null;
+  try {
+    if (!config.key) return { message: "API 키 연결 후 사용 가능" };
+    else {
+      if (!actor) return { message: "관리자 로그인이 필요합니다." };
+      const client = createSupabaseAdminClient();
+      const { data: usageId, error } = await client.rpc("reserve_ai_usage", { p_admin_user_id: actor, p_model: config.model });
+      if (error) return { message: "AI 사용량을 확인할 수 없습니다. 관리자 설정을 확인해 주세요." };
+      if (!usageId) return { message: "AI 초안은 1분에 3회, 하루 30회까지 만들 수 있습니다. 잠시 후 다시 시도해 주세요." };
+
+      const result = await requestAiDraft(config, { question, treatments: selected.map((item) => item.name), notes });
+      if (result.usage) {
+        const { error: usageError } = await client.from("ai_usage").update(result.usage).eq("id", usageId);
+        if (usageError) console.warn("AI draft token usage could not be recorded.");
+      }
+      if (!result.draft) return { message: result.timedOut
+        ? "초안 작성 시간이 초과됐습니다. 입력한 내용을 확인하고 다시 시도해 주세요."
+        : "AI 초안을 만들지 못했습니다. 잠시 후 다시 시도해 주세요." };
+      id = await insertColumn(aiDraftToColumn(result.draft, selected, author, false), actor);
+    }
+  } catch {
+    return { message: "초안을 만들지 못했습니다. 잠시 후 다시 시도해 주세요." };
+  }
+  if (!id) return { message: "초안을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." };
+  revalidatePath("/admin/columns");
+  redirect(`/admin/columns/${id}/edit`);
+}
+
+export async function changeColumnStatus(id: string, version: string, intent: "duplicate" | "unpublish" | "archive") {
+  const session = await adminSession();
+  if (!session && !(isAdminPreview() && intent === "duplicate")) redirect("/admin/login");
+  if (!["duplicate", "unpublish", "archive"].includes(intent)) columnListError("save");
+  const result = await readAdminColumn(session?.client ?? null, id);
+  if (!result || result.row.updated_at !== version) columnListError("conflict");
+
+  const { row, workingCopy } = result;
+  if (intent === "duplicate") {
+    const copy: Column = {
+      ...workingCopy, title: `${workingCopy.title.slice(0, 174)} (복제)`, reviewedAt: undefined,
+    };
+    const newId = await (session ? insertColumn(copy, session.account.user_id) : createPreviewDraft(copy)).catch(() => null);
+    if (!newId) columnListError("save");
+    revalidatePath("/admin/columns");
+    redirect(`/admin/columns/${newId}/edit`);
+  }
+  if (!session) redirect("/admin/login");
+  if (intent === "unpublish" && row.status !== "published") columnListError("conflict");
+  const data: Column = { ...workingCopy, status: "draft", updatedAt: koreanDate() };
+  const { data: changed, error } = await createSupabaseAdminClient().from("columns").update({
+    title: data.title, data, draft_data: null, status: intent === "archive" ? "archived" : "draft",
+    meta_title: data.metaTitle ?? null, meta_description: data.metaDescription ?? null,
+    reviewed_at: dateOrNull(data.reviewedAt), updated_by: session.account.user_id,
+  }).eq("id", id).eq("updated_at", version).select("id").maybeSingle();
+  if (error) columnListError("save");
+  if (!changed) columnListError("conflict");
+  if (row.status === "published") revalidatePublicColumn(row.slug);
+  revalidatePath("/admin/columns");
+  redirect("/admin/columns");
+}
+
+function dateOrNull(value?: string) {
+  if (!value) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value)) ||
+      new Date(value).toISOString().slice(0, 10) !== value) throw new Error("invalid date");
+  return value;
+}
+
+function cleanFigureDetails(figure: ColumnFigureDetails, src: string): ColumnFigureDetails {
+  const dimension = (value: unknown): number | undefined => {
+    if (value == null) return;
+    if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > 12000) throw new Error("invalid image dimension");
+    return value;
+  };
+  if (figure.size && !["small", "body", "wide"].includes(figure.size)) throw new Error("invalid image size");
+  const pins = figure.pins;
+  if (pins && (!Array.isArray(pins) || pins.length > 20)) throw new Error("invalid image pins");
+  return {
+    size: figure.size, source: optionalText(figure.source, 1000), width: dimension(figure.width), height: dimension(figure.height),
+    aiGenerated: figure.aiGenerated === true || /\/ai-[a-f0-9-]+\.webp$/.test(src) || undefined,
+    pins: pins?.map((pin) => {
+      if (![pin.x, pin.y].every((coordinate) => typeof coordinate === "number" && Number.isFinite(coordinate) && coordinate >= 0 && coordinate <= 100)) throw new Error("invalid pin position");
+      return { x: pin.x, y: pin.y, label: text(pin.label, 300) };
+    }),
+  };
+}
+
+function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
+  const category = getCategory(input.categorySlug);
+  if (!category || !Array.isArray(input.concerns) || !input.concerns.every((key) => concernKeys.some((concern) => concern === key) || original.concerns.includes(key))) {
+    throw new Error("invalid publishing settings");
+  }
+  const originals = new Map(original.sections.flatMap((section) => section.kind === "image" ? [] : [[section.id, section]]));
+  const imageSources = new Set(original.sections.flatMap((section) => section.kind === "image" ? [section.src] : []));
+  const inlineSources = new Set(original.sections.flatMap((section) =>
+    section.kind === "image" ? [] : section.body.flatMap((line) => inlineColumnImage.exec(line)?.[2] ?? [])));
+  const url = getSupabaseConfig()?.url;
+  const imageOrigin = url ? new URL(`/storage/v1/object/public/column-images/articles/${id}/`, url).href : "";
+  const validNewImage = (src: string) => Boolean(imageOrigin && src.startsWith(imageOrigin) && /^(?:ai-)?[0-9a-f-]+\.webp$/.test(src.slice(imageOrigin.length))) ||
+    (isAdminPreview() && src.startsWith(`/api/admin/column-preview/${id}/`) && /^[a-f0-9-]+\.webp$/.test(src.split("/").at(-1) ?? ""));
+  if (!Array.isArray(input.sections) || input.sections.length > 100 || !Array.isArray(input.faqs) || input.faqs.length > 100) {
+    throw new Error("invalid section count");
+  }
+  const ids = new Set<string>();
+  const sections = input.sections.map((section): ColumnSection => {
+    if (section.kind === "image") {
+      const src = text(section.src, 1500);
+      if (!imageSources.has(src) && !validNewImage(src)) throw new Error("invalid image");
+      const existing = original.sections.find((item) => item.kind === "image" && item.src === src);
+      const dimensions = (value: unknown): value is number =>
+        typeof value === "number" && Number.isInteger(value) && value > 0 && value <= 2400;
+      const shape = existing?.kind === "image" ? { ratio: existing.ratio, width: existing.width, height: existing.height }
+        : section.ratio === "original" && dimensions(section.width) && dimensions(section.height)
+          ? { ratio: "original" as const, width: section.width, height: section.height }
+          : { ratio: section.ratio === "4/5" ? "4/5" as const : "16/9" as const };
+      return { kind: "image", src, alt: text(section.alt, 500), caption: text(section.caption, 1000), ...shape,
+        ...cleanFigureDetails(section, src), width: section.width ?? shape.width, height: section.height ?? shape.height };
+    }
+    const sectionId = text(section.id, 100);
+    const previous = originals.get(sectionId);
+    if ((!previous && !/^section-[a-f0-9-]{36}$/i.test(sectionId)) || ids.has(sectionId)) throw new Error("invalid section ID");
+    ids.add(sectionId);
+    const body = lines(section.body);
+    for (const paragraph of body) {
+      const figure = inlineColumnImage.exec(paragraph.trim());
+      if (figure && !inlineSources.has(figure[2]) && !validNewImage(figure[2])) throw new Error("invalid figure");
+    }
+    const bodySources = new Set(body.flatMap((paragraph) => inlineColumnImage.exec(paragraph.trim())?.[2] ?? []));
+    if (section.inlineFigures && (!Array.isArray(section.inlineFigures) || section.inlineFigures.length > 120)) throw new Error("invalid figures");
+    const inlineFigures = section.inlineFigures?.filter((item) => bodySources.has(item.src)).map((item): ColumnFigureImage => ({
+      src: text(item.src, 1500), alt: text(item.alt, 500), caption: text(item.caption, 1000), ...cleanFigureDetails(item, item.src),
+    }));
+    const figure = previous?.figure && section.figure && previous.figure.kind === section.figure.kind
+      ? { ...previous.figure, caption: text(section.figure.caption, 1000),
+        ...(section.figure.kind === "image" ? { alt: text(section.figure.alt, 500), ...cleanFigureDetails(section.figure, section.figure.src) } : {}) }
+      : undefined;
+    const table = previous?.table && section.table ? {
+      caption: optionalText(section.table.caption, 1000),
+      head: previous.table.head.map((_, index) => text(section.table!.head[index], 1000)),
+      rows: previous.table.rows.map((row, i) => row.map((_, j) => text(section.table!.rows[i][j], 2000))),
+    } : previous?.table;
+    const callout = previous?.callout && section.callout ? {
+      eyebrow: text(section.callout.eyebrow, 300), title: text(section.callout.title, 400), body: text(section.callout.body),
+    } : previous?.callout;
+    const twoCol = previous?.twoCol && section.twoCol ? {
+      items: previous.twoCol.items.map((_, i) => ({
+        eyebrow: text(section.twoCol!.items[i].eyebrow, 300),
+        title: text(section.twoCol!.items[i].title, 400),
+        body: text(section.twoCol!.items[i].body),
+      })),
+    } : previous?.twoCol;
+    return { ...previous, kind: "section", id: sectionId, no: "01", heading: text(section.heading, 400), body, inlineFigures,
+      lead: optionalText(section.lead), figure, table, callout, twoCol };
+  });
+
+  const reviewedAt = dateOrNull(optionalText(input.reviewedAt, 10)) ?? undefined;
+  const faqFlags = new Map(original.faqs.map((faq) => [faq.q, faq]));
+  const result: Column = {
+    ...original,
+    categorySlug: category.slug, concerns: [...new Set(input.concerns)],
+    title: text(input.title, 180), summary: text(input.summary), keyPoints: lines(input.keyPoints),
+    key_sentences: input.key_sentences ? lines(input.key_sentences) : [],
+    shortAnswer: input.shortAnswer ? {
+      eyebrow: original.shortAnswer?.eyebrow ?? "핵심 답변",
+      title: text(input.shortAnswer.title, 400), body: lines(input.shortAnswer.body),
+      note: optionalText(input.shortAnswer.note),
+    } : original.shortAnswer,
+    sections: numberArticleSections(sections),
+    judgement: { recommend: lines(input.judgement.recommend), notRecommend: lines(input.judgement.notRecommend) },
+    precautions: lines(input.precautions),
+    faqs: input.faqs.map((faq) => {
+      const q = text(faq.q, 1000);
+      return { ...faqFlags.get(q), q, a: text(faq.a), summary: optionalText(faq.summary),
+        needsReview: faq.needsReview === true || undefined,
+        summaryNeedsReview: faq.summaryNeedsReview === true || undefined,
+      };
+    }),
+    authorGreeting: optionalText(input.authorGreeting),
+    reviewedAt, reviewedAtNeedsReview: reviewedAt ? undefined : original.reviewedAtNeedsReview,
+    updatedAt: koreanDate(),
+  };
+  if ((result.key_sentences?.length ?? 0) > 3) throw new Error("too many key sentences");
+  result.key_sentences = confirmedKeySentences(result);
+  result.metaDescription = automaticColumnSeo(result).description;
+  result.sections = result.sections.map((section) =>
+    section.kind === "image" ? section : { ...section, lineGroups: section.body.map(computeLineGroups) });
+  return result;
+}
+
+export async function saveColumn(id: string, version: string, input: Column, publish: boolean): Promise<SaveResult> {
+  const session = await adminSession();
+  if (!session && !isAdminPreview()) return unauthorized;
+  if (typeof publish !== "boolean" || !input || JSON.stringify(input).length > 400000) return invalidInput;
+  if (!session) {
+    const row = await readPreviewDraft(id);
+    if (!row) return unauthorized;
+    if (publish) return { ok: false, message: "미리보기 모드에서는 임시저장만 할 수 있습니다." };
+    if (row.updated_at !== version) return conflict;
+    try {
+      const saved = await savePreviewDraft(id, version, cleanWorkingCopy(input, normalizeColumnLayout(row.data), id));
+      if (!saved) return conflict;
+      revalidatePath("/admin/columns");
+      return { ok: true, version: saved };
+    } catch {
+      return invalidInput;
+    }
+  }
+  const result = await readAdminColumn(session.client, id);
+  if (!result || result.row.updated_at !== version) return conflict;
+
+  const { row, workingCopy } = result;
+  let draft: Column;
+  try {
+    draft = cleanWorkingCopy(input, workingCopy, id);
+  } catch {
+    return invalidInput;
+  }
+
+  let data = { ...draft, status: "draft" as Column["status"] };
+  if (publish) {
+    const assessment = assessColumn({ ...draft, publishedAt: row.published_at ?? undefined }, koreanDate());
+    if (draft.draftOrigin && assessment.placeholderPath) {
+      return { ok: false, message: "[원장 확인] 항목을 모두 확인하고 수정한 뒤 발행해 주세요." };
+    }
+    if (!assessment.ready) return { ok: false, message: "발행 전 확인 항목을 모두 완료해 주세요." };
+    data = assessment.column;
+    data.metaDescription = automaticColumnSeo(data).description;
+  }
+  const keepPublicSnapshot = row.status === "published" && !publish;
+  const actor = session.account.user_id;
+  const changes = keepPublicSnapshot ? { draft_data: data, updated_by: actor } : {
+    title: data.title, status: data.status, data, draft_data: null, updated_by: actor,
+    category_slug: data.categorySlug, concerns: data.concerns,
+    published_at: row.published_at ?? data.publishedAt ?? null,
+    reviewed_at: data.reviewedAt ?? null, meta_title: data.metaTitle ?? null, meta_description: data.metaDescription ?? null,
+  };
+
+  const { data: saved, error } = await createSupabaseAdminClient().from("columns").update(changes)
+    .eq("id", id).eq("updated_at", version).neq("status", "archived").select("updated_at").maybeSingle<{ updated_at: string }>();
+  if (error) return { ok: false, message: "저장하지 못했습니다. 잠시 후 다시 시도해 주세요." };
+  if (!saved) return conflict;
+  revalidatePath("/admin/columns");
+  if (publish) revalidatePublicColumn(row.slug, { index: true });
+  return { ok: true, version: saved.updated_at, publishedUrl: publish ? `/column/${encodeURIComponent(row.slug)}` : undefined };
+}
+
+export async function uploadColumnImage(id: string, form: FormData): Promise<{ src?: string; width?: number; height?: number; message?: string }> {
+  const session = await adminSession();
+  if (!session && !isAdminPreview()) return unauthorized;
+  if (!await readAdminColumn(session?.client ?? null, id)) return conflict;
+  const file = form.get("image");
+  if (!(file instanceof File) || !file.size || file.size > 3.5 * 1024 * 1024 ||
+      !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type)) {
+    return { message: "JPG, PNG, WebP, AVIF 이미지를 선택해 주세요." };
+  }
+
+  try {
+    const image = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 48_000_000 })
+      .rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 87 }).toBuffer({ resolveWithObject: true });
+    if (!session) return { src: await writePreviewColumnImage(id, image.data), width: image.info.width, height: image.info.height };
+    const key = `articles/${id}/${form.get("aiGenerated") === "true" && aiDraftConfig().key ? "ai-" : ""}${crypto.randomUUID()}.webp`;
+    const bucket = createSupabaseAdminClient().storage.from("column-images");
+    const { error } = await bucket.upload(key, image.data, { contentType: "image/webp", cacheControl: "31536000" });
+    if (error) return { message: "이미지를 올리지 못했습니다." };
+    return { src: bucket.getPublicUrl(key).data.publicUrl, width: image.info.width, height: image.info.height };
+  } catch {
+    return { message: "이미지를 처리하지 못했습니다. 파일 형식과 크기를 확인해 주세요." };
+  }
+}

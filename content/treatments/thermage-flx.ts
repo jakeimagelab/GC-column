@@ -12,6 +12,15 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
   accent: "#4B2D73",
   accentSoft: "#F3EFF8",
   accentLight: "#C9B6E4",
+  updatedAt: "2026-12-12",
+  shortAnswer: {
+    question: "써마지FLX, 어떤 분께 맞는 시술인가요?",
+    answer: "[원장 확인]",
+  },
+  directorPhoto: {
+    src: "/uploads/glory-home-hero-direct-care.webp",
+    alt: "글로리의원 대표원장 이호가 직접 시술하는 모습",
+  },
   hero: {
     eyebrow: "LIFTING · RADIOFREQUENCY",
     title: "써마지FLX",
@@ -56,6 +65,11 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
     },
   },
   compare: {
+    caption: "써마지FLX · 울쎄라 · 세르프 비교",
+    illustration: {
+      src: "/uploads/treatments/thermage-flx/compare-depth.webp",
+      alt: "써마지FLX, 울쎄라, 세르프의 에너지가 닿는 피부층 깊이 비교 그림",
+    },
     columns: ["구분", "써마지FLX", "울쎄라피프라임", "세르프"],
     highlightColumn: 1,
     rows: [
@@ -77,10 +91,29 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
     },
     tips: [
       { name: "토탈 팁", size: "4.0 cm²", area: "얼굴 · 바디", src: "/uploads/treatments/thermage-flx/tip-total-4.png" },
-      { name: "토탈 팁", size: "3.0 cm²", area: "얼굴 · 바디", src: "/uploads/treatments/thermage-flx/tip-total-3.png" },
       { name: "아이 팁", size: "0.25 cm²", area: "눈꺼풀 · 눈가", src: "/uploads/treatments/thermage-flx/tip-eye.png" },
-      { name: "바디 팁", size: "16.0 cm²", area: "복부 · 허벅지 등", src: "/uploads/treatments/thermage-flx/tip-body.png" },
     ],
+    scrollTips: [
+      {
+        name: "토탈 팁",
+        size: "4.0 cm²",
+        areas: ["얼굴", "바디"],
+        desc: "넓은 면적을 고르게 시술하는 기본 팁입니다.",
+        productImage: "/uploads/treatments/thermage-flx/tip-total-4.png",
+        handpieceImage: "/uploads/treatments/thermage-flx/handpiece-tip-total.png",
+        glow: "#E05BC8",
+      },
+      {
+        name: "아이 팁",
+        size: "0.25 cm²",
+        areas: ["눈꺼풀", "눈가"],
+        desc: "눈가처럼 좁고 얇은 부위를 위한 작은 팁입니다.",
+        productImage: "/uploads/treatments/thermage-flx/tip-eye.png",
+        handpieceImage: "/uploads/treatments/thermage-flx/handpiece-tip-eye.png",
+        glow: "#62C24A",
+      },
+    ],
+    imageCredit: "제품 이미지 출처 Solta Medical",
     note: "글로리의원 보유 팁 [원장 확인]",
     noteNeedsReview: true,
   },
@@ -103,6 +136,7 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
     result: { label: "언제부터 달라지나요?\n몇 번 받나요?", value: "변화 시점과 권장 횟수 [원장 확인]", needsReview: true },
   },
   promise: {
+    backgroundImage: "/uploads/glory-treatment-pigment-1.webp",
     quote: "가족에게 권하지 못하는 시술이라면,\n환자에게도 권하지 않겠습니다.",
     signature: "대표원장 이호",
     items: [

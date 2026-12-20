@@ -11,6 +11,11 @@ export type TreatmentFaq = {
   needsReview?: boolean;
 };
 
+export type TreatmentImage = {
+  src: string;
+  alt: string;
+};
+
 export type TreatmentHeroData = {
   eyebrow: string;
   title: string;
@@ -57,6 +62,8 @@ export type TreatmentMechanism = {
 };
 
 export type TreatmentCompare = {
+  caption?: string;
+  illustration?: TreatmentImage;
   columns: string[];
   rows: Array<{
     label: string;
@@ -83,8 +90,20 @@ export type TreatmentHandpieceTips = {
     area: string;
     src?: string;
   }>;
+  scrollTips?: TreatmentTipStep[];
+  imageCredit?: string;
   note: string;
   noteNeedsReview?: boolean;
+};
+
+export type TreatmentTipStep = {
+  name: string;
+  size: string;
+  areas: string[];
+  desc: string;
+  productImage?: string;
+  handpieceImage: string;
+  glow: string;
 };
 
 export type TreatmentGenuineItem = {
@@ -128,6 +147,9 @@ type TreatmentDetailBase = {
   accentSoft: string;
   accentLight: string;
   hero: TreatmentHeroData;
+  shortAnswer?: { question: string; answer: string };
+  updatedAt?: string;
+  directorPhoto?: TreatmentImage;
   glance: TreatmentGlance;
   forYou?: TreatmentForYou;
   process: TreatmentStep[];
@@ -137,6 +159,7 @@ type TreatmentDetailBase = {
     result: ReviewableValue & { label: string };
   };
   promise: {
+    backgroundImage?: string;
     quote: string;
     signature: string;
     items: [string, string, string];

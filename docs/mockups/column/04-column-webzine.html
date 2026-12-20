@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>칼럼 웹진형 — 읽는 화면</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Montserrat:wght@300;400;500&display=swap">
+<style>
+body{margin:0;background:#FBFAF7}
+*{box-sizing:border-box}
+.pg{font-family:'Noto Sans KR',sans-serif;color:#2E2620;background:#FBFAF7;word-break:keep-all;overflow-wrap:break-word}
+.mj{font-family:'Nanum Myeongjo',serif;letter-spacing:-.02em}
+.en{font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:4px;color:#8C7B6B;text-transform:uppercase}
+.col{width:720px;margin:0 auto}
+.wide{width:1040px;margin:0 auto}
+.crumb{font-size:13px;color:#8C7B6B}
+.crumb b{color:#2E2620;font-weight:500}
+h1.t{margin:22px 0 0;font-size:46px;line-height:1.32;font-weight:400}
+.trust{margin-top:30px;display:flex;align-items:center;gap:16px;padding:18px 0;border-top:1px solid #E3DCD2;border-bottom:1px solid #E3DCD2}
+.trust img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 18%}
+.trust p{margin:0;font-size:15px;line-height:1.6}
+.trust p b{font-weight:600}
+.trust small{display:block;font-size:12.5px;color:#8C7B6B;margin-top:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.chips span{font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid #D9CFC3;color:#5A4D43;background:#fff}
+.heroimg{margin-top:44px;aspect-ratio:16/8;overflow:hidden}.heroimg img{width:100%;height:100%;object-fit:cover}
+.ans{margin-top:64px;padding:34px 38px;background:#FFFFFF;border:1px solid #E3DCD2;border-top:3px solid #3A3028}
+.ans h2{margin:10px 0 18px;font-size:28px;line-height:1.45;font-weight:400}
+.ans ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.ans li{position:relative;padding-left:22px;font-size:16.5px;line-height:1.8}
+.ans li:before{content:"";position:absolute;left:2px;top:12px;width:8px;height:8px;border-radius:50%;background:#B4553A}
+.key{background:linear-gradient(transparent 62%,rgba(212,160,110,.38) 62%);padding:0 1px}
+.sec{margin-top:92px}
+.num{display:flex;align-items:baseline;gap:14px}
+.num b{font-family:'Montserrat',sans-serif;font-weight:300;font-size:40px;line-height:1;color:#B9A898}
+.sec h2{margin:14px 0 0;font-size:31px;line-height:1.45;font-weight:400}
+.bd{margin-top:28px;display:flex;flex-direction:column;gap:26px}
+.bd p{margin:0;font-size:17.5px;line-height:1.95;color:#3A3028;text-wrap:pretty}
+.fig{margin:56px auto 0}
+.fig .im{background:#fff;border:1px solid #ECE5DB}
+.fig img{display:block;width:100%}
+.fig figcaption{margin-top:14px;display:flex;justify-content:space-between;gap:20px;font-size:13.5px;color:#766E66;line-height:1.6}
+.fig figcaption b{color:#2E2620;font-weight:500}
+.fig figcaption small{color:#A0958A;font-size:12px;white-space:nowrap}
+table.tb{width:100%;border-collapse:collapse;margin-top:40px;font-size:15px}
+.tb th,.tb td{padding:14px 12px;border-bottom:1px solid #E3DCD2;text-align:left;vertical-align:top;line-height:1.6}
+.tb thead th{border-bottom:2px solid #3A3028;font-weight:500}
+.tb tbody th{color:#8C7B6B;font-weight:400;width:120px}
+.pull{margin:64px auto 0;padding:40px 0 40px 36px;border-left:2px solid #B4553A}
+.pull .en{color:#B4553A}
+.pull p{margin:14px 0 0;font-size:27px;line-height:1.6}
+.au{margin-top:100px;display:grid;grid-template-columns:88px 1fr auto;gap:26px;align-items:center;padding:30px 0;border-top:1px solid #DDD7CE;border-bottom:1px solid #DDD7CE}
+.au img{width:88px;height:88px;border-radius:50%;object-fit:cover;object-position:50% 18%}
+.au p{margin:0}
+.more{font-size:14px;color:#3A3028;border-bottom:1px solid #3A3028;padding-bottom:2px;text-decoration:none}
+.anno{position:absolute;background:#B4553A;color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:4px;white-space:nowrap;z-index:6}
+.sl{display:block;text-wrap:balance}
+.sl+.sl{margin-top:2px}
+</style>
+
+</head>
+<body>
+
+<div class="pg" style="padding:88px 0 120px;position:relative">
+<div class="col">
+<div class="crumb">원장 칼럼 · 리프팅 · <b>비교</b></div>
+<h1 class="t mj">세르프(XERF)와 써마지FLX의 차이,<br>누구에게 맞을까요?</h1>
+<div class="trust" style="position:relative"><span class="anno" style="left:-300px;top:0">① 신뢰 한 줄 + 근거 칩 (자동)</span><img src="img/director.jpg" alt="이호 대표원장"><div><p><span class="sl"><b>언주역 글로리의원 이호 대표원장</b>(피부미용진료 13년)이 직접 답했습니다.</span></p><small>작성 2026.10.16 · 업데이트 2026.11.23 · 6분 읽기</small></div></div>
+<div class="chips"><span>대표원장 직접 시술</span><span>정품 팁·인증서 발급</span><span>언주역 4번 출구 30m</span></div>
+</div>
+<div class="wide heroimg"><img src="img/hero.jpg" alt="세르프 장비"></div>
+<div class="col">
+<div class="ans" style="position:relative"><span class="anno" style="left:-300px;top:0">② 핵심 문장 = 형광펜 밑줄</span><div class="en">The short answer</div><h2 class="mj">세르프와 써마지의 차이는<br>에너지가 닿는 깊이입니다</h2>
+<ul><li><span class="key">세르프는 울쎄라·써마지를 합친 효과를 어느 정도는 내줄 수 있지만, 울쎄라의 효과를 완벽하게 따라갈 순 없습니다.</span></li>
+<li>피부 탄력이 좋은 20대~30대 초반은 울쎄라만으로도 만족하기 쉽지만,<br>탄력이 떨어져 있다면 세르프 같은 고주파 시술을 함께 하는 편이 좋습니다.</li>
+<li>울쎄라의 피하지방 감소가 걱정된다면,<br>세르프로 피하지방을 지키면서 탄력과 리프팅을 함께 볼 수 있습니다.</li></ul></div>
+
+<div class="sec" style="position:relative"><span class="anno" style="left:-300px;top:0">③ 본문 720px · 마침표 줄바꿈 · 문단 간격</span><div class="num"><b>01</b><span class="en">What is XERF</span></div><h2 class="mj">세르프는 어떤 장비인가요?</h2>
+<div class="bd"><p><span class="sl">세르프(XERF)는 해외 회사 사이노슈어(Cynosure)와 국내 회사 루트로닉(Lutronic)이 합병하면서 나온 고주파 리프팅 장비입니다.</span><span class="sl">써마지처럼 진피층에 고주파 에너지를 넣는 기본 모드에,</span><span class="sl">더 깊은 층을 위한 DEEP 모드가 더해진 것이 특징입니다.</span></p></div></div>
+
+<div class="sec"><div class="num"><b>02</b><span class="en">Difference</span></div><h2 class="mj">세르프와 써마지는<br>무엇이 다른가요?</h2>
+<div class="bd"><p><span class="sl">먼저 써마지는 모노폴라 RF 방식으로 피부에 에너지를 넣습니다.</span><span class="sl">바이폴라 방식(예: 포텐자, 시크릿RF)보다 조금 더 깊이 들어가지만 진피층까지만 에너지가 전달되고,</span><span class="sl">피하지방이나 근막층까지는 닿지 않습니다.</span><span class="sl">그래서 피하지방층과 근막층처럼 비교적 안쪽까지 에너지를 넣으려면 울쎄라를 함께 시술하고,</span><span class="sl">이 조합을 "울써마지"라고 부르기도 합니다.</span></p>
+<p><span class="sl">세르프는 써마지와 달리 DEEP 모드가 하나 더 있습니다.</span><span class="sl"><span class="key">써마지는 6.78MHz로 진피층에 에너지를 넣지만,</span></span><span class="sl"><span class="key">세르프는 2MHz의 비교적 낮은 고주파로 더 깊이 에너지를 넣어 피하지방과 근막층까지 열에너지를 전달합니다.</span></span><span class="sl">세르프 하나만 받아도 울쎄라처럼 피하지방이나 근막층까지 에너지를 넣어 줄 수 있다는 점이 차별점입니다.</span></p></div></div>
+</div>
+<figure class="fig wide" style="margin-top:56px;position:relative"><span class="anno" style="left:-140px;top:0">④ 그림 넓게</span><div class="im"><img src="img/depth.jpg" alt="피부 구조별 써마지·세르프·울쎄라 에너지 전달 방식 비교"></div><figcaption><span><b>그림 1.</b> 피부 구조와 장비별 에너지 전달 방식 비교</span><small>자료: 글로리의원</small></figcaption></figure>
+<div class="col">
+<table class="tb"><thead><tr><th>구분</th><th>써마지</th><th>세르프</th><th>울쎄라</th></tr></thead><tbody>
+<tr><th>에너지</th><td>고주파 (6.78MHz)</td><td>고주파 + DEEP 모드 (2MHz)</td><td>초음파</td></tr>
+<tr><th>주로 닿는 층</th><td>진피층</td><td>진피층 중심 + 피하지방·근막층</td><td>피하지방·근막층</td></tr>
+<tr><th>에너지 방식</th><td>모노폴라 RF</td><td>넓은 면적, 전체 층에 고르게</td><td>좁은 라인으로 선택적으로</td></tr></tbody></table>
+
+<div class="sec"><div class="num"><b>03</b><span class="en">XERF alone?</span></div><h2 class="mj">울쎄라·써마지 대신<br>세르프만 하면 되나요?</h2>
+<div class="bd"><p><span class="sl">세르프 하나로 진피층과 깊은 층을 함께 볼 수는 있지만,</span><span class="sl">깊은 층의 강도는 울쎄라만큼은 아닙니다.</span><span class="sl">세르프는 기본적으로 써마지와 같은 고주파 시술이라 진피층에 에너지를 많이 넣으면서,</span><span class="sl">울쎄라처럼 피하지방층과 근막층까지 건드려 줄 수 있습니다.</span></p></div></div>
+<div class="pull" style="position:relative"><span class="anno" style="left:-300px;top:0">⑤ 인용 블록</span><div class="en">Turn it around</div><p class="mj">울쎄라만큼 깊이 못 넣는 것이<br>오히려 장점이 될 수 있습니다</p></div>
+<div class="bd" style="margin-top:28px"><p><span class="sl">세르프는 지방세포 사멸이나 드라마틱한 근막 수축이 없어서 얼굴이 쪼그라드는 느낌이 들 위험이 굉장히 적습니다.</span><span class="sl">그래서 얼굴 지방 감소가 많이 걱정되는 경우에는 울쎄라보다 세르프로 그런 불안감을 덜 수 있습니다.</span></p></div>
+
+<div class="au" style="position:relative"><span class="anno" style="left:-300px;top:0">⑥ 작성자 강조 + 13년</span><img src="img/director.jpg" alt="이호 대표원장"><div><div class="en">Written by</div><p class="mj" style="margin:8px 0;font-size:24px">대표원장 이호</p><p style="font-size:15px;line-height:1.8;color:#5A4D43">대표원장이 직접 책임지고 1:1 상담과 시술을 진행하는 <b style="color:#2E2620;font-weight:600">언주역 피부과 글로리의원 대표원장 이호입니다.</b></p><p style="margin-top:6px;font-size:13px;line-height:1.7;color:#8C7B6B"><b style="color:#5A4D43;font-weight:500">피부미용진료 13년 경력</b> · 글로리의원 대표원장 · 한양대학교 의과대학 졸업 · 前 리쥬미의원 원장 · 前 바오밥성형외과 원장 · 前 에이스의원 원장</p></div><a class="more" href="#">원장 프로필 →</a></div>
+</div>
+</div>
+
+</body>
+</html>

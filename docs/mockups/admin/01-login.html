@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- 글로리의원 관리자 확정 시안: 01-login (2026-12-12 · 실제 GLORY 로고 적용: public/brand/). 1440 폭으로 열어 비교. 숫자는 예시. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&amp;family=Noto+Sans+KR:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#F7F3EE}
+a{color:#B4553A}a:hover{color:#8E3F29}
+input:focus{outline:2px solid #B4553A;outline-offset:1px}
+</style>
+</head>
+<body style="margin:0">
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: 'Noto Sans KR', sans-serif; color: #2A211C; background: #F7F3EE">
+  <div style="flex: 1 1 520px; background: #A6854F; color: #F7F3EE; padding: 64px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; min-height: 420px">
+    <img src="/brand/glory-logo-white.png" alt="GLORY" style="width:132px;height:auto;display:block">
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      <div style="font-family: 'Noto Sans KR', sans-serif; font-size: 64px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1">Glory<br>Admin</div>
+      <div style="font-size: 18px; line-height: 1.7; color: #FFF8EC">원장님이 직접 쓰고 발행하는<br>칼럼 관리자</div>
+    </div>
+    <div style="font-size: 13px; color: #F6E7CC">gloryclinic.kr/admin</div>
+  </div>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 48px 24px; box-sizing: border-box">
+    <form style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 24px" onSubmit="{{noSubmit}}">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 700">관리자 로그인</h1>
+        <p style="margin: 0; font-size: 15px; color: #6E625A; line-height: 1.6">등록된 계정만 들어올 수 있습니다.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="email" style="font-size: 14px; font-weight: 500">이메일</label>
+        <input id="email" type="email" placeholder="director@gloryclinic.kr" style="height: 48px; padding: 0 16px; border: 1px solid #D8CCBF; border-radius: 8px; font-size: 15px; font-family: inherit; background: #FFFFFF; color: #2A211C">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="pw" style="font-size: 14px; font-weight: 500">비밀번호</label>
+        <input id="pw" type="password" placeholder="비밀번호" style="height: 48px; padding: 0 16px; border: 1px solid #D8CCBF; border-radius: 8px; font-size: 15px; font-family: inherit; background: #FFFFFF; color: #2A211C">
+      </div>
+      <a href="Dashboard.dc.html" style="height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #B4553A; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none">로그인</a>
+      <div style="display: flex; justify-content: space-between; font-size: 14px">
+        <a href="#">비밀번호를 잊으셨나요?</a>
+        <span style="color: #6E625A">문의 포토클리닉</span>
+      </div>
+    </form>
+  </div>
+</div>
+<script>class DCLogic{setState(o){Object.assign(this.state||(this.state={}),o)}};
+class Component extends DCLogic {
+  renderVals() {
+    return { noSubmit: (e) => { e.preventDefault(); } };
+  }
+}
+;window.addEventListener("load",()=>{try{const c=new Component();c.componentDidMount&&c.componentDidMount()}catch(e){}})</script></body></html>

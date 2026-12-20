@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- 글로리의원 관리자 확정 시안: 06-2-settings-search (2026-12-12 · 실제 GLORY 로고 적용: public/brand/). 1440 폭으로 열어 비교. 숫자는 예시. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Montserrat:wght@500;600&display=swap">
+<style>
+body{margin:0;background:#F7F3EE}*{box-sizing:border-box}
+.app{min-height:100vh;display:flex;font-family:'Noto Sans KR',sans-serif;color:#2A211C;background:#F7F3EE}
+.sb{width:240px;flex:none;background:#A6854F;color:#FFF8EC;padding:32px 20px;display:flex;flex-direction:column;gap:32px}
+.sb .lg{font-size:24px;font-weight:700;letter-spacing:-.02em;color:#F7F3EE;padding:0 12px;line-height:1.25}
+.sb nav{display:flex;flex-direction:column;gap:4px;font-size:15px}.sb nav span{padding:12px;border-radius:8px}
+.sb nav span.on{background:rgba(255,255,255,.22);color:#FFFFFF;font-weight:700}
+.sb .ft{margin-top:auto;display:flex;flex-direction:column;gap:4px;font-size:14px}.sb .ft span{padding:12px}
+.main{flex:1;min-width:0;padding:40px 48px;display:flex;flex-direction:column;gap:28px}
+.ph small{display:block;font-size:14px;color:#6E625A}.ph h1{margin:6px 0 0;font-size:30px;font-weight:700}
+.ph p{margin:8px 0 0;font-size:15px;color:#6E625A}
+.tabs{display:inline-flex;background:#EDE5DB;padding:4px;border-radius:10px;gap:2px;align-self:flex-start}
+.tabs span{height:40px;padding:0 18px;display:flex;align-items:center;border-radius:8px;font-size:15px;color:#6E625A}
+.tabs span.on{background:#FFFFFF;color:#2A211C;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card{background:#FFFFFF;border:1px solid #E6DDD3;border-radius:12px;padding:8px 32px}
+.sec{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;padding:28px 0;border-top:1px solid #EFE8E0}
+.sec:first-child{border-top:0}
+.sec>h2{margin:0;font-size:17px;font-weight:700;line-height:1.5}
+.sec>h2 small{display:block;margin-top:6px;font-size:13px;font-weight:400;color:#6E625A;line-height:1.6}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:20px;align-items:center;padding:16px 0;border-top:1px solid #F3EEE8}
+.row:first-child{border-top:0;padding-top:0}
+.row .k{font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px}
+.row .k i{font-style:normal;width:18px;height:18px;border-radius:50%;border:1px solid #C9BBAE;color:#8A7D74;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.row .v{font-size:15px;color:#2A211C;line-height:1.7}.row .v.m{color:#A99A8E}
+.in{height:44px;padding:0 14px;border:1px solid #D8CCBF;border-radius:8px;display:flex;align-items:center;font-size:15px;background:#FFFFFF}
+.ta{min-height:84px;padding:12px 14px;border:1px solid #D8CCBF;border-radius:8px;font-size:15px;line-height:1.7;background:#FFFFFF}
+.cnt{display:block;margin-top:6px;font-size:13px;color:#6E625A;text-align:right}
+.tg{display:inline-block;vertical-align:middle;width:44px;height:26px;border-radius:999px;background:#D8CCBF;position:relative;flex:none}
+.tg:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tg.on{background:#A6854F}.tg.on:after{left:21px}
+.pill{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:700}
+.pill.ok{background:#E7F0E8;color:#2F5D3A}.pill.no{background:#F1ECE6;color:#8A7D74}
+.lk{font-size:14px;color:#B4553A;font-weight:500;white-space:nowrap}
+.b{height:40px;padding:0 16px;display:inline-flex;align-items:center;border-radius:8px;border:1px solid #D8CCBF;background:#FFFFFF;font-size:14px;white-space:nowrap}
+.b.p{border:0;background:#B4553A;color:#FFFFFF;font-weight:700;height:44px;padding:0 22px}
+.code{font-family:'Montserrat',monospace;font-size:13px;color:#6E625A;letter-spacing:.02em}
+.note{background:#FBF3E0;border:1px solid #EBD9B0;border-radius:8px;padding:12px 14px;font-size:13px;color:#6B5420;line-height:1.7}
+.save{display:flex;justify-content:flex-end;gap:8px}
+.logo{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-weight:600;font-size:14px;color:#FFFFFF;flex:none}
+</style></head>
+<body style="margin:0">
+<div class="app"><aside class="sb"><div style="display:flex;align-items:center;gap:12px;padding:0 8px"><img src="/brand/glory-mark-white.png" alt="" style="height:40px;width:auto;display:block"><img src="/brand/glory-wordmark-white.png" alt="GLORY" style="height:17px;width:auto;display:block"></div><nav><span class="">대시보드</span><span class="">칼럼</span><span class="">새 글 쓰기</span><span class="">메인 팝업</span><span class="on">사이트 설정</span><span class="">GEO 레이더</span></nav><div class="ft"><span>사이트 보기 ↗</span><span>로그아웃</span></div></aside>
+<main class="main"><div class="ph"><small>사이트 운영</small><h1>사이트 설정</h1><p>사이트 이름·아이콘, 검색엔진 연결, AI 검색 노출을 여기서 관리합니다.</p></div>
+<div class="tabs"><span class="">기본 정보</span><span class="on">검색·분석 연결</span><span class="">AI 검색(GEO)</span><span class="">칼럼별 SEO</span></div><div class="note">처음이라면 <b>구글 서치콘솔 + 네이버 서치어드바이저</b> 두 개만 연결해도 충분합니다. 각 사이트에서 받은 "소유 확인 코드"를 붙여넣으면 됩니다.</div>
+<div class="card">
+<section class="sec"><h2>검색엔진 소유 확인<small>사이트 주인임을 확인해야<br>검색 노출 현황을 볼 수 있습니다.</small></h2><div class="rows">
+<div class="row"><span class="k"><span class="logo" style="background:#03C75A">N</span>네이버 서치어드바이저</span><div style="display:flex;align-items:center;gap:12px"><span class="pill ok">✓ 사용 중</span><span class="code">17a0···6edb11</span> <span class=lk>수정</span></div><div><span class="tg on"></span></div></div>
+<div class="row"><span class="k"><span class="logo" style="background:#4285F4">G</span>구글 서치콘솔</span><div style="display:flex;align-items:center;gap:12px"><span class="pill no">미등록</span><span class="code"></span> <span class=lk>코드 입력</span></div><div><span class="tg "></span></div></div>
+<div class="row"><span class="k"><span class="logo" style="background:#008373">b</span>빙 웹마스터</span><div style="display:flex;align-items:center;gap:12px"><span class="pill no">미등록</span><span class="code"></span> <span class=lk>코드 입력</span></div><div><span class="tg "></span></div></div>
+<div class="row"><span class="k"><span class="logo" style="background:#3C3C3C">D</span>다음 웹마스터</span><div style="display:flex;align-items:center;gap:12px"><span class="pill no">미등록</span><span class="code"></span> <span class=lk>코드 입력</span></div><div><span class="tg "></span></div></div>
+</div></section>
+<section class="sec"><h2>자동으로 만들어지는 주소<small>검색엔진에 제출할 때 복사해 쓰세요.<br>칼럼을 발행하면 자동 갱신됩니다.</small></h2><div class="rows">
+<div class="row"><span class="k">사이트맵 <i>?</i></span><div class="v"><span class="code" style="color:#2A211C">gloryclinic.kr/sitemap.xml</span></div><div><span class="b">복사</span></div></div>
+<div class="row"><span class="k">RSS <i>?</i></span><div class="v"><span class="code" style="color:#2A211C">gloryclinic.kr/rss.xml</span></div><div><span class="b">복사</span></div></div>
+<div class="row"><span class="k">색인 요청 (IndexNow) <i>?</i></span><div class="v"><div style="display:flex;align-items:center;gap:10px"><span class="pill ok">✓ 자동</span><span style="font-size:14px;color:#6E625A">마지막 요청 12. 12. 21:52 · 성공</span></div></div><div><span class="b">지금 다시 요청</span></div></div>
+</div></section>
+<section class="sec"><h2>방문자 분석<small>대시보드 숫자는<br>구글 애널리틱스(GA4)에서 가져옵니다.</small></h2><div class="rows">
+<div class="row"><span class="k"><span class="logo" style="background:#E37400">GA</span>구글 애널리틱스 (GA4)</span><div style="display:flex;align-items:center;gap:12px"><span class="pill no">미등록</span><span class="code"></span> <span class=lk>코드 입력</span></div><div><span class="tg "></span></div></div>
+<div class="row"><span class="k"><span class="logo" style="background:#03C75A">N</span>네이버 애널리틱스</span><div style="display:flex;align-items:center;gap:12px"><span class="pill no">미등록</span><span class="code"></span> <span class=lk>코드 입력</span></div><div><span class="tg "></span></div></div>
+<div class="row"><span class="k"><span class="logo" style="background:#0866FF">M</span>메타(페이스북) 픽셀</span><div style="display:flex;align-items:center;gap:12px"><span class="pill no">미등록</span><span class="code"></span> <span class=lk>코드 입력</span></div><div><span class="tg "></span></div></div>
+</div></section></div><div class="save"><span class="b">변경 취소</span><span class="b p">저장</span></div></main></div>
+<script>class DCLogic{setState(o){Object.assign(this.state||(this.state={}),o)}};
+class Component extends DCLogic { renderVals() { return {}; } }
+;window.addEventListener("load",()=>{try{const c=new Component();c.componentDidMount&&c.componentDidMount()}catch(e){}})</script></body></html>

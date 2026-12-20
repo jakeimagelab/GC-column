@@ -3,21 +3,40 @@ import type { ImageContentEntry } from "@/content/site-content-types";
 import { desktopTransform, getImagePlacementMeta, mobileTransform } from "@/lib/imagePlacement";
 import styles from "./BrandMark.module.css";
 
+const officialLogo = "/brand/glory-logo-korean-beige.png";
+const officialBlackLogo = "/brand/glory-logo-korean-black.png";
+
 type BrandMarkProps = {
   image: ImageContentEntry;
   name: string;
   nameEn?: string;
   compact?: boolean;
   plain?: boolean;
+  footer?: boolean;
+  onLightBackground?: boolean;
 };
 
-export function BrandMark({ image, name, compact = false, plain = false }: BrandMarkProps) {
+export function BrandMonogram({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 54 54" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1" fontFamily="Georgia, 'Times New Roman', serif" fontSize="52" fontWeight="400">
+        <text x="2" y="45">G</text>
+        <text x="0" y="47" opacity=".52">G</text>
+        <text x="3" y="44" opacity=".3">G</text>
+      </g>
+    </svg>
+  );
+}
+
+export function BrandMark({ image, name, compact = false, plain = false, footer = false, onLightBackground = false }: BrandMarkProps) {
   const desktop = desktopTransform(image);
   const mobile = mobileTransform(image);
   const placement = getImagePlacementMeta("common.header.logo", image.label);
+  const configuredLogo = image.src || officialLogo;
+  const source = onLightBackground && configuredLogo === officialLogo ? officialBlackLogo : configuredLogo;
   return (
     <span
-      className={`${styles.mark} ${compact ? styles.compact : ""} ${plain ? styles.plainMark : ""}`}
+      className={`${styles.mark} ${compact ? styles.compact : ""} ${plain ? styles.plainMark : ""} ${footer ? styles.footerMark : ""}`}
       data-edit-id="common.header.logo"
       data-edit-type="image"
       data-placement-page={placement.page}
@@ -33,20 +52,8 @@ export function BrandMark({ image, name, compact = false, plain = false }: Brand
         "--image-mobile-focus-y": `${mobile.y}%`,
       } as React.CSSProperties}
     >
-      {image.src ? (
-        <Image className={styles.image} src={image.src} alt={image.alt} fill sizes="150px" unoptimized />
-      ) : (
-        <span className={styles.wordmark}>
-          <span className={styles.monogram} aria-hidden="true">
-            <svg viewBox="0 0 54 54" focusable="false">
-              <text x="2" y="45">G</text>
-              <text x="0" y="47">G</text>
-              <text x="3" y="44">G</text>
-            </svg>
-          </span>
-          <b data-edit-id="common.brand.name" data-edit-type="text">{name}</b>
-        </span>
-      )}
+      <Image className={styles.image} src={source} alt={image.alt || name} fill sizes={footer ? "128px" : "150px"}
+        data-official-logo={source === officialLogo ? "" : undefined} unoptimized />
     </span>
   );
 }

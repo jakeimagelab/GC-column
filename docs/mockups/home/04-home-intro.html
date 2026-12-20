@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>홈 인트로 — 스크롤 전환 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Montserrat:wght@300;400;500&family=Cormorant+Garamond:wght@400&display=swap">
+<style>
+/* 시안 기준값
+   스크롤 진행도 p = scrollY / 700 (0~1)
+   1) 0.00–0.15 SCROLL 표시 사라짐
+   2) 0.05–0.30 헤더 로고 디졸브(opacity 0→1)
+   3) 0.25–0.60 메뉴가 가운데에서 양옆으로 펼쳐지며 등장(가운데 항목부터 순서대로, 항목당 0.2 구간, 0.035 간격)
+   4) 0.55–0.80 언어 국기 · 오른쪽 플로팅 바 등장
+   5) 0.60–0.95 검색 박스 아래에서 올라옴
+   문구: p에 따라 위로 90px 이동, 배경 살짝 줌아웃(1.06→1.00) + 오버레이 진해짐
+   prefers-reduced-motion: p=1 상태로 고정 */
+body{margin:0;background:#FBFAF7}
+*{box-sizing:border-box}
+.wrap{height:calc(100vh + 700px);position:relative}
+.sc{position:sticky;top:0;height:100vh;overflow:hidden;font-family:'Noto Sans KR',sans-serif;color:#fff;--p:0}
+.bg{position:absolute;inset:0;overflow:hidden}
+.bg img{width:100%;height:100%;object-fit:cover;object-position:67% 31%;transform:scale(calc(1.06 - .06 * var(--p)))}
+.ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,19,15,calc(.34 + .16 * var(--p))) 0%,rgba(24,19,15,calc(.46 + .18 * var(--p))) 100%)}
+.cp{position:absolute;left:50%;top:58%;width:min(1000px,90vw);text-align:center;transform:translate(-50%,calc(-50% - 90px * var(--p)))}
+.cp .eb{font-family:'Montserrat',sans-serif;font-size:12px;letter-spacing:6px;color:#E9E2D9}
+.cp h1{margin:22px 0 0;font-weight:300;line-height:1.25}
+.cp h1 .hw{display:block;font-family:'Nanum Myeongjo',serif;font-size:49px;font-weight:400;letter-spacing:-.01em}
+.cp h1 b{display:block;font-size:51px;font-weight:700;letter-spacing:-.01em;margin-top:5px}
+.cp p{margin:22px 0 0;font-size:16px;font-weight:300;color:#EFE9E2}
+.cue{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:var(--cue,.62)}
+.cue span{font-family:'Montserrat',sans-serif;font-size:10px;letter-spacing:4px;color:#E9E2D9}
+.cue i{display:block;width:1px;height:44px;background:linear-gradient(#fff 0 50%,rgba(255,255,255,.25) 50%);background-size:1px 88px;animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{background-position:0 -44px}100%{background-position:0 44px}}
+.hd{position:absolute;left:0;right:0;top:0;height:84px;display:flex;align-items:center;padding:0 64px;background:linear-gradient(180deg,rgba(20,16,13,calc(.35 * var(--logo,0))),rgba(20,16,13,0))}
+.lg{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:500;letter-spacing:.08em;opacity:var(--logo,0)}
+.lg b{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:400}
+.nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:34px;font-size:15px}
+.nav span{display:inline-block;opacity:var(--t,0);transform:translateX(calc(var(--off,0px) * (1 - var(--t,0))))}
+.fl{margin-left:auto;display:flex;gap:8px;opacity:var(--side,0)}.fl span{width:26px;height:17px;border-radius:2px;background:rgba(255,255,255,.85)}
+.fb{position:absolute;right:0;top:170px;width:76px;background:#FFFFFF;color:#3A3028;display:flex;flex-direction:column;font-size:13px;text-align:center;transform:translateX(calc(100% * (1 - var(--side,0))));opacity:var(--side,0);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.fb span{padding:13px 0;border-bottom:1px solid #EEE7DF}
+.fb .pr{color:#8C5A3C;font-weight:700}
+.fb .sn{display:flex;flex-direction:column;gap:14px;padding:16px 0;background:#F7F3EE;font-size:11px;border:0}
+.sb{position:absolute;left:120px;right:120px;bottom:0;height:116px;background:#FFFFFF;color:#2A211C;display:flex;align-items:center;gap:32px;padding:0 56px;transform:translateY(calc(100% * (1 - var(--sb,0))));opacity:var(--sb,0)}
+.sb>*{white-space:nowrap}
+.sb small{font-family:'Montserrat',sans-serif;font-size:12px;letter-spacing:5px;color:#766E66}
+.sb b{font-size:24px;font-weight:700}
+.sb span{margin-left:auto;font-size:13px;color:#766E66}
+.next{padding:120px;font-family:'Noto Sans KR',sans-serif;color:#3A3028;min-height:100vh}
+.next small{font-family:'Montserrat',sans-serif;font-size:13px;letter-spacing:4px;color:#8C5A3C}
+.next h2{margin:14px 0 0;font-size:40px;font-weight:300}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="sc" data-sc>
+  <div class="bg"><img src="img/hero.jpg" alt="글로리의원 이호 대표원장이 고객을 진료하는 모습"></div><div class="ov"></div>
+  <div class="cp"><div class="eb">NATURAL · PERSONAL · BY THE DIRECTOR</div><h1><span class="hw">자연스러운 아름다움,</span><b>대표원장이 직접 진행합니다</b></h1><p>개개인의 얼굴에 맞춘 시술을 추구합니다.</p></div>
+  <div class="cue"><span>SCROLL</span><i></i></div>
+  <header class="hd"><div class="lg"><b>G</b>글로리의원</div><nav class="nav" data-nav><span>피부 고민</span><span>리프팅</span><span>색소·모공</span><span>주사시술</span><span>스페셜필러</span><span>프로모션</span><span>원장 칼럼</span></nav><div class="fl"><span></span><span></span><span></span></div></header>
+  <aside class="fb"><span>전화</span><span>카톡상담</span><span>오시는길</span><span class="pr">프로모션</span><span>원장 칼럼</span><div class="sn"><span>유튜브</span><span>인스타그램</span><span>블로그</span></div></aside>
+  <div class="sb"><small>ASK BEFORE TREATMENT</small><b>시술 이름보다, 지금의 고민을 들려주세요</b><span>대표원장 칼럼에서 가장 가까운 답과 선택 기준을 찾아드립니다</span></div>
+</div>
+</div>
+<section class="next"><small>ABOUT THE DIRECTOR</small><h2>(이후 기존 홈 섹션 그대로)</h2></section>
+<script>
+(function(){
+  var sc=document.querySelector('[data-sc]'), nav=document.querySelector('[data-nav]');
+  var items=[].slice.call(nav.children);
+  var clamp=function(v){return Math.max(0,Math.min(1,v))};
+  var seg=function(p,a,b){return clamp((p-a)/(b-a))};
+  var ease=function(t){return 1-Math.pow(1-t,3)};
+  var rank=[];
+  function measure(){
+    var nr=nav.getBoundingClientRect(), cx=nr.left+nr.width/2;
+    var ds=items.map(function(el){el.style.setProperty('--t',1);var r=el.getBoundingClientRect();return {el:el,off:cx-(r.left+r.width/2)}});
+    ds.forEach(function(d){d.el.style.setProperty('--off',d.off+'px')});
+    rank=ds.slice().sort(function(a,b){return Math.abs(a.off)-Math.abs(b.off)});
+  }
+  function update(){
+    var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var p=reduce?1:clamp(window.scrollY/700);
+    sc.style.setProperty('--p',p.toFixed(3));
+    sc.style.setProperty('--cue',(.62*(1-seg(p,0,.15))).toFixed(3));
+    sc.style.setProperty('--logo',ease(seg(p,.05,.30)).toFixed(3));
+    rank.forEach(function(d,i){var a=.25+i*.035;d.el.style.setProperty('--t',ease(seg(p,a,a+.2)).toFixed(3))});
+    sc.style.setProperty('--side',ease(seg(p,.55,.80)).toFixed(3));
+    sc.style.setProperty('--sb',ease(seg(p,.60,.95)).toFixed(3));
+  }
+  measure(); update();
+  window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',function(){measure();update()});
+})();
+</script>
+</body>
+</html>

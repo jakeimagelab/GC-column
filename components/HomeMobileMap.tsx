@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState, type PointerEvent } from "react";
+import { ClinicMapGuide, clinicMapCanvasSource } from "./ClinicMapGuide";
 import styles from "./HomeMobile.module.css";
 
 type Point = { x: number; y: number };
@@ -112,7 +113,7 @@ export function HomeMobileMap({ src, alt }: { src: string; alt: string }) {
         onLostPointerCapture={finish}
       >
         <Image
-          src={src}
+          src={clinicMapCanvasSource(src)}
           alt={alt}
           fill
           unoptimized
@@ -122,6 +123,7 @@ export function HomeMobileMap({ src, alt }: { src: string; alt: string }) {
           style={{ transform: `translate(${display.x}px, ${display.y}px) scale(${display.scale})` }}
         />
       </div>
+      <ClinicMapGuide src={src} compact />
       <div className={styles.mapControls} onPointerDown={(event) => event.stopPropagation()}>
         <button type="button" aria-label="지도 확대" disabled={display.scale >= 4} onClick={() => zoomCenter(1.5)}>+</button>
         <button type="button" aria-label="지도 축소" disabled={display.scale <= 1} onClick={() => zoomCenter(1 / 1.5)}>−</button>

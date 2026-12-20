@@ -5,24 +5,22 @@ import Link from "next/link";
 import { getConcernItems, getText, textEditProps, type SiteContent } from "@/content/site-content-types";
 import type { Column } from "@/content/types";
 import { getCategory } from "@/content/treatments";
-import { getColumnCover } from "@/lib/column-cover";
+import { getColumnCardCover } from "@/lib/column-cover";
 import { concernKeys, filterColumns } from "@/lib/column-filters";
 import { MotionGroup } from "./motion/MotionGroup";
 import styles from "./ColumnList.module.css";
 
 function ArticleCard({ column, editorial = false }: { column: Column; editorial?: boolean }) {
   const category = getCategory(column.categorySlug);
-  const mobileTitle = column.slug === "xerf-vs-thermage"
-    ? ["세르프(XERF)와", "써마지FLX의 차이,", "누구에게 맞을까요?"]
-    : [column.title];
+  const cover = getColumnCardCover(column);
   return (
     <article className={editorial ? styles.editorialCard : styles.card} data-motion-item>
       <Link href={`/column/${column.slug}`} className={styles.imageLink}>
-        <Image src={getColumnCover(column)} alt={`${column.title} 대표 이미지`} fill sizes={editorial ? "200px" : "(max-width: 720px) 100vw, 33vw"} />
+        <Image src={cover} alt={`${column.title} 대표 이미지`} fill sizes={editorial ? "200px" : "(max-width: 720px) 100vw, 33vw"} />
       </Link>
       <div className={styles.cardCopy}>
         <span className={styles.category}>{category?.name ?? "칼럼"} · 비교</span>
-        <h3><Link href={`/column/${column.slug}`}><span className={styles.desktopTitle}>{column.title}</span><span className={styles.mobileTitle}>{mobileTitle.map((line) => <span key={line}>{line}</span>)}</span></Link></h3>
+        <h3><Link href={`/column/${column.slug}`}>{column.title}</Link></h3>
         <p><b>핵심 답 —</b> {column.summary}</p>
         <small>{column.readMinutes}분 읽기</small>
       </div>
@@ -71,7 +69,7 @@ export function ColumnList({ columns, content, concernMode = false, activeConcer
         <div className={styles.concernResults}>
           <header>
             <b>{concerns[concernKeys.indexOf(activeConcern)]?.name} 칼럼 · {activeColumns.length}건</b>
-            <Link href={activeColumns.length ? `/column/all?${new URLSearchParams({ concern: activeConcern, label: concerns[concernKeys.indexOf(activeConcern)]?.name ?? "" })}` : "/column/all"}>{activeColumns.length ? "이 고민의 칼럼 전체 보기 →" : "전체 칼럼 보기 →"}</Link>
+            <Link href={activeColumns.length ? `/column?${new URLSearchParams({ concern: activeConcern, label: concerns[concernKeys.indexOf(activeConcern)]?.name ?? "" })}#column-search-anchor` : "/column"}>{activeColumns.length ? "이 고민의 칼럼 전체 보기 →" : "전체 칼럼 보기 →"}</Link>
           </header>
           {activeColumns.length ? (
             <MotionGroup className={styles.editorialList} scrollWorldLayer="depth">

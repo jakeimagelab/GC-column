@@ -46,6 +46,18 @@ export type ColumnTwoCol = {
   }>;
 };
 
+export type ColumnFigureSize = "small" | "body" | "wide";
+export type ColumnFigurePin = { x: number; y: number; label: string };
+export type ColumnFigureDetails = {
+  size?: ColumnFigureSize;
+  source?: string;
+  pins?: ColumnFigurePin[];
+  aiGenerated?: boolean;
+  width?: number;
+  height?: number;
+};
+export type ColumnFigureImage = ColumnFigureDetails & { src: string; alt: string; caption: string };
+
 export type ColumnArticleSection = {
   kind?: "section";
   id: string;
@@ -54,6 +66,10 @@ export type ColumnArticleSection = {
   heading: string;
   lead?: string;
   body: string[];
+  // Unbreakable word groups per body[] paragraph, computed by computeLineGroups()
+  // and cached on save (scripts/line-groups.mjs backfills existing rows).
+  lineGroups?: string[][];
+  inlineFigures?: ColumnFigureImage[];
   callout?: ColumnCallout;
   twoCol?: ColumnTwoCol;
   table?: { caption?: string; head: string[]; rows: string[][] };
@@ -63,27 +79,21 @@ export type ColumnArticleSection = {
       caption: string;
       needsReview?: boolean;
     }
-    | {
-      kind: "image";
-      src: string;
-      alt: string;
-      caption: string;
-    };
+    | (ColumnFigureImage & { kind: "image" });
 };
 
-export type ColumnImageSection = {
+export type ColumnImageSection = ColumnFigureImage & {
   kind: "image";
-  src: string;
-  alt: string;
-  caption: string;
-  ratio?: "16/9" | "4/5";
+  ratio?: "16/9" | "4/5" | "original";
 };
 
 export type ColumnSection = ColumnArticleSection | ColumnImageSection;
 
 export type Column = {
   status: "draft" | "published";
+  draftOrigin?: "ai" | "ai-preview";
   slug: string;
+  originalSlug?: string;
   categorySlug: Category["slug"];
   treatmentSlugs: string[];
   concerns: string[];
@@ -94,10 +104,13 @@ export type Column = {
   title: string;
   metaTitle?: string;
   metaDescription?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
   legacyUrl?: string;
   questionSource?: string;
   summary: string;
   keyPoints: string[];
+  key_sentences?: string[];
   shortAnswer?: {
     eyebrow: string;
     title: string;

@@ -44,7 +44,10 @@ export function getImagePlacementMeta(id: string, fallback = "사진") : ImagePl
   let section = "기타";
   let slotName = fallback || "사진";
 
-  if (id.startsWith("home.hero.slides.")) {
+  if (id === "home.intro.sceneImage") {
+    section = "히어로";
+    slotName = "첫 화면 병원 전경";
+  } else if (id.startsWith("home.hero.slides.")) {
     section = "히어로";
     const slideId = id.split(".")[3] ?? "슬라이드";
     slotName = `${slideId.replace("hero-slide-", "슬라이드 ")} 배경`;
@@ -56,6 +59,8 @@ export function getImagePlacementMeta(id: string, fallback = "사진") : ImagePl
     slotName = "원장 서명";
   } else if (id.startsWith("home.equipment.items.")) {
     section = "보유 장비";
+  } else if (id.startsWith("home.concern.items.")) {
+    section = "피부 고민";
   } else if (id.startsWith("home.gallery.")) {
     section = "시설 갤러리";
     slotName = roomNames[id.split(".").at(-1) ?? ""] ?? slotName;

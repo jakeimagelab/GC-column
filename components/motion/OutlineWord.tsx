@@ -12,11 +12,12 @@ type OutlineWordProps = {
   scrollWorldLayer?: "depth" | "copy" | "counter";
   trackingMotion?: boolean;
   outerStroke?: boolean;
+  centered?: boolean;
 };
 
 const widths = { DIRECTOR: 880, VISION: 610, GLORY: 610, COLUMN: 720 } as const;
 
-export function OutlineWord({ text, className = "", fill, stroke = "#cfc2b3", scrollWorldLayer, trackingMotion = false, outerStroke = false }: OutlineWordProps) {
+export function OutlineWord({ text, className = "", fill, stroke = "#cfc2b3", scrollWorldLayer, trackingMotion = false, outerStroke = false, centered = false }: OutlineWordProps) {
   const ref = useRef<HTMLDivElement>(null);
   const maskId = `outline-mask-${useId().replaceAll(":", "")}`;
   const options = useMemo(() => ({
@@ -34,8 +35,8 @@ export function OutlineWord({ text, className = "", fill, stroke = "#cfc2b3", sc
     "--outline-fill": fill,
     "--outline-stroke": stroke,
   } as CSSProperties;
-  const textX = trackingMotion ? "50%" : "0";
-  const textAnchor = trackingMotion ? "middle" : undefined;
+  const textX = trackingMotion || centered ? "50%" : "0";
+  const textAnchor = trackingMotion || centered ? "middle" : undefined;
 
   return (
     <div ref={ref} className={`${styles.root} ${trackingMotion ? styles.tracking : ""} ${className}`} style={style} aria-hidden="true" data-scroll-world-layer={scrollWorldLayer}>

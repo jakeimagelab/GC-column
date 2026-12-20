@@ -1,0 +1,155 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire, registerHooks } from "node:module";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import ts from "typescript";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const require = createRequire(import.meta.url);
+const { parse } = require("next/dist/compiled/node-html-parser");
+const react = JSON.stringify(pathToFileURL(require.resolve("react")).href);
+// Only the framework-specific host primitives are adapted for offline SSR.
+// The column, FAQ, figures, rich text and other reading components are real.
+const adapters = {
+  "next/image": `import React from ${react}; export default function Image({fill, preload, priority, unoptimized, ...props}) { return React.createElement('img', props); }`,
+  "next/link": `import React from ${react}; export default function Link({prefetch, replace, scroll, children, ...props}) { return React.createElement('a', props, children); }`,
+  "next/script": "export default function Script() { return null; }",
+  "next/navigation": "export function notFound() { throw new Error('not found'); }",
+  "@/app/fonts": "export const columnMyeongjo = {variable: 'qa-column-myeongjo'};",
+  "@/components/DevEditorMount": "export function DevEditorMount() { return null; }",
+};
+
+registerHooks({
+  resolve(specifier, context, next) {
+    if (adapters[specifier]) return { url: `data:text/javascript,${encodeURIComponent(adapters[specifier])}`, shortCircuit: true };
+    const parent = context.parentURL?.startsWith("file:") ? fileURLToPath(context.parentURL) : "";
+    const local = specifier.startsWith("@/") ? path.join(root, specifier.slice(2))
+      : specifier.startsWith(".") && parent.startsWith(root) && !parent.includes("/node_modules/") ? path.resolve(path.dirname(parent), specifier) : null;
+    if (local) {
+      const file = [local, `${local}.ts`, `${local}.tsx`, `${local}.js`, path.join(local, "index.ts")].find((candidate) => existsSync(candidate) && /\.(?:[jt]sx?|css)$/.test(candidate));
+      if (file) return { url: pathToFileURL(file).href, shortCircuit: true };
+    }
+    return next(specifier, context);
+  },
+  load(url, context, next) {
+    if (url.startsWith("file:")) {
+      const file = fileURLToPath(url);
+      if (file.startsWith(root) && !file.includes("/node_modules/")) {
+        if (file.endsWith(".css")) {
+          const prefix = path.basename(file, ".module.css");
+          return { format: "module", source: `export default new Proxy({}, { get: (_, key) => ${JSON.stringify(`${prefix}_`)} + String(key) });`, shortCircuit: true };
+        }
+        if (file.endsWith(".tsx")) return {
+          format: "module",
+          source: ts.transpileModule(readFileSync(file, "utf8"), { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }, fileName: file }).outputText,
+          shortCircuit: true,
+        };
+      }
+    }
+    return next(url, context);
+  },
+});
+
+const { ColumnArticle } = await import("../app/column/[slug]/ColumnArticle.tsx");
+const { FloatingQuickMenu } = await import("../components/FloatingQuickMenu.tsx");
+const { columns } = await import("../content/columns.ts");
+const { getCategory } = await import("../content/treatments.ts");
+const { getRelatedColumns } = await import("../lib/column-display.ts");
+const { stripMotionMarkup } = await import("../lib/motion.ts");
+const { articleGraph } = await import("../lib/seo.ts");
+const { normalizeColumnLayout, resolveInlineFigure, columnQuoteText } = await import("../lib/columnWebzine.ts");
+const content = JSON.parse(readFileSync(path.join(root, "content/site-content.json"), "utf8"));
+const slugs = ["xerf-vs-thermage", "ulthera-prime-shots", "ulthera-low-volume-face", "thermage-vs-ulthera", "lifting-cold-compress"];
+const text = (value) => stripMotionMarkup(value ?? "").replace(/\s+/g, " ").trim();
+const elements = (node) => node.childNodes.filter((child) => child.nodeType === 1);
+
+function assertRenderedArticle(column, published) {
+  const dom = parse(renderToStaticMarkup(createElement(ColumnArticle, { column, content, relatedColumns: getRelatedColumns(column, published) })));
+  const body = dom.querySelector("[data-article-body]");
+  const headers = dom.querySelectorAll("h1");
+  assert.equal(headers.length, 1);
+  assert.equal(headers[0].textContent, column.title);
+  assert.ok(dom.querySelector("[data-detail-hero]").querySelector("[data-webzine-cover] img"));
+  assert.ok(dom.querySelector("[data-detail-hero] h1"));
+  assert.ok(dom.querySelector("[data-column-block='toc']"));
+  assert.equal(dom.querySelectorAll("[data-column-block='toc'] details[open]").length, 0);
+  const sidebar = dom.querySelector("aside");
+  const railButton = sidebar.querySelector("button[aria-controls='column-question-dialog']");
+  assert.equal(railButton.textContent, content["home.latest.ctaButton"].value);
+  assert.equal(railButton.getAttribute("aria-haspopup"), "dialog");
+  assert.ok(body.querySelector("[data-column-block='toc'] button[aria-controls='column-question-dialog']"));
+  const questionDialog = dom.querySelector("#column-question-dialog");
+  assert.ok(questionDialog && !questionDialog.hasAttribute("open"));
+  assert.ok(questionDialog.querySelector(`textarea[id='qna-question-${column.slug}-modal']`));
+  assert.equal(questionDialog.querySelectorAll("h2").length, 0);
+  const quickMenu = dom.querySelector("[data-column-quick-menu]");
+  assert.ok(quickMenu);
+  const homeMenu = parse(renderToStaticMarkup(createElement(FloatingQuickMenu, { content, homeIntro: true }))).querySelector("nav[aria-label='빠른 상담 메뉴']");
+  const menuLinks = (nav) => nav.querySelectorAll("a").map((link) => [link.getAttribute("href"), link.textContent]);
+  assert.deepEqual(menuLinks(quickMenu), menuLinks(homeMenu));
+  assert.equal(dom.querySelectorAll("[data-mobile-bottom-bar]").length, 0);
+
+  const actualSections = body.querySelectorAll("[data-detail-reveal='section']");
+  const sourceSections = column.sections.filter((section) => section.kind !== "image");
+  for (const [index, section] of sourceSections.entries()) {
+    const rendered = actualSections[index];
+    assert.equal(rendered.id, section.id);
+    assert.equal(rendered.querySelector("[data-section-number]").textContent, String(index + 1).padStart(2, "0"));
+    assert.equal(rendered.querySelector("h2").textContent, section.heading);
+    const sourceText = [section.lead, ...section.body.filter((value) => !resolveInlineFigure(section, value)).map(columnQuoteText)].filter((value) => value && !value.includes("[원장 확인]")).map(text).filter(Boolean);
+    const actualText = elements(rendered).filter((entry) => ["P", "BLOCKQUOTE"].includes(entry.tagName)).map((entry) => text(entry.textContent)).filter(Boolean);
+    assert.deepEqual(actualText, sourceText, `${column.slug}/${section.id}: rendered paragraphs and quotations`);
+    if (section.table) {
+      const originalRows = [section.table.head, ...section.table.rows].map((row) => row.map((cell) => cell.trim() ? cell : "—"));
+      const renderedRows = rendered.querySelectorAll("table tr").map((row) => elements(row).map((cell) => cell.textContent));
+      assert.deepEqual(renderedRows, originalRows, `${column.slug}/${section.id}: table cell contents`);
+    }
+    assert.ok(rendered.querySelectorAll(".key").length <= 2, `${section.id}: at most one highlighted sentence, split into at most two lines`);
+    assert.equal(rendered.querySelectorAll("p[data-detail-reveal], figure[data-detail-reveal], table[data-detail-reveal]").length, 0);
+  }
+  const shortAnswer = body.querySelector("#ans");
+  if (column.shortAnswer?.body?.length) {
+    assert.ok(shortAnswer);
+    assert.deepEqual(elements(shortAnswer).filter((node) => node.tagName === "P").map((node) => text(node.textContent)), column.shortAnswer.body.filter((value) => value.trim()).map(text));
+  }
+  const summary = body.querySelector("#summary");
+  if (summary) {
+    assert.ok(elements(summary).length <= 3);
+    const sourcePoints = column.keyPoints.filter((value) => value.trim()).map(text);
+    const renderedPoints = summary.querySelectorAll("li > span").map((node) => text(node.textContent));
+    assert.deepEqual(renderedPoints, sourcePoints);
+  }
+  body.querySelectorAll("figure").forEach((figure, index) => assert.ok(figure.querySelector("figcaption")?.textContent.startsWith(`그림 ${index + 1}.`), `figure ${index + 1} numbering`));
+
+  const faq = dom.querySelector("#qa");
+  const author = dom.querySelector("[data-column-block='author']");
+  assert.ok(author);
+  if (faq) {
+    const seen = new Set();
+    const sourceFaqs = column.faqs.filter((item) => {
+      const normalized = item.q.replace(/\s+/g, "").replace(/[?？]/g, "");
+      if (item.needsReview || !item.a.trim() || item.a.includes("[원장 확인]") || seen.has(normalized)) return false;
+      seen.add(normalized);
+      return true;
+    });
+    assert.deepEqual(faq.querySelectorAll("[data-faq-item] button > span:nth-child(2)").map((node) => node.textContent), sourceFaqs.map((item) => item.q));
+    assert.deepEqual(faq.querySelectorAll("[data-faq-item] p").map((node) => text(node.textContent)), sourceFaqs.map((item) => text(item.a)));
+    assert.ok(dom.toString().indexOf('id="qa"') < dom.toString().indexOf('data-column-block="author"'));
+  }
+  assert.ok(dom.toString().indexOf('data-column-block="author"') < dom.toString().indexOf('data-column-block="related"'));
+  assert.deepEqual(JSON.parse(dom.querySelector('script[type="application/ld+json"]').innerHTML), articleGraph(content, column, getCategory(column.categorySlug).name));
+}
+
+for (const slug of slugs) test(`${slug}: actual column markup and medical text`, () => {
+  assertRenderedArticle(columns.find((column) => column.slug === slug), columns);
+});
+
+const beforeDir = process.env.COLUMN_LAYOUT_BEFORE_DIR;
+test("actual markup using captured published rows", { skip: !beforeDir }, () => {
+  const published = JSON.parse(readFileSync(path.join(beforeDir, "published.json"), "utf8")).map((row) => normalizeColumnLayout({ ...row.data, publishedAt: row.published_at ?? row.data.publishedAt, updatedAt: row.data.updatedAt ?? (!row.data.publishedAt ? row.updated_at.slice(0, 10) : undefined) }));
+  for (const column of published) assertRenderedArticle(column, published);
+});

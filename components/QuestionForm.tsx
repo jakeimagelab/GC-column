@@ -10,9 +10,10 @@ type QuestionFormProps = {
   compact?: boolean;
   sidebar?: boolean;
   idSuffix?: string;
+  headingTag?: "h2" | "p";
 };
 
-export function QuestionForm({ content, columnSlug, compact = false, sidebar = false, idSuffix = "" }: QuestionFormProps) {
+export function QuestionForm({ content, columnSlug, compact = false, sidebar = false, idSuffix = "", headingTag: Heading = "h2" }: QuestionFormProps) {
   const [question, setQuestion] = useState("");
   const [consentPrivacy, setConsentPrivacy] = useState(false);
   const [consentPublic, setConsentPublic] = useState(false);
@@ -54,7 +55,7 @@ export function QuestionForm({ content, columnSlug, compact = false, sidebar = f
 
   return (
     <section className={`${styles.section} ${compact ? styles.compact : ""} ${sidebar ? styles.sidebar : ""}`}>
-      <div className={styles.heading}><h2 {...textEditProps(titleKey)}>{getText(content, titleKey)}</h2><p {...textEditProps(descriptionKey)}>{getText(content, descriptionKey)}</p></div>
+      <div className={styles.heading}><Heading className={styles.formTitle} {...textEditProps(titleKey)}>{getText(content, titleKey)}</Heading><p {...textEditProps(descriptionKey)}>{getText(content, descriptionKey)}</p></div>
       <form onSubmit={submit}>
         <label className="srOnly" htmlFor={textareaId}>질문</label>
         <textarea id={textareaId} minLength={10} maxLength={500} required value={question} onChange={(event) => setQuestion(event.currentTarget.value)} placeholder={getText(content, "qna.placeholder")} data-edit-control />

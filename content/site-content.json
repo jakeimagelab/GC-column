@@ -95,6 +95,19 @@
     "type": "text",
     "value": "RSS · 사이트맵"
   },
+  "home.intro.sceneImage": {
+    "type": "bgImage",
+    "src": "/uploads/glory-gallery-overview.webp",
+    "label": "홈 첫 화면 병원 전경",
+    "alt": "글로리의원 리셉션과 대기 공간 전체 전경",
+    "zoom": 100,
+    "focusX": 50,
+    "focusY": 50
+  },
+  "home.intro.title": {
+    "type": "text",
+    "value": "피부고민은 글로리에서"
+  },
   "home.hero.slides": [
     {
       "type": "image",
@@ -235,37 +248,91 @@
       "num": "01",
       "name": "처짐·탄력",
       "desc": "어느 층이 느슨해졌는지부터",
-      "link": "/column/all?q=처짐"
+      "link": "/column?q=처짐#column-search-anchor",
+      "image": {
+        "type": "image",
+        "src": "/uploads/concerns/glory-concern-01.webp",
+        "label": "처짐·탄력 사진",
+        "alt": "처짐·탄력 피부 고민",
+        "zoom": 100,
+        "focusX": 50,
+        "focusY": 50
+      }
     },
     {
       "num": "02",
       "name": "턱선·볼륨",
       "desc": "무거워 보이는 하안면",
-      "link": "/column/all?q=턱선"
+      "link": "/column?q=턱선#column-search-anchor",
+      "image": {
+        "type": "image",
+        "src": "/uploads/concerns/glory-concern-02.webp",
+        "label": "턱선·볼륨 사진",
+        "alt": "턱선·볼륨 피부 고민",
+        "zoom": 100,
+        "focusX": 50,
+        "focusY": 50
+      }
     },
     {
       "num": "03",
       "name": "색소",
       "desc": "기미·잡티는 원인이 다릅니다",
-      "link": "/column/all?q=색소"
+      "link": "/column?q=색소#column-search-anchor",
+      "image": {
+        "type": "image",
+        "src": "/uploads/concerns/glory-concern-03.webp",
+        "label": "색소 사진",
+        "alt": "색소 피부 고민",
+        "zoom": 100,
+        "focusX": 50,
+        "focusY": 50
+      }
     },
     {
       "num": "04",
       "name": "모공·흉터",
       "desc": "표면보다 진피의 문제",
-      "link": "/column/all?q=모공"
+      "link": "/column?q=모공#column-search-anchor",
+      "image": {
+        "type": "image",
+        "src": "/uploads/concerns/glory-concern-04.webp",
+        "label": "모공·흉터 사진",
+        "alt": "모공·흉터 피부 고민",
+        "zoom": 100,
+        "focusX": 50,
+        "focusY": 50
+      }
     },
     {
       "num": "05",
       "name": "피부결·재생",
       "desc": "속부터 차오르는 피부",
-      "link": "/column/all?q=피부결"
+      "link": "/column?q=피부결#column-search-anchor",
+      "image": {
+        "type": "image",
+        "src": "/uploads/concerns/glory-concern-05.webp",
+        "label": "피부결·재생 사진",
+        "alt": "피부결·재생 피부 고민",
+        "zoom": 100,
+        "focusX": 50,
+        "focusY": 50
+      }
     },
     {
       "num": "06",
       "name": "주름·볼륨",
       "desc": "움직임 주름과 꺼짐",
-      "link": "/column/all?q=주름"
+      "link": "/column?q=주름#column-search-anchor",
+      "image": {
+        "type": "image",
+        "src": "/uploads/concerns/glory-concern-06.webp",
+        "label": "주름·볼륨 사진",
+        "alt": "주름·볼륨 피부 고민",
+        "zoom": 100,
+        "focusX": 50,
+        "focusY": 50
+      }
     }
   ],
   "home.question.closest": {
@@ -306,7 +373,7 @@
   },
   "home.doctor.years": {
     "type": "text",
-    "value": "**13**년 피부 진료 경험"
+    "value": "**{years}**년 피부진료 경험으로 자연스러운 변화를 드립니다"
   },
   "home.doctor.career.0": {
     "type": "text",
@@ -591,11 +658,11 @@
   },
   "home.gallery.eyebrow": {
     "type": "text",
-    "value": "Facility"
+    "value": "Glory Clinic"
   },
   "home.gallery.title": {
     "type": "text",
-    "value": "쾌적한 시술 환경을 위한\n**시설과 장비**"
+    "value": "자연스러운 변화를 위한\n**글로리의원**"
   },
   "home.gallery.more": {
     "type": "text",
@@ -643,7 +710,7 @@
   },
   "home.location.subway": {
     "type": "text",
-    "value": "언주역 인근"
+    "value": "언주역 4번 출구 도보 30m"
   },
   "home.location.hoursLabel": {
     "type": "text",
@@ -659,7 +726,7 @@
   },
   "home.location.parking": {
     "type": "text",
-    "value": "주차 안내는 병원으로 문의해 주세요"
+    "value": "발렛파킹 가능합니다"
   },
   "home.location.phoneLabel": {
     "type": "text",
@@ -775,7 +842,7 @@
   },
   "column.cover.vertical": {
     "type": "text",
-    "value": "01 / GLORY'S COLUMN"
+    "value": "01 / GLORY COLUMN"
   },
   "column.cover.kicker": {
     "type": "text",
@@ -791,7 +858,7 @@
   },
   "column.cover.titleTop": {
     "type": "text",
-    "value": "Glory's"
+    "value": "Glory"
   },
   "column.cover.titleBottom": {
     "type": "text",
@@ -831,13 +898,13 @@
   },
   "column.feature.image": {
     "type": "image",
-    "src": "/uploads/glory-column-feature-director-0068.webp",
+    "src": "/uploads/glory-home-hero-director.jpg",
     "label": "칼럼 메인 특집 배경",
-    "alt": "진료실에서 상담하는 글로리의원 이호 대표원장",
+    "alt": "환자의 얼굴을 살피는 글로리의원 이호 대표원장",
     "zoom": 100,
     "focusX": 50,
-    "focusY": 50,
-    "mobile": { "x": 34, "y": 50, "zoom": 100 }
+    "focusY": 27,
+    "mobile": { "x": 61, "y": 50, "zoom": 100 }
   },
   "column.concerns.eyebrow": {
     "type": "text",
@@ -1021,7 +1088,7 @@
   },
   "column.doctor.description": {
     "type": "text",
-    "value": "13년 피부 진료 경험을 바탕으로 자연스럽고 부드러운 변화를 추구하며,\n가족에게 권하지 못하는 시술이라면 고객에게도 권하지 않습니다."
+    "value": "{years}년 피부 진료 경험을 바탕으로 자연스럽고 부드러운 변화를 추구하며,\n가족에게 권하지 못하는 시술이라면 고객에게도 권하지 않습니다."
   },
   "column.doctor.tag.0": {
     "type": "text",
@@ -1296,6 +1363,10 @@
     "type": "text",
     "value": ""
   },
+  "clinic.sameAs.blog": {
+    "type": "text",
+    "value": ""
+  },
   "clinic.sameAs.instagram": {
     "type": "text",
     "value": ""
@@ -1362,7 +1433,7 @@
   },
   "common.header.logo": {
     "type": "image",
-    "src": null,
+    "src": "/brand/glory-logo-korean-beige.png",
     "label": "글로리의원 로고",
     "alt": "글로리의원",
     "zoom": 100,
@@ -1883,7 +1954,7 @@
   },
   "treatments.inmode.thumbnail": {
     "type": "image",
-    "src": null,
+    "src": "/uploads/glory-equipment-inmode.webp",
     "label": "인모드 썸네일",
     "alt": "인모드",
     "zoom": 100,
@@ -2348,6 +2419,14 @@
   "column.detail.faq.meta": {
     "type": "text",
     "value": "QUESTIONS · 진료실과 독자 질문"
+  },
+  "column.detail.trustChips": {
+    "type": "text",
+    "value": "대표원장 직접 시술\n정품 팁·인증서 발급\n언주역 4번 출구 30m"
+  },
+  "clinic.areaServed": {
+    "type": "text",
+    "value": "언주역"
   },
   "column.detail.author.eyebrow": {
     "type": "text",

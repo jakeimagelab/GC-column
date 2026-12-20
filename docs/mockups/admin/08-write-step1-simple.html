@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>STEP 1 기본 정보 · 간소화</title>
+
+</head>
+<body>
+
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0;background:#EDE5DB}
+*{box-sizing:border-box}
+.r{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#2A211C;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:3;background:#FFFFFF;border-bottom:1px solid #E6DDD3;padding:12px 32px;display:flex;align-items:center;gap:16px;height:68px}
+.top .back{font-size:15px;color:#2A211C;text-decoration:none}
+.top .sv{font-size:14px;color:#6E625A;display:flex;align-items:center;gap:6px}
+.top .acts{margin-left:auto;display:flex;gap:8px}
+.b{height:44px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #D8CCBF;background:#FFFFFF;color:#2A211C;font:inherit;font-size:15px;text-decoration:none;white-space:nowrap}
+.b.p{border:0;background:#B4553A;color:#FFFFFF;font-weight:700;padding:0 22px}
+.b.off{border:0;background:#E3D9CE;color:#A59586;font-weight:700;padding:0 22px}
+.wrap{flex:1;display:flex;gap:24px;padding:24px 32px}
+.doc{flex:1;min-width:0;background:#FBF7F3;border-radius:12px;overflow:hidden;border:1px solid #E6DDD3}
+.hero{background:#F6DCD3;padding:52px 64px;display:flex;flex-direction:column;gap:18px}
+.crumb{display:flex;gap:8px;font-size:14px;color:#7A4A3A}
+.h1{margin:0;font-family: 'Noto Sans KR', sans-serif;font-size: 42px;font-weight: 700; letter-spacing: -0.02em;line-height:1.35}
+.meta{display:flex;gap:12px;font-size:14px;color:#7A4A3A}
+.body{padding:44px 64px;display:flex;flex-direction:column;gap:36px;max-width:780px}
+.card{background:#FFFFFF;border:1px solid #E6DDD3;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.ans{border-color:#EBD3C9;padding:28px}
+.lab{font-size:13px;font-weight:700;color:#B4553A}
+.ph{color:#A99A8E}
+.p{margin:0;font-size:17px;line-height:1.9}
+.h2{margin:0;font-family:'Noto Sans KR',sans-serif;font-size:27px;line-height:1.45}
+.imgbox{height:150px;border:1.5px dashed #C9B8A8;border-radius:12px;background:#FFFFFF;color:#6E625A;display:flex;align-items:center;justify-content:center;font-size:15px}
+.two{display:flex;gap:16px}.two>*{flex:1}
+.side{width:340px;flex:none;display:flex;flex-direction:column;gap:16px}
+.side h3{margin:0;font-size:16px;font-weight:700}
+.ck{display:flex;align-items:center;gap:10px;font-size:14px}
+.ck i{width:18px;height:18px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;color:#FFFFFF}
+.ck i.ok{background:#2F7A45}.ck i.no{background:#D8CCBF}.ck i.bad{background:#B4553A}
+.ck span:last-child{margin-left:auto;color:#6E625A}
+.ck span.badt{color:#B4553A!important;font-weight:700}
+.tip{position:absolute;background:#2A211C;color:#FFF8EC;font-size:13px;line-height:1.6;padding:10px 14px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:4}
+.tip:after{content:'';position:absolute;width:10px;height:10px;background:#2A211C;transform:rotate(45deg)}
+.tip.d:after{left:24px;bottom:-5px}.tip.u:after{left:24px;top:-5px}.tip.l:after{left:-5px;top:16px}
+.caret{display:inline-block;width:2px;height:22px;background:#B4553A;vertical-align:-4px;margin-left:1px}
+.focus{outline:2px solid #B4553A;outline-offset:6px;border-radius:4px}
+.hl{background:#FBE3A8;border-bottom:2px solid #B4553A}
+.chip{height:40px;padding:0 16px;display:inline-flex;align-items:center;border-radius:999px;font-size:14px;background:#FFFFFF;border:1px solid #D8CCBF;cursor:pointer}
+.chip.on{background:#2A211C;color:#FFF8EC;border-color:#2A211C;font-weight:700}
+.more{margin-top:4px}
+.more summary{list-style:none;cursor:pointer;font-size:14px;color:#6E625A;display:inline-flex;align-items:center;gap:6px}
+.more summary::-webkit-details-marker{display:none}
+.more summary b{color:#2A211C;font-weight:500;border-bottom:1px solid #2A211C}
+.more[open] summary .plus{transform:rotate(45deg)}
+.more .plus{display:inline-block;transition:transform .2s}
+.more .grid{margin-top:12px;padding:16px;border:1px solid #E6DDD3;border-radius:12px;background:#FFFFFF;display:flex;flex-wrap:wrap;gap:8px}
+.auto{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:10px;background:#F1EBE3;font-size:13px;color:#6E625A;line-height:1.7}
+.auto b{color:#2A211C;font-weight:500}
+</style>
+
+<div class="r" style="background:#F7F3EE">
+<header class="top"><a class="back" href="03-1-new-column.html">← 시작 방법 다시 고르기</a><span class="sv">새 칼럼 · 기본 포맷</span></header>
+<div style="flex:1;display:flex;justify-content:center;padding:56px 32px 72px">
+<div style="width:720px;display:flex;flex-direction:column;gap:36px">
+<div><div style="font-size:13px;font-weight:700;color:#A6854F;letter-spacing:.06em">STEP 1 · 기본 정보</div><h1 style="margin:10px 0 0;font-size:30px;font-weight:700">어떤 질문에 답하는 칼럼인가요?</h1><p style="margin:10px 0 0;font-size:15px;color:#6E625A;line-height:1.7">환자가 실제로 묻는 말 그대로 쓰면, 그게 제목이 됩니다.</p></div>
+
+<div style="display:flex;flex-direction:column;gap:8px"><label style="font-size:15px;font-weight:700">1. 환자가 실제로 묻는 질문 <span style="color:#B4553A">*</span></label>
+<div style="min-height:60px;padding:16px 18px;border:1px solid #A6854F;box-shadow:0 0 0 3px rgba(166,133,79,.18);border-radius:10px;background:#FFFFFF;font-size:18px">세르프(XERF)와 써마지FLX의 차이, 누구에게 맞을까요?<span class="caret"></span></div>
+<div style="display:flex;justify-content:space-between;font-size:13px;color:#6E625A"><span>예: "울쎄라 300샷과 400샷, 효과 차이?"</span><span>31자</span></div></div>
+
+<div style="display:flex;flex-direction:column;gap:12px"><label style="font-size:15px;font-weight:700">2. 어떤 시술 이야기인가요? <span style="font-size:13px;color:#6E625A;font-weight:400">여러 개 선택</span></label>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip">울쎄라 프라임</span><span class="chip on">써마지 FLX</span><span class="chip on">세르프</span><span class="chip">온다</span><span class="chip">티타늄</span><span class="chip">슈링크</span></div>
+<details class="more"><summary><span class="plus">+</span><b>시술 더 보기</b> <span>18개</span></summary><div class="grid"><span class="chip">튠페이스</span><span class="chip">올리지오</span><span class="chip">인모드</span><span class="chip">큐어젯</span><span class="chip">레블라이트 SI</span><span class="chip">셀렉 IPL</span><span class="chip">시크릿 RF</span><span class="chip">아그네스</span><span class="chip">리쥬란</span><span class="chip">리투오</span><span class="chip">줄기세포주사</span><span class="chip">보톡스</span><span class="chip">필러</span><span class="chip">맞춤 스킨부스터</span><span class="chip">목주름 필러</span><span class="chip">손등 필러</span><span class="chip">눈위·눈밑 필러</span><span class="chip">귓볼 필러</span></div></details>
+<div class="auto"><span>자동으로 정해져요 · <b>카테고리 리프팅</b> · <b>피부 고민 처짐·탄력</b></span><span>바꾸려면 편집 화면의 <b>발행 설정</b>에서 고치면 됩니다.</span></div>
+</div>
+
+<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:20px;border-top:1px solid #E6DDD3">
+<span style="font-size:13px;color:#6E625A">www.gloryclinic.kr/column/<b style="color:#2A211C">11</b> 로 발행됩니다</span>
+<div style="display:flex;gap:8px"><span class="b">취소</span><span class="b p">편집 화면으로 →</span></div></div>
+</div></div></div>
+
+
+</body>
+</html>

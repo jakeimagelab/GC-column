@@ -5,15 +5,17 @@ import { useEffect, useRef, useState } from "react";
 import { Bars3Icon, MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { BrandMark } from "./BrandMark";
 import { ImageSlot } from "./ImageSlot";
+import { useHeaderScrolled } from "./useHeaderScrolled";
 import { getConcernItems, getImage, getText, textEditProps, type SiteContent } from "@/content/site-content-types";
 import { categories, getTreatmentCategoryPath, megaMenuTreatmentOrder, treatments } from "@/content/treatments";
 import styles from "./ColumnHeader.module.css";
 
-type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail"; content: SiteContent; mobileClinicNavigation?: boolean };
+type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail" | "promotion"; content: SiteContent; mobileClinicNavigation?: boolean; bookingUrl?: string; lightOnScroll?: boolean };
 type Panel = "concerns" | (typeof categories)[number]["slug"] | null;
 
 const menuGroups = categories.map((category) => ({
   ...category,
+  enabled: category.slug === "lifting",
   items: megaMenuTreatmentOrder[category.slug].flatMap((slug) => {
     const item = treatments.find((treatment) => treatment.slug === slug);
     if (!item || /\[[^\]]+\]/.test(item.name)) return [];
@@ -27,37 +29,21 @@ function Flag({ locale }: { locale: "us" | "cn" | "jp" }) {
   return <svg viewBox="0 0 28 18" aria-hidden="true"><rect width="28" height="18" fill="#fff"/><circle cx="14" cy="9" r="5" fill="#bc002d"/></svg>;
 }
 
-export function ColumnHeader({ content, variant = "taupe", page = "detail", mobileClinicNavigation = false }: ColumnHeaderProps) {
+export function ColumnHeader({ content, variant = "taupe", page = "detail", mobileClinicNavigation = false, bookingUrl, lightOnScroll = false }: ColumnHeaderProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [panelPinned, setPanelPinned] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileCategory, setMobileCategory] = useState<Panel>(null);
-  const [scrolled, setScrolled] = useState(false);
+  const [activeConcernNumber, setActiveConcernNumber] = useState<string | null>(null);
   const isHome = page === "home";
+  const isPromotion = page === "promotion";
   const isColumnMain = page === "main";
+  const scrolled = useHeaderScrolled(isHome ? "(min-width: 0px)" : undefined);
+  const lightScrolled = lightOnScroll && scrolled;
   const concerns = getConcernItems(content);
-
-  useEffect(() => {
-    const mobileHome = isHome && mobileClinicNavigation ? window.matchMedia("(max-width: 767px)") : null;
-    const onScroll = () => setScrolled(window.scrollY > 0);
-    const sync = () => {
-      window.removeEventListener("scroll", onScroll);
-      if (mobileHome?.matches) {
-        setScrolled(false);
-        return;
-      }
-      onScroll();
-      window.addEventListener("scroll", onScroll, { passive: true });
-    };
-
-    sync();
-    mobileHome?.addEventListener("change", sync);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      mobileHome?.removeEventListener("change", sync);
-    };
-  }, [isHome, mobileClinicNavigation]);
+  const activeConcern = concerns.find((concern) => concern.num === activeConcernNumber) ?? concerns[0];
+  const concernPhotos = concerns.filter((concern) => concern.image?.src);
 
   useEffect(() => {
     const closeOnOutsidePress = (event: PointerEvent) => {
@@ -90,9 +76,10 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   }, []);
 
   const selectedGroup = panel && panel !== "concerns" ? menuGroups.find((group) => group.slug === panel) : undefined;
-  const lastHref = isHome ? "/column" : "/";
-  const lastLabel = isHome ? getText(content, "home.header.column") : getText(content, "common.header.homepage");
+  const lastHref = isHome || isPromotion ? "/column" : "/";
+  const lastLabel = isHome || isPromotion ? getText(content, "home.header.column") : getText(content, "common.header.homepage");
   const showPanel = (next: Exclude<Panel, null>) => {
+    if (next === "concerns" && panel !== "concerns") setActiveConcernNumber(null);
     setPanel(next);
     setPanelPinned(false);
   };
@@ -111,37 +98,50 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   };
 
   return (
-    <div className={`${styles.shell} ${styles[variant]} ${isHome ? styles.home : ""} ${isColumnMain ? styles.main : ""}`}>
+    <div className={`${styles.shell} ${styles[variant]} ${isHome ? styles.home : ""} ${isColumnMain ? styles.main : ""} ${isPromotion ? styles.promotion : ""}`}>
       <div
         ref={surfaceRef}
-        className={`${styles.surface} ${panel || mobileOpen ? styles.open : ""} ${scrolled ? styles.scrolled : ""}`}
+        className={`${styles.surface} ${panel || mobileOpen ? styles.open : ""} ${scrolled ? styles.scrolled : ""} ${lightScrolled ? styles.lightScrolled : ""}`}
         onMouseLeave={() => { if (!panelPinned) setPanel(null); }}
         onBlur={(event) => { if (!panelPinned && !event.currentTarget.contains(event.relatedTarget)) setPanel(null); }}
       >
         <header className={styles.header}>
-          <Link className={styles.brand} href={isHome ? "/" : "/column"} onMouseEnter={closePanel}>
-            <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} compact plain />
-            {!isHome ? <span className={styles.badge} {...textEditProps("common.header.columnBadge")}>{getText(content, "common.header.columnBadge")}</span> : null}
+          <Link className={styles.brand} href={isHome || isPromotion ? "/" : "/column"} onClick={(event) => {
+            if (!isHome || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            closePanel();
+            setMobileOpen(false);
+            setMobileCategory(null);
+            if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+            window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }));
+          }} onMouseEnter={closePanel}>
+            <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} compact plain onLightBackground={lightScrolled || (isHome && mobileOpen)} />
+            {!isHome && !isPromotion ? <span className={styles.badge} {...textEditProps("common.header.columnBadge")}>{getText(content, "common.header.columnBadge")}</span> : null}
           </Link>
 
-          <nav className={styles.nav} aria-label="주 메뉴">
+          <nav className={styles.nav} aria-label="주 메뉴" data-home-intro-nav={isHome ? "" : undefined}>
             <button type="button" className={styles.hasMenu} onMouseEnter={() => showPanel("concerns")} onFocus={() => showPanel("concerns")} onClick={() => togglePanel("concerns")} aria-expanded={panel === "concerns"}>피부 고민 <i aria-hidden="true" /></button>
-            {menuGroups.map((group) => group.items.length ? (
+            {menuGroups.map((group) => !group.enabled ? (
+              <button key={group.slug} type="button" disabled>{group.name}</button>
+            ) : group.items.length ? (
               <button type="button" key={group.slug} onMouseEnter={() => showPanel(group.slug)} onFocus={() => showPanel(group.slug)} onClick={() => togglePanel(group.slug)} aria-expanded={panel === group.slug}>{group.name}</button>
             ) : (
               <Link key={group.slug} href={`/column/category/${group.slug}`} onMouseEnter={closePanel}>{group.name}</Link>
             ))}
+            <Link href="/promotion" onMouseEnter={closePanel} aria-current={isPromotion ? "page" : undefined}>프로모션</Link>
             <Link href={lastHref} onMouseEnter={closePanel}>{lastLabel}</Link>
           </nav>
 
-          <div className={styles.locales} aria-label="언어 선택">
+          {isPromotion ? <div className={styles.promotionAction}>
+            {bookingUrl ? <a href={bookingUrl} target="_blank" rel="noopener noreferrer" data-contact-type="reservation"><span aria-hidden="true">N</span>네이버 예약</a> : null}
+          </div> : <div className={styles.locales} aria-label="언어 선택">
             <Link href="/?locale=en" aria-label="English"><Flag locale="us" /></Link>
             <Link href="/?locale=zh" aria-label="中文"><Flag locale="cn" /></Link>
             <Link href="/?locale=ja" aria-label="日本語"><Flag locale="jp" /></Link>
-          </div>
+          </div>}
 
           <div className={styles.mobileActions}>
-            <Link className={styles.mobileSearch} href={mobileClinicNavigation ? "#mobile-question" : "/column#search"} aria-label={mobileClinicNavigation ? "질문 검색" : "칼럼 검색"} onClick={() => setMobileOpen(false)}>
+            <Link className={styles.mobileSearch} href={mobileClinicNavigation ? "#question" : "/column#search"} aria-label={mobileClinicNavigation ? "질문 검색" : "칼럼 검색"} onClick={() => setMobileOpen(false)}>
               <MagnifyingGlassIcon aria-hidden="true" />
             </Link>
             <button type="button" className={styles.menuButton} aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={mobileOpen} onClick={() => { closePanel(); setMobileOpen((value) => !value); }}>
@@ -152,14 +152,33 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
 
         <div className={`${styles.megaMenu} ${panel ? styles.megaMenuVisible : ""}`} aria-hidden={!panel}>
           {panel === "concerns" ? (
-            <div className={styles.concernGrid}>
-              {concerns.map((concern) => (
-                <Link href={concern.link} key={concern.num} onClick={closePanel}>
-                  <span>{concern.num}</span>
-                  <span><b>{concern.name}</b><small>{concern.desc}</small></span>
-                  <i aria-hidden="true">→</i>
-                </Link>
-              ))}
+            <div className={`${styles.concernPanel} ${concernPhotos.length ? styles.concernPanelWithPreview : ""}`}>
+              <div className={styles.concernGrid}>
+                {concerns.map((concern) => (
+                  <Link
+                    href={concern.link}
+                    key={concern.num}
+                    data-active={activeConcern?.num === concern.num}
+                    onMouseEnter={() => setActiveConcernNumber(concern.num)}
+                    onFocus={() => setActiveConcernNumber(concern.num)}
+                    onClick={closePanel}
+                  >
+                    <span className={styles.concernNumber}>{concern.num}</span>
+                    <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>
+                    <i aria-hidden="true">→</i>
+                  </Link>
+                ))}
+              </div>
+              {concernPhotos.length ? (
+                <div className={styles.concernPreview} aria-hidden="true">
+                  {concernPhotos.map((concern) => (
+                    <div className={styles.concernPreviewFrame} data-active={activeConcern?.num === concern.num} key={concern.num}>
+                      <ImageSlot className={styles.concernPhoto} label="" alt="" image={concern.image} editId={`home.concern.items.${concern.num}.image`} sizes="(min-width: 1240px) 340px, 30vw" />
+                    </div>
+                  ))}
+                  {!activeConcern?.image?.src ? <span className={styles.concernPreviewFallback}>{activeConcern?.name}</span> : null}
+                </div>
+              ) : null}
             </div>
           ) : selectedGroup ? (
             <section className={styles.treatmentPanel}>
@@ -179,7 +198,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
                   return (
                     <Link href={item.detailPath} key={item.slug} onClick={closePanel}>
                       <span className={styles.itemVisual}>
-                        {hasLocalImage ? <ImageSlot className={styles.itemImage} label="" alt={image.alt} image={image} editId={`treatments.${item.slug}.thumbnail`} sizes="70px" unoptimized /> : <span className={styles.itemFallback} aria-hidden="true">{menuLabel.charAt(0)}</span>}
+                        {hasLocalImage ? <ImageSlot className={`${styles.itemImage} ${item.slug === "inmode" ? styles.inmodeImage : ""}`} label="" alt={image.alt} image={image} editId={`treatments.${item.slug}.thumbnail`} sizes="70px" unoptimized /> : <span className={styles.itemFallback} aria-hidden="true">{menuLabel.charAt(0)}</span>}
                       </span>
                       <span><b {...textEditProps(menuNameId)}>{menuLabel}</b>{item.menuDesc ? <small>{item.menuDesc}</small> : null}</span>
                     </Link>
@@ -191,29 +210,24 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
         </div>
 
         <div className={`${styles.mobileMenu} ${mobileOpen ? styles.mobileMenuVisible : ""}`} aria-hidden={!mobileOpen}>
-          {mobileClinicNavigation ? (
-            <>
-              <a className={styles.mobileCategoryLink} href="#mobile-director" onClick={() => setMobileOpen(false)}>원장 소개</a>
-              <a className={styles.mobileCategoryLink} href="#mobile-vision" onClick={() => setMobileOpen(false)}>진료 원칙</a>
-              <a className={styles.mobileCategoryLink} href="#mobile-equipment" onClick={() => setMobileOpen(false)}>보유 장비</a>
-              <a className={styles.mobileCategoryLink} href="#mobile-facility" onClick={() => setMobileOpen(false)}>시설 안내</a>
-              <a className={styles.mobileCategoryLink} href="#mobile-location" onClick={() => setMobileOpen(false)}>오시는 길</a>
-              <Link className={styles.mobileLastLink} href={lastHref} onClick={() => setMobileOpen(false)}>{lastLabel}</Link>
-            </>
-          ) : <>
           <section>
             <button type="button" aria-expanded={mobileCategory === "concerns"} onClick={() => setMobileCategory(mobileCategory === "concerns" ? null : "concerns")}><span>피부 고민</span><span>{mobileCategory === "concerns" ? "−" : "+"}</span></button>
-            {mobileCategory === "concerns" ? <div>{concerns.map((concern) => <Link href={concern.link} key={concern.num} onClick={() => setMobileOpen(false)}><b>{concern.name}</b><small>{concern.desc}</small></Link>)}</div> : null}
+            {mobileCategory === "concerns" ? <div className={styles.mobileConcernGrid}>
+              {concerns.map((concern) => <Link href={concern.link} key={concern.num} onClick={() => setMobileOpen(false)}>
+                <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>
+              </Link>)}
+            </div> : null}
           </section>
           {menuGroups.map((group) => {
+            if (!group.enabled && !(isHome && mobileClinicNavigation)) return <section key={group.slug}><button type="button" disabled>{group.name}</button></section>;
             const expanded = mobileCategory === group.slug;
             return group.items.length ? <section key={group.slug}><button type="button" aria-expanded={expanded} onClick={() => setMobileCategory(expanded ? null : group.slug)}><span>{group.name}</span><span>{expanded ? "−" : "+"}</span></button>{expanded ? <div>{group.items.map((item) => {
               const menuNameId = `treatments.${item.slug}.menuName`;
               return <Link href={item.detailPath} key={item.slug} onClick={() => { setMobileOpen(false); setMobileCategory(null); }}><b {...textEditProps(menuNameId)}>{getText(content, menuNameId)}</b>{item.menuDesc ? <small>{item.menuDesc}</small> : null}</Link>;
             })}</div> : null}</section> : <Link className={styles.mobileCategoryLink} key={group.slug} href={`/column/category/${group.slug}`} onClick={() => setMobileOpen(false)}>{group.name}</Link>;
           })}
+          <Link className={styles.mobileLastLink} href="/promotion" aria-current={isPromotion ? "page" : undefined} onClick={() => setMobileOpen(false)}>프로모션</Link>
           <Link className={styles.mobileLastLink} href={lastHref} onClick={() => setMobileOpen(false)}>{lastLabel}</Link>
-          </>}
           <div className={styles.mobileLocales} aria-label="언어 선택">
             <Link href="/?locale=en" aria-label="English"><Flag locale="us" /></Link>
             <Link href="/?locale=zh" aria-label="中文"><Flag locale="cn" /></Link>

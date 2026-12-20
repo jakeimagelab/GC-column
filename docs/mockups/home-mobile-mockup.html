@@ -1,0 +1,240 @@
+<!doctype html>
+<!-- 홈 모바일 확정 시안 (캔버스 HomeMobile 보드, 2026-12-01 갱신: 스크롤 모션 제거 · 섹션 간격 · 원칙 카드 축소 · 지도 +/- 버튼) — 구현 기준 자료. 브라우저 폭 390으로 열어 보세요.
+     이미지(/_blob/...)는 캔버스 전용 경로라 깨져 보입니다. 실제 구현은 레포의 같은 사진을 쓰면 됩니다. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;family=Nanum+Pen+Script&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+.m{--ink:#2B2B2B;--taupe:#B5A595;--paper:#F3F0EB;--brown:#6E6052;--muted:#5E5E5E;--line:#E5DED5;font-family:'Noto Sans KR',sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;position:relative;padding-bottom:64px;max-width:430px;margin:0 auto;background:#FFFFFF;overflow-x:clip}
+.m p,.m h1,.m h2{text-wrap:pretty}
+.ey{font-family:'Montserrat',sans-serif;font-size:10px;letter-spacing:3px;color:var(--brown);text-transform:uppercase}
+.h2{margin:8px 0 0;font-size:22px;line-height:1.4;font-weight:300}.h2 b{font-weight:700}
+.sec{padding:64px 20px}
+.hs{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.hs a{font-size:12px;color:var(--ink);white-space:nowrap}
+.row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:20px;margin:0 -20px;padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.row::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:999px;background:#FFFFFF;border:1px solid var(--line);font-size:13px;color:#3A342E;text-decoration:none;white-space:nowrap}
+.chip{flex:0 0 auto;display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:999px;background:var(--paper);font-size:12px;color:#3A342E;text-decoration:none;white-space:nowrap}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:4px 10px;padding:16px;background:#FFFFFF;border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.cat .ct{display:flex;align-items:baseline;gap:6px}.cat b{font-size:16px;font-weight:700;white-space:nowrap}.cat i{font-style:normal;font-family:'Montserrat',sans-serif;font-size:11px;color:var(--taupe)}
+.cat .cd{grid-column:1;font-size:11px;line-height:1.5;color:var(--muted)}.cat .ca{grid-column:2;grid-row:1 / span 2;align-self:center;color:var(--brown)}
+.aq{display:grid;grid-template-columns:28px minmax(0,1fr) 16px;gap:10px;align-items:start;padding:16px 0;border-bottom:1px solid #EEE8E1;text-decoration:none;color:var(--ink)}
+.aq .n{font-family:'Montserrat',sans-serif;font-size:12px;color:var(--taupe);padding-top:2px}.aq b{font-size:15px;font-weight:500;line-height:1.5}.aq .go{color:var(--brown);font-size:13px;padding-top:2px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;font-size:14px;text-decoration:none;white-space:nowrap}
+.pr{flex:0 0 62%;scroll-snap-align:start;background:#FFFFFF;padding:16px 16px 18px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+.pr .n{font-family:'Montserrat',sans-serif;font-weight:300;font-size:22px;line-height:1;color:var(--taupe)}.pr b{font-size:15px;font-weight:500}.pr p{margin:0;font-size:12px;line-height:1.65;color:var(--muted)}
+.eq{flex:0 0 42%;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink)}
+.eqi{display:block;height:170px;background:transparent center 85%/auto 88% no-repeat;margin-bottom:8px}
+.eq b{font-size:14px;font-weight:700;white-space:nowrap}.eq span:last-child{font-size:11px;color:var(--muted);white-space:nowrap}
+.fc{flex:0 0 72%;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px}
+.fc span{display:block;aspect-ratio:4/3;background-size:cover;background-position:center}.fc b{font-size:13px;font-weight:500}
+.mapbox{position:relative;margin:18px -20px 0;aspect-ratio:16/11;overflow:hidden;touch-action:pan-y}
+.mapbox.zoomed{touch-action:none}
+.mapbox img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.mhint{position:absolute;left:20px;bottom:8px;font-size:11px;color:var(--muted);transition:opacity .3s}
+.loc div{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.6}
+.loc dt{font-weight:700}.loc dd{margin:0;color:#3A342E}
+.caret{display:inline-block;width:2px;height:17px;margin-left:2px;background:#2B2B2B;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.js-m [data-rv]{opacity:1;transform:none}
+.js-m [data-rv].in{opacity:1;transform:none}
+.fx{position:fixed;left:0;right:0;max-width:430px;margin:0 auto}
+
+
+
+.bbar{bottom:0;height:56px;display:grid;grid-template-columns:1fr 1fr 1.3fr;background:#2B2B2B;z-index:50;box-shadow:0 -8px 20px rgba(0,0,0,.12);transition:transform .35s ease}
+
+.fac{position:relative;height:3400px;background:var(--paper)}
+.fs{position:sticky;top:0;height:100svh;max-height:720px;overflow:hidden;display:flex;flex-direction:column;padding:72px 0 0;box-sizing:border-box}
+.fh{flex:0 0 auto;padding:0 20px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.fh .tw{position:relative;flex:1;height:84px}.fh .tt{position:absolute;left:0;bottom:0;transition:opacity .5s ease,transform .5s ease}
+.fh .tt.off{opacity:0;transform:translateY(10px);pointer-events:none}
+.fh .ct{font-family:'Montserrat',sans-serif;font-size:12px;color:var(--brown);white-space:nowrap;padding-bottom:4px;transition:opacity .4s}
+.stage{position:relative;flex:1 1 auto;min-height:0;margin:18px 0 0;overflow:hidden}
+.trk{position:absolute;left:0;top:0;bottom:0;display:flex;gap:12px;padding:0 20px;will-change:transform}
+.sl{flex:0 0 calc(min(100vw,430px) - 40px);position:relative;display:flex;flex-direction:column;gap:10px}
+.sl .ph{position:relative;flex:1;min-height:0;overflow:hidden}
+.sl .ph i{position:absolute;inset:-4% -8%;background-size:cover;background-position:center;will-change:transform}
+.sl b{flex:0 0 auto;font-size:13px;font-weight:500;height:20px}
+.mapL{position:absolute;left:-70px;right:-70px;top:0;bottom:30px;opacity:0;will-change:transform,opacity;pointer-events:none}
+.mapL img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0;pointer-events:none;user-select:none}
+.mapL.live{pointer-events:auto;touch-action:pan-y}.mapL.zoomed{touch-action:none}
+.mhint{position:absolute;left:20px;bottom:6px;z-index:3;font-size:11px;color:var(--muted);opacity:0;transition:opacity .3s}
+.fp{display:none;flex:0 0 auto;position:relative;margin:18px 20px 22px;height:1px;background:#DDD5CB}.fp i{position:absolute;left:0;top:-1px;height:3px;width:0;background:#3A342E}
+.rm .fac{height:auto}.rm .fs{position:relative;height:auto;max-height:none}.rm .stage{height:440px;flex:none}.rm .trk{overflow-x:auto;right:0}.rm .mapL{position:relative;left:0;right:0;opacity:1;height:280px;pointer-events:auto}
+.prw{position:relative;margin-top:18px}
+.prs{position:sticky;top:70px;overflow:hidden;margin:0 -20px}
+.prt{display:flex;gap:10px;padding:0 20px;will-change:transform}
+.more{display:none}.more.on{display:block}
+.rm .prs{position:relative;top:0;overflow-x:auto}
+/* 정지형 시설: 사진은 옆으로 넘기기, 지도는 그 아래 */
+.rm .stage{height:auto;overflow:visible}
+.rm .trk{position:relative;left:auto;top:auto;bottom:auto;right:auto;height:300px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rm .trk::-webkit-scrollbar{display:none}
+.rm .sl{scroll-snap-align:start}
+.rm .mapL{margin:36px 20px 0;height:280px;border:1px solid var(--line);overflow:hidden}
+.mzb{position:absolute;right:10px;bottom:10px;z-index:4;display:flex;flex-direction:column;background:#FFFFFF;border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.mzb button{all:unset;box-sizing:border-box;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font:300 20px/1 'Montserrat',sans-serif;color:#2B2B2B;cursor:pointer}
+.mzb button+button{border-top:1px solid var(--line)}
+.mzb button:disabled{color:#C9C1B7;cursor:default}
+.rm .mhint{position:static;display:block;margin:8px 20px 0}
+.rm .fs{padding-bottom:56px}
+
+@media (prefers-reduced-motion:reduce){.js-m [data-rv]{opacity:1!important;transform:none!important;transition:none!important}}
+.note-x{max-width:430px;margin:0 auto;padding:10px 16px;font:12px/1.5 'Noto Sans KR',sans-serif;color:#6E6052;background:#F3F0EB;text-align:center}
+</style>
+</head>
+<body style="margin:0">
+<div class="m">
+<section style="position:relative;height:460px;color:#FFFFFF;overflow:hidden;background:#3A342E">
+<div id="heroimg" style="position:absolute;inset:0;background:url(/_blob/66adaa7e230b082fb13efece30b51ae6) 64% 28%/cover no-repeat;transform-origin:50% 40%"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,26,22,.35) 0%,rgba(30,26,22,.2) 40%,rgba(30,26,22,.65) 100%)"></div>
+<header style="position:relative;display:flex;justify-content:space-between;align-items:center;height:60px;padding:0 20px"><span style="font-size:15px;letter-spacing:.12em"><b style="font-family:'Montserrat',sans-serif;font-weight:400;margin-right:8px">G</b>글로리의원</span><span style="display:flex;flex-direction:column;gap:6px"><i style="display:block;width:22px;height:1px;background:#FFFFFF"></i><i style="display:block;width:22px;height:1px;background:#FFFFFF"></i></span></header>
+<div id="herocopy" style="position:absolute;left:20px;right:20px;bottom:96px" data-rv>
+<span style="font-family:'Montserrat',sans-serif;font-size:10px;letter-spacing:3px;color:#E3DCD3">NATURAL · PERSONAL · BY THE DIRECTOR</span>
+<h1 style="margin:12px 0 0;font-size:28px;line-height:1.35;font-weight:300">자연스러운 아름다움,<br><b style="font-weight:600">대표원장이 직접 진행합니다</b></h1>
+</div>
+</section>
+
+<section id="qcard" style="position:relative;margin:-72px 14px 0;background:#FFFFFF;box-shadow:0 16px 40px rgba(43,43,43,.12);padding:22px 18px 18px;z-index:2">
+<span class="ey">Ask before treatment</span>
+<b style="display:block;margin-top:6px;font-size:18px;line-height:1.45">시술 이름보다,<br>지금의 고민을 들려주세요</b>
+<div style="display:flex;align-items:center;gap:8px;margin-top:14px;padding:0 0 10px;border-bottom:2px solid #2B2B2B"><span style="flex:1;min-width:0;font-size:15px;color:#8A8178;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span data-typed></span><span class="caret"></span></span><a href="#" class="btn" style="min-height:40px;padding:0 16px;background:#3A342E;color:#FFFFFF;font-size:13px">질문하기</a></div>
+<div class="row" style="margin:14px -18px 0;padding:0 18px"><a class="chip" href="#">볼륨이 적은 얼굴도 울쎄라 괜찮나요?</a><a class="chip" href="#">세르프랑 써마지 중에 뭐가 맞나요?</a><a class="chip" href="#">리프팅 후 붓기는 며칠 가나요?</a></div>
+</section>
+
+<section class="sec" style="background:#FBFAF7;margin-top:-40px;padding-top:80px">
+<span class="ey">Find by concern</span>
+<h2 class="h2">고민으로 <b>찾기</b></h2>
+<div class="row" style="margin-top:14px"><a href="#" class="pill">처짐·탄력</a><a href="#" class="pill">턱선·볼륨</a><a href="#" class="pill">색소</a><a href="#" class="pill">모공·흉터</a><a href="#" class="pill">피부결·재생</a><a href="#" class="pill">주름·볼륨</a></div>
+<div style="margin-top:22px"><span class="ey">Find by treatment</span><h2 class="h2">시술로 <b>찾기</b></h2></div>
+<div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px"><a href="#" class="cat" data-rv style="--d:0s"><span class="ct"><b>리프팅</b><i>9</i></span><span class="cd">써마지FLX · 울쎄라피프라임 · 온다 외</span><span class="ca">→</span></a><a href="#" class="cat" data-rv style="--d:.06s"><span class="ct"><b>색소·모공</b><i>5</i></span><span class="cd">큐어젯 · 레블라이트SI · 셀렉IPL 외</span><span class="ca">→</span></a><a href="#" class="cat" data-rv style="--d:.12s"><span class="ct"><b>주사시술</b><i>4</i></span><span class="cd">줄기세포주사 · 보톡스 · 필러 외</span><span class="ca">→</span></a><a href="#" class="cat" data-rv style="--d:.18s"><span class="ct"><b>스페셜필러</b><i>4</i></span><span class="cd">목주름 · 손등 · 눈위·눈밑 · 귓볼</span><span class="ca">→</span></a></div>
+</section>
+
+<section class="sec">
+<div class="hs"><div><span class="ey">Doctor's column</span><h2 class="h2">진료실 질문에<br><b>원장이 직접 답합니다</b></h2></div><a href="#">전체 보기 →</a></div>
+<a href="#" data-rv style="display:flex;flex-direction:column;gap:8px;margin-top:20px;text-decoration:none;color:var(--ink)">
+<span style="display:block;aspect-ratio:16/10;background:url(/_blob/c9d84652163d7b42da39fb4e6cf07002) 55% 35%/cover no-repeat"></span>
+<span style="font-size:12px;font-weight:500;color:var(--brown)">리프팅 · 비교</span>
+<b style="font-size:19px;line-height:1.45">세르프와 써마지,<br>무엇이 다르고 누구에게 맞나요?</b>
+<span style="font-size:13px;line-height:1.7;color:var(--muted)">세르프는 써마지처럼 진피층에 에너지를 넣고,<br>DEEP 모드로 조금 더 깊은 층까지 전달하는 고주파 장비입니다.</span>
+</a>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:28px;padding-bottom:10px;border-bottom:1px solid #2B2B2B"><b style="font-size:15px">원장이 답한 질문</b><span style="font-size:12px;color:var(--muted)">지금까지 <b style="color:var(--ink)">○○</b>개 답변</span></div>
+<a href="#" class="aq" data-rv><span class="n">Q1</span><b>세르프가 좋은가요,<br>써마지가 좋은가요?</b><span class="go">→</span></a><a href="#" class="aq" data-rv style="--d:.08s"><span class="n">Q2</span><b>세르프와 써마지는 보통 어느 연령대가 선택하나요?</b><span class="go">→</span></a><a href="#" class="aq" data-rv style="--d:.16s"><span class="n">Q3</span><b>볼륨이 적은 얼굴도 울쎄라 괜찮나요?</b><span class="go">→</span></a>
+<a href="#" class="btn" style="margin-top:18px;background:#3A342E;color:#FFFFFF">원장님께 질문 남기기</a>
+</section>
+<div style="height:24px"></div>
+
+<section class="sec" style="background:var(--paper)">
+<div style="display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:end">
+<div data-rv style="aspect-ratio:3/4;background:#E9E6E2 url(/_blob/bfc71cdec5764f613e82b9fabc9d953d) center top/cover no-repeat"></div>
+<div data-rv style="--d:.1s"><span class="ey">About the director</span><h2 class="h2" style="font-size:24px">대표원장 <b>이호</b></h2><p style="margin:10px 0 0;display:flex;align-items:baseline;gap:4px;font-size:13px"><b id="count13" style="font-family:'Montserrat',sans-serif;font-weight:300;font-size:46px;line-height:1;color:var(--taupe)">13</b>년 피부 진료</p></div>
+</div>
+<div style="margin-top:18px;border-top:1px solid #2B2B2B;font-size:13px">
+<div style="padding:11px 0;border-bottom:1px solid var(--line)">現 글로리의원 대표원장</div>
+<div style="padding:11px 0;border-bottom:1px solid var(--line)">한양대학교 의과대학 졸업</div>
+<div style="padding:11px 0;border-bottom:1px solid var(--line)">前 리쥬미의원 원장</div>
+<div class="more" id="more"><div style="padding:11px 0;border-bottom:1px solid var(--line)">前 바오밥성형외과 원장</div><div style="padding:11px 0;border-bottom:1px solid var(--line)">前 에이스의원 원장</div><div style="padding:11px 0;border-bottom:1px solid var(--line)">자연스러운 변화를 지향하는 1:1 진료</div></div>
+<a id="moreBtn" style="display:block;padding:11px 0;font-size:12px;color:var(--brown);cursor:pointer">경력 더 보기 +</a>
+</div>
+<div style="margin-top:26px;text-align:center"><span class="ey">Our vision</span><p style="margin:8px 0 0;font-size:18px;line-height:1.5">가족에게 할 수 있는 시술만<br><b>권해드립니다</b></p><b id="sign" style="display:inline-block;margin-top:8px;font-family:'Nanum Pen Script',cursive;font-weight:400;font-size:30px;clip-path:none">이 호</b></div>
+<div class="prw" id="prw"><div class="prs" id="prs"><div class="prt" id="prt"><div class="pr"><span class="n">01</span><b>상담부터 시술까지</b><p>글로리의원의 모든 시술은 대표원장이 직접 진행합니다.</p></div><div class="pr"><span class="n">02</span><b>다른 선택까지 설명</b><p>효과뿐 아니라 선택 기준과 다른 선택이 필요한 경우까지 함께 설명합니다.</p></div><div class="pr"><span class="n">03</span><b>얼굴에 맞춘 시술</b><p>개개인의 얼굴에 맞춘,<br>자연스러운 변화를 지향합니다.</p></div></div></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px"><a href="#" class="btn" style="background:#3A342E;color:#FFFFFF;font-size:13px">원장 프로필</a><a href="#" class="btn" style="border:1px solid #3A342E;color:#3A342E;font-size:13px">원장 칼럼 →</a></div>
+</section>
+
+<section class="sec">
+<div class="hs"><div><span class="ey">Equipment</span><h2 class="h2">글로리의원 <b>보유 장비</b></h2></div><span style="font-size:11px;color:var(--muted)">옆으로 넘겨보세요 →</span></div>
+<div class="row" style="margin-top:18px;gap:12px"><a href="#" class="eq" data-rv style="--d:0.00s"><span class="eqi" style="background-image:url(/_blob/af9842cc8c99de53ad692d18e614579f)"></span><b>온다</b><span>지방층까지 리프팅</span></a><a href="#" class="eq" data-rv style="--d:0.05s"><span class="eqi" style="background-image:url(/_blob/c4db799a3e9a7d32e8ddc097c3de20b8)"></span><b>써마지FLX</b><span>고주파(RF) 리프팅</span></a><a href="#" class="eq" data-rv style="--d:0.10s"><span class="eqi" style="background-image:url(/_blob/f3473c9da28d7f2d4db7e5fb26b5a1a2)"></span><b>울쎄라피프라임</b><span>초음파 리프팅</span></a><a href="#" class="eq" data-rv style="--d:0.15s"><span class="eqi" style="background-image:url(/_blob/bea990fde7f515ea4723d2184d53696d)"></span><b>티타늄레이저</b><span>3파장 리프팅</span></a><a href="#" class="eq" data-rv style="--d:0.20s"><span class="eqi" style="background-image:url(/_blob/f32bebaed3bbf1259edd1f907e151a7e)"></span><b>세르프</b><span>고주파 + 깊은 층 모드</span></a><a href="#" class="eq" data-rv style="--d:0.25s"><span class="eqi" style="background-image:url(/_blob/6c70e0fc7ede36c4a275b8036a5d98cb)"></span><b>튠페이스</b><span>고주파·입체초음파</span></a><a href="#" class="eq" data-rv style="--d:0.30s"><span class="eqi" style="background-image:url(/_blob/9a408b4fa74b5caf6223d7940b7ecb26)"></span><b>슈링크유니버스</b><span>초음파 리프팅</span></a><a href="#" class="eq" data-rv style="--d:0.35s"><span class="eqi" style="background-image:url(/_blob/79e7e294fee662b066a096c4f8e6e2f5)"></span><b>올리지오</b><span>고주파(RF) 리프팅</span></a></div>
+</section>
+
+<!-- 시설: 사진은 옆으로 넘기기, 아래에 지도 -->
+<section class="fac" id="fac"><div class="fs" id="fs">
+<div class="fh"><div class="tw">
+<div class="tt" id="t1"><span class="ey">Facility</span><h2 class="h2">쾌적한 시술 환경을 위한<br><b>시설과 장비</b></h2></div>
+<div class="tt off" id="t2"><span class="ey">Location</span><h2 class="h2">언주역 4번 출구에서 30m,<br><b>KJ빌딩 3층 글로리의원</b></h2></div>
+</div><span class="ct" id="fct">01 / 06</span></div>
+<div class="stage" id="stage">
+<div class="trk" id="trk"><div class="sl"><div class="ph"><i style="background-image:url(/_blob/06c216c60ba03bffb0ef60a6eaeff7e7)"></i></div><b>병원 전경</b></div><div class="sl"><div class="ph"><i style="background-image:url(/_blob/42d71bc4c44af762ef84f76a5e2b7c66)"></i></div><b>리셉션</b></div><div class="sl"><div class="ph"><i style="background-image:url(/_blob/e3cd01818ff60fdd20bcee8661575d8f)"></i></div><b>대기실</b></div><div class="sl"><div class="ph"><i style="background-image:url(/_blob/4d0e6fbe11c936266f3e4ed25f703aee)"></i></div><b>레이저실</b></div><div class="sl"><div class="ph"><i style="background-image:url(/_blob/74e5ff4bc64903ddf0d86831eaf42b5d)"></i></div><b>원장실</b></div><div class="sl"><div class="ph" id="extPh"><i style="background-image:url(/_blob/dfd03ca65a13e84610b4bb8ab50a296e)"></i></div><b>건물 외관</b></div></div>
+<div class="mapL" id="mapL"><div class="mzb" id="mzb"><button type="button" id="mzIn" aria-label="지도 확대">+</button><button type="button" id="mzOut" aria-label="지도 축소">−</button></div><img id="mapimg" src="/_blob/082420546e82e2fae505cb0ddfdb5306" alt="글로리의원 위치 약도 — 언주역 4번 출구에서 30m, KJ빌딩 3층"></div>
+<span class="mhint" id="mhint">두 손가락으로 확대 · 두 번 탭하면 크게</span>
+</div>
+<div class="fp"><i id="fbar"></i></div>
+</div></section>
+
+<section class="sec" style="background:var(--paper);padding-top:24px">
+<span class="ey">Visit &amp; Consultation</span><h2 class="h2">진료 안내와 <b>상담</b></h2>
+<dl class="loc" style="margin:18px 0 0;border-top:1px solid #2B2B2B">
+<div><dt>주소</dt><dd>서울 강남구 봉은사로 207, KJ빌딩 3층</dd></div>
+<div><dt>지하철</dt><dd>언주역(9호선) 4번 출구에서 30m</dd></div>
+<div><dt>진료</dt><dd>월–금 11:00–20:00 · 토 10:00–16:00<br>일·공휴일 휴무</dd></div>
+<div><dt>전화</dt><dd><b>02-6958-7525</b></dd></div>
+</dl>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px"><a href="#" class="btn" style="min-height:42px;border:1px solid #3A342E;color:#3A342E;font-size:12px">네이버 지도</a><a href="#" class="btn" style="min-height:42px;border:1px solid #3A342E;color:#3A342E;font-size:12px">카카오맵</a><a href="#" class="btn" style="min-height:42px;border:1px solid #3A342E;color:#3A342E;font-size:12px">구글 지도</a></div>
+<p style="margin:44px 0 0;font-size:17px;line-height:1.5;text-align:center">상담부터 시술까지,<br><b>대표원장이 직접 진행합니다</b></p>
+<a href="#" class="btn" style="margin-top:28px;background:#3A342E;color:#FFFFFF">카카오톡으로 상담하기</a>
+</section>
+
+<footer style="background:#2B2B2B;color:#CFC8BF;padding:28px 20px 32px;font-size:11px;line-height:1.8">
+<b style="color:#FFFFFF;letter-spacing:.12em;font-weight:500">G 글로리의원</b>
+<p style="margin:8px 0 0">서울 강남구 봉은사로 207, KJ빌딩 3층 · 대표원장 이호 · 02-6958-7525</p>
+<p style="margin:0">개인정보처리방침 · 비급여 진료비 안내 · 원장 칼럼</p>
+<p style="margin:6px 0 0;color:#9E968C">시술 결과는 개인에 따라 다를 수 있으며,<br>부작용이 발생할 수 있습니다.</p>
+</footer>
+
+<nav class="fx bbar" id="bbar">
+<a href="#" class="btn" style="min-height:56px;color:#FFFFFF;font-size:13px;border-right:1px solid rgba(255,255,255,.12)">전화</a>
+<a href="#" class="btn" style="min-height:56px;color:#FFFFFF;font-size:13px;border-right:1px solid rgba(255,255,255,.12)">오시는길</a>
+<a href="#" class="btn" style="min-height:56px;background:#B5A595;color:#FFFFFF;font-size:13px;font-weight:700">카톡 상담</a>
+</nav>
+</div>
+<script>class DCLogic{};
+class Component extends DCLogic {
+  componentDidMount() {
+    if (this._init) return; this._init = true;
+    setTimeout(() => { (function(){
+  var $=function(id){return document.getElementById(id)};
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('js-m');
+  // 등장 모션 없음: 전부 바로 표시
+  document.querySelectorAll('[data-rv]').forEach(function(el){el.classList.add('in')});
+  // 13년·서명: 처음부터 완성 상태
+  // 경력 더 보기
+  $('moreBtn').addEventListener('click',function(){var m=$('more');var on=m.classList.toggle('on');this.textContent=on?'접기 −':'경력 더 보기 +'});
+  // 질문 타이핑
+  var ex=['세르프가 좋은가요, 써마지가 좋은가요?','리프팅 후 붓기는 며칠 가나요?','볼륨이 적은 얼굴도 울쎄라 괜찮나요?'];
+  var tg=document.querySelectorAll('[data-typed]'),qi=0,ci=0,del=false,wait=0;
+  setInterval(function(){if(wait>0){wait--;return}var w=ex[qi];if(!del){ci++;if(ci>=w.length){del=true;wait=22}}else{ci--;if(ci<=0){del=false;qi=(qi+1)%ex.length;wait=4}}tg.forEach(function(n){n.textContent=w.slice(0,ci)})},80);
+  // 지도: 두 손가락 확대·이동, 두 번 탭
+  (function(){
+    var box=$('mapL'),img=$('mapimg'),hint=$('mhint');
+    var s=1,x=0,y=0,pts=new Map(),start=null,lastTap=0;
+    var clamp=function(){s=Math.min(4,Math.max(1,s));var w=box.clientWidth,h=box.clientHeight;x=Math.min(0,Math.max(w-w*s,x));y=Math.min(0,Math.max(h-h*s,y))};
+    var apply=function(anim){clamp();img.style.transition=anim?'transform .25s ease':'none';img.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';box.classList.toggle('zoomed',s>1.01);if(s>1)hint.style.opacity=0};
+    var zoomAt=function(ns,cx,cy,anim){var k=ns/s;x=cx-(cx-x)*k;y=cy-(cy-y)*k;s=ns;apply(anim)};
+    var rel=function(e){var r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+    box.addEventListener('pointerdown',function(e){if(!box.classList.contains('live'))return;pts.set(e.pointerId,rel(e));if(pts.size>=2||s>1)box.setPointerCapture(e.pointerId);start={s:s,x:x,y:y,pts:new Map(pts)};var now=Date.now();if(pts.size===1&&now-lastTap<300){var c=rel(e);zoomAt(s>1.5?1:2.2,c[0],c[1],true)}lastTap=now});
+    box.addEventListener('pointermove',function(e){if(!pts.has(e.pointerId)||!start)return;pts.set(e.pointerId,rel(e));var a=Array.from(pts.values()),b=Array.from(start.pts.values());
+      if(a.length>=2&&b.length>=2){e.preventDefault();var d0=Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1]),d1=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);var c0=[(b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2],c1=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2];var ns=start.s*d1/d0,k=ns/start.s;s=ns;x=c1[0]-(c0[0]-start.x)*k;y=c1[1]-(c0[1]-start.y)*k;apply(false)}
+      else if(a.length===1&&s>1){var p0=b[0];x=start.x+a[0][0]-p0[0];y=start.y+a[0][1]-p0[1];apply(false)}});
+    var up=function(e){pts.delete(e.pointerId);start={s:s,x:x,y:y,pts:new Map(pts)}};
+    var zi=$('mzIn'),zo=$('mzOut'),sync=function(){zi.disabled=s>=3.99;zo.disabled=s<=1.01};
+    $('mzb').addEventListener('pointerdown',function(e){e.stopPropagation()});
+    zi.addEventListener('click',function(){zoomAt(Math.min(4,s*1.5),box.clientWidth/2,box.clientHeight/2,true);sync()});
+    zo.addEventListener('click',function(){zoomAt(Math.max(1,s/1.5),box.clientWidth/2,box.clientHeight/2,true);sync()});
+    box.addEventListener('pointerup',sync);sync();
+    box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+    box.addEventListener('touchstart',function(e){if(box.classList.contains('live')&&e.touches.length>1)e.preventDefault()},{passive:false});
+    box.addEventListener('touchmove',function(e){if(box.classList.contains('live')&&(e.touches.length>1||s>1))e.preventDefault()},{passive:false});
+  })();
+  // 스크롤 모션 없음 (2026-12-01): 모든 섹션은 처음부터 정지 상태로 보임
+  document.documentElement.classList.add('rm');
+  $('mapL').classList.add('live');$('mhint').style.opacity=1;
+  // 시설 사진: 손가락으로 옆으로 넘기면 번호만 바뀜 (페이지 스크롤과 무관)
+  (function(){var trk=$('trk'),fct=$('fct'),sls=[].slice.call(trk.children),N=sls.length;
+    trk.addEventListener('scroll',function(){var step=sls[0].offsetWidth+12;var k=Math.min(N-1,Math.round(trk.scrollLeft/step));fct.textContent='0'+(k+1)+' / 0'+N},{passive:true});})();
+})(); }, 120);
+  }
+  renderVals() { return {}; }
+}
+;window.addEventListener("load",()=>{const c=new Component();c.componentDidMount()})</script></body></html>

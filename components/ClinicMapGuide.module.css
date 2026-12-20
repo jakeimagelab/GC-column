@@ -1,0 +1,16 @@
+.guide {
+  position: absolute;
+  z-index: 1;
+  left: 8px;
+  bottom: 8px;
+  display: block;
+  width: clamp(222px, 37%, 314px);
+  max-width: calc(100% - 16px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.compact {
+  width: min(270px, calc(100% - 64px));
+}

@@ -8,19 +8,31 @@
     "lint": "eslint .",
     "start": "next start",
     "shots": "node scripts/shots.mjs && node scripts/shots-2-2.mjs",
+    "shots:columns": "node scripts/shots.mjs --columns-only",
     "seo:check": "node scripts/seo-check.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "knowledge:export": "node --experimental-strip-types scripts/knowledge-export.mjs",
-    "images:apply": "node scripts/images-apply.mjs"
+    "images:apply": "node scripts/images-apply.mjs",
+    "test:ga4": "node --experimental-strip-types --test tests/ga4Sources.test.mjs",
+    "test:geo": "node --experimental-strip-types --test tests/geoKeywords.test.mjs tests/geoMeasure.test.mjs",
+    "test:columns": "node --experimental-strip-types --test tests/columnLayout.test.mjs tests/columnLayoutRender.test.mjs",
+    "line-groups": "node --experimental-strip-types scripts/line-groups.mjs",
+    "line-groups:dry-run": "node --experimental-strip-types scripts/line-groups.mjs --dry-run",
+    "test:line-groups": "node --experimental-strip-types --test tests/lineBreakGroups.test.mjs"
   },
   "dependencies": {
+    "@google-analytics/data": "7.3.0",
     "@heroicons/react": "^2.2.0",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "fflate": "0.8.3",
     "next": "16.4.5",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "sharp": "^0.35.5"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
     "@types/node": "^24.10.0",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",

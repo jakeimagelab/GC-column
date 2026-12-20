@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- 글로리의원 관리자 확정 시안: 05-popups (2026-12-12 · 실제 GLORY 로고 적용: public/brand/). 1440 폭으로 열어 비교. 숫자는 예시. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0;background:#F7F3EE}
+a{color:#B4553A}a:hover{color:#8E3F29}
+.nav a{color:#FFF8EC;text-decoration:none}.nav a:hover{color:#FFFFFF}
+input:focus{outline:2px solid #B4553A;outline-offset:1px}
+</style>
+</head>
+<body style="margin:0">
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: 'Noto Sans KR', sans-serif; color: #2A211C; background: #F7F3EE">
+  <nav class="nav" aria-label="관리자 메뉴" style="flex: 1 1 220px; max-width: 100%; background: #A6854F; padding: 32px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
+    <div style="display:flex;align-items:center;gap:12px;padding:0 8px"><img src="/brand/glory-mark-white.png" alt="" style="height:40px;width:auto;display:block"><img src="/brand/glory-wordmark-white.png" alt="GLORY" style="height:17px;width:auto;display:block"></div>
+    <div style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+      <a href="Dashboard.dc.html" style="padding: 12px; border-radius: 8px">대시보드</a>
+      <a href="Columns.dc.html" style="padding: 12px; border-radius: 8px">칼럼</a>
+      <a href="Editor.dc.html" style="padding: 12px; border-radius: 8px">새 글 쓰기</a>
+      <a href="Popups.dc.html" style="padding: 12px; border-radius: 8px; background: rgba(255,255,255,0.22); color: #FFFFFF; font-weight: 700">메인 팝업</a>
+      <a href="Seo.dc.html" style="padding: 12px; border-radius: 8px">사이트 설정</a>
+      <a href="GeoRadar.dc.html" style="padding: 12px; border-radius: 8px">GEO 레이더</a>
+    </div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+      <a href="#" style="padding: 12px">사이트 보기 ↗</a>
+      <a href="Main.dc.html" style="padding: 12px">로그아웃</a>
+    </div>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 style="margin: 0; font-size: 30px; font-weight: 700">메인 팝업</h1>
+        <span style="font-size: 14px; color: #6E625A">켜진 팝업은 홈 첫 화면에서 한 창 안에 넘겨 보며 나옵니다. 최대 5개.</span>
+      </div>
+      <button type="button" style="height: 48px; padding: 0 24px; border-radius: 8px; border: 0; background: #B4553A; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">+ 팝업 추가</button>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section aria-label="팝업 목록" style="flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <sc-for list="{{items}}" as="p" hint-placeholder-count="3">
+          <div style="background: #FFFFFF; border: 1px solid #E6DDD3; border-radius: 12px; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <button type="button" aria-label="위로" onClick="{{p.up}}" style="width: 28px; height: 22px; border: 0; background: transparent; color: #6E625A; cursor: pointer">▲</button>
+              <button type="button" aria-label="아래로" onClick="{{p.down}}" style="width: 28px; height: 22px; border: 0; background: transparent; color: #6E625A; cursor: pointer">▼</button>
+            </div>
+            <div style="width: 88px; height: 88px; border-radius: 8px; background: #EDE5DB; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6E625A">이미지</div>
+            <div style="flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 16px; font-weight: 700">{{p.name}}</span>
+              <span style="font-size: 14px; color: #6E625A">{{p.period}}</span>
+              <span style="font-size: 13px; color: #6E625A">PC · 모바일 이미지 각각 · 클릭 시 {{p.link}}</span>
+            </div>
+            <button type="button" role="switch" aria-checked="{{p.on}}" aria-label="노출" onClick="{{p.toggle}}" style="{{p.track}}"><span style="{{p.knob}}"></span></button>
+            <span style="width: 40px; font-size: 14px; color: #6E625A">{{p.onLabel}}</span>
+          </div>
+        </sc-for>
+        <div style="background: #FFF6F1; border: 1px solid #EBC9B9; border-radius: 12px; padding: 16px 20px; font-size: 14px; line-height: 1.7; color: #5A4A40">가격·할인·이벤트가 들어간 팝업은<br>의료광고 심의 대상일 수 있습니다. 등록 전에 확인하세요.</div>
+      </section>
+      <section aria-label="홈 미리보기" style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 14px; font-weight: 700">홈 첫 화면 미리보기</span>
+        <div style="height: 520px; border-radius: 16px; background: #CBBBA9; position: relative; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box">
+          <div style="width: 100%; max-width: 320px; background: #FFFFFF; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
+            <div style="height: 300px; background: #EDE5DB; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #6E625A">{{firstName}}</div>
+            <div style="display: flex; justify-content: center; gap: 6px; padding: 12px">
+              <sc-for list="{{dots}}" as="d" hint-placeholder-count="2"><span style="{{d.style}}"></span></sc-for>
+            </div>
+            <div style="display: flex; border-top: 1px solid #EFE8E0; font-size: 14px">
+              <button type="button" style="flex: 1; height: 48px; border: 0; background: #FFFFFF; color: #6E625A; font-family: inherit; cursor: pointer">오늘 하루 보지 않기</button>
+              <button type="button" style="flex: 1; height: 48px; border: 0; border-left: 1px solid #EFE8E0; background: #FFFFFF; color: #2A211C; font-family: inherit; font-weight: 700; cursor: pointer">닫기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>class DCLogic{setState(o){Object.assign(this.state||(this.state={}),o)}};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { list: [
+      { id: 'a', name: '[팝업 이름 1]', period: '[시작일] ~ [종료일]', link: '[링크]', on: true },
+      { id: 'b', name: '[팝업 이름 2]', period: '[시작일] ~ [종료일]', link: '[링크]', on: true },
+      { id: 'c', name: '[팝업 이름 3]', period: '기간 종료', link: '[링크]', on: false }
+    ] };
+  }
+  move(i, d) {
+    const list = this.state.list.slice(); const j = i + d;
+    if (j < 0 || j >= list.length) return;
+    const t = list[i]; list[i] = list[j]; list[j] = t; this.setState({ list });
+  }
+  renderVals() {
+    const list = this.state.list;
+    const items = list.map((p, i) => ({
+      ...p,
+      onLabel: p.on ? '켜짐' : '꺼짐',
+      track: 'width: 48px; height: 28px; border-radius: 14px; border: 0; padding: 3px; cursor: pointer; display: flex; justify-content: ' + (p.on ? 'flex-end' : 'flex-start') + '; background: ' + (p.on ? '#B4553A' : '#CFC3B7') + ';',
+      knob: 'width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; display: block;',
+      toggle: () => this.setState({ list: list.map((x) => x.id === p.id ? { ...x, on: !x.on } : x) }),
+      up: () => this.move(i, -1),
+      down: () => this.move(i, 1)
+    }));
+    const live = list.filter((p) => p.on);
+    const dots = live.map((p, i) => ({ style: 'width: 8px; height: 8px; border-radius: 50%; background: ' + (i === 0 ? '#B4553A' : '#D8CCBF') + ';' }));
+    return { items, dots, firstName: live.length ? live[0].name + ' · 1/' + live.length : '켜진 팝업 없음' };
+  }
+}
+;window.addEventListener("load",()=>{try{const c=new Component();c.componentDidMount&&c.componentDidMount()}catch(e){}})</script></body></html>

@@ -1,13 +1,41 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 declare global {
   interface Window {
     dataLayer: unknown[];
     gtag?: (...args: unknown[]) => void;
+    wcs_add?: { wa: string };
+    wcs?: { inflow?: (hostname: string) => void };
+    wcs_do?: () => void;
+    fbq?: MetaQueue;
+    _fbq?: MetaQueue;
   }
+}
+type MetaQueue = ((...args: unknown[]) => void) & {
+  callMethod?: (...args: unknown[]) => void;
+  queue: unknown[][];
+  push?: MetaQueue;
+  loaded: boolean;
+  version: string;
+};
+
+function ensureMetaQueue() {
+  if (window.fbq) return window.fbq;
+  const queue = ((...args: unknown[]) => {
+    if (queue.callMethod) queue.callMethod(...args);
+    else queue.queue.push(args);
+  }) as MetaQueue;
+  queue.queue = [];
+  queue.push = queue;
+  queue.loaded = true;
+  queue.version = "2.0";
+  window._fbq ??= queue;
+  window.fbq = queue;
+  return queue;
 }
 
 const aiSources: Record<string, string> = {
@@ -19,13 +47,44 @@ const aiSources: Record<string, string> = {
   "claude.ai": "claude",
 };
 
-function AnalyticsEvents() {
+export function SiteAnalytics({ gaId, naverId, metaId }: { gaId?: string; naverId?: string; metaId?: string }) {
+  const pathname = usePathname();
+  const id = gaId && /^G-[A-Z0-9]+$/.test(gaId) ? gaId : "";
+  const publicPage = Boolean(pathname && pathname !== "/admin" && !pathname.startsWith("/admin/"));
+  const isPublic = publicPage && Boolean(id);
+  const configuredId = useRef<string | null>(null);
+  const configuredMeta = useRef<string | null>(null);
+  const lastNaver = useRef("");
+  const lastMeta = useRef("");
+  const naver = naverId && /^[\w-]+$/.test(naverId) ? naverId : "";
+  const meta = metaId && /^\d+$/.test(metaId) ? metaId : "";
+
+  useLayoutEffect(() => {
+    if (!id) return;
+    // Next.js can retain the loaded script during client navigation.
+    const flags = window as unknown as Record<string, unknown>;
+    const flag = `ga-disable-${id}`;
+    flags[flag] = !isPublic;
+    return () => { flags[flag] = true; };
+  }, [id, isPublic]);
+
   useEffect(() => {
-    const referrerHost = (() => {
-      try { return document.referrer ? new URL(document.referrer).hostname : ""; } catch { return ""; }
-    })();
-    const source = aiSources[referrerHost];
-    if (source) window.gtag?.("event", "ai_referral", { source });
+    if (!isPublic) return;
+    if (configuredId.current !== id) {
+      window.dataLayer ||= [];
+      // The Google tag recognizes the standard gtag arguments object in dataLayer.
+      // eslint-disable-next-line prefer-rest-params
+      window.gtag ||= function gtag() { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", id);
+      configuredId.current = id;
+
+      const referrerHost = (() => {
+        try { return document.referrer ? new URL(document.referrer).hostname : ""; } catch { return ""; }
+      })();
+      const source = aiSources[referrerHost];
+      if (source) window.gtag("event", "ai_referral", { source });
+    }
 
     const contact = (event: MouseEvent) => {
       const target = (event.target as HTMLElement).closest<HTMLElement>("a, button");
@@ -38,16 +97,39 @@ function AnalyticsEvents() {
     };
     document.addEventListener("click", contact);
     return () => document.removeEventListener("click", contact);
-  }, []);
-  return null;
-}
+  }, [id, isPublic]);
 
-export function SiteAnalytics({ gaId }: { gaId: string }) {
-  return (
-    <>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`} strategy="afterInteractive" />
-      <Script id="ga4" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','${gaId.replace(/[^A-Z0-9-]/gi, "")}');`}</Script>
-      <AnalyticsEvents />
-    </>
-  );
+  useEffect(() => {
+    if (!publicPage) {
+      lastNaver.current = "";
+      lastMeta.current = "";
+      return;
+    }
+    if (!meta) return;
+    const queue = ensureMetaQueue();
+    if (configuredMeta.current !== meta) {
+      queue("set", "autoConfig", false, meta);
+      queue("init", meta);
+      configuredMeta.current = meta;
+    }
+    if (lastMeta.current !== `${meta}:${pathname}`) {
+      queue("trackSingle", meta, "PageView");
+      lastMeta.current = `${meta}:${pathname}`;
+    }
+  }, [meta, pathname, publicPage]);
+
+  function naverPageView() {
+    if (location.pathname === "/admin" || location.pathname.startsWith("/admin/") || !naver || !window.wcs_do) return;
+    const key = `${naver}:${location.pathname}`;
+    if (lastNaver.current === key) return;
+    window.wcs_add = { wa: naver };
+    window.wcs?.inflow?.(location.hostname);
+    window.wcs_do();
+    lastNaver.current = key;
+  }
+  return publicPage ? <>
+    {id ? <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`} strategy="afterInteractive" /> : null}
+    {naver ? <Script key={pathname} src="https://wcs.naver.net/wcslog.js" strategy="afterInteractive" onReady={naverPageView} /> : null}
+    {meta ? <Script src="https://connect.facebook.net/en_US/fbevents.js" strategy="afterInteractive" /> : null}
+  </> : null;
 }
