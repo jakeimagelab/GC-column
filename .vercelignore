@@ -1,0 +1,29 @@
+# Vercel's own file upload step doesn't expand the ".next-*/" wildcard the
+# same way .gitignore does, so these local QA/preview build-cache
+# directories were slipping into the deploy upload (18k+ extra files,
+# none of them source). Build output, never deploy input.
+.next
+.next-admin-logo-qa
+.next-admin-production
+.next-admin-settings-qa
+.next-ai-draft-build
+.next-ai-draft-offline-build
+.next-column-public
+.next-column-review
+.next-column-template-qa
+.next-floating-quick-build
+.next-popup-responsive-build
+.next-promotions-build
+.next-promotions-overlay-build
+.next-qa
+.next-qa-public
+.next-qa-review
+.next-thermage-qa
+.next-thermage-rollback-qa
+out
+output
+.git-local
+backup
+.playwright-cli
+.playwright-cli-daemon
+.playwright-daemon
