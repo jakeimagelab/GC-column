@@ -148,14 +148,19 @@ export function ColumnSentenceText({ value, keys = [], showReview = false, rende
 // (lineBlocks=false) mode - just no block-per-clause splitting.
 const SENTENCE_END = /[.!?。！？][)\]）”’"'」』]*$/;
 
-function BodyText({ value, keys, showReview, boldKeys, reader }: { value: string; keys: string[]; showReview: boolean; boldKeys: string[]; reader: boolean }) {
+// Exported so the admin editor's non-editing preview can render a body
+// paragraph exactly like the public page does - the edit screen must show
+// what the live page will show, not a different (clause-blocked) layout.
+export function BodyText({ value, keys = [], showReview = false, boldKeys = [], reader = false, renderText }: {
+  value: string; keys?: string[]; showReview?: boolean; boldKeys?: string[]; reader?: boolean; renderText?: (text: string) => ReactNode;
+}) {
   const lines = value.split("\n");
   return <>{lines.map((line, index) => (
     <Fragment key={index}>
       {index > 0
         ? (SENTENCE_END.test(lines[index - 1]) ? <><br />{" "}</> : <><br className="br-body" />{" "}</>)
         : null}
-      <ColumnSentenceText value={line} keys={keys} showReview={showReview} boldKeys={boldKeys} reader={reader} lineBlocks={false} />
+      <ColumnSentenceText value={line} keys={keys} showReview={showReview} boldKeys={boldKeys} reader={reader} renderText={renderText} lineBlocks={false} />
     </Fragment>
   ))}</>;
 }

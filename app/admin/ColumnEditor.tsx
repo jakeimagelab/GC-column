@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent, type ClipboardEvent, type ReactNode } from "react";
 import { ColumnArticle, type ColumnArticleEditor, type ColumnEditorFieldKind, type FigureLocation } from "@/app/column/[slug]/ColumnArticle";
-import { InlineRichText, ColumnSentenceText } from "@/components/motion/HighlightedText";
+import { InlineRichText, ColumnSentenceText, BodyText } from "@/components/motion/HighlightedText";
 import { getConcernItems, type SiteContent } from "@/content/site-content-types";
 import { categories } from "@/content/treatments";
 import type { Column, ColumnImageSection, ColumnFigureImage } from "@/content/types";
@@ -217,7 +217,7 @@ function Field({ path, value, placeholder, kind = "text", paragraphs, onChange, 
             requestedCaret.current = index ? paragraphs.slice(0, index).join("\n\n").length + 2 : 0;
             setEditing(true);
           }}
-        >{paragraph ? <ColumnSentenceText value={paragraph} keys={keys} showReview renderText={markWarnings} /> : placeholder}</button>
+        >{paragraph ? <BodyText value={paragraph} keys={keys} showReview renderText={markWarnings} /> : placeholder}</button>
       </Fragment>)}
     </div>;
   }
@@ -227,7 +227,9 @@ function Field({ path, value, placeholder, kind = "text", paragraphs, onChange, 
       aria-label={shown ? `${placeholder} 편집` : placeholder} onClick={() => setEditing(true)}>
       {shown ? paragraphs ? paragraphs.map((paragraph, index) => (
         <span key={index} id={index ? `column-field-${bodyPath}.${bodyStart + index}` : undefined} className={styles.bodyParagraph}>
-          {paragraph ? <ColumnSentenceText value={kind === "quote" ? columnQuoteText(paragraph) : paragraph} keys={keys} showReview renderText={markWarnings} lineBlocks={kind !== "quote"} /> : "\u00a0"}
+          {paragraph ? kind === "quote"
+            ? <ColumnSentenceText value={columnQuoteText(paragraph)} keys={keys} showReview renderText={markWarnings} lineBlocks={false} />
+            : <BodyText value={paragraph} keys={keys} showReview renderText={markWarnings} /> : "\u00a0"}
         </span>
       )) : markText(shown, kind === "text") : placeholder}
     </button>
