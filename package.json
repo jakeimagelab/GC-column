@@ -18,7 +18,8 @@
     "test:columns": "node --experimental-strip-types --test tests/columnLayout.test.mjs tests/columnLayoutRender.test.mjs",
     "line-groups": "node --experimental-strip-types scripts/line-groups.mjs",
     "line-groups:dry-run": "node --experimental-strip-types scripts/line-groups.mjs --dry-run",
-    "test:line-groups": "node --experimental-strip-types --test tests/lineBreakGroups.test.mjs"
+    "test:line-groups": "node --experimental-strip-types --test tests/lineBreakGroups.test.mjs",
+    "verify:line-breaks": "node scripts/verify-line-breaks.mjs"
   },
   "dependencies": {
     "@google-analytics/data": "7.3.0",

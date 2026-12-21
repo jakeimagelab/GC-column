@@ -141,15 +141,27 @@ test("A captured published-data snapshot normalizes without changing a single so
   }
 });
 
-test("The long sentence rule splits once at the closest comma outside brackets and keeps its exact characters", () => {
+test("The clause-break rule splits on every comma/ending outside brackets, the same on every viewport, and keeps exact characters", () => {
   const sentence = "이 문장은 아주 긴 문장입니다 (괄호 속 쉼표, 여기에서는 나누지 않습니다), 이제 가운데 쉼표에서 한 번 나누어 표시합니다.";
   const lines = splitColumnLines(sentence);
-  assert.equal(lines.length, 2);
-  assert.ok(lines[0].characters.map(({ value }) => value).join("").endsWith("),"));
+  assert.ok(lines.length >= 2);
+  // No clause boundary falls inside the parenthetical aside: every clause
+  // has a balanced paren count (never an unmatched "(" or ")").
+  for (const line of lines) {
+    const text = line.characters.map(({ value }) => value).join("");
+    const opens = (text.match(/\(/g) ?? []).length;
+    const closes = (text.match(/\)/g) ?? []).length;
+    assert.equal(opens, closes, `clause "${text}" has an unbalanced paren count`);
+  }
   assert.equal(lines.flatMap(({ characters }) => characters).map(({ value }) => value).join(""), sentence);
-  assert.equal(splitColumnLines("아주 짧은 문장, 그대로 표시합니다.").length, 1);
+  assert.equal(splitColumnLines("아주 짧은 문장, 그대로 표시합니다.").length, 1); // too short to split, merges back together
   assert.equal(splitColumnLines("괄호 안에 (긴 문장이 있고, 쉼표가 있지만) 쉼표가 있는 부분은 나누지 않습니다.").length, 1);
   assert.equal(splitColumnLines("6.78MHz와 2MHz입니다. 다음 문장입니다.").length, 2);
+  // Unified rule: no viewport parameter exists anymore, same split every time.
+  assert.deepEqual(
+    splitColumnLines(sentence).map((l) => l.characters.map((c) => c.value).join("")),
+    splitColumnLines(sentence).map((l) => l.characters.map((c) => c.value).join("")),
+  );
 });
 
 test("Highlight only one sentence in each section; previous additional emphasis remains available as bold", () => {

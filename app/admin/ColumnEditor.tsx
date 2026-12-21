@@ -252,6 +252,17 @@ async function uploadFile(file: File) {
   }
 }
 
+function applySpacingFix(change: (mutate: (draft: Column) => void) => void, suggestion: { path: string; before: string; after: string }) {
+  change((draft) => {
+    const segments = suggestion.path.split(".");
+    let node: unknown = draft;
+    for (let i = 0; i < segments.length - 1; i++) node = (node as Record<string, unknown>)[segments[i]];
+    const key = segments[segments.length - 1];
+    const record = node as Record<string, unknown>;
+    if (typeof record[key] === "string") record[key] = (record[key] as string).replace(suggestion.before, suggestion.after);
+  });
+}
+
 function goToField(path: string, match?: string) {
   const sectionIndex = path.match(/^sections\.(\d+)/)?.[1];
   const bodyMatch = path.match(/^((?:sections\.\d+|shortAnswer)\.body)\.(\d+)$/);
@@ -725,6 +736,25 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
               </li>;
             })}</ul>
             {assessment.sourceIssues.length ? <div className={styles.sourceWarnings}><p>이미지 출처 확인 · {assessment.sourceIssues.length}건</p>{assessment.sourceIssues.map((path, index) => <button type="button" key={path} onClick={() => goToField(path)}>그림 {index + 1} 출처 입력 →</button>)}</div> : null}
+            {assessment.spacingSuggestions.length ? <div className={styles.sourceWarnings}>
+              <p>띄어쓰기 교정 제안 · {assessment.spacingSuggestions.length}건</p>
+              {assessment.spacingSuggestions.map((suggestion, index) => (
+                <div key={`${suggestion.path}-${index}`}>
+                  <button type="button" onClick={() => goToField(suggestion.path, suggestion.before)}>
+                    {suggestion.label}: &ldquo;{suggestion.before}&rdquo; → &ldquo;{suggestion.after}&rdquo;
+                  </button>
+                  <AdminButton type="button" onClick={() => applySpacingFix(change, suggestion)}>적용</AdminButton>
+                </div>
+              ))}
+            </div> : null}
+            {assessment.bracketWarnings.length ? <div className={styles.sourceWarnings}>
+              <p>괄호 짝이 안 맞는 문장 · {assessment.bracketWarnings.length}건</p>
+              {assessment.bracketWarnings.map((warning, index) => (
+                <button type="button" key={`${warning.path}-${index}`} onClick={() => goToField(warning.path)}>
+                  {warning.label}: {warning.text.length > 40 ? `${warning.text.slice(0, 40)}…` : warning.text} →
+                </button>
+              ))}
+            </div> : null}
           </AdminCard>
           <AdminCard heading="자동 저장" className={styles.autosave}>
             <p>입력을 멈추고 2초 뒤 저장됩니다. 저장된 내용은 창을 닫아도 남습니다.</p>

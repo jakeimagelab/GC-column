@@ -1,5 +1,6 @@
 import type { Column, ColumnArticleSection, ColumnFigureImage, ColumnFigureSize } from "@/content/types";
 import { formattedCharacters } from "@/lib/motion";
+import { computeClauseBreaks } from "@/lib/lineBreakGroups";
 
 export const inlineColumnImage = /^!\[([^\]]*)\]\(([^)]+)\)$/;
 export const isColumnQuote = (value: string) => value.startsWith("> ");
@@ -116,24 +117,6 @@ function sentenceRanges(value: string): Range[] {
   return ranges;
 }
 
-function commaSplit(value: string, range: Range): number | undefined {
-  const sentence = value.slice(range.start, range.end);
-  if (sentence.trim().length <= 38) return;
-  const midpoint = (range.start + range.end) / 2;
-  let depth = 0;
-  let nearest: number | undefined;
-  for (let i = range.start; i < range.end; i++) {
-    const character = value[i];
-    if (opening.test(character)) depth++;
-    if (closing.test(character)) depth = Math.max(0, depth - 1);
-    if (!depth && /[,，]/.test(character) && value.slice(i + 1, range.end).trim()) {
-      const split = i + 1;
-      if (nearest === undefined || Math.abs(split - midpoint) < Math.abs(nearest - midpoint)) nearest = split;
-    }
-  }
-  return nearest;
-}
-
 export function normalizedSentence(value: string) {
   return formattedCharacters(value).map(({ value }) => value).join("")
     .replace(/\[(?:원장 확인|광고 검토)(?::[^\]]+)?\]/g, "").replace(/\s+/g, " ").trim();
@@ -174,19 +157,50 @@ export function confirmedKeySentences(column: Pick<Column, "sections" | "key_sen
   return [...new Set(column.key_sentences ?? [])].filter((value) => available.has(value)).slice(0, 3);
 }
 
-export function splitColumnLines(value: string, keySentences: string[] = [], splitLongSentences = true, keyOnce = false) {
-  const characters = formattedCharacters(value);
-  const plain = characters.map(({ value }) => value).join("");
+// Renders each sentence as one or more 구절 (clause) blocks, the same split
+// on every viewport (no breakpoint-conditional comma splitting). A clause's
+// `characters` are built independently via formattedCharacters() on just
+// that clause's raw text - clause boundaries never fall inside an open
+// **bold**/==highlight== span (enforced by computeClauseBreaks), so each
+// clause is always a well-formed markdown fragment on its own.
+export function splitColumnLines(value: string, keySentences: string[] = [], lineBlocks = true, keyOnce = false) {
   const keys = new Set(keySentences.map(normalizedSentence));
   let highlighted = false;
-  return sentenceRanges(plain).flatMap((range) => {
-    const split = splitLongSentences ? commaSplit(plain, range) : undefined;
-    const parts = split === undefined ? [range] : [{ start: range.start, end: split }, { start: split, end: range.end }];
-    const sentence = normalizedSentence(plain.slice(range.start, range.end));
+
+  if (!lineBlocks) {
+    const characters = formattedCharacters(value);
+    const plain = characters.map(({ value }) => value).join("");
+    return sentenceRanges(plain).map((range) => {
+      const sentence = normalizedSentence(plain.slice(range.start, range.end));
+      const key = keys.has(sentence) && (!keyOnce || !highlighted);
+      if (key) highlighted = true;
+      return { key, sentence, characters: characters.slice(range.start, range.end) };
+    });
+  }
+
+  // computeClauseBreaks() runs on the whole raw paragraph at once (not
+  // pre-split by sentence) specifically so an open **/== span's closing
+  // marker is never orphaned into a separate fragment - a sentence-ending
+  // period is itself one of its clause-break triggers, so clauses still line
+  // up with sentence boundaries. Clauses are regrouped back into sentences
+  // below (by their own trailing .!?) purely to resolve key-sentence
+  // highlighting per clause, matching the original per-sentence semantics.
+  const lines: { key: boolean; sentence: string; characters: ReturnType<typeof formattedCharacters> }[] = [];
+  let buffer: string[] = [];
+  const flush = () => {
+    if (!buffer.length) return;
+    const sentence = normalizedSentence(buffer.join(""));
     const key = keys.has(sentence) && (!keyOnce || !highlighted);
     if (key) highlighted = true;
-    return parts.map((part) => ({ key, sentence, characters: characters.slice(part.start, part.end) }));
-  });
+    for (const clause of buffer) lines.push({ key, sentence, characters: formattedCharacters(clause) });
+    buffer = [];
+  };
+  for (const clause of computeClauseBreaks(value)) {
+    buffer.push(clause);
+    if (/[.!?。！？][)\]）”’"'」』]*(?:\*\*|==)*\s*$/.test(clause)) flush();
+  }
+  flush();
+  return lines;
 }
 
 // Prefer the director's confirmed sentence. An existing highlighter is the

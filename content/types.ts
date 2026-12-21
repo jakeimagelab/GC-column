@@ -66,9 +66,12 @@ export type ColumnArticleSection = {
   heading: string;
   lead?: string;
   body: string[];
-  // Unbreakable word groups per body[] paragraph, computed by computeLineGroups()
+  // 구절 (clause) breakdown per body[] paragraph, computed by computeClauseBreaks()
   // and cached on save (scripts/line-groups.mjs backfills existing rows).
-  lineGroups?: string[][];
+  // Not read by the renderer (which recomputes live, cheaply, from the
+  // exact text it renders) - this exists for the AI-assist/migration
+  // workflow and so the data layer always has a canonical snapshot.
+  clauseBreaks?: string[][];
   inlineFigures?: ColumnFigureImage[];
   callout?: ColumnCallout;
   twoCol?: ColumnTwoCol;

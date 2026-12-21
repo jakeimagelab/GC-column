@@ -66,16 +66,18 @@ function buildRuns(line: SplitLine, reader: boolean, boldKeys: string[]): Run[] 
   return runs;
 }
 
-// Each group from computeLineGroups() already carries its own trailing
-// whitespace, so the groups themselves are the ordered pieces - no separate
-// separator spans to reinsert. A group is multi-word (and thus worth a
-// no-break wrapper) only if whitespace remains after stripping its trailing
-// separator.
+// Each computeLineGroups() group's own text never includes its trailing
+// separator - the separator is its own, always-breakable piece here. This is
+// the fix for the production bug where a trailing space baked inside a
+// `.nb` (white-space:nowrap) span suppressed the only wrap opportunity
+// between two consecutive glued groups, overflowing the line horizontally.
 function buildGroupSpans(lineText: string): { text: string; noBreak: boolean }[] {
-  return computeLineGroups(lineText).map((group) => ({
-    text: group,
-    noBreak: /\s/.test(group.replace(/\s+$/, "")),
-  }));
+  const spans: { text: string; noBreak: boolean }[] = [];
+  for (const group of computeLineGroups(lineText)) {
+    if (group.text) spans.push({ text: group.text, noBreak: group.glued });
+    if (group.sep) spans.push({ text: group.sep, noBreak: false });
+  }
+  return spans;
 }
 
 // Intersects the format-run partition and the no-break-group partition of
@@ -110,37 +112,17 @@ function renderPiece(piece: Piece, key: string, showReview: boolean, renderText:
   return <Fragment key={key}>{piece.bold ? <strong>{emphasized}</strong> : emphasized}</Fragment>;
 }
 
-// Splits `piece` into two at `cut` (a character offset into piece.text),
-// preserving its format/noBreak flags on both halves.
-function splitPiece(piece: Piece, cut: number): [Piece, Piece] {
-  return [{ ...piece, text: piece.text.slice(0, cut) }, { ...piece, text: piece.text.slice(cut) }];
-}
-
-function renderLine(line: SplitLine, key: string, className: string | undefined, showReview: boolean, renderText: ((text: string) => ReactNode) | undefined, reader: boolean, boldKeys: string[], breakOffset?: number) {
+function renderLine(line: SplitLine, key: string, className: string | undefined, showReview: boolean, renderText: ((text: string) => ReactNode) | undefined, reader: boolean, boldKeys: string[]) {
   const runs = buildRuns(line, reader, boldKeys);
   const lineText = runs.map((run) => run.text).join("");
   const pieces = sliceRunsByGroups(runs, lineText);
-
-  const nodes: ReactNode[] = [];
-  let offset = 0;
-  pieces.forEach((piece, index) => {
-    const start = offset;
-    const end = start + piece.text.length;
-    offset = end;
-    if (breakOffset !== undefined && breakOffset > start && breakOffset < end) {
-      const [before, after] = splitPiece(piece, breakOffset - start);
-      nodes.push(renderPiece(before, `${index}-a`, showReview, renderText));
-      nodes.push(<br className="sl-break" key={`${index}-br`} />);
-      nodes.push(renderPiece(after, `${index}-b`, showReview, renderText));
-    } else {
-      nodes.push(renderPiece(piece, String(index), showReview, renderText));
-      if (end === breakOffset) nodes.push(<br className="sl-break" key={`${index}-br`} />);
-    }
-  });
-
+  const nodes = pieces.map((piece, index) => renderPiece(piece, String(index), showReview, renderText));
   return <span className={className} key={key}><span className={line.key ? "key" : undefined}>{nodes}</span></span>;
 }
 
+// Every line from splitColumnLines() is already one 구절 (clause) - the same
+// split on every viewport, so each renders as its own "sl" block directly,
+// no breakpoint toggle needed.
 export function ColumnSentenceText({ value, keys = [], showReview = false, renderText, lineBlocks = true, reader = false, boldKeys = [] }: {
   value: string;
   keys?: string[];
@@ -151,28 +133,8 @@ export function ColumnSentenceText({ value, keys = [], showReview = false, rende
   boldKeys?: string[];
 }) {
   const lines = splitColumnLines(value, keys, lineBlocks, reader);
-  if (!lineBlocks) {
-    return <>{lines.map((line, index) => renderLine(line, String(index), undefined, showReview, renderText, reader, boldKeys))}</>;
-  }
-
-  // Group consecutive lines sharing the same sentence: a group of 2 means
-  // commaSplit() found a break point. Rendered as ONE "sl" block (the
-  // sentence's text appears exactly once) with a responsive <br class="sl-break">
-  // at that exact point - shown (forces a break) at >=768px to match the
-  // original two-line desktop look, hidden below 768px so the sentence flows
-  // and wraps naturally instead of orphaning a short fragment.
-  const groups: SplitLine[][] = [];
-  for (const line of lines) {
-    const last = groups.at(-1);
-    if (last && last[0].sentence === line.sentence) last.push(line);
-    else groups.push([line]);
-  }
-
-  return <>{groups.map((group, index) => {
-    if (group.length === 1) return renderLine(group[0], String(index), "sl", showReview, renderText, reader, boldKeys);
-    const combined = { key: group[0].key, sentence: group[0].sentence, characters: group.flatMap((line) => line.characters) };
-    return renderLine(combined, String(index), "sl", showReview, renderText, reader, boldKeys, group[0].characters.length);
-  })}</>;
+  return <>{lines.map((line, index) =>
+    renderLine(line, String(index), lineBlocks ? "sl" : undefined, showReview, renderText, reader, boldKeys))}</>;
 }
 
 export function HighlightedParagraph({ value, lead, showReview = false, desktopBreaks = false, className, sentenceLines = false, keySentences = [], boldKeys = [], reader = false }: { value: string; lead?: string; showReview?: boolean; desktopBreaks?: boolean; className?: string; sentenceLines?: boolean; keySentences?: string[]; boldKeys?: string[]; reader?: boolean }) {

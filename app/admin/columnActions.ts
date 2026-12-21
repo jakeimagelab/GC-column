@@ -12,7 +12,7 @@ import { isAdminPreview } from "@/lib/adminPreview";
 import { adminSession, readAdminColumn, readNextColumnNumber } from "@/lib/adminColumnStore";
 import { aiDraftConfig, aiDraftToColumn, requestAiDraft } from "@/lib/aiColumnDraft";
 import { confirmedKeySentences, normalizeColumnLayout } from "@/lib/columnWebzine";
-import { computeLineGroups } from "@/lib/lineBreakGroups";
+import { computeClauseBreaks } from "@/lib/lineBreakGroups";
 import { automaticColumnSeo } from "@/lib/seo";
 import { revalidatePublicColumn } from "@/lib/indexing";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -295,7 +295,7 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
   result.key_sentences = confirmedKeySentences(result);
   result.metaDescription = automaticColumnSeo(result).description;
   result.sections = result.sections.map((section) =>
-    section.kind === "image" ? section : { ...section, lineGroups: section.body.map(computeLineGroups) });
+    section.kind === "image" ? section : { ...section, clauseBreaks: section.body.map(computeClauseBreaks) });
   return result;
 }
 

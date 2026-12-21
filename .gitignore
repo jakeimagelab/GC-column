@@ -20,3 +20,4 @@ backup/
 docs/compare/photo-audit/
 public/generated/
 public/uploads/archive/
+.vercel
