@@ -322,7 +322,7 @@ export function ColumnArticle({
                           </div>
                         : isColumnQuote(value)
                           ? <blockquote className={styles.pullQuote}>{editor ? editor.field(`${fieldPath}.body.${bodyIndex}`, value, "인용문을 입력하세요.", "quote") : <ColumnSentenceText value={columnQuoteText(value)} keys={highlightedKeys(visibleIndex + 1)} boldKeys={keys} showReview={showReview} lineBlocks={false} reader />}</blockquote>
-                          : <HighlightedParagraph value={value} showReview={showReview} sentenceLines reader boldKeys={keys} keySentences={highlightedKeys(visibleIndex + 1)} />;
+                          : <HighlightedParagraph value={value} showReview={showReview} bodyText reader boldKeys={keys} keySentences={highlightedKeys(visibleIndex + 1)} />;
                       return <Fragment key={`${section.id}-body-${bodyIndex}`}>{item}{editor && bodyIndex < section.body.length ? editor.insertionBar(sectionIndex, bodyIndex + 1) : null}</Fragment>;
 
                     })

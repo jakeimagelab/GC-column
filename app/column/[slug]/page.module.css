@@ -165,7 +165,18 @@
   letter-spacing: -.02em;
   white-space: pre-line;
 }
-.articleSection > p, .webzineParagraph { margin: 0 0 22px; color: #3A3028; font-family: var(--font-sans); font-size: 17px; font-weight: 400; line-height: 1.9; word-break: keep-all; overflow-wrap: anywhere; }
+.articleSection > p, .webzineParagraph { margin: 0 0 28px; color: #3A3028; font-family: var(--font-sans); font-size: 17px; font-weight: 400; line-height: 1.9; word-break: keep-all; line-break: strict; overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .articleSection > p, .webzineParagraph { margin-bottom: 24px; }
+}
+
+/* A \n kept by the author mid-sentence collapses to a space below 768px -
+   only a \n right after sentence-ending punctuation stays a visible break
+   on every width (handled as a plain <br> with no responsive class). */
+.page :global(.br-body) { display: none; }
+@media (min-width: 768px) {
+  .page :global(.br-body) { display: inline; }
+}
 .articleSection > :last-child { margin-bottom: 0; }
 .subheading { margin: 34px 0 22px; color: #2A211C; font: 400 28px/1.45 var(--webzine-serif); }
 .callout { margin-top: 40px; padding: 28px 30px; border-left: 3px solid var(--section-accent); background: #fff; }

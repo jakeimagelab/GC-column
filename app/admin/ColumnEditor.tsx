@@ -649,7 +649,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
           }}>미리보기</AdminButton>
           <AdminButton disabled={unavailable} onClick={() => void persist()}>임시저장</AdminButton>
           <div className={styles.publishAction}>
-            <AdminButton variant="primary" disabled={unavailable || (!assessment.ready && !aiReviewPath)} onClick={() => {
+            <AdminButton variant="primary" disabled={unavailable} onClick={() => {
               if (aiReviewPath) {
                 setError("[원장 확인] 항목을 모두 확인하고 수정한 뒤 발행해 주세요.");
                 goToField(aiReviewPath);
@@ -659,7 +659,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
             }}
               aria-describedby={remaining ? "publish-remaining" : undefined}>발행하기</AdminButton>
             {remaining ? <AdminTooltip id="publish-remaining" className={styles.remainingTip}>
-              {remaining}개 항목을 해결해야 발행할 수 있어요.
+              {remaining}개 항목이 비어있어요. 그래도 발행할 수 있어요.
             </AdminTooltip> : null}
           </div>
         </div>

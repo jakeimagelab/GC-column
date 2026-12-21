@@ -334,7 +334,6 @@ export async function saveColumn(id: string, version: string, input: Column, pub
     if (draft.draftOrigin && assessment.placeholderPath) {
       return { ok: false, message: "[원장 확인] 항목을 모두 확인하고 수정한 뒤 발행해 주세요." };
     }
-    if (!assessment.ready) return { ok: false, message: "발행 전 확인 항목을 모두 완료해 주세요." };
     data = assessment.column;
     data.metaDescription = automaticColumnSeo(data).description;
   }

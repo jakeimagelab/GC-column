@@ -137,13 +137,38 @@ export function ColumnSentenceText({ value, keys = [], showReview = false, rende
     renderLine(line, String(index), lineBlocks ? "sl" : undefined, showReview, renderText, reader, boldKeys))}</>;
 }
 
-export function HighlightedParagraph({ value, lead, showReview = false, desktopBreaks = false, className, sentenceLines = false, keySentences = [], boldKeys = [], reader = false }: { value: string; lead?: string; showReview?: boolean; desktopBreaks?: boolean; className?: string; sentenceLines?: boolean; keySentences?: string[]; boldKeys?: string[]; reader?: boolean }) {
+// Author-written paragraphs are no longer auto-split into 구절 blocks. A
+// paragraph renders as continuous flowing text (word-break/line-break/
+// text-wrap handle wrapping), with its own \n line breaks kept exactly where
+// the author put them - except below 768px, a \n that falls *mid-sentence*
+// collapses to a plain space (only a \n right after sentence-ending
+// punctuation stays a visible line break on every width). Sentence-level
+// key-sentence highlighting (.key) and .nb word-glue are preserved by still
+// routing each \n-separated chunk through ColumnSentenceText in its flat
+// (lineBlocks=false) mode - just no block-per-clause splitting.
+const SENTENCE_END = /[.!?。！？][)\]）”’"'」』]*$/;
+
+function BodyText({ value, keys, showReview, boldKeys, reader }: { value: string; keys: string[]; showReview: boolean; boldKeys: string[]; reader: boolean }) {
+  const lines = value.split("\n");
+  return <>{lines.map((line, index) => (
+    <Fragment key={index}>
+      {index > 0
+        ? (SENTENCE_END.test(lines[index - 1]) ? <><br />{" "}</> : <><br className="br-body" />{" "}</>)
+        : null}
+      <ColumnSentenceText value={line} keys={keys} showReview={showReview} boldKeys={boldKeys} reader={reader} lineBlocks={false} />
+    </Fragment>
+  ))}</>;
+}
+
+export function HighlightedParagraph({ value, lead, showReview = false, desktopBreaks = false, className, sentenceLines = false, bodyText = false, keySentences = [], boldKeys = [], reader = false }: { value: string; lead?: string; showReview?: boolean; desktopBreaks?: boolean; className?: string; sentenceLines?: boolean; bodyText?: boolean; keySentences?: string[]; boldKeys?: string[]; reader?: boolean }) {
   const hasHighlight = value.includes("==") || Boolean(lead?.includes("=="));
 
   return (
     <p className={[hasHighlight ? styles.paragraph : "", desktopBreaks ? styles.desktopBreakParagraph : "", className ?? ""].filter(Boolean).join(" ")}>
       {lead ? <><strong>{sentenceLines ? <ColumnSentenceText value={lead} keys={keySentences} showReview={showReview} reader={reader} boldKeys={boldKeys} /> : inlineParts(lead, showReview, desktopBreaks)}</strong>{value ? " " : null}</> : null}
-      {sentenceLines ? <ColumnSentenceText value={value} keys={keySentences} showReview={showReview} reader={reader} boldKeys={boldKeys} /> : inlineParts(value, showReview, desktopBreaks)}
+      {sentenceLines ? <ColumnSentenceText value={value} keys={keySentences} showReview={showReview} reader={reader} boldKeys={boldKeys} />
+        : bodyText ? <BodyText value={value} keys={keySentences} showReview={showReview} boldKeys={boldKeys} reader={reader} />
+        : inlineParts(value, showReview, desktopBreaks)}
     </p>
   );
 }
