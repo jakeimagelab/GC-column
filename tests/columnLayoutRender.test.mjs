@@ -77,11 +77,9 @@ function assertRenderedArticle(column, published) {
   assert.ok(dom.querySelector("[data-detail-hero] h1"));
   assert.ok(dom.querySelector("[data-column-block='toc']"));
   assert.equal(dom.querySelectorAll("[data-column-block='toc'] details[open]").length, 0);
-  const sidebar = dom.querySelector("aside");
-  const railButton = sidebar.querySelector("button[aria-controls='column-question-dialog']");
-  assert.equal(railButton.textContent, content["home.latest.ctaButton"].value);
-  assert.equal(railButton.getAttribute("aria-haspopup"), "dialog");
-  assert.ok(body.querySelector("[data-column-block='toc'] button[aria-controls='column-question-dialog']"));
+  const navButton = dom.querySelector("[data-column-block='toc'] button[aria-controls='column-question-dialog']");
+  assert.equal(navButton.textContent, content["home.latest.ctaButton"].value);
+  assert.equal(navButton.getAttribute("aria-haspopup"), "dialog");
   const questionDialog = dom.querySelector("#column-question-dialog");
   assert.ok(questionDialog && !questionDialog.hasAttribute("open"));
   assert.ok(questionDialog.querySelector(`textarea[id='qna-question-${column.slug}-modal']`));

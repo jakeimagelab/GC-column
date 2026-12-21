@@ -210,6 +210,10 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
   const imageOrigin = url ? new URL(`/storage/v1/object/public/column-images/articles/${id}/`, url).href : "";
   const validNewImage = (src: string) => Boolean(imageOrigin && src.startsWith(imageOrigin) && /^(?:ai-)?[0-9a-f-]+\.webp$/.test(src.slice(imageOrigin.length))) ||
     (isAdminPreview() && src.startsWith(`/api/admin/column-preview/${id}/`) && /^[a-f0-9-]+\.webp$/.test(src.split("/").at(-1) ?? ""));
+  const videoOrigin = url ? new URL(`/storage/v1/object/public/column-videos/articles/${id}/`, url).href : "";
+  const isYoutubeShorts = (src: string) => /^https:\/\/(?:www\.)?(?:youtube\.com\/shorts\/|youtu\.be\/)[\w-]+/.test(src.trim());
+  const validVideoAsset = (src: string, previous?: string) => src === previous || isYoutubeShorts(src) ||
+    Boolean(videoOrigin && src.startsWith(videoOrigin) && /^[0-9a-f-]+\.[a-z0-9]+$/.test(src.slice(videoOrigin.length)));
   if (!Array.isArray(input.sections) || input.sections.length > 100 || !Array.isArray(input.faqs) || input.faqs.length > 100) {
     throw new Error("invalid section count");
   }
@@ -289,6 +293,13 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
     }),
     authorGreeting: optionalText(input.authorGreeting),
     reviewedAt, reviewedAtNeedsReview: reviewedAt ? undefined : original.reviewedAtNeedsReview,
+    video: input.video?.src ? (() => {
+      const src = text(input.video!.src, 1500);
+      if (!validVideoAsset(src, original.video?.src)) throw new Error("invalid video");
+      const poster = optionalText(input.video!.poster, 1500);
+      if (poster && !validVideoAsset(poster, original.video?.poster)) throw new Error("invalid video poster");
+      return { src, poster, title: optionalText(input.video!.title, 200), transcript: text(input.video!.transcript ?? "", 4000) };
+    })() : undefined,
     updatedAt: koreanDate(),
   };
   if ((result.key_sentences?.length ?? 0) > 3) throw new Error("too many key sentences");

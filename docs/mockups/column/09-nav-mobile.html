@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>스크롤 중 · 모바일 네비게이터</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;700&family=Montserrat:wght@300;400;500&display=swap">
+<style>
+.vid{margin:0}.poster{position:relative;background:#2A211C;overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover;display:block;opacity:.82}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid rgba(255,255,255,.9);color:#fff;display:flex;align-items:center;justify-content:center;background:rgba(42,33,28,.35)}
+.dur{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-family:'Montserrat',sans-serif;font-size:11px;padding:3px 7px}
+.vid .en{font-family:'Montserrat',sans-serif;letter-spacing:.24em;font-size:10px;color:#B4553A}
+.vid b{display:block;font-family:'Nanum Myeongjo',serif;font-weight:400}
+.vid small{display:block;color:#9A8A7A;font-size:11.5px}
+
+*{box-sizing:border-box}
+body{margin:0;background:#F6F1EA}
+.mz{background:#F6F1EA;color:#231C17;font-family:'Noto Sans KR',sans-serif;word-break:keep-all;line-break:strict;text-wrap:pretty}
+.mz p{margin:0}
+.mast{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E2D8CC;background:#F6F1EA}
+.logo{font-family:'Nanum Myeongjo',serif;font-weight:800;letter-spacing:-.01em}
+.logo i{font-style:italic;font-weight:400;color:#B4553A}
+.mast nav{display:flex;gap:8px}
+.mast nav span{border:1px solid #2A211C;padding:7px 12px;font-size:13px}
+.cover{margin:0}.cover img{width:100%;display:block;object-fit:cover}
+.issue{font-family:'Montserrat',sans-serif;letter-spacing:.28em;font-size:11px;color:#8C7B6B;display:flex;gap:10px}
+.issue span:first-child{color:#B4553A;font-weight:500}
+h1{font-family:'Nanum Myeongjo',serif;font-weight:400;letter-spacing:-.03em;margin:0}
+.by{display:flex;gap:14px;align-items:center;font-size:14px;color:#4A3F37;line-height:1.6}
+.by img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:top;background:#E2D8CC}
+.by small{display:block;color:#9A8A7A;font-size:12.5px}
+.kicker{font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.3em;color:#B4553A;font-weight:500}
+.answer{background:#fff}
+.ans-h{font-family:'Nanum Myeongjo',serif;font-weight:400;letter-spacing:-.02em;margin:14px 0 0}
+.drop::first-letter{font-family:'Nanum Myeongjo',serif;float:left;font-size:3.4em;line-height:.9;margin:.08em .12em 0 0;color:#B4553A}
+.verdict{font-family:'Nanum Myeongjo',serif;border-left:2px solid #B4553A}
+.verdict em{font-style:normal;font-weight:800;color:#B4553A}
+.note{font-size:13px;color:#9A8A7A}
+.secno{display:flex;align-items:baseline;gap:12px}
+.secno span{font-family:'Montserrat',sans-serif;font-weight:300;color:#B4553A;line-height:1}
+.secno i{font-family:'Montserrat',sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.24em;font-size:11px;color:#9A8A7A}
+.sec h2{font-family:'Nanum Myeongjo',serif;font-weight:400;letter-spacing:-.025em;margin:0}
+.lead{font-family:'Nanum Myeongjo',serif;color:#231C17}
+.mark span{background:linear-gradient(transparent 58%,#F7D9CC 58%);box-decoration-break:clone;-webkit-box-decoration-break:clone;font-weight:500}
+.fig{margin:0}.fig img{width:100%;display:block;border:1px solid #E2D8CC;background:#fff}
+figcaption{font-size:13px;color:#8C7B6B;margin-top:10px}figcaption b{color:#231C17;font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:700;border-bottom:1.5px solid #231C17}
+th i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.c1{background:#4A2878}.c2{background:#E2897E}.c3{background:#F2C12E}
+td{border-bottom:1px solid #E2D8CC;color:#4A3F37}
+td:first-child{color:#231C17;font-weight:700}
+.pull{background:#2A211C;color:#F6F1EA}
+.pull .kicker{color:#E2897E}
+.pull blockquote{font-family:'Nanum Myeongjo',serif;margin:0;letter-spacing:-.02em}
+.pull p{color:#D9CCBE}
+.cards{display:grid;gap:12px}
+.card{border:1px solid #E2D8CC;background:#fff}
+.card small{font-family:'Montserrat',sans-serif;letter-spacing:.2em;font-size:10.5px;color:#B4553A}
+.card b{display:block;font-family:'Nanum Myeongjo',serif;font-weight:700;margin:8px 0 6px}
+.card p{font-size:15px!important;line-height:1.75!important;color:#4A3F37}
+.card.dark{background:#2A211C;border-color:#2A211C}.card.dark b{color:#fff}.card.dark p{color:#D9CCBE}
+.author{display:flex;gap:20px;align-items:center;border-top:1px solid #231C17;border-bottom:1px solid #E2D8CC}
+.author img{border-radius:50%;object-fit:cover;object-position:top;background:#E2D8CC}
+.author b{display:block;margin:8px 0 6px;font-weight:700}
+.author p{font-size:13.5px;color:#6E625A;line-height:1.7}
+.author span{display:inline-block;margin-top:10px;font-size:13px;border-bottom:1px solid #231C17}
+.end{text-align:center;color:#9A8A7A;font-size:12px;line-height:1.7}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.chips span{border:1px solid #CDBFAF;border-radius:999px;padding:6px 14px;font-size:13px;color:#4A3F37}
+.sum ol{list-style:none;margin:18px 0 0;padding:0;counter-reset:s}
+.sum li{counter-increment:s;position:relative;padding:16px 0 16px 44px;border-top:1px solid #E2D8CC;line-height:1.8;color:#231C17}
+.sum li:before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:16px;font-family:'Montserrat',sans-serif;font-weight:300;color:#B4553A}
+.toc{margin-top:28px;border:1px solid #E2D8CC;background:#fff;display:flex;flex-direction:column}
+.toc span{font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.3em;color:#9A8A7A}
+.toc b{font-weight:400;color:#231C17;border-top:1px solid #EFE7DD}
+.faq h2,.ask h2,.next h2,.visit h2{font-family:'Nanum Myeongjo',serif;font-weight:400;letter-spacing:-.02em;margin:12px 0 0}
+.faq details{border-top:1px solid #231C17;}
+.faq details+details{border-top:1px solid #E2D8CC}
+.faq summary{list-style:none;display:flex;gap:16px;cursor:pointer;font-weight:500}
+.faq summary span{font-family:'Montserrat',sans-serif;color:#B4553A;font-weight:400}
+.faq .a small{display:block;color:#B4553A;font-weight:700;margin-bottom:6px}
+.ask{background:#fff}
+.askbox{display:flex;justify-content:space-between;align-items:center;border:1px solid #2A211C;background:#F6F1EA}
+.askbox span{color:#9A8A7A}.askbox b{background:#B4553A;color:#fff;white-space:nowrap}
+.next .head{display:flex;justify-content:space-between;align-items:baseline}.next .head span{font-size:13px;border-bottom:1px solid #231C17}
+.next .list{display:grid}
+.next .it{border-top:1px solid #231C17}.next .it small{color:#9A8A7A;font-size:12px}.next .it b{display:block;font-family:'Nanum Myeongjo',serif;font-weight:400;margin-top:8px}
+.visit{background:#EFE7DD}
+.three{display:grid}.three div{border-top:1px solid #CDBFAF}.three span{font-family:'Montserrat',sans-serif;font-weight:300;color:#B4553A}
+.related{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.related small{color:#6E625A;margin-right:6px}.related span{border:1px solid #2A211C;padding:7px 14px;font-size:13px;background:#F6F1EA}
+.cta{background:#2A211C;color:#fff;display:flex;justify-content:space-between;align-items:center}.cta b{font-family:'Nanum Myeongjo',serif;font-weight:400}
+.cta div{display:flex;gap:8px}.cta span{border:1px solid #6E625A;padding:12px 16px;font-size:14px}.cta .k{background:#FEE500;color:#2A211C;border-color:#FEE500;font-weight:700}
+
+.mast{height:56px;padding:0 18px}.logo{font-size:17px}.mast nav span{padding:6px 9px;font-size:11.5px}
+.cover img{height:300px}
+.titlebox{padding:32px 22px 24px}
+.vid{margin:0 22px 34px;background:#2A211C;padding:12px;display:flex;gap:14px;align-items:center}
+.poster{flex:none;width:86px;height:153px}.play{width:34px;height:34px;font-size:11px}.dur{font-size:9.5px;right:6px;bottom:6px}
+.vid figcaption{color:#fff}.vid b{font-size:16px;line-height:1.5;margin-top:6px;color:#fff}.vid small{margin-top:6px;color:rgba(255,255,255,.55);font-size:10.5px}
+.issue{font-size:10px;letter-spacing:.22em}
+h1{font-size:29px;line-height:1.38;margin:16px 0 24px}
+.answer{padding:40px 22px 38px}
+.ans-h{font-size:24px;line-height:1.48;margin-bottom:22px}
+.mz p{font-size:16.5px;line-height:1.9}
+.mz p+p{margin-top:1.1em}
+.verdict{font-size:18px!important;line-height:1.75!important;padding-left:16px;margin-top:22px!important}
+.note{margin-top:18px!important}
+.sec{padding:72px 22px 0}
+.secno span{font-size:40px}
+.sec h2{font-size:25px;line-height:1.45;margin:14px 0 24px}
+.lead{font-size:19px!important;line-height:1.72!important}
+.wide{margin:44px 0 0}.fig figcaption{padding:0 22px}
+.tbl{margin:36px 0 0;padding:0 22px}
+.tbl .kicker{margin-bottom:12px}
+table{display:block;overflow-x:auto}
+th,td{padding:12px 10px;font-size:13.5px;white-space:normal;min-width:92px}
+.pull{margin:80px 0 0;padding:64px 22px}
+.pull blockquote{font-size:27px;line-height:1.45;margin:16px 0 28px}
+.cards{grid-template-columns:1fr;margin-top:28px}
+.card{padding:20px}.card b{font-size:18px}
+.author{margin:80px 22px 0;padding:26px 0;align-items:flex-start}
+.author img{width:64px;height:64px;flex:none}.author b{font-size:15.5px}
+.end{padding:32px 22px 56px}
+.chips span{font-size:12px;padding:5px 11px}
+.sum{margin:56px 22px 0}.sum li{font-size:15.5px;padding-left:36px}.sum li:before{font-size:17px}
+.toc{padding:16px 18px}.toc b{padding:11px 0;font-size:14px}.toc span{margin-bottom:4px}
+.faq{margin:80px 22px 0}.faq h2{font-size:25px;margin-bottom:22px}
+.faq summary{padding:18px 0;font-size:16px;gap:12px}.faq .a{padding:0 0 20px 32px}
+.ask{margin:72px 0 0;padding:52px 22px}.ask h2{font-size:23px;line-height:1.5;margin-bottom:22px}
+.askbox{flex-direction:column;align-items:stretch;gap:10px;padding:14px}.askbox span{font-size:14px}.askbox b{text-align:center;padding:14px;font-size:15px}
+.next{margin:80px 22px 0}.next h2{font-size:25px;margin-bottom:20px}.next .list{gap:0}.next .it{padding:16px 0}.next .it b{font-size:18px;line-height:1.5}
+.visit{margin:80px 0 0;padding:64px 22px}.visit h2{font-size:25px;margin-bottom:24px}
+.three{gap:0}.three div{padding:14px 0;display:flex;gap:16px;align-items:baseline}.three span{font-size:22px}
+.related{margin-top:36px}.cta{margin-top:32px;padding:28px 22px;flex-direction:column;align-items:stretch;gap:20px}.cta b{font-size:21px;line-height:1.5}.cta div{flex-direction:column}.cta span{text-align:center}
+.ann{display:none}
+
+.nav{position:sticky;top:0;z-index:5;background:rgba(246,241,234,.96);backdrop-filter:blur(8px);border-bottom:1px solid #E2D8CC}
+.nav .pb{height:2px;background:#E2D8CC}.nav .pb i{display:block;height:2px;background:#B4553A}
+.nav .row{display:flex;align-items:center}
+.nav .now{display:flex;align-items:baseline;gap:10px;min-width:0}
+.nav .now span{font-family:'Montserrat',sans-serif;color:#B4553A}
+.nav .now b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:6px}.dots i{width:28px;height:3px;background:#D9CCBE;display:block}.dots i.on{background:#B4553A}.dots i.done{background:#8C7B6B}
+.ann2{position:absolute;font-size:12px;font-weight:700;color:#fff;background:#B4553A;padding:5px 10px;border-radius:5px;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;z-index:9}
+.bbar{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr 1.3fr;height:56px;background:#fff;box-shadow:0 -6px 20px rgba(31,24,19,.12);z-index:6}
+.bbar span{display:flex;align-items:center;justify-content:center;font-size:13.5px;border-left:1px solid #EDE7DF}
+.bbar span:first-child{border-left:0}.bbar .k{background:#FEE500;font-weight:700}
+.mini{position:absolute;z-index:7;background:#2A211C;display:flex;gap:10px;align-items:center;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.mini .pv{background:#3A3028 center/cover;position:relative}.mini .pv:after{content:'▶';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px}
+.mini small{font-family:'Montserrat',sans-serif;letter-spacing:.2em;font-size:9px;color:#E2897E;display:block}.mini b{font-weight:400;font-size:13px;font-family:'Nanum Myeongjo',serif}.mini em{font-style:normal;color:rgba(255,255,255,.6);margin-left:auto;padding:0 10px}
+</style>
+
+</head>
+<body>
+
+<div class="mz" style="position:relative;height:844px;overflow:hidden">
+<header class="mast" style="height:52px;padding:0 18px;position:relative;z-index:5"><span class="logo" style="font-size:16px">Glory's <i>Column</i></span><nav><span style="padding:5px 9px;font-size:11px">칼럼 목록</span><span style="padding:5px 9px;font-size:11px">홈페이지 →</span></nav></header>
+<div class="nav"><div class="pb"><i style="width:34%"></i></div><div class="row" style="height:46px;padding:0 18px;gap:10px;justify-content:space-between">
+<div class="now"><span style="font-size:11px">02/04</span><b style="font-size:13px">세르프와 써마지는 무엇이 다른가요?</b></div><span style="font-size:12px;color:#6E625A;flex:none">목차 ▾</span></div></div>
+<div style="padding:0 22px"><section class="sec" style="padding:28px 0 0">
+<div class="secno"><span>02</span><i>Difference</i></div>
+<h2>세르프와 써마지는<br>무엇이 다른가요?</h2>
+<p>먼저 써마지는 모노폴라 RF 방식으로 피부에 에너지를 넣습니다. 바이폴라 방식(예: 포텐자, 시크릿RF)보다 조금 더 깊이 들어가지만 진피층까지만 에너지가 전달되고, 피하지방이나 근막층까지는 닿지 않습니다.</p>
+<p>그래서 피하지방층과 근막층처럼 비교적 안쪽까지 에너지를 넣으려면 울쎄라를 함께 시술하고, 이 조합을 "울써마지"라고 부르기도 합니다.</p>
+<p>세르프는 써마지와 달리 DEEP 모드가 하나 더 있습니다. 써마지는 6.78MHz로 진피층에 에너지를 넣지만, 세르프는 2MHz의 비교적 낮은 고주파로 더 깊이 에너지를 넣어 피하지방과 근막층까지 열에너지를 전달합니다.</p>
+</section></div>
+<div class="mini" style="right:12px;bottom:68px;width:220px;padding:8px"><span class="pv" style="width:40px;height:70px;background-image:url(img/hero.jpg)"></span><div><small>0:30</small><b style="font-size:12px">영상 다시 보기</b></div><em>✕</em></div>
+<div class="bbar"><span>공유</span><span>질문하기</span><span class="k">카카오톡 상담</span></div>
+<span class="ann2" style="left:10px;top:104px;font-size:10.5px">① 상단 고정: 진행선 + 지금 섹션 + 목차</span>
+<span class="ann2" style="left:10px;bottom:150px;font-size:10.5px">② 작은 영상 · ③ 하단 고정 바</span>
+</div>
+
+</body>
+</html>

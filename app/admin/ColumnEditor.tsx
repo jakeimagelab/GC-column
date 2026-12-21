@@ -15,6 +15,7 @@ import { findAdRuleWarnings } from "@/lib/adRules";
 import { concernKeys } from "@/lib/column-filters";
 import { inlineSelectionFormats, stripMotionMarkup, toggleInlineFormat } from "@/lib/motion";
 import { saveColumn, uploadColumnImage } from "./columnActions";
+import { uploadColumnVideoAsset, isYoutubeShortsUrl } from "@/lib/adminVideoUpload";
 import { AdminButton, AdminCard, AdminLink, AdminTooltip, Chip, StatusBadge } from "./ui";
 import { ColumnImageDialog } from "./ColumnImageDialog";
 import { ColumnFigureEditor } from "./ColumnFigureEditor";
@@ -312,6 +313,8 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   const [recommending, setRecommending] = useState(false);
   const sectionDrag = useRef<number | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [videoBusy, setVideoBusy] = useState<"video" | "poster" | null>(null);
+  const [videoError, setVideoError] = useState("");
   const picker = useRef<HTMLInputElement>(null);
   const seoPath = `/admin/settings?tab=column&id=${row.id}`;
   const assessment = useMemo(() => assessColumn(column, koreanDate()), [column]);
@@ -720,6 +723,54 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
                   draft.concerns = checked ? [...draft.concerns, key] : draft.concerns.filter((concern) => concern !== key);
                 });
               }}>{concerns[index]?.name ?? key}</Chip>)}</div>
+            </fieldset>
+            <fieldset>
+              <legend>원장 답변 영상 <small>선택 · 세로 9:16 권장</small></legend>
+              {videoError ? <p className={styles.videoError} role="alert">{videoError}</p> : null}
+              <div className={styles.videoFields}>
+                <label>
+                  영상 파일 업로드 또는 유튜브 쇼츠 URL
+                  <input type="text" placeholder="https://youtube.com/shorts/..." value={column.video?.src ?? ""}
+                    onChange={(event) => change((draft) => { draft.video = { ...(draft.video ?? { transcript: "" }), src: event.target.value }; })} />
+                </label>
+                <input type="file" accept="video/*" disabled={videoBusy !== null} onChange={async (event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (!file) return;
+                  setVideoError(""); setVideoBusy("video");
+                  try {
+                    const src = await uploadColumnVideoAsset(row.id, file);
+                    change((draft) => { draft.video = { ...(draft.video ?? { transcript: "" }), src }; });
+                  } catch (error) { setVideoError(error instanceof Error ? error.message : "업로드 실패"); }
+                  finally { setVideoBusy(null); }
+                }} />
+                {column.video?.src ? <p>{isYoutubeShortsUrl(column.video.src) ? "유튜브 쇼츠 연결됨" : "영상 파일 업로드됨"} · <button type="button" onClick={() => change((draft) => { draft.video = undefined; })}>영상 제거</button></p> : null}
+                <label>
+                  포스터 이미지
+                  <input type="file" accept="image/*" disabled={videoBusy !== null} onChange={async (event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (!file) return;
+                    setVideoError(""); setVideoBusy("poster");
+                    try {
+                      const poster = await uploadColumnVideoAsset(row.id, file);
+                      change((draft) => { draft.video = { ...(draft.video ?? { src: "", transcript: "" }), poster }; });
+                    } catch (error) { setVideoError(error instanceof Error ? error.message : "업로드 실패"); }
+                    finally { setVideoBusy(null); }
+                  }} />
+                </label>
+                <label>
+                  영상 제목
+                  <input type="text" placeholder="세르프와 써마지, 뭐가 다르냐면요…" value={column.video?.title ?? ""}
+                    onChange={(event) => change((draft) => { draft.video = { ...(draft.video ?? { src: "", transcript: "" }), title: event.target.value }; })} />
+                </label>
+                <label>
+                  대본
+                  <textarea rows={4} value={column.video?.transcript ?? ""}
+                    onChange={(event) => change((draft) => { draft.video = { ...(draft.video ?? { src: "" }), transcript: event.target.value }; })} />
+                </label>
+                {videoBusy ? <p>{videoBusy === "video" ? "영상 업로드 중…" : "포스터 업로드 중…"}</p> : null}
+              </div>
             </fieldset>
           </AdminCard>
           <AdminCard heading="발행 전 확인" actions={remaining ? <StatusBadge status="draft">{remaining}개 남음</StatusBadge> : null}>

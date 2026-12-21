@@ -126,6 +126,7 @@ export type Column = {
   video?: {
     src: string;
     poster?: string;
+    title?: string;
     duration?: string;
     uploadDate?: string;
     transcript: string;

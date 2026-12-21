@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>칼럼 웹진 · PC</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;700&family=Montserrat:wght@300;400;500&display=swap">
+<style>
+.vid{margin:0}.poster{position:relative;background:#2A211C;overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover;display:block;opacity:.82}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid rgba(255,255,255,.9);color:#fff;display:flex;align-items:center;justify-content:center;background:rgba(42,33,28,.35)}
+.dur{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-family:'Montserrat',sans-serif;font-size:11px;padding:3px 7px}
+.vid .en{font-family:'Montserrat',sans-serif;letter-spacing:.24em;font-size:10px;color:#B4553A}
+.vid b{display:block;font-family:'Nanum Myeongjo',serif;font-weight:400}
+.vid small{display:block;color:#9A8A7A;font-size:11.5px}
+
+*{box-sizing:border-box}
+body{margin:0;background:#F6F1EA}
+.mz{background:#F6F1EA;color:#231C17;font-family:'Noto Sans KR',sans-serif;word-break:keep-all;line-break:strict;text-wrap:pretty}
+.mz p{margin:0}
+.mast{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E2D8CC;background:#F6F1EA}
+.logo{font-family:'Nanum Myeongjo',serif;font-weight:800;letter-spacing:-.01em}
+.logo i{font-style:italic;font-weight:400;color:#B4553A}
+.mast nav{display:flex;gap:8px}
+.mast nav span{border:1px solid #2A211C;padding:7px 12px;font-size:13px}
+.cover{margin:0}.cover img{width:100%;display:block;object-fit:cover}
+.issue{font-family:'Montserrat',sans-serif;letter-spacing:.28em;font-size:11px;color:#8C7B6B;display:flex;gap:10px}
+.issue span:first-child{color:#B4553A;font-weight:500}
+h1{font-family:'Nanum Myeongjo',serif;font-weight:400;letter-spacing:-.03em;margin:0}
+.by{display:flex;gap:14px;align-items:center;font-size:14px;color:#4A3F37;line-height:1.6}
+.by img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:top;background:#E2D8CC}
+.by small{display:block;color:#9A8A7A;font-size:12.5px}
+.kicker{font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.3em;color:#B4553A;font-weight:500}
+.answer{background:#fff}
+.ans-h{font-family:'Nanum Myeongjo',serif;font-weight:400;letter-spacing:-.02em;margin:14px 0 0}
+.drop::first-letter{font-family:'Nanum Myeongjo',serif;float:left;font-size:3.4em;line-height:.9;margin:.08em .12em 0 0;color:#B4553A}
+.verdict{font-family:'Nanum Myeongjo',serif;border-left:2px solid #B4553A}
+.verdict em{font-style:normal;font-weight:800;color:#B4553A}
+.note{font-size:13px;color:#9A8A7A}
+.secno{display:flex;align-items:baseline;gap:12px}
+.secno span{font-family:'Montserrat',sans-serif;font-weight:300;color:#B4553A;line-height:1}
+.secno i{font-family:'Montserrat',sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.24em;font-size:11px;color:#9A8A7A}
+.sec h2{font-family:'Nanum Myeongjo',serif;font-weight:400;letter-spacing:-.025em;margin:0}
+.lead{font-family:'Nanum Myeongjo',serif;color:#231C17}
+.mark span{background:linear-gradient(transparent 58%,#F7D9CC 58%);box-decoration-break:clone;-webkit-box-decoration-break:clone;font-weight:500}
+.fig{margin:0}.fig img{width:100%;display:block;border:1px solid #E2D8CC;background:#fff}
+figcaption{font-size:13px;color:#8C7B6B;margin-top:10px}figcaption b{color:#231C17;font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:700;border-bottom:1.5px solid #231C17}
+th i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.c1{background:#4A2878}.c2{background:#E2897E}.c3{background:#F2C12E}
+td{border-bottom:1px solid #E2D8CC;color:#4A3F37}
+td:first-child{color:#231C17;font-weight:700}
+.pull{background:#2A211C;color:#F6F1EA}
+.pull .kicker{color:#E2897E}
+.pull blockquote{font-family:'Nanum Myeongjo',serif;margin:0;letter-spacing:-.02em}
+.pull p{color:#D9CCBE}
+.cards{display:grid;gap:12px}
+.card{border:1px solid #E2D8CC;background:#fff}
+.card small{font-family:'Montserrat',sans-serif;letter-spacing:.2em;font-size:10.5px;color:#B4553A}
+.card b{display:block;font-family:'Nanum Myeongjo',serif;font-weight:700;margin:8px 0 6px}
+.card p{font-size:15px!important;line-height:1.75!important;color:#4A3F37}
+.card.dark{background:#2A211C;border-color:#2A211C}.card.dark b{color:#fff}.card.dark p{color:#D9CCBE}
+.author{display:flex;gap:20px;align-items:center;border-top:1px solid #231C17;border-bottom:1px solid #E2D8CC}
+.author img{border-radius:50%;object-fit:cover;object-position:top;background:#E2D8CC}
+.author b{display:block;margin:8px 0 6px;font-weight:700}
+.author p{font-size:13.5px;color:#6E625A;line-height:1.7}
+.author span{display:inline-block;margin-top:10px;font-size:13px;border-bottom:1px solid #231C17}
+.end{text-align:center;color:#9A8A7A;font-size:12px;line-height:1.7}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.chips span{border:1px solid #CDBFAF;border-radius:999px;padding:6px 14px;font-size:13px;color:#4A3F37}
+.sum ol{list-style:none;margin:18px 0 0;padding:0;counter-reset:s}
+.sum li{counter-increment:s;position:relative;padding:16px 0 16px 44px;border-top:1px solid #E2D8CC;line-height:1.8;color:#231C17}
+.sum li:before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:16px;font-family:'Montserrat',sans-serif;font-weight:300;color:#B4553A}
+.toc{margin-top:28px;border:1px solid #E2D8CC;background:#fff;display:flex;flex-direction:column}
+.toc span{font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.3em;color:#9A8A7A}
+.toc b{font-weight:400;color:#231C17;border-top:1px solid #EFE7DD}
+.faq h2,.ask h2,.next h2,.visit h2{font-family:'Nanum Myeongjo',serif;font-weight:400;letter-spacing:-.02em;margin:12px 0 0}
+.faq details{border-top:1px solid #231C17;}
+.faq details+details{border-top:1px solid #E2D8CC}
+.faq summary{list-style:none;display:flex;gap:16px;cursor:pointer;font-weight:500}
+.faq summary span{font-family:'Montserrat',sans-serif;color:#B4553A;font-weight:400}
+.faq .a small{display:block;color:#B4553A;font-weight:700;margin-bottom:6px}
+.ask{background:#fff}
+.askbox{display:flex;justify-content:space-between;align-items:center;border:1px solid #2A211C;background:#F6F1EA}
+.askbox span{color:#9A8A7A}.askbox b{background:#B4553A;color:#fff;white-space:nowrap}
+.next .head{display:flex;justify-content:space-between;align-items:baseline}.next .head span{font-size:13px;border-bottom:1px solid #231C17}
+.next .list{display:grid}
+.next .it{border-top:1px solid #231C17}.next .it small{color:#9A8A7A;font-size:12px}.next .it b{display:block;font-family:'Nanum Myeongjo',serif;font-weight:400;margin-top:8px}
+.visit{background:#EFE7DD}
+.three{display:grid}.three div{border-top:1px solid #CDBFAF}.three span{font-family:'Montserrat',sans-serif;font-weight:300;color:#B4553A}
+.related{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.related small{color:#6E625A;margin-right:6px}.related span{border:1px solid #2A211C;padding:7px 14px;font-size:13px;background:#F6F1EA}
+.cta{background:#2A211C;color:#fff;display:flex;justify-content:space-between;align-items:center}.cta b{font-family:'Nanum Myeongjo',serif;font-weight:400}
+.cta div{display:flex;gap:8px}.cta span{border:1px solid #6E625A;padding:12px 16px;font-size:14px}.cta .k{background:#FEE500;color:#2A211C;border-color:#FEE500;font-weight:700}
+
+.mast{height:72px;padding:0 48px}.logo{font-size:22px}
+.cover{display:none}
+.top{width:1040px;margin:0 auto;display:grid;grid-template-columns:1fr 340px;gap:64px;align-items:center;padding:72px 0 72px}
+.titlebox{padding:0}
+.poster{width:340px;height:604px}.play{width:64px;height:64px;font-size:20px}
+.vid figcaption{margin-top:14px}.vid b{font-size:18px;line-height:1.5;margin-top:6px}.vid small{margin-top:6px}
+h1{font-size:40px;line-height:1.38;margin:22px 0 32px}
+.answer{width:1040px;margin:0 auto 0;padding:64px 120px 60px}
+.ans-h{font-size:34px;line-height:1.45;margin-bottom:30px}
+.mz p{font-size:18px;line-height:1.95}
+.mz p+p{margin-top:1.15em}
+.verdict{font-size:21px!important;line-height:1.75!important;padding-left:22px;margin-top:28px!important}
+.note{font-size:13px!important;margin-top:24px!important}
+.sec{width:640px;margin:0 auto;padding:104px 0 0}
+.secno span{font-size:54px}
+.sec h2{font-size:36px;line-height:1.42;margin:18px 0 34px}
+.lead{font-size:22px!important;line-height:1.7!important}
+.wide{width:1040px;margin:64px auto 0}
+.tbl{width:1040px;margin:48px auto 0}
+.tbl .kicker{margin-bottom:16px}
+th,td{padding:16px 14px;font-size:15.5px}
+.pull{margin:112px 0 0;padding:96px 0}
+.pull>*{width:760px;margin-left:auto;margin-right:auto}
+.pull blockquote{font-size:44px;line-height:1.38;margin:22px auto 40px}
+.mz .pull p{width:640px;font-size:17px;margin-left:auto;margin-right:auto}.mz .pull p+p{margin-top:1.1em}
+.cards{grid-template-columns:1fr 1fr;margin-top:40px}
+.card{padding:24px}.card b{font-size:20px}
+.author{width:640px;margin:112px auto 0;padding:32px 0}
+.author img{width:88px;height:88px}.author b{font-size:17px}
+.end{padding:40px 0 64px;width:640px;margin:0 auto}
+.sum{width:640px;margin:80px auto 0}.sum li{font-size:17px}.sum li:before{font-size:20px}
+.toc{padding:20px 24px}.toc b{padding:12px 0;font-size:15px}.toc span{margin-bottom:6px}
+.faq{width:640px;margin:112px auto 0}.faq h2{font-size:32px;margin-bottom:28px}
+.faq summary{padding:22px 0;font-size:18px}.faq .a{padding:0 0 24px 40px}
+.ask{width:1040px;margin:96px auto 0;padding:64px 200px}.ask h2{font-size:30px;line-height:1.45;margin-bottom:28px}
+.askbox{padding:10px 10px 10px 22px}.askbox span{font-size:15px}.askbox b{padding:14px 22px;font-size:15px}
+.next{width:1040px;margin:112px auto 0}.next h2{font-size:32px;margin-bottom:28px}.next .list{grid-template-columns:repeat(3,1fr);gap:28px}.next .it{padding-top:18px}.next .it b{font-size:20px;line-height:1.5}
+.visit{margin:112px 0 0;padding:88px 0}.mz .visit>*{width:1040px;margin-left:auto;margin-right:auto}.visit h2{font-size:32px;margin-bottom:32px}
+.three{grid-template-columns:repeat(3,1fr);gap:28px}.three div{padding-top:16px}.three span{font-size:28px}.three p{font-size:17px!important;margin-top:8px!important}
+.related{margin-top:48px}.cta{margin-top:40px;padding:36px 44px}.cta b{font-size:24px;line-height:1.5}
+.ann{position:absolute;left:24px;font-size:12px;font-weight:700;color:#fff;background:#B4553A;padding:5px 10px;border-radius:5px;font-family:'Noto Sans KR',sans-serif}
+.mz{position:relative}
+</style>
+
+</head>
+<body>
+
+
+<div class="mz">
+<header class="mast"><span class="logo">Glory's <i>Column</i></span><nav><span>칼럼 목록</span><span class="hp">홈페이지 →</span></nav></header>
+
+<figure class="cover"><img src="img/hero.jpg" alt=""></figure>
+<div class="top">
+<section class="titlebox">
+<div class="issue"><span>LIFTING</span><span class="dot">·</span><span>NO. 01</span><span class="dot">·</span><span>6 MIN READ</span></div>
+<h1>세르프(XERF)와 써마지FLX의 차이,<br>누구에게 맞을까요?</h1>
+<div class="by"><img src="img/director.jpg" alt=""><div><b>언주역 글로리의원 이호 대표원장</b>(피부미용진료 13년)이 직접 답했습니다<small>작성 2026.10.16 · 업데이트 2026.11.23</small></div></div>
+<div class="chips"><span>대표원장 직접 시술</span><span>정품 팁·인증서 발급</span><span>언주역 4번 출구 30m</span></div>
+</section>
+<figure class="vid"><div class="poster"><img src="img/hero.jpg" alt=""><span class="play">▶</span><span class="dur">0:30</span></div><figcaption><span class="en">DOCTOR'S ANSWER · 0:30</span><b>"세르프와 써마지,<br>뭐가 다르냐면요…"</b><small>[영상 제목·자막은 실제 영상에 맞춤 · 세로 9:16]</small></figcaption></figure>
+</div>
+
+<section class="answer">
+<div class="kicker">THE SHORT ANSWER</div>
+<h2 class="ans-h">세르프와 써마지의 차이는<br>에너지가 닿는 깊이입니다</h2>
+<p class="drop">세르프(XERF)와 써마지FLX(Thermage FLX)는 모두 고주파(RF) 리프팅 장비입니다. 써마지는 6.78MHz로 진피층에 에너지를 넣고, 세르프는 여기에 2MHz DEEP 모드를 더해 피하지방층과 근막층까지 에너지를 전달합니다. 다만 깊은 층에 들어가는 강도는 울쎄라피프라임(Ulthera)에 미치지 못합니다.</p>
+<p class="verdict">그래서 진피층 탄력에 집중하고 싶다면 <em>써마지</em>, 탄력과 함께 안쪽 리프팅까지 보고 싶거나 울쎄라의 지방 감소가 걱정된다면 <em>세르프</em>가 선택지가 됩니다.</p>
+<p class="note">이 글에서는 써마지FLX를 써마지, 울쎄라피프라임을 울쎄라로 줄여 씁니다.</p>
+</section>
+
+<section class="sum">
+<div class="kicker">핵심 요약 · 원장이 직접 답합니다</div>
+<ol>
+<li>세르프는 울쎄라·써마지를 합친 효과를 어느 정도는 내줄 수 있지만, 울쎄라의 효과를 완벽하게 따라갈 순 없습니다.</li>
+<li>피부 탄력이 좋은 20대~30대 초반은 울쎄라만으로도 만족하기 쉽지만, 탄력이 떨어져 있다면 세르프 같은 고주파 시술을 함께 하는 편이 좋습니다.</li>
+<li>울쎄라의 피하지방 감소가 걱정된다면, 세르프로 피하지방을 지키면서 탄력과 리프팅을 함께 볼 수 있습니다.</li>
+</ol>
+<div class="toc"><span>CONTENTS</span><b>01 세르프는 어떤 장비인가요?</b><b>02 세르프와 써마지는 무엇이 다른가요?</b><b>03 울쎄라·써마지 대신 세르프만 하면 되나요?</b><b>04 울쎄라만 하면 세르프는 필요 없나요?</b></div>
+</section>
+
+<section class="sec">
+<div class="secno"><span>01</span><i>What is XERF</i></div>
+<h2>세르프는 어떤 장비인가요?</h2>
+<p>세르프(XERF)는 해외 회사 사이노슈어(Cynosure)와 국내 회사 루트로닉(Lutronic)이 합병하면서 나온 고주파 리프팅 장비입니다. 써마지처럼 진피층에 고주파 에너지를 넣는 기본 모드에, 더 깊은 층을 위한 DEEP 모드가 더해진 것이 특징입니다.</p>
+</section>
+
+<section class="sec">
+<div class="secno"><span>02</span><i>Difference</i></div>
+<h2>세르프와 써마지는<br>무엇이 다른가요?</h2>
+<p>먼저 써마지는 모노폴라 RF 방식으로 피부에 에너지를 넣습니다. 바이폴라 방식(예: 포텐자, 시크릿RF)보다 조금 더 깊이 들어가지만 진피층까지만 에너지가 전달되고, 피하지방이나 근막층까지는 닿지 않습니다.</p>
+<p>그래서 피하지방층과 근막층처럼 비교적 안쪽까지 에너지를 넣으려면 울쎄라를 함께 시술하고, 이 조합을 "울써마지"라고 부르기도 합니다.</p>
+<p>세르프는 써마지와 달리 DEEP 모드가 하나 더 있습니다. 써마지는 6.78MHz로 진피층에 에너지를 넣지만, 세르프는 2MHz의 비교적 낮은 고주파로 더 깊이 에너지를 넣어 피하지방과 근막층까지 열에너지를 전달합니다.</p>
+<p class="mark"><span>세르프 하나만 받아도 울쎄라처럼 피하지방이나 근막층까지 에너지를 넣어 줄 수 있다는 점이 차별점입니다.</span></p>
+</section>
+
+<figure class="wide fig"><img src="img/depth.jpg" alt="피부 구조와 장비별 에너지 전달 방식 비교"><figcaption><b>그림 1.</b> 피부 구조와 장비별 에너지 전달 방식 비교</figcaption></figure>
+
+<section class="tbl">
+<div class="kicker">써마지 · 세르프 · 울쎄라 비교</div>
+<table>
+<tr><th></th><th><i class="c1"></i>써마지</th><th><i class="c2"></i>세르프</th><th><i class="c3"></i>울쎄라</th></tr>
+<tr><td>에너지</td><td>고주파 (6.78MHz)</td><td>고주파 + DEEP 모드 (2MHz)</td><td>초음파</td></tr>
+<tr><td>주로 닿는 층</td><td>진피층</td><td>진피층 중심 + 피하지방·근막층</td><td>피하지방·근막층</td></tr>
+<tr><td>에너지 방식</td><td>모노폴라 RF</td><td>넓은 면적, 전체 층에 고르게</td><td>좁은 라인으로 선택적으로</td></tr>
+</table>
+</section>
+
+<section class="sec">
+<div class="secno"><span>03</span><i>XERF alone?</i></div>
+<h2>울쎄라·써마지 대신<br>세르프만 하면 되나요?</h2>
+<p class="lead">세르프 하나로 진피층과 깊은 층을 함께 볼 수는 있지만, 깊은 층의 강도는 울쎄라만큼은 아닙니다.</p>
+<p>세르프는 기본적으로 써마지와 같은 고주파 시술이라 진피층에 에너지를 많이 넣으면서, 울쎄라처럼 피하지방층과 근막층까지 건드려 줄 수 있습니다.</p>
+<p>하지만 깊은 층에 울쎄라 정도의 강도로 에너지가 들어가지는 못합니다. 울쎄라는 지방세포를 사멸시키고 근막층을 수축시킬 수 있을 만큼 강한 에너지를 해당 층에 넣는 장비이지만, 세르프는 고주파 장비라서 깊은 층보다 얕은 진피층에 에너지가 훨씬 많이 가해집니다.</p>
+</section>
+
+<section class="pull">
+<div class="kicker">TURN IT AROUND</div>
+<blockquote>울쎄라만큼 깊이 못 넣는 것이<br>오히려 장점이 될 수 있습니다</blockquote>
+<p>울쎄라는 지방세포 사멸과 근막층 수축 때문에 볼패임이 생기거나, 디자인을 잘못하면 오히려 더 늙어 보이는 느낌이 날 수 있는 장비입니다.</p>
+<p>세르프는 지방세포 사멸이나 드라마틱한 근막 수축이 없어서 얼굴이 쪼그라드는 느낌이 들 위험이 굉장히 적습니다. 그래서 얼굴 지방 감소가 많이 걱정되는 경우에는 울쎄라보다 세르프로 그런 불안감을 덜 수 있습니다.</p>
+</section>
+
+<section class="sec">
+<div class="secno"><span>04</span><i>Ulthera alone?</i></div>
+<h2>울쎄라만 하면<br>세르프는 필요 없나요?</h2>
+<p class="lead">피부 탄력이 좋다면 울쎄라만으로도 충분할 수 있지만, 탄력이 떨어졌다면 고주파 시술을 함께 보는 편이 좋습니다.</p>
+<p>울쎄라는 피하지방층과 근막층에 아주 좁은 라인으로 에너지를 선택적으로 넣습니다. 반면 세르프는 고주파 시술이라 넓은 면적으로 전체 층에 에너지를 고르게 넣습니다.</p>
+<p>그래서 울쎄라로 닿지 않는 피부층까지 세르프로 에너지를 넣어 줄 수 있습니다.</p>
+<div class="cards">
+<div class="card"><small>20S – EARLY 30S</small><b>피부 탄력이 좋은 경우</b><p>울쎄라 단독으로도 만족감이 높을 수 있습니다.</p></div>
+<div class="card dark"><small>LATE 30S – 40S+</small><b>탄력이 떨어진 경우</b><p>울쎄라+써마지, 또는 울쎄라+세르프처럼 탄력을 맡는 고주파 시술을 함께 하는 편이 훨씬 만족도가 좋습니다.</p></div>
+</div>
+</section>
+
+<section class="faq">
+<div class="kicker">QUESTIONS ABOUT THIS ARTICLE</div>
+<h2>자주 묻는 질문</h2>
+<details open><summary><span>Q1</span>세르프가 좋은가요, 써마지가 좋은가요?</summary><div class="a"><small>이호 원장</small><p>피부 진피층에 최대한 많은 에너지를 넣고 싶다면 써마지, 피부 탄력뿐 아니라 안쪽까지 에너지를 함께 넣어 리프팅 효과도 같이 보고 싶다면 세르프가 좋은 선택입니다.</p></div></details>
+<details><summary><span>Q2</span>세르프와 써마지는 보통 어느 연령대가 선택하나요?</summary></details>
+</section>
+
+<section class="ask">
+<div class="kicker">ASK THE DOCTOR</div>
+<h2>궁금한 점을 남기면<br>대표원장이 칼럼으로 답합니다</h2>
+<div class="askbox"><span>예) 세르프와 울쎄라를 같은 날 받아도 되나요?</span><b>원장님께 질문 남기기</b></div>
+</section>
+
+<section class="author">
+<img src="img/director.jpg" alt="">
+<div><div class="kicker">WRITTEN BY</div><b>언주역 피부과 글로리의원 대표원장 이호입니다.</b><p>피부미용진료 13년 경력 · 글로리의원 대표원장 · 한양대학교 의과대학 졸업</p><span>원장 프로필 →</span></div>
+</section>
+<section class="next">
+<div class="head"><div class="kicker">READ NEXT</div><span>칼럼 전체 보기 →</span></div>
+<h2>함께 읽으면 좋은 글</h2>
+<div class="list">
+<div class="it"><small>리프팅 · 7분 읽기</small><b>울쎄라 써마지, 어떤 시술이 내게 잘 맞을까?</b></div>
+<div class="it"><small>리프팅 · 7분 읽기</small><b>리프팅 시술 후 냉찜질에 대해서 궁금한 점</b></div>
+<div class="it"><small>리프팅 · 5분 읽기</small><b>울쎄라 300샷과 400샷, 효과 차이?</b></div>
+</div>
+</section>
+
+<section class="visit">
+<div class="kicker">BEFORE YOUR VISIT</div>
+<h2>진료실에서 확인할 세 가지</h2>
+<div class="three"><div><span>01</span><p>가장 먼저 개선하고 싶은 고민</p></div><div><span>02</span><p>원하는 변화의 정도와 중요한 일정</p></div><div><span>03</span><p>지금까지 받아본 시술과 궁금한 점</p></div></div>
+<div class="related"><small>이 글에서 다룬 시술</small><span>세르프 →</span><span>써마지 FLX →</span><span>울쎄라 프라임 →</span></div>
+<div class="cta"><b>나에게 맞는 조합은<br>대표원장이 직접 상담합니다</b><div><span class="k">카카오톡 상담</span><span>02-6958-7525</span></div></div>
+</section>
+<div class="end">이 글은 일반적인 정보를 정리한 것으로 개인 진단을 대신하지 않습니다. 시술 효과와 부작용은 개인에 따라 다를 수 있습니다.</div>
+</div>
+
+
+</body>
+</html>

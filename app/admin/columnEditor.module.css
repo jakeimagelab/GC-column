@@ -527,3 +527,8 @@
   .pinLabels { grid-template-columns:1fr; }
 }
 @media (hover:none) { .insertionBar { opacity:1; } }
+
+.videoFields { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.videoFields label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #6e6157; }
+.videoFields input[type="text"], .videoFields textarea { padding: 8px 10px; border: 1px solid #ddd5c7; font: inherit; font-size: 14px; color: #2a211c; }
+.videoError { margin: 0; color: #b4553a; font-size: 13px; }
