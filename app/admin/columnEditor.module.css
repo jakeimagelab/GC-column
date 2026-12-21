@@ -118,7 +118,6 @@
 }
 .editorCanvas :global(#ans > span) { color: var(--admin-accent); font: 700 13px/1.5 var(--font-sans); }
 .editorCanvas :global(#ans > h2) { margin: 8px 0 14px; font-size: 24px; }
-.editorCanvas :global(#ans > p) { margin-bottom: 12px; line-height: 1.8; }
 .editorCanvas :global(#a30) { display: block; }
 .editorCanvas :global(#a30 > div:has(> video)) { width: min(100%, 250px); margin-bottom: 16px; }
 .editorCanvas :global(#a30 > div[aria-label="30초 원장 답변 영상 촬영 예정"]) { display: none; }
