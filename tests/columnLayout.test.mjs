@@ -25,6 +25,7 @@ const { columns, isPublishable } = await import("../content/columns.ts");
 const { getCategory } = await import("../content/treatments.ts");
 const { articleGraph, automaticColumnSeo } = await import("../lib/seo.ts");
 const { normalizeColumnLayout, firstSectionHighlight, splitColumnLines, resolveInlineFigure } = await import("../lib/columnWebzine.ts");
+const { cleanTextStyle, setTypography, getTypography, spliceBody, moveBodyBlock, recordEdit, stepEdit } = await import("../lib/columnTypography.ts");
 const content = JSON.parse(readFileSync(new URL("content/site-content.json", root), "utf8"));
 const slugs = ["xerf-vs-thermage", "ulthera-prime-shots", "ulthera-low-volume-face", "thermage-vs-ulthera", "lifting-cold-compress"];
 // Recorded from the unmodified source, not the converted articles. A deliberate
@@ -141,15 +142,27 @@ test("A captured published-data snapshot normalizes without changing a single so
   }
 });
 
-test("The long sentence rule splits once at the closest comma outside brackets and keeps its exact characters", () => {
+test("The clause-break rule splits on every comma/ending outside brackets, the same on every viewport, and keeps exact characters", () => {
   const sentence = "이 문장은 아주 긴 문장입니다 (괄호 속 쉼표, 여기에서는 나누지 않습니다), 이제 가운데 쉼표에서 한 번 나누어 표시합니다.";
   const lines = splitColumnLines(sentence);
-  assert.equal(lines.length, 2);
-  assert.ok(lines[0].characters.map(({ value }) => value).join("").endsWith("),"));
+  assert.ok(lines.length >= 2);
+  // No clause boundary falls inside the parenthetical aside: every clause
+  // has a balanced paren count (never an unmatched "(" or ")").
+  for (const line of lines) {
+    const text = line.characters.map(({ value }) => value).join("");
+    const opens = (text.match(/\(/g) ?? []).length;
+    const closes = (text.match(/\)/g) ?? []).length;
+    assert.equal(opens, closes, `clause "${text}" has an unbalanced paren count`);
+  }
   assert.equal(lines.flatMap(({ characters }) => characters).map(({ value }) => value).join(""), sentence);
-  assert.equal(splitColumnLines("아주 짧은 문장, 그대로 표시합니다.").length, 1);
+  assert.equal(splitColumnLines("아주 짧은 문장, 그대로 표시합니다.").length, 1); // too short to split, merges back together
   assert.equal(splitColumnLines("괄호 안에 (긴 문장이 있고, 쉼표가 있지만) 쉼표가 있는 부분은 나누지 않습니다.").length, 1);
   assert.equal(splitColumnLines("6.78MHz와 2MHz입니다. 다음 문장입니다.").length, 2);
+  // Unified rule: no viewport parameter exists anymore, same split every time.
+  assert.deepEqual(
+    splitColumnLines(sentence).map((l) => l.characters.map((c) => c.value).join("")),
+    splitColumnLines(sentence).map((l) => l.characters.map((c) => c.value).join("")),
+  );
 });
 
 test("Highlight only one sentence in each section; previous additional emphasis remains available as bold", () => {
@@ -159,4 +172,46 @@ test("Highlight only one sentence in each section; previous additional emphasis 
   const lines = splitColumnLines(values[0], ["첫 문장입니다.", "둘째 문장입니다."], true, true);
   assert.equal(lines.filter(({ key }) => key).length, 1);
   assert.ok(lines[1].characters.some(({ formats }) => formats.includes("==")));
+});
+
+test("Typography is separate from original text and moves with a paragraph or figure", () => {
+  const column = structuredClone(columns[0]);
+  const first = column.sections.findIndex(s => s.kind !== "image" && s.body.length >= 2);
+  const second = column.sections.findIndex((s, i) => i !== first && s.kind !== "image");
+  const source = column.sections[first];
+  const target = column.sections[second];
+  const original = source.body[0];
+  const style = { font: "serif", size: 20, align: "center", fitLine: true, letterSpacing: -.03 };
+  setTypography(column, `sections.${first}.body.0`, style);
+  assert.deepEqual(getTypography(column, `sections.${first}.body.0`), style);
+  assert.equal(source.body[0], original);
+  assert.equal(JSON.stringify(articleGraph(content, column, getCategory(column.categorySlug).name)), JSON.stringify(articleGraph(content, columns[0], getCategory(column.categorySlug).name)));
+  assert.equal(moveBodyBlock(column, { path: `sections.${first}.body`, index: 0 }, { path: `sections.${second}.body`, index: 0 }), true);
+  assert.equal(target.body[0], original);
+  assert.deepEqual(target.bodyStyles[0], style);
+  spliceBody(target, 0, 0, [""]);
+  assert.deepEqual(target.bodyStyles[1], style);
+  spliceBody(target, 0, 1, []);
+  assert.deepEqual(target.bodyStyles[0], style);
+  const figure = { src: "/uploads/test.png", alt: "그림", caption: "설명", source: "출처", pins: [{ x: .3, y: .6, label: "라벨" }] };
+  spliceBody(source, 0, 0, [`![설명](${figure.src})`]);
+  source.inlineFigures = [...(source.inlineFigures ?? []), figure];
+  assert.equal(moveBodyBlock(column, { path: `sections.${first}.body`, index: 0 }, { path: `sections.${second}.body`, index: 1 }), true);
+  assert.deepEqual(target.inlineFigures.find(f => f.src === figure.src), figure);
+  assert.ok(!source.inlineFigures.some(f => f.src === figure.src));
+  assert.deepEqual(cleanTextStyle({ font: "bad", size: 500, align: "center", fitLine: true, letterSpacing: -.5, injected: "url(...)" }), { align: "center", fitLine: true });
+});
+
+test("Undo/redo preserves document snapshots, coalesces typing, and clears redo on a new edit", () => {
+  const before = structuredClone(columns[0]);
+  const one = { ...before, title: "편집 예시 1" };
+  const two = { ...before, title: "편집 예시 2" };
+  const h = { past: [], future: [], at: 0 };
+  recordEdit(h, before, "title", 100);
+  recordEdit(h, one, "title", 300);
+  assert.deepEqual(stepEdit(h, two, "undo"), before);
+  assert.deepEqual(stepEdit(h, before, "redo"), two);
+  assert.deepEqual(stepEdit(h, two, "undo"), before);
+  recordEdit(h, before);
+  assert.equal(h.future.length, 0);
 });

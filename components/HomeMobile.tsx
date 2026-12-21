@@ -139,7 +139,7 @@ export function HomeMobile({
       return;
     }
     const trimmed = query.trim();
-    if (trimmed) router.push(`/column/all?q=${encodeURIComponent(trimmed)}`);
+    if (trimmed) router.push(`/column?q=${encodeURIComponent(trimmed)}#column-search-anchor`);
     else questionInputRef.current?.focus();
   };
 
@@ -251,7 +251,7 @@ export function HomeMobile({
       </section>
 
       <section className={`${styles.section} ${styles.column}`} id="mobile-column">
-        <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>Doctor&apos;s column</span><h2 className={styles.sectionTitle}>진료실 질문에<br /><b>원장이 직접 답합니다</b></h2></div><Link href="/column/all">전체 보기 →</Link></div>
+        <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>Doctor&apos;s column</span><h2 className={styles.sectionTitle}>진료실 질문에<br /><b>원장이 직접 답합니다</b></h2></div><Link href="/column">전체 보기 →</Link></div>
         {feature ? <Link href={`/column/${feature.slug}`} className={styles.featureLink}>
           <span className={styles.featureImage}><Image src={feature.image} alt={`${feature.title} 대표 이미지`} fill sizes="calc(100vw - 40px)" /></span>
           <span className={styles.featureCategory}>{feature.category} · 비교</span>

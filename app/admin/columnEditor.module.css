@@ -118,7 +118,6 @@
 }
 .editorCanvas :global(#ans > span) { color: var(--admin-accent); font: 700 13px/1.5 var(--font-sans); }
 .editorCanvas :global(#ans > h2) { margin: 8px 0 14px; font-size: 24px; }
-.editorCanvas :global(#ans > p) { margin-bottom: 12px; line-height: 1.8; }
 .editorCanvas :global(#a30) { display: block; }
 .editorCanvas :global(#a30 > div:has(> video)) { width: min(100%, 250px); margin-bottom: 16px; }
 .editorCanvas :global(#a30 > div[aria-label="30초 원장 답변 영상 촬영 예정"]) { display: none; }
@@ -455,7 +454,7 @@
 .editorCanvas :global(#ans > h2) { font-size:28px; }
 .editorCanvas .bodyField { border:0; padding:10px 14px; margin-inline:-14px; width:calc(100% + 28px); max-width:none; font-weight:400; text-align:left; line-height:1.9; }
 .editorCanvas .bodyField:hover, .editorCanvas .bodyField:focus-visible { background:#fff; border-radius:6px; outline:1px solid #E5C9BC; }
-.editorCanvas textarea.inlineInput[data-editor-body] { border:1px solid #B4553A; border-radius:6px; background:#fff; padding:10px 14px; margin-inline:-14px; width:calc(100% + 28px); max-width:none; min-height:1lh; box-sizing:border-box; }
+.editorCanvas textarea.inlineInput[data-editor-body] { border:0; box-shadow:0 0 0 1px #B4553A; border-radius:6px; background:#fff; padding:10px 14px; margin-inline:-14px; width:calc(100% + 28px); max-width:none; min-height:1lh; box-sizing:border-box; }
 .editorCanvas .bodyParagraph { font-size:inherit; line-height:inherit; }
 .bodyGroup .bodyField { padding-block:0; }
 .bodyGroup .insertionBar { min-height:26px; margin:0; }
@@ -527,3 +526,39 @@
   .pinLabels { grid-template-columns:1fr; }
 }
 @media (hover:none) { .insertionBar { opacity:1; } }
+
+.historyTools { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.editorGuide { padding:10px 24px; border-bottom:1px solid var(--admin-border); background:#f8f4ef; color:#766e66; font-size:12px; line-height:1.65; word-break:keep-all; }
+.historyTools button,.typographyTools button,.paragraphHandle button {
+  border:1px solid var(--admin-border); background:#fff; color:var(--admin-text);
+  padding:7px 10px; border-radius:4px; font-size:12px; line-height:1.4; cursor:pointer;
+}
+.historyTools button:disabled,.paragraphHandle button:disabled { opacity:.35; cursor:default; }
+.typographyTools { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 12px; padding:10px; border:1px solid var(--admin-border); border-radius:6px; background:#fff; color:#3a3028; font:400 12px/1.5 var(--font-sans); letter-spacing:normal; text-align:left; }
+.formatLabel { flex-basis:100%; font-weight:700; color:#766e66; }
+.typographyTools label { display:inline-flex; gap:4px; align-items:center; white-space:nowrap; }
+.typographyTools select { padding:6px 5px; max-width:100%; border:1px solid var(--admin-border); background:#fff; border-radius:4px; color:inherit; font:inherit; }
+.typographyTools button[aria-pressed="true"] { background:#3a3028; color:#fff; border-color:#3a3028; }
+.fitPreview { display:block; margin:10px 0; padding:10px 0; border-block:1px dashed #E5C9BC; }
+.fitPreview > span:first-child { display:block; font:500 11px/1.5 var(--font-sans); letter-spacing:normal; color:#8c7b6b; margin-bottom:5px; }
+.editorCanvas .activeField .boldTool { max-width:100%; width:max-content; flex-wrap:wrap; }
+.paragraphBlock { display:block; position:relative; min-width:0; }
+.paragraphHandle { display:flex; align-items:center; gap:3px; width:max-content; max-width:100%; margin:2px 0 4px; color:#766e66; }
+.paragraphHandle button { padding:3px 8px; }
+.paragraphHandle .dragGrip { border:1px solid var(--admin-border); border-radius:4px; min-height:26px; background:#fff; }
+.editorCanvas[data-dragging-body] .insertionBar { opacity:1; outline:1px dashed #B4553A; }
+.editorCanvas[data-dragging-body] .paragraphBlock:hover { outline:2px dashed #B4553A; outline-offset:4px; }
+.editorCanvas :global([data-column-typography]) { min-width:0; overflow-wrap:anywhere; }
+@media (max-width:760px) {
+  .editorToolbar { position:static; }
+  .historyTools { width:100%; }
+  .historyTools button { flex:1; min-height:40px; }
+  .typographyTools button,.typographyTools select { min-height:36px; }
+  .typographyTools { gap:8px; }
+  .paragraphHandle button { min-height:32px; }
+}
+
+.videoFields { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.videoFields label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #6e6157; }
+.videoFields input[type="text"], .videoFields textarea { padding: 8px 10px; border: 1px solid #ddd5c7; font: inherit; font-size: 14px; color: #2a211c; }
+.videoError { margin: 0; color: #b4553a; font-size: 13px; }

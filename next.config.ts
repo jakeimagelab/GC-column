@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/en", destination: "/", permanent: true },
       { source: "/zh", destination: "/", permanent: true },
+      { source: "/column/all", destination: "/column", permanent: true },
     ];
   },
 };

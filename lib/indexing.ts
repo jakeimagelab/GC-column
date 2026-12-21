@@ -75,7 +75,7 @@ export function revalidatePublicColumn(slug: string, options: { index?: boolean;
   const article = `/column/${encodeURIComponent(slug)}`;
   const previous = options.previousSlug ? `/column/${encodeURIComponent(options.previousSlug)}` : undefined;
   revalidateTag("columns", { expire: 0 });
-  for (const path of ["/", "/column", "/column/all", article, "/sitemap.xml", "/rss.xml", "/llms.txt", "/llms-full.txt"]) {
+  for (const path of ["/", "/column", article, "/sitemap.xml", "/rss.xml", "/llms.txt", "/llms-full.txt"]) {
     revalidatePath(path);
   }
   revalidatePath(`${article}/opengraph-image`);

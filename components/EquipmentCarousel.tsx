@@ -40,7 +40,7 @@ function EquipmentCard({ item, editMode = false, onEdit, itemCount, duplicate = 
   const editPrefix = `home.equipment.items.${item.id}`;
   const treatment = getTreatment(item.id);
   const detailPath = treatment && isTreatmentPageVisible(treatment.slug) && getTreatmentDetail(treatment.categorySlug, treatment.slug) ? treatment.detailPath : "";
-  const relatedPath = treatment ? `/column/all?treatment=${encodeURIComponent(treatment.slug)}` : "";
+  const relatedPath = treatment ? `/column?treatment=${encodeURIComponent(treatment.slug)}#column-search-anchor` : "";
   const cardContent = <>
     <div className={styles.imageWrap}>
       <ImageSlot className={styles.equipmentSlot} label="" alt="" editId={duplicate ? undefined : `${editPrefix}.image`} image={item.image} />

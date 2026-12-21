@@ -1,7 +1,7 @@
 import { editorialSlug, hasOriginalFeatureTitle, hasOriginalFeatureSummary } from "@/lib/column-display";
 import { ColumnMainMotion } from "@/components/motion/ColumnMainMotion";
 import type { CSSProperties } from "react";
-import { byPublication, concernKeys } from "@/lib/column-filters";
+import { byPublication, concernKeys, filterColumns } from "@/lib/column-filters";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ColumnFooter } from "@/components/ColumnFooter";
@@ -31,9 +31,15 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function ColumnMainPage({ searchParams }: { searchParams: Promise<{ concern?: string | string[] }> }) {
+export default async function ColumnMainPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [content, params] = await Promise.all([readPublicSiteContent(), searchParams]);
-  const activeConcern = concernKeys.find((key) => key === params.concern);
+  const read = (key: string) => typeof params[key] === "string" ? params[key].trim() : "";
+  const filterConcern = read("concern");
+  const activeConcern = concernKeys.find((key) => key === filterConcern);
+  const filterQuery = read("q");
+  const filterTreatment = read("treatment");
+  const filterLabel = read("label");
+  const hasFilter = Boolean(filterQuery || filterTreatment || filterLabel);
   const showReview = process.env.NEXT_PUBLIC_SHOW_REVIEW === "true";
   const published = (await getPublishedColumns()).sort(byPublication);
   const featureSlug = getText(content, "column.feature.slug");
@@ -123,7 +129,7 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
         </section>
       </div>
 
-      <div className={styles.searchAnchor} data-column-search-anchor aria-hidden="true" />
+      <div id="column-search-anchor" className={styles.searchAnchor} data-column-search-anchor aria-hidden="true" />
       <header className={styles.searchDock} data-column-search-dock>
         <div className={styles.searchShell} data-column-entry="search">
           <ColumnSearch columns={searchColumns} content={content} faqIndex={faqIndex} treatments={columnTreatmentSearchNames} />
@@ -184,7 +190,9 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
         </section>
       ) : null}
 
-      <ColumnList columns={published} content={content} concernMode activeConcern={activeConcern} />
+      {hasFilter
+        ? <ColumnList columns={filterColumns(published, filterQuery, filterConcern, filterTreatment)} />
+        : <ColumnList columns={published} content={content} concernMode activeConcern={activeConcern} />}
 
       {questionItems.length ? (
         <section className={styles.questions} aria-labelledby="questions-heading" data-column-section-motion="questions">

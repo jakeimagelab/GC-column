@@ -14,7 +14,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: "monthly", priority: 1, images: [`${SITE_URL}/opengraph-image`] },
     { url: `${SITE_URL}/column`, changeFrequency: "weekly", priority: 0.9, images: [`${SITE_URL}/opengraph-image`] },
-    { url: `${SITE_URL}/column/all`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/promotion`, changeFrequency: "weekly", priority: 0.8 },
     ...promotions.map(({ slug, updated_at }) => ({
       url: `${SITE_URL}/promotion/${slug}`, lastModified: updated_at, changeFrequency: "weekly" as const, priority: 0.7,

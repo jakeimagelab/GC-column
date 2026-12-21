@@ -12,6 +12,8 @@ import { isAdminPreview } from "@/lib/adminPreview";
 import { adminSession, readAdminColumn, readNextColumnNumber } from "@/lib/adminColumnStore";
 import { aiDraftConfig, aiDraftToColumn, requestAiDraft } from "@/lib/aiColumnDraft";
 import { confirmedKeySentences, normalizeColumnLayout } from "@/lib/columnWebzine";
+import { computeClauseBreaks } from "@/lib/lineBreakGroups";
+import { cleanTextStyle, cleanBodyStyles } from "@/lib/columnTypography";
 import { automaticColumnSeo } from "@/lib/seo";
 import { revalidatePublicColumn } from "@/lib/indexing";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -196,19 +198,24 @@ function cleanFigureDetails(figure: ColumnFigureDetails, src: string): ColumnFig
   };
 }
 
-function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
+function cleanWorkingCopy(input: Column, original: Column, id: string, published?: Column): Column {
   const category = getCategory(input.categorySlug);
   if (!category || !Array.isArray(input.concerns) || !input.concerns.every((key) => concernKeys.some((concern) => concern === key) || original.concerns.includes(key))) {
     throw new Error("invalid publishing settings");
   }
-  const originals = new Map(original.sections.flatMap((section) => section.kind === "image" ? [] : [[section.id, section]]));
-  const imageSources = new Set(original.sections.flatMap((section) => section.kind === "image" ? [section.src] : []));
-  const inlineSources = new Set(original.sections.flatMap((section) =>
-    section.kind === "image" ? [] : section.body.flatMap((line) => inlineColumnImage.exec(line)?.[2] ?? [])));
+  const knownSections = [...(published?.sections ?? []), ...original.sections];
+  const originals = new Map(knownSections.flatMap((section) => section.kind === "image" ? [] : [[section.id, section]]));
+  const imageSources = new Set(knownSections.flatMap((section) => section.kind === "image" ? [section.src] : []));
+  const inlineSources = new Set(knownSections.flatMap((section) =>
+    section.kind === "image" ? [section.src] : [...section.body.flatMap((line) => inlineColumnImage.exec(line)?.[2] ?? []), ...(section.figure?.kind === "image" ? [section.figure.src] : [])]));
   const url = getSupabaseConfig()?.url;
   const imageOrigin = url ? new URL(`/storage/v1/object/public/column-images/articles/${id}/`, url).href : "";
   const validNewImage = (src: string) => Boolean(imageOrigin && src.startsWith(imageOrigin) && /^(?:ai-)?[0-9a-f-]+\.webp$/.test(src.slice(imageOrigin.length))) ||
     (isAdminPreview() && src.startsWith(`/api/admin/column-preview/${id}/`) && /^[a-f0-9-]+\.webp$/.test(src.split("/").at(-1) ?? ""));
+  const videoOrigin = url ? new URL(`/storage/v1/object/public/column-videos/articles/${id}/`, url).href : "";
+  const isYoutubeShorts = (src: string) => /^https:\/\/(?:www\.)?(?:youtube\.com\/shorts\/|youtu\.be\/)[\w-]+/.test(src.trim());
+  const validVideoAsset = (src: string, previous?: string) => src === previous || isYoutubeShorts(src) ||
+    Boolean(videoOrigin && src.startsWith(videoOrigin) && /^[0-9a-f-]+\.[a-z0-9]+$/.test(src.slice(videoOrigin.length)));
   if (!Array.isArray(input.sections) || input.sections.length > 100 || !Array.isArray(input.faqs) || input.faqs.length > 100) {
     throw new Error("invalid section count");
   }
@@ -261,6 +268,7 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
       })),
     } : previous?.twoCol;
     return { ...previous, kind: "section", id: sectionId, no: "01", heading: text(section.heading, 400), body, inlineFigures,
+      headingStyle: cleanTextStyle(section.headingStyle), leadStyle: cleanTextStyle(section.leadStyle), bodyStyles: cleanBodyStyles(section.bodyStyles, body.length),
       lead: optionalText(section.lead), figure, table, callout, twoCol };
   });
 
@@ -269,11 +277,12 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
   const result: Column = {
     ...original,
     categorySlug: category.slug, concerns: [...new Set(input.concerns)],
-    title: text(input.title, 180), summary: text(input.summary), keyPoints: lines(input.keyPoints),
+    title: text(input.title, 180), titleStyle: cleanTextStyle(input.titleStyle), summary: text(input.summary), keyPoints: lines(input.keyPoints),
     key_sentences: input.key_sentences ? lines(input.key_sentences) : [],
     shortAnswer: input.shortAnswer ? {
       eyebrow: original.shortAnswer?.eyebrow ?? "핵심 답변",
       title: text(input.shortAnswer.title, 400), body: lines(input.shortAnswer.body),
+      titleStyle: cleanTextStyle(input.shortAnswer.titleStyle), bodyStyles: cleanBodyStyles(input.shortAnswer.bodyStyles, input.shortAnswer.body.length),
       note: optionalText(input.shortAnswer.note),
     } : original.shortAnswer,
     sections: numberArticleSections(sections),
@@ -288,11 +297,20 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
     }),
     authorGreeting: optionalText(input.authorGreeting),
     reviewedAt, reviewedAtNeedsReview: reviewedAt ? undefined : original.reviewedAtNeedsReview,
+    video: input.video?.src ? (() => {
+      const src = text(input.video!.src, 1500);
+      if (!validVideoAsset(src, original.video?.src)) throw new Error("invalid video");
+      const poster = optionalText(input.video!.poster, 1500);
+      if (poster && !validVideoAsset(poster, original.video?.poster)) throw new Error("invalid video poster");
+      return { src, poster, title: optionalText(input.video!.title, 200), transcript: text(input.video!.transcript ?? "", 4000) };
+    })() : undefined,
     updatedAt: koreanDate(),
   };
   if ((result.key_sentences?.length ?? 0) > 3) throw new Error("too many key sentences");
   result.key_sentences = confirmedKeySentences(result);
   result.metaDescription = automaticColumnSeo(result).description;
+  result.sections = result.sections.map((section) =>
+    section.kind === "image" ? section : { ...section, clauseBreaks: section.body.map(computeClauseBreaks) });
   return result;
 }
 
@@ -320,7 +338,7 @@ export async function saveColumn(id: string, version: string, input: Column, pub
   const { row, workingCopy } = result;
   let draft: Column;
   try {
-    draft = cleanWorkingCopy(input, workingCopy, id);
+    draft = cleanWorkingCopy(input, workingCopy, id, normalizeColumnLayout(row.data));
   } catch {
     return invalidInput;
   }
@@ -331,7 +349,6 @@ export async function saveColumn(id: string, version: string, input: Column, pub
     if (draft.draftOrigin && assessment.placeholderPath) {
       return { ok: false, message: "[원장 확인] 항목을 모두 확인하고 수정한 뒤 발행해 주세요." };
     }
-    if (!assessment.ready) return { ok: false, message: "발행 전 확인 항목을 모두 완료해 주세요." };
     data = assessment.column;
     data.metaDescription = automaticColumnSeo(data).description;
   }

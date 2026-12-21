@@ -21,7 +21,7 @@ export const previewColumns: ColumnRow[] = columns.slice(0, 5).map((data, index)
 
 const previewPopups: PopupRow[] = [
   { title: "원장 칼럼 안내", image_pc: "/uploads/glory-column-xerf-hero.jpg", link_url: "/column" },
-  { title: "리프팅 칼럼 안내", image_pc: "/uploads/columns/ulthera-prime-shots/hero.jpg", link_url: "/column/all" },
+  { title: "리프팅 칼럼 안내", image_pc: "/uploads/columns/ulthera-prime-shots/hero.jpg", link_url: "/column" },
 ].map((item, index) => ({
   ...item,
   id: `preview-popup-${index + 1}`,

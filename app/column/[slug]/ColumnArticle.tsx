@@ -7,15 +7,17 @@ import type { SiteContent } from "@/content/site-content-types";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArticleProgress } from "@/components/ArticleProgress";
-import { ArticleToc, type TocItem } from "@/components/ArticleToc";
+import { ColumnFloatingVideo } from "@/components/ColumnFloatingVideo";
 import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnHomeLink } from "@/components/ColumnHomeLink";
+import { ColumnMobileBar } from "@/components/ColumnMobileBar";
+import { ColumnScrollNav, type TocItem } from "@/components/ColumnScrollNav";
+import { ColumnVideoHero } from "@/components/ColumnVideoHero";
 import { DevEditorMount } from "@/components/DevEditorMount";
 import { FaqList, type FaqListItem, type FaqEditor } from "@/components/FaqList";
 import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
+import { ColumnTextStyle } from "@/components/ColumnTextStyle";
 import { HomeQuestionDialog } from "@/components/HomeQuestionDialog";
-import { HomeQuestionTrigger } from "@/components/HomeQuestionTrigger";
 import { ImageSlot } from "@/components/ImageSlot";
 import { JsonLd } from "@/components/JsonLd";
 import { LayerDiagram } from "@/components/LayerDiagram";
@@ -55,6 +57,20 @@ function pointColor(name: string) {
   if (name.includes("써마지")) return "#4a2878";
   if (name.includes("울쎄라")) return "#f2c12e";
   return "#8c7b6b";
+}
+
+const KNOWN_TREATMENT_NAMES = ["세르프", "써마지", "울쎄라"];
+
+// The short answer's conclusion sentence renders in serif with only the
+// treatment names picked out in the accent color - names are matched
+// against this repo's existing short-name convention (see pointColor above)
+// since columns alias full equipment names ("써마지FLX") down to these in
+// body text, so matching getTreatment().name verbatim would miss them.
+function verdictParts(text: string, names: string[]): ReactNode[] {
+  const unique = [...new Set(names)].sort((a, b) => b.length - a.length);
+  if (!unique.length) return [text];
+  const pattern = new RegExp(`(${unique.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "g");
+  return text.split(pattern).map((part, index) => unique.includes(part) ? <em key={index}>{part}</em> : part);
 }
 
 function panelParts(value: string) {
@@ -174,12 +190,20 @@ export function ColumnArticle({
   const shortAnswerBody = column.shortAnswer?.body ?? [];
   const answerHighlight = firstSectionHighlight(shortAnswerBody, keys);
   const answerTitleKey = !answerHighlight && keys.includes(normalizedSentence(column.shortAnswer?.title ?? ""));
+  const lastAnswerIndex = shortAnswerBody.reduce((lastIndex, paragraph, index) => paragraph.trim() ? index : lastIndex, -1);
+  const verdictNames = relatedTreatments.flatMap((treatment) => KNOWN_TREATMENT_NAMES.filter((name) => treatment.name.includes(name)));
   const shortAnswer = hasShortAnswer ? (
     <section className={styles.shortAnswer} id="ans">
       <span>{column.shortAnswer?.eyebrow ?? "핵심 답변"}</span>
-      {editor || column.shortAnswer?.title ? <h2>{editor ? editor.field("shortAnswer.title", column.shortAnswer?.title ?? "", "핵심 답변 제목을 입력하세요.", "plain") : <span className={answerTitleKey ? "key" : undefined}>{column.shortAnswer?.title}</span>}</h2> : null}
-      {editor ? <p>{editor.body("shortAnswer.body", 0, column.shortAnswer?.body ?? [], "핵심 답변을 입력하세요.")}</p>
-        : shortAnswerBody.map((paragraph, index) => paragraph.trim() ? <HighlightedParagraph key={index} value={paragraph} showReview={showReview} sentenceLines reader boldKeys={keys} keySentences={answerHighlight?.index === index ? [answerHighlight.sentence] : []} /> : null)}
+      {editor || column.shortAnswer?.title ? <h2>{editor ? editor.field("shortAnswer.title", column.shortAnswer?.title ?? "", "핵심 답변 제목을 입력하세요.", "plain") : <ColumnTextStyle typography={column.shortAnswer?.titleStyle}><span className={answerTitleKey ? "key" : undefined}>{column.shortAnswer?.title}</span></ColumnTextStyle>}</h2> : null}
+      {editor ? <div className={styles.webzineParagraph}>{editor.body("shortAnswer.body", 0, column.shortAnswer?.body ?? [], "핵심 답변을 입력하세요.")}</div>
+        : shortAnswerBody.map((paragraph, index) => {
+          if (!paragraph.trim()) return null;
+          if (index === lastAnswerIndex && !answerHighlight) {
+            return <p key={index} className={styles.verdict}><ColumnTextStyle typography={column.shortAnswer?.bodyStyles?.[index] ?? undefined}>{verdictParts(paragraph, verdictNames)}</ColumnTextStyle></p>;
+          }
+          return <HighlightedParagraph key={index} value={paragraph} showReview={showReview} sentenceLines reader boldKeys={keys} typography={column.shortAnswer?.bodyStyles?.[index] ?? undefined} className={index === 0 ? styles.drop : undefined} keySentences={answerHighlight?.index === index ? [answerHighlight.sentence] : []} />;
+        })}
       {keys.length ? <ul className={styles.keySentences}>{keys.map((sentence, index) => <li key={sentence}>{!answerHighlight && !answerTitleKey && index === 0 ? <span className="key">{sentence}</span> : <strong>{sentence}</strong>}</li>)}</ul> : null}
       {editor ? <small>{editor.field("shortAnswer.note", column.shortAnswer?.note ?? "", "보충 설명 입력 (선택)")}</small>
         : column.shortAnswer?.note ? <small>{column.shortAnswer.note}</small> : null}
@@ -188,80 +212,80 @@ export function ColumnArticle({
 
   return (
     <main className={`${styles.page} ${columnMyeongjo.variable}`} style={articleStyle} data-column-detail-page data-column-slug={column.slug} data-column-reader={editor ? undefined : ""}>
-      {editor ? null : <ColumnHomeLink content={content} overlay />}
+      {editor ? null : <ColumnHomeLink content={content} />}
       {editor ? null : <FloatingQuickMenu content={content} article hideMobile />}
       {editor ? null : <ColumnDetailMotion />}
-      {editor ? null : <ArticleProgress />}
+      {editor || !column.video?.src ? null : <ColumnFloatingVideo poster={column.video.poster} duration={column.video.duration} />}
+      {editor ? null : <ColumnMobileBar kakaoHref="https://pf.kakao.com/_xkRRPG" />}
       {structured ? <JsonLd value={structured} /> : null}
       <header className={styles.articleCover} data-detail-hero>
-        <div className={styles.articleCoverMedia} data-webzine-cover>
+        <figure className={styles.coverBanner} data-webzine-cover>
           <Image src={getColumnCover(column)} alt={column.ogImageAlt || column.title} fill sizes="100vw" preload />
-        </div>
+        </figure>
         <div className={styles.articleCoverInner} data-webzine-header>
-          <nav className={styles.breadcrumb} aria-label="현재 위치" data-detail-entry="breadcrumb">
-            <Link href="/column">원장 칼럼</Link><span>·</span><Link href={`/column/category/${category.slug}`}>{category.name}</Link>
-          </nav>
-          <h1>{editor ? editor.field("title", column.title, "질문형 제목을 입력하세요.", "plain") : coverTitleLines(column.title).map((line, index) => (
-            <span key={index} className={styles.heroTitleLine}><span data-detail-entry={`title-${index + 1}`}>{line}</span></span>
-          ))}</h1>
-          <div className={styles.bylineRow} data-detail-entry="byline">
-            <div className={styles.byline}>
-              <ImageSlot className={styles.avatar} label="" alt={getImage(content, "home.doctor.photo").alt} image={getImage(content, "home.doctor.photo")} sizes="52px" />
-              <div>
-                <p><b>언주역 글로리의원 이호 대표원장</b><span className={styles.bylineExperience}>(피부미용진료 {years}년)이</span> 직접 답했습니다</p>
-                <small className={styles.dateLine}>
-                  {column.publishedAt ? <>작성 <time dateTime={column.publishedAt}>{detailDate(column.publishedAt)}</time></> : null}
-                  {column.updatedAt && column.updatedAt !== column.publishedAt ? <> · 업데이트 <time dateTime={column.updatedAt}>{detailDate(column.updatedAt)}</time></> : null}
-                  {column.publishedAt || column.updatedAt ? " · " : ""}{column.readMinutes}분 읽기
-                  {editor ? <> · 감수일 {editor.field("reviewedAt", column.reviewedAt ?? "", "감수일을 입력하세요.", "date")}</> : null}
-                </small>
+          <div className={styles.titleBox}>
+            <div className={styles.issueLine} data-detail-entry="breadcrumb">
+              <span>{category.nameEn}</span><span aria-hidden="true">·</span><span>{column.readMinutes} MIN READ</span>
+            </div>
+            <h1>{editor ? editor.field("title", column.title, "질문형 제목을 입력하세요.", "plain") : <ColumnTextStyle typography={column.titleStyle}>{coverTitleLines(column.title).map((line, index) => (
+              <span key={index} className={styles.heroTitleLine}><span data-detail-entry={`title-${index + 1}`}>{line}</span></span>
+            ))}</ColumnTextStyle>}</h1>
+            <div className={styles.bylineRow} data-detail-entry="byline">
+              <div className={styles.byline}>
+                <ImageSlot className={styles.avatar} label="" alt={getImage(content, "home.doctor.photo").alt} image={getImage(content, "home.doctor.photo")} sizes="52px" />
+                <div>
+                  <p><b>언주역 글로리의원 이호 대표원장</b><span className={styles.bylineExperience}>(피부미용진료 {years}년)이</span> 직접 답했습니다</p>
+                  <small className={styles.dateLine}>
+                    {column.publishedAt ? <>작성 <time dateTime={column.publishedAt}>{detailDate(column.publishedAt)}</time></> : null}
+                    {column.updatedAt && column.updatedAt !== column.publishedAt ? <> · 업데이트 <time dateTime={column.updatedAt}>{detailDate(column.updatedAt)}</time></> : null}
+                    {column.publishedAt || column.updatedAt ? " · " : ""}{column.readMinutes}분 읽기
+                    {editor ? <> · 감수일 {editor.field("reviewedAt", column.reviewedAt ?? "", "감수일을 입력하세요.", "date")}</> : null}
+                  </small>
+                </div>
               </div>
             </div>
+            <div className={styles.trustChips}>{trustChips.map((chip) => <span key={chip}>{chip}</span>)}</div>
           </div>
-          <div className={styles.trustChips}>{trustChips.map((chip) => <span key={chip}>{chip}</span>)}</div>
+          {editor ? null : column.video?.src ? (
+            <ColumnVideoHero src={column.video.src} poster={column.video.poster} title={column.video.title}
+              transcript={column.video.transcript} duration={column.video.duration} kicker={`DOCTOR'S ANSWER${column.video.duration ? ` · ${column.video.duration}` : ""}`} />
+          ) : (
+            <figure className={styles.heroFallbackPhoto}><Image src={getColumnCover(column)} alt="" fill sizes="(max-width: 1023px) 0px, 340px" /></figure>
+          )}
         </div>
       </header>
 
+      {!editor && tocItems.length ? (
+        <ColumnScrollNav
+          tocItems={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)}
+          sectionIds={column.sections.flatMap((section) => section.kind === "image" ? [] : [section.id])}
+          askLabel={getText(content, "home.latest.ctaButton")}
+          logoTop={getText(content, "column.cover.titleTop")}
+          logoBottom={getText(content, "column.cover.titleBottom")}
+        />
+      ) : null}
+
       <div className={styles.bodyLayout}>
-        {!editor && tocItems.length ? (
-          <aside className={styles.tocRail}>
-            <div className={styles.tocSticky}>
-              <details className={styles.railDisclosure}><summary>{getText(content, "column.detail.toc.eyebrow")}</summary><ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} /></details>
-              <HomeQuestionTrigger className={styles.tocQuestionButton} editId="home.latest.ctaButton" label={getText(content, "home.latest.ctaButton")} dialogId="column-question-dialog" />
-            </div>
-          </aside>
-        ) : null}
         <article className={styles.article} data-article-body>
           {editor?.coachmark}
           {shortAnswer}
-          {hasSummary ? <section className={`${styles.quickAnswer} ${column.video?.src || showReview ? styles.quickAnswerWithMedia : ""}`} id="a30">
-            {column.video?.src ? (
-              <div className={styles.videoColumn}>
-                <video controls poster={column.video.poster} preload="metadata"><source src={column.video.src} /></video>
-                <details><summary {...textEditProps("column.detail.transcript")}>{getText(content, "column.detail.transcript")}</summary><p>{column.video.transcript}</p></details>
-              </div>
-            ) : showReview ? (
-              <div className={`${styles.videoColumn} ${styles.videoPlaceholder}`} aria-label="30초 원장 답변 영상 촬영 예정">
-                <span className={styles.videoPlay} aria-hidden="true">▶</span>
-                <div>
-                  <small>DOCTOR&apos;S ANSWER</small>
-                  <b>&quot;세르프와 써마지,<br />뭐가 다르냐면요…&quot;</b>
-                  <span>[12월 촬영 · 세로 9:16 · 자막 포함]</span>
-                </div>
-              </div>
-            ) : null}
+          {hasSummary ? <section className={styles.quickAnswer} id="a30">
             <div className={styles.quickCopy}>
               <span>핵심 요약 · 원장이 직접 답합니다</span>
               {editor ? <p>{editor.field("summary", column.summary, "글의 요약을 입력하세요.")}</p> : null}
               <ul className={styles.quickPoints} id="summary">
                 {editor ? editor.lines("keyPoints", column.keyPoints, "핵심 요약을 입력하세요.") : summaryGroups.map((group, index) => <li key={index}>{group.map((point, pointIndex) => <span className={pointIndex ? styles.summaryContinuation : undefined} key={pointIndex}><InlineRichText value={visibleReviewText(point, showReview)} showReview={showReview} /></span>)}</li>)}
               </ul>
-              {showReview && !column.video?.src ? <details className={styles.mobileTranscript}><summary>{getText(content, "column.detail.transcript")} <b>＋</b></summary></details> : null}
             </div>
+            {!editor && tocItems.length ? (
+              <nav className={styles.contentsBox} aria-label="이 글의 목차">
+                <b>CONTENTS</b>
+                {tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0).map((item) => <a href={`#${item.id}`} key={item.id}>{item.label}</a>)}
+              </nav>
+            ) : null}
           </section> : null}
 
 
-          {!editor && tocItems.length ? <div className={styles.tocBlock} data-column-block="toc"><ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} mobileBar /><details className={styles.webzineToc}><summary>{getText(content, "column.detail.toc.eyebrow")}</summary><ArticleToc items={tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0)} title={getText(content, "column.detail.toc.eyebrow")} /></details><HomeQuestionTrigger className={`${styles.tocQuestionButton} ${styles.inlineTocQuestionButton}`} editId="home.latest.ctaButton" label={getText(content, "home.latest.ctaButton")} dialogId="column-question-dialog" /></div> : null}
           <div className={styles.sections} id={editor ? "editor-sections" : undefined}>
             {column.sections.map((section, sectionIndex) => {
               if (section.kind === "image") {
@@ -291,9 +315,9 @@ export function ColumnArticle({
                     <span data-section-number>{section.no}</span>
                     {section.en ? <b>{section.en}</b> : null}
                   </div>
-                  <h2>{editor ? editor.field(`sections.${sectionIndex}.heading`, section.heading, "소제목을 입력하세요.", "plain") : section.heading}</h2>
+                  <h2>{editor ? editor.field(`sections.${sectionIndex}.heading`, section.heading, "소제목을 입력하세요.", "plain") : <ColumnTextStyle typography={section.headingStyle}>{section.heading}</ColumnTextStyle>}</h2>
                   {editor && section.lead !== undefined ? <p><strong>{editor.field(`sections.${sectionIndex}.lead`, section.lead, "도입 문장을 입력하세요.")}</strong></p> : null}
-                  {!editor && lead ? <HighlightedParagraph value="" lead={lead} showReview={showReview} sentenceLines reader boldKeys={keys} keySentences={highlightedKeys(0)} /> : null}
+                  {!editor && lead ? <HighlightedParagraph value="" lead={lead} showReview={showReview} sentenceLines reader boldKeys={keys} typography={section.leadStyle} keySentences={highlightedKeys(0)} className={styles.lead} /> : null}
                   {editor?.insertionBar(sectionIndex, 0)}
                   {visibleBody.length
                     ? visibleBody.map(({ paragraph, bodyIndex }, visibleIndex) => {
@@ -321,8 +345,8 @@ export function ColumnArticle({
                             {editor ? editor.figure({ sectionIndex, bodyIndex }, figure, figureNumbers.get(`${sectionIndex}-${bodyIndex}`) ?? 1) : <ColumnFigure figure={figure} number={figureNumbers.get(`${sectionIndex}-${bodyIndex}`) ?? 1} />}
                           </div>
                         : isColumnQuote(value)
-                          ? <blockquote className={styles.pullQuote}>{editor ? editor.field(`${fieldPath}.body.${bodyIndex}`, value, "인용문을 입력하세요.", "quote") : <ColumnSentenceText value={columnQuoteText(value)} keys={highlightedKeys(visibleIndex + 1)} boldKeys={keys} showReview={showReview} lineBlocks={false} reader />}</blockquote>
-                          : <HighlightedParagraph value={value} showReview={showReview} sentenceLines reader boldKeys={keys} keySentences={highlightedKeys(visibleIndex + 1)} />;
+                          ? <blockquote className={styles.pullQuote}>{editor ? editor.field(`${fieldPath}.body.${bodyIndex}`, value, "인용문을 입력하세요.", "quote") : <ColumnTextStyle typography={section.bodyStyles?.[bodyIndex] ?? undefined}><ColumnSentenceText value={columnQuoteText(value)} keys={highlightedKeys(visibleIndex + 1)} boldKeys={keys} showReview={showReview} lineBlocks={false} reader /></ColumnTextStyle>}</blockquote>
+                          : <HighlightedParagraph value={value} showReview={showReview} bodyText reader boldKeys={keys} typography={section.bodyStyles?.[bodyIndex] ?? undefined} keySentences={highlightedKeys(visibleIndex + 1)} />;
                       return <Fragment key={`${section.id}-body-${bodyIndex}`}>{item}{editor && bodyIndex < section.body.length ? editor.insertionBar(sectionIndex, bodyIndex + 1) : null}</Fragment>;
 
                     })
@@ -436,7 +460,7 @@ export function ColumnArticle({
         <section className={`${styles.lowerWrap} ${styles.readNext}`} aria-labelledby="read-next-title" data-column-block="related">
           <header className={styles.lowerHeading}>
             <div><span>READ NEXT</span><h2 id="read-next-title">함께 읽으면 좋은 글</h2></div>
-            <Link className={styles.moreLink} href="/column/all">칼럼 전체 보기 →</Link>
+            <Link className={styles.moreLink} href="/column">칼럼 전체 보기 →</Link>
           </header>
           <div className={styles.readNextGrid}>
             {relatedColumns.map((item) => (
@@ -456,7 +480,7 @@ export function ColumnArticle({
           <summary>공유·저장</summary>
           <ShareButtons content={content} title={column.title} summary={column.summary} url={pageUrl} image={new URL(columnShareImage(column) || `${pageUrl}/opengraph-image`, SITE_URL).href} kakaoKey={process.env.NEXT_PUBLIC_KAKAO_JS_KEY ?? ""} />
         </details>
-        <Link className={styles.columnListButton} href="/column/all">
+        <Link className={styles.columnListButton} href="/column">
           <span aria-hidden="true">←</span> 전체 칼럼 보기
         </Link>
       </div>

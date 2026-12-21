@@ -1,0 +1,33 @@
+.vid { margin: 0; }
+.poster { position: relative; background: #2A211C; overflow: hidden; width: 340px; height: 604px; flex: none; }
+.frame { width: 100%; height: 100%; border: 0; display: block; object-fit: cover; }
+.playButton { position: relative; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; display: block; }
+.posterImage { object-fit: cover; opacity: .82; }
+.play {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 64px; height: 64px; font-size: 20px;
+  border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .9); color: #fff;
+  display: flex; align-items: center; justify-content: center; background: rgba(42, 33, 28, .35);
+}
+.dur {
+  position: absolute; right: 10px; bottom: 10px;
+  background: rgba(0, 0, 0, .55); color: #fff; font-family: var(--font-en); font-size: 11px; padding: 3px 7px;
+}
+.vid figcaption { margin-top: 14px; }
+.en { display: block; font-family: var(--font-en); letter-spacing: .24em; font-size: 10px; color: #B4553A; }
+.vid b { display: block; font-family: var(--webzine-serif, serif); font-weight: 400; font-size: 18px; line-height: 1.5; margin-top: 6px; }
+.transcript { margin-top: 10px; }
+.transcript summary { font-size: 12px; color: #9A8A7A; cursor: pointer; }
+.transcript p { margin: 8px 0 0; font-size: 12.5px; line-height: 1.75; color: #6E625A; white-space: pre-line; }
+
+@media (max-width: 1023px) {
+  .vid { margin: 0 0 34px; background: #2A211C; padding: 12px; display: flex; gap: 14px; align-items: center; }
+  .poster { width: 86px; height: 153px; }
+  .play { width: 34px; height: 34px; font-size: 11px; }
+  .dur { font-size: 9.5px; right: 6px; bottom: 6px; }
+  .vid figcaption { margin-top: 0; color: #fff; }
+  .vid b { font-size: 16px; color: #fff; }
+  .en { color: #E2897E; }
+  .transcript summary { color: rgba(255, 255, 255, .55); }
+  .transcript p { color: rgba(255, 255, 255, .72); }
+}

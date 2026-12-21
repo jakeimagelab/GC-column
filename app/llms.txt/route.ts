@@ -22,7 +22,7 @@ export async function GET() {
   const body = [
     `# ${profile.clinicName || "글로리의원"}`, "", profile.introduction, "",
     `## 원장\n\n- [${[profile.doctorRole, profile.doctorName].filter(Boolean).join(" ") || "원장 소개"}](${SITE_URL}/doctor/lee-ho): ${approvedSetting(getText(content, "doctor.philosophy")) ?? ""}`,
-    "", "## 주요 칼럼", "", ...columns, "", `- [전체 칼럼](${SITE_URL}/column/all)`,
+    "", "## 주요 칼럼", "", ...columns, "", `- [전체 칼럼](${SITE_URL}/column)`,
     "", "## 시술 상세 안내", "", ...treatments,
   ].join("\n");
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });

@@ -69,9 +69,16 @@ export function normalizeForPublication(value: Column, date: string): Column {
   clean.title = clean.title.trim();
   clean.keyPoints = clean.keyPoints.filter((point) => point.trim());
   clean.summary = clean.summary.trim() || clean.keyPoints[0] || clean.shortAnswer?.body.find((line) => line.trim()) || "";
-  clean.shortAnswer = clean.shortAnswer && { ...clean.shortAnswer, body: clean.shortAnswer.body.filter((line) => line.trim()) };
+  if (clean.shortAnswer) {
+    const indexes = clean.shortAnswer.body.flatMap((line, index) => line.trim() ? [index] : []);
+    clean.shortAnswer.body = indexes.map((index) => clean.shortAnswer!.body[index]);
+    if (clean.shortAnswer.bodyStyles) clean.shortAnswer.bodyStyles = indexes.map((index) => clean.shortAnswer!.bodyStyles?.[index] ?? null);
+  }
   clean.sections = numberArticleSections(clean.sections.map((section) =>
-    section.kind === "image" ? section : { ...section, body: section.body.filter((paragraph) => columnQuoteText(paragraph).trim()) }));
+    section.kind === "image" ? section : {
+      ...section, body: section.body.filter((paragraph) => columnQuoteText(paragraph).trim()),
+      ...(section.bodyStyles ? { bodyStyles: section.body.flatMap((paragraph, index) => columnQuoteText(paragraph).trim() ? [section.bodyStyles?.[index] ?? null] : []) } : {}),
+    }));
   clean.key_sentences = confirmedKeySentences(clean);
   clean.faqs = clean.faqs.filter((faq) => faq.q.trim() || faq.a.trim() || faq.summary?.trim());
   clean.judgement.recommend = clean.judgement.recommend.filter((line) => line.trim());
@@ -85,6 +92,36 @@ export function normalizeForPublication(value: Column, date: string): Column {
   const bodyLength = clean.sections.reduce((size, section) => size + (section.kind === "image" ? 0 : section.body.join(" ").length), 0);
   clean.readMinutes = Math.max(1, Math.ceil(bodyLength / 500));
   return clean;
+}
+
+export type SpacingSuggestion = { path: string; label: string; before: string; after: string };
+export type BracketWarning = { path: string; label: string; text: string };
+
+// Suggests closing a space before a particle/copula that is always written
+// attached to the preceding word in standard Korean spacing. Never applied
+// automatically - the editor shows this as a per-item [적용] suggestion.
+const ALWAYS_ATTACHED = ["처럼", "입니다", "이다"];
+const spacingPatterns = ALWAYS_ATTACHED.map((suffix) => new RegExp(`([가-힣A-Za-z0-9])\\s+(${suffix})(?![가-힣])`, "g"));
+
+export function spacingSuggestions(fields: EditorField[]): SpacingSuggestion[] {
+  return fields.flatMap((field) => spacingPatterns.flatMap((pattern) => {
+    const matches = [...field.value.matchAll(pattern)];
+    return matches.map((match) => ({
+      path: field.path, label: field.label,
+      before: match[0], after: `${match[1]}${match[2]}`,
+    }));
+  }));
+}
+
+export function bracketWarnings(fields: EditorField[]): BracketWarning[] {
+  const pairs: [RegExp, RegExp][] = [[/\(/g, /\)/g], [/\[/g, /\]/g], [/（/g, /）/g]];
+  return fields.flatMap((field) => {
+    if (inlineColumnImage.test(field.value.trim())) return [];
+    const sentences = columnQuoteText(field.value).split(/(?<=[.!?。！？])\s+/).filter(Boolean);
+    return sentences.flatMap((sentence) => pairs.some(([open, close]) =>
+      (sentence.match(open) ?? []).length !== (sentence.match(close) ?? []).length)
+      ? [{ path: field.path, label: field.label, text: sentence.trim() }] : []);
+  });
 }
 
 function textFields(value: unknown, path: string, label: string): EditorField[] {
@@ -154,5 +191,9 @@ export function assessColumn(value: Column, date: string) {
     { label: "자리 표시 제거", ok: !placeholderPath, path: placeholderPath ?? "sections" },
     { label: "의료광고 표현 점검", ok: !warnings.length, path: warnings[0]?.path ?? "sections" },
   ];
-  return { column, checks, warnings, imageIssues, sourceIssues, placeholderPath, ready: checks.every((check) => check.ok) && isPublishable(column) };
+  return {
+    column, checks, warnings, imageIssues, sourceIssues, placeholderPath,
+    spacingSuggestions: spacingSuggestions(fields), bracketWarnings: bracketWarnings(fields),
+    ready: checks.every((check) => check.ok) && isPublishable(column),
+  };
 }

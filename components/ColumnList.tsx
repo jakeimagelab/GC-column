@@ -69,7 +69,7 @@ export function ColumnList({ columns, content, concernMode = false, activeConcer
         <div className={styles.concernResults}>
           <header>
             <b>{concerns[concernKeys.indexOf(activeConcern)]?.name} 칼럼 · {activeColumns.length}건</b>
-            <Link href={activeColumns.length ? `/column/all?${new URLSearchParams({ concern: activeConcern, label: concerns[concernKeys.indexOf(activeConcern)]?.name ?? "" })}` : "/column/all"}>{activeColumns.length ? "이 고민의 칼럼 전체 보기 →" : "전체 칼럼 보기 →"}</Link>
+            <Link href={activeColumns.length ? `/column?${new URLSearchParams({ concern: activeConcern, label: concerns[concernKeys.indexOf(activeConcern)]?.name ?? "" })}#column-search-anchor` : "/column"}>{activeColumns.length ? "이 고민의 칼럼 전체 보기 →" : "전체 칼럼 보기 →"}</Link>
           </header>
           {activeColumns.length ? (
             <MotionGroup className={styles.editorialList} scrollWorldLayer="depth">

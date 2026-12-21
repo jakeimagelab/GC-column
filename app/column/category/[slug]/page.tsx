@@ -48,7 +48,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       <JsonLd value={pageGraph} />
       <section className={styles.hero} data-scroll-world-scene data-scroll-world-strength="subtle"><span className={styles.eyebrow} data-scroll-world-layer="counter">{category.nameEn}</span><h1 data-scroll-world-layer="copy">{category.name} 칼럼</h1><p data-scroll-world-layer="copy">{description}</p></section>
       <div className={styles.content}>
-        <section data-scroll-world-scene data-scroll-world-strength="subtle"><h2>{category.name} 칼럼 · {columns.length}건</h2>{selected ? <p>{getTreatment(selected)?.name ?? selected} · <Link href={`/column/category/${category.slug}`}>필터 해제</Link></p> : null}{columns.length ? <ColumnList columns={columns} /> : <><p>현재 조건에 맞는 공개 칼럼이 없습니다. 새 글을 준비하고 있습니다.</p><Link href="/column/all">전체 칼럼 보기 →</Link></>}</section>
+        <section data-scroll-world-scene data-scroll-world-strength="subtle"><h2>{category.name} 칼럼 · {columns.length}건</h2>{selected ? <p>{getTreatment(selected)?.name ?? selected} · <Link href={`/column/category/${category.slug}`}>필터 해제</Link></p> : null}{columns.length ? <ColumnList columns={columns} /> : <><p>현재 조건에 맞는 공개 칼럼이 없습니다. 새 글을 준비하고 있습니다.</p><Link href="/column">전체 칼럼 보기 →</Link></>}</section>
         {relatedTreatments.length ? <section data-scroll-world-scene data-scroll-world-strength="subtle">
           <h2 data-scroll-world-layer="copy">관련 시술</h2>
           <div className={styles.treatments} data-scroll-world-layer="depth">

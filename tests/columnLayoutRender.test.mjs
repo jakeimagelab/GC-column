@@ -77,11 +77,9 @@ function assertRenderedArticle(column, published) {
   assert.ok(dom.querySelector("[data-detail-hero] h1"));
   assert.ok(dom.querySelector("[data-column-block='toc']"));
   assert.equal(dom.querySelectorAll("[data-column-block='toc'] details[open]").length, 0);
-  const sidebar = dom.querySelector("aside");
-  const railButton = sidebar.querySelector("button[aria-controls='column-question-dialog']");
-  assert.equal(railButton.textContent, content["home.latest.ctaButton"].value);
-  assert.equal(railButton.getAttribute("aria-haspopup"), "dialog");
-  assert.ok(body.querySelector("[data-column-block='toc'] button[aria-controls='column-question-dialog']"));
+  const navButton = dom.querySelector("[data-column-block='toc'] button[aria-controls='column-question-dialog']");
+  assert.equal(navButton.textContent, content["home.latest.ctaButton"].value);
+  assert.equal(navButton.getAttribute("aria-haspopup"), "dialog");
   const questionDialog = dom.querySelector("#column-question-dialog");
   assert.ok(questionDialog && !questionDialog.hasAttribute("open"));
   assert.ok(questionDialog.querySelector(`textarea[id='qna-question-${column.slug}-modal']`));
@@ -146,6 +144,19 @@ function assertRenderedArticle(column, published) {
 
 for (const slug of slugs) test(`${slug}: actual column markup and medical text`, () => {
   assertRenderedArticle(columns.find((column) => column.slug === slug), columns);
+});
+
+test("Saved typography appears in the reader without changing the visible text or JSON-LD", () => {
+  const column = structuredClone(columns[0]);
+  const section = column.sections.find(s => s.kind !== "image" && s.body.length >= 1);
+  section.bodyStyles = [{ font: "serif", size: 20, fitLine: true, align: "center" }];
+  section.headingStyle = { size: 32, align: "left" };
+  const rendered = parse(renderToStaticMarkup(createElement(ColumnArticle, { column, content, relatedColumns: getRelatedColumns(column, columns) })));
+  const fit = rendered.querySelector("[data-fit-line]");
+  assert.ok(fit);
+  assert.match(fit.getAttribute("style"), /text-align:center/);
+  assert.match(fit.getAttribute("style"), /20px/);
+  assertRenderedArticle(column, columns);
 });
 
 const beforeDir = process.env.COLUMN_LAYOUT_BEFORE_DIR;

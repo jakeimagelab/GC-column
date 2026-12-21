@@ -248,7 +248,7 @@
       "num": "01",
       "name": "처짐·탄력",
       "desc": "어느 층이 느슨해졌는지부터",
-      "link": "/column/all?q=처짐",
+      "link": "/column?q=처짐#column-search-anchor",
       "image": {
         "type": "image",
         "src": "/uploads/concerns/glory-concern-01.webp",
@@ -263,7 +263,7 @@
       "num": "02",
       "name": "턱선·볼륨",
       "desc": "무거워 보이는 하안면",
-      "link": "/column/all?q=턱선",
+      "link": "/column?q=턱선#column-search-anchor",
       "image": {
         "type": "image",
         "src": "/uploads/concerns/glory-concern-02.webp",
@@ -278,7 +278,7 @@
       "num": "03",
       "name": "색소",
       "desc": "기미·잡티는 원인이 다릅니다",
-      "link": "/column/all?q=색소",
+      "link": "/column?q=색소#column-search-anchor",
       "image": {
         "type": "image",
         "src": "/uploads/concerns/glory-concern-03.webp",
@@ -293,7 +293,7 @@
       "num": "04",
       "name": "모공·흉터",
       "desc": "표면보다 진피의 문제",
-      "link": "/column/all?q=모공",
+      "link": "/column?q=모공#column-search-anchor",
       "image": {
         "type": "image",
         "src": "/uploads/concerns/glory-concern-04.webp",
@@ -308,7 +308,7 @@
       "num": "05",
       "name": "피부결·재생",
       "desc": "속부터 차오르는 피부",
-      "link": "/column/all?q=피부결",
+      "link": "/column?q=피부결#column-search-anchor",
       "image": {
         "type": "image",
         "src": "/uploads/concerns/glory-concern-05.webp",
@@ -323,7 +323,7 @@
       "num": "06",
       "name": "주름·볼륨",
       "desc": "움직임 주름과 꺼짐",
-      "link": "/column/all?q=주름",
+      "link": "/column?q=주름#column-search-anchor",
       "image": {
         "type": "image",
         "src": "/uploads/concerns/glory-concern-06.webp",
