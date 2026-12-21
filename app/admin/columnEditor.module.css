@@ -455,7 +455,7 @@
 .editorCanvas :global(#ans > h2) { font-size:28px; }
 .editorCanvas .bodyField { border:0; padding:10px 14px; margin-inline:-14px; width:calc(100% + 28px); max-width:none; font-weight:400; text-align:left; line-height:1.9; }
 .editorCanvas .bodyField:hover, .editorCanvas .bodyField:focus-visible { background:#fff; border-radius:6px; outline:1px solid #E5C9BC; }
-.editorCanvas textarea.inlineInput[data-editor-body] { border:1px solid #B4553A; border-radius:6px; background:#fff; padding:10px 14px; margin-inline:-14px; width:calc(100% + 28px); max-width:none; min-height:1lh; box-sizing:border-box; }
+.editorCanvas textarea.inlineInput[data-editor-body] { border:0; box-shadow:0 0 0 1px #B4553A; border-radius:6px; background:#fff; padding:10px 14px; margin-inline:-14px; width:calc(100% + 28px); max-width:none; min-height:1lh; box-sizing:border-box; }
 .editorCanvas .bodyParagraph { font-size:inherit; line-height:inherit; }
 .bodyGroup .bodyField { padding-block:0; }
 .bodyGroup .insertionBar { min-height:26px; margin:0; }

@@ -158,7 +158,7 @@ export function BodyText({ value, keys = [], showReview = false, boldKeys = [], 
   return <>{lines.map((line, index) => (
     <Fragment key={index}>
       {index > 0
-        ? (SENTENCE_END.test(lines[index - 1]) ? <><br />{" "}</> : <><br className="br-body" />{" "}</>)
+        ? (SENTENCE_END.test(lines[index - 1]) ? <>{" "}<br /></> : <>{" "}<br className="br-body" /></>)
         : null}
       <ColumnSentenceText value={line} keys={keys} showReview={showReview} boldKeys={boldKeys} reader={reader} renderText={renderText} lineBlocks={false} />
     </Fragment>
