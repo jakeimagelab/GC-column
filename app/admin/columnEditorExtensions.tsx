@@ -21,7 +21,7 @@ import styles from "./columnEditorV2.module.css";
 
 export const BLOCK_TYPES = new Set(["paragraph", "lead", "pullQuote", "heading", "sectionHeader", "columnTitle", "shortAnswerTitle", "summaryPoint", "answerNote", "columnSection", "shortAnswerBox", "summaryBox", "columnFigure", "comparisonTable", "twoCards", "calloutCard", "columnFaq", "blockquote", "bulletList", "orderedList"]);
 const PROTECTED = new Set(["columnFigure", "comparisonTable", "twoCards", "calloutCard", "columnFaq", "columnSection", "shortAnswerBox", "summaryBox"]);
-const labels: Record<string, string> = { columnFigure: "사진", comparisonTable: "비교표", twoCards: "카드", columnFaq: "FAQ", columnSection: "섹션", shortAnswerBox: "짧은 답", summaryBox: "핵심 요약" };
+const labels: Record<string, string> = { paragraph: "문단", lead: "리드문", heading: "소제목", pullQuote: "인용문", blockquote: "인용문", bulletList: "목록", orderedList: "번호 목록", summaryPoint: "요약 문장", answerNote: "보충 설명", columnFigure: "사진", comparisonTable: "비교표", twoCards: "카드", calloutCard: "강조 박스", columnFaq: "FAQ", columnSection: "섹션", shortAnswerBox: "짧은 답", summaryBox: "핵심 요약" };
 
 export type DeleteRequest = { from: number; to: number; label: string };
 export function requestBlockDelete(editor: Editor, from: number, to: number, type = "내용") {
@@ -209,6 +209,16 @@ const ColumnSafety = Extension.create({
         },
         decorations(state) {
           const decorations: Decoration[] = [];
+          const selection = state.selection;
+          if (selection instanceof NodeSelection && BLOCK_TYPES.has(selection.node.type.name)) {
+            decorations.push(Decoration.node(selection.from, selection.to, { class: styles.activeBlock }));
+          } else {
+            const $from = selection.$from;
+            for (let depth = $from.depth; depth > 0; depth--) if (BLOCK_TYPES.has($from.node(depth).type.name)) {
+              decorations.push(Decoration.node($from.before(depth), $from.after(depth), { class: styles.activeBlock }));
+              break;
+            }
+          }
           state.doc.descendants((node, pos) => {
             if (!node.isTextblock) return;
             const text = node.textBetween(0, node.content.size, "", "\n");

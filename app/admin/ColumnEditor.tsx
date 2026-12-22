@@ -99,6 +99,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   const [emphasisOrigin, setEmphasisOrigin] = useState<"toolbar" | "bubble">("toolbar");
   const [deleteRequest, setDeleteRequest] = useState<DeleteRequest | null>(null);
   const [versions, setVersions] = useState<Version[] | null>(null);
+  const [versionsLoading, setVersionsLoading] = useState(false);
   const [compare, setCompare] = useState<Version | null>(null);
   const [published, setPublished] = useState<Column | null>(null);
   const [ignored, setIgnored] = useState<Set<string>>(new Set());
@@ -284,9 +285,12 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
     }
   };
   async function showVersions() {
-    setVersions([]); setCompare(null);
-    const response = await readColumnVersions(row.id);
-    setVersions(response.versions ?? []); setPublished(response.published ?? null); if (response.message) setMessage(response.message);
+    setVersions([]); setCompare(null); setVersionsLoading(true);
+    try {
+      const response = await readColumnVersions(row.id);
+      setVersions(response.versions ?? []); setPublished(response.published ?? null); if (response.message) setMessage(response.message);
+    } catch { setMessage("버전 기록을 불러오지 못했습니다."); }
+    finally { setVersionsLoading(false); }
   }
   const restoreVersion = (item: Version) => {
     if (!editor || !window.confirm("이 버전으로 되돌릴까요? 현재 편집 내용은 다음 자동저장 전까지 되돌릴 수 있습니다.")) return;
@@ -339,7 +343,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
     <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={(e: ChangeEvent<HTMLInputElement>) => { setSelectedImage(e.target.files?.[0] ?? null); e.target.value = ""; }} />
     {selectedImage ? <ColumnImageDialog file={selectedImage} onClose={() => setSelectedImage(null)} onInsert={details => storeImage(selectedImage, details)} /> : null}
     <div className={styles.workspace}>
-      <div className={styles.canvas}><div className={viewport === "mobile" ? styles.phone : styles.paper} style={viewport === "mobile" ? { width: mobileWidth } : undefined}>
+      <div className={styles.canvas}><div className={viewport === "mobile" ? styles.phone : styles.paper} style={viewport === "mobile" ? { width: mobileWidth + 16 } : undefined}>
         <div className={styles.documentLabel}>GLORY CLINIC · 원장 칼럼</div>
         <EditorContent editor={editor} />
         {editor ? <>
@@ -368,8 +372,16 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
       </aside>
     </div>
     <footer className={styles.statusBar}><span>글자 {plainBody.length.toLocaleString()}자</span><span>{Math.max(1,Math.ceil(plainBody.length/500))}분 읽기</span><span>문단 {column.sections.reduce((n,s) => n+(s.kind==="image"?0:s.body.length),0)}개</span><button type="button" onClick={() => setTab("checks")}>발행 전 확인 {checkCount}건</button><span>⌘Z 실행취소 · / 블록 메뉴</span></footer>
-    {deleteRequest ? <div className={styles.backdrop} role="presentation"><section role="alertdialog" aria-modal="true" aria-label="삭제 확인" className={styles.dialog}><h3>이 {deleteRequest.label}을 삭제할까요?</h3><p>삭제한 뒤에도 ⌘Z로 되돌릴 수 있어요.</p><div className={styles.buttons}><Tool onClick={() => setDeleteRequest(null)}>취소</Tool><button className={styles.danger} type="button" onClick={() => { editor?.chain().focus().deleteRange({ from: deleteRequest.from, to: deleteRequest.to }).run(); setDeleteRequest(null); }}>삭제</button></div></section></div> : null}
-    {versions !== null ? <div className={styles.backdrop}><section role="dialog" aria-modal="true" aria-label="버전 기록" className={styles.versionDialog}><header><h3>버전 기록 · 최근 50개</h3><Tool onClick={() => { setVersions(null); setCompare(null); }}>닫기</Tool></header>{versions.length ? versions.map(v => <div key={v.id} className={styles.checkRow}><span>{new Date(v.created_at).toLocaleString("ko-KR")} · {v.kind}</span><Tool onClick={() => setCompare(v)}>발행본과 비교</Tool><Tool onClick={() => restoreVersion(v)}>되돌리기</Tool></div>) : <p>저장된 버전이 아직 없습니다. SQL 적용 상태를 확인해 주세요.</p>}{compare ? <div className={styles.compare}><div><b>선택한 버전</b><pre>{compare.data.sections.flatMap(s=>s.kind==="image"?[s.caption]:[s.heading,...s.body]).join("\n\n")}</pre></div><div><b>발행본</b><pre>{published?.sections.flatMap(s=>s.kind==="image"?[s.caption]:[s.heading,...s.body]).join("\n\n") ?? "발행본 없음"}</pre></div></div> : null}</section></div> : null}
+    {deleteRequest ? <div className={styles.backdrop} role="presentation"><section role="alertdialog" aria-modal="true" aria-label="삭제 확인" className={styles.dialog}><h3>{deleteRequest.label === "선택한 내용" ? "선택한 내용을" : `이 ${deleteRequest.label}${(deleteRequest.label.charCodeAt(deleteRequest.label.length-1)-0xac00)%28 > 0 ? "을" : "를"}`} 삭제할까요?</h3><p>삭제한 뒤에도 ⌘Z로 되돌릴 수 있어요.</p><div className={styles.buttons}><Tool onClick={() => setDeleteRequest(null)}>취소</Tool><button className={styles.danger} type="button" onClick={() => { editor?.chain().focus().deleteRange({ from: deleteRequest.from, to: deleteRequest.to }).run(); setDeleteRequest(null); }}>삭제</button></div></section></div> : null}
+    {versions !== null ? <div className={styles.backdrop}>
+      <section role="dialog" aria-modal="true" aria-label="버전 기록" className={styles.versionDialog}>
+        <header><h3>{compare ? "발행본과 비교" : "버전 기록 · 최근 50개"}</h3><Tool onClick={() => { setVersions(null); setCompare(null); }}>닫기</Tool></header>
+        {versionsLoading ? <p role="status">버전 기록을 불러오는 중입니다…</p> : compare ? <>
+          <div className={styles.buttons}><Tool onClick={() => setCompare(null)}>← 버전 목록</Tool><span>{new Date(compare.created_at).toLocaleString("ko-KR")}</span><Tool onClick={() => restoreVersion(compare)}>이 버전으로 되돌리기</Tool></div>
+          <div className={styles.compare}><div><b>선택한 버전</b><pre>{compare.data.sections.flatMap(s=>s.kind==="image"?[s.caption]:[s.heading,...s.body]).join("\n\n")}</pre></div><div><b>발행본</b><pre>{published?.sections.flatMap(s=>s.kind==="image"?[s.caption]:[s.heading,...s.body]).join("\n\n") ?? "발행본 없음"}</pre></div></div>
+        </> : versions.length ? versions.map(v => <div key={v.id} className={styles.checkRow}><span>{new Date(v.created_at).toLocaleString("ko-KR")} · {v.kind}</span><Tool onClick={() => setCompare(v)}>발행본과 비교</Tool><Tool onClick={() => restoreVersion(v)}>되돌리기</Tool></div>) : <p>저장된 버전이 아직 없습니다.</p>}
+      </section>
+    </div> : null}
     {menu === "shortcuts" ? <div className={styles.backdrop}><section className={styles.dialog} role="dialog" aria-modal="true" aria-label="단축키"><h3>단축키</h3><p>{shortcuts}</p><Tool onClick={() => setMenu(null)}>닫기</Tool></section></div> : null}
   </div>;
 }
