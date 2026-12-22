@@ -139,6 +139,13 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   useEffect(() => { editorRef.current = editor; }, [editor]);
   useEffect(() => {
     if (!editor) return;
+    const frame = requestAnimationFrame(() => {
+      if (!editor.isDestroyed) editor.view.dispatch(editor.state.tr.setMeta("column-selection", "updatePosition").setMeta("column-slash", "updatePosition"));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [editor, viewport, mobileWidth, menu]);
+  useEffect(() => {
+    if (!editor) return;
     const dom = editor.view.dom;
     const handler = (event: Event) => setDeleteRequest((event as CustomEvent<DeleteRequest>).detail);
     dom.addEventListener("column-editor-delete", handler);

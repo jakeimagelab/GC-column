@@ -143,7 +143,7 @@ export function assessColumn(value: Column, date: string) {
         metaTitle: "검색 제목", metaDescription: "검색 설명", authorGreeting: "원장 인사",
       })[key] ?? key)),
     ...value.sections.flatMap((section, index) => textFields(section, `sections.${index}`, `본문 ${index + 1}`)),
-  ].filter((field) => !/\.(?:id|kind|no|src|ratio|answeredAt)$/.test(field.path) && !field.path.includes(".clauseBreaks.")).map(field => ({ ...field, value: inlineColumnImage.exec(field.value)?.[1] ?? field.value }));
+  ].filter((field) => !/\.(?:id|kind|no|src|ratio|answeredAt)$/.test(field.path) && !/\.(?:clauseBreaks|lineGroups)\./.test(field.path)).map(field => ({ ...field, value: inlineColumnImage.exec(field.value)?.[1] ?? field.value }));
   const warnings = fields.flatMap((field) => {
     const text = inlineColumnImage.exec(field.value)?.[1] ?? field.value;
     return findAdRuleWarnings(stripMotionMarkup(text)).map((warning) => ({ ...field, ...warning }));
