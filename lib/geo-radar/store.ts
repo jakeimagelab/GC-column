@@ -9,6 +9,7 @@ import { readAdminColumn, readAdminColumns } from "@/lib/adminColumnStore";
 import { readQuestions } from "@/lib/questionStore";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { generateRootQuestions, mergeKeywords } from "./keywordQuestions";
+import { phraseRootQuestions, validQuestionRewrite } from "./aiText";
 import { buildRecommendations, type ColumnTopic, type ReaderQuestionTopic } from "./recommendQuestions";
 import { readMeasurementMisses, readRequestedPrompt } from "./measurementStore";
 import { allowedQuestion } from "./keywordClassify";
@@ -21,7 +22,7 @@ type GeoState = {
   lastCollected: string | null;
   status: "ready" | "migration" | "unavailable";
 };
-export type KeywordImportResult = { imported: number; questions: number; collected_at: string };
+export type KeywordImportResult = { imported: number; questions: number; collected_at: string; aiQuestions?: number };
 
 const emptyState: GeoState = { roots: [], variants: [], keywordCount: 0, lastCollected: null, status: "ready" };
 const previewDirectory = join(tmpdir(), `glory-geo-keywords-${createHash("sha256").update(process.cwd()).digest("hex").slice(0, 16)}`);
@@ -97,7 +98,7 @@ export async function readGeoState(client: SupabaseClient | null): Promise<GeoSt
   }
 }
 
-export async function saveGeoKeywords(input: KeywordInput[], preview = false): Promise<KeywordImportResult> {
+export async function saveGeoKeywords(input: KeywordInput[], preview = false, aiActor?: string): Promise<KeywordImportResult> {
   if (!input.length || input.length > MAX_KEYWORDS_PER_IMPORT) throw new Error("한 번에 키워드 1~10,000개를 올려 주세요.");
   const incoming = mergeKeywords([], input);
   if (preview) return changePreviewGeo((state) => {
@@ -121,15 +122,35 @@ export async function saveGeoKeywords(input: KeywordInput[], preview = false): P
 
   const client = createSupabaseAdminClient();
   try {
+    let phrased: Map<string,string> | undefined;
     for (let attempt = 0; attempt < 3; attempt++) {
       const revision = await collectionRevision(client);
       const previous = await allRows<KeywordInput>(client, "geo_keywords", "seed,keyword,pc_volume,mobile_volume,competition,is_low_volume,source", "keyword_key");
       const merged = mergeKeywords(previous, incoming);
-      const candidates = generateRootQuestions(merged);
+      let candidates = generateRootQuestions(merged);
+      if (aiActor && !phrased) {
+        const existing = await allRows<RootQuestion>(client, "geo_root_questions", "id,group_key,question");
+        const groups = new Set(existing.map(root => root.group_key));
+        const questions = new Set(existing.map(root => root.question));
+        const fresh = candidates.filter(candidate => !groups.has(candidate.group_key) && !questions.has(candidate.question));
+        const output = await phraseRootQuestions(client, fresh, aiActor);
+        phrased = new Map(output.questions.filter((candidate, index) => candidate.question !== fresh[index].question && !questions.has(candidate.question)).map(candidate => [candidate.group_key, candidate.question]));
+      }
+      let aiQuestions = 0;
+      if (phrased?.size) {
+        const rewritten = candidates.map(candidate => {
+          const question = phrased!.get(candidate.group_key);
+          return question && validQuestionRewrite(candidate, question) ? { ...candidate, question } : candidate;
+        });
+        if (new Set(rewritten.map(candidate => candidate.question)).size === rewritten.length) {
+          aiQuestions = rewritten.filter((candidate, index) => candidate.question !== candidates[index].question).length;
+          candidates = rewritten;
+        }
+      }
       const { data, error } = await client.rpc("geo_import_keywords", { p_expected_revision: revision, p_rows: incoming, p_questions: candidates });
       if (error?.code === "40001") continue;
       if (error) throw error;
-      return data as KeywordImportResult;
+      return { ...data as KeywordImportResult, ...(aiActor ? { aiQuestions } : {}) };
     }
     throw new Error("다른 수집 작업이 진행 중입니다. 다시 시도해 주세요.");
   } catch (error) {

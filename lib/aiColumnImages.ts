@@ -1,6 +1,8 @@
 import "server-only";
 import sharp from "sharp";
-import { aiDraftConfig } from "./aiColumnDraft";
+import { isAdminPreview } from "./adminPreview";
+
+export function imageApiKey() { return isAdminPreview() ? "" : process.env.OPENAI_API_KEY?.trim() || ""; }
 
 const stylePrompts = {
   photo: "웹진 사진풍, 자연스럽고 사실적인 정물·공간 사진",
@@ -19,7 +21,7 @@ export function aiImageModel(reference: boolean) {
 export type AiImageCandidate = { dataUrl: string; width: number; height: number; source: string };
 
 export async function requestColumnImages(input: { description: string; style: keyof typeof stylePrompts; reference?: File; external: boolean; referenceSource: string; similar: boolean; ratio?: "16:9" | "4:3" | "1:1" | "9:16" }) {
-  const { key } = aiDraftConfig();
+  const key = imageApiKey();
   if (!key) throw new Error("API 키 연결 후 사용 가능");
   const model = aiImageModel(Boolean(input.reference));
   const guidance = input.reference ? input.external || !input.similar

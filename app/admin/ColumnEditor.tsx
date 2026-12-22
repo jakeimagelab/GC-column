@@ -23,7 +23,8 @@ import { activeBlock, columnExtensions, insertAfterBlock, requestBlockDelete, sp
 import { saveColumn, uploadColumnImage, readColumnVersions } from "./columnActions";
 import { ColumnImageDialog } from "./ColumnImageDialog";
 import { ColumnAiImagePanel } from "./ColumnAiImagePanel";
-import { recommendKeySentences } from "./columnAiActions";
+import { recommendEditSuggestions, recommendKeySentences } from "./columnAiActions";
+import { reviewAfterApply, whitespaceChanges, type EditReview, type ParagraphSuggestion, type SpacingEdit } from "@/lib/ai/editSuggestions";
 import type { AiImageCandidate } from "@/lib/aiColumnImages";
 import { uploadColumnVideoAsset } from "@/lib/adminVideoUpload";
 import { usePublicationReceipt } from "./PublicationFeedback";
@@ -81,7 +82,7 @@ function Tool({ children, onClick, active, disabled, title }: { children: React.
   return <button type="button" title={title} disabled={disabled} aria-pressed={active} onMouseDown={e => e.preventDefault()} onClick={onClick}>{children}</button>;
 }
 
-export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAvailable = false }: { row: ColumnRow; initialColumn: Column; content: SiteContent; relatedColumns: RelatedColumn[]; aiAvailable?: boolean }) {
+export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAvailable = false, imageAiAvailable = false }: { row: ColumnRow; initialColumn: Column; content: SiteContent; relatedColumns: RelatedColumn[]; aiAvailable?: boolean; imageAiAvailable?: boolean }) {
   const router = useRouter();
   const receipt = usePublicationReceipt();
   const [column, setColumn] = useState(() => initialColumn.editorDoc ? initialColumn : { ...initialColumn, shortAnswer: fillShortAnswer(initialColumn, { title: !initialColumn.shortAnswer?.title.trim(), body: !initialColumn.shortAnswer?.body.some(p => p.trim()) }) });
@@ -107,6 +108,8 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imageBusy, setImageBusy] = useState(false);
   const [suggestedKeys, setSuggestedKeys] = useState<string[]>([]);
+  const [aiReview, setAiReview] = useState<EditReview | null>(null);
+  const [aiReviewBusy, setAiReviewBusy] = useState(false);
   const [, rerender] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -185,9 +188,9 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   const assessment = useMemo(() => assessColumn(column, koreanDate()), [column]);
   const splitSuggestions = useMemo(() => column.sections.flatMap(s => s.kind === "image" ? [] : s.body.flatMap(raw => { const p = inlineText(sourceToInline(raw)); return paragraphBreakSuggestions(p).map(i => ({ key: `${s.id}:${p}:${i}`, before: p.slice(0, i), after: p.slice(i), text: p, index: i })); })), [column]);
   const visibleSplits = splitSuggestions.filter(s => !ignored.has(s.key) && (!editor || !isParagraphBreakIgnored(editor, s.text, s.index)));
-  const checkCount = assessment.warnings.length + assessment.spacingSuggestions.filter(s => !ignored.has(s.path + s.before)).length + assessment.bracketWarnings.length + assessment.imageIssues.length + assessment.sourceIssues.length + visibleSplits.length + assessment.checks.filter(c => !c.ok).length;
+  const checkCount = (aiReview?.suggestions.breaks.length ?? 0) + (aiReview?.suggestions.spacing.length ?? 0) + assessment.warnings.length + assessment.spacingSuggestions.filter(s => !ignored.has(s.path + s.before)).length + assessment.bracketWarnings.length + assessment.imageIssues.length + assessment.sourceIssues.length + visibleSplits.length + assessment.checks.filter(c => !c.ok).length;
   const openAi = (reference = false) => {
-    if (!editor || !aiAvailable) return;
+    if (!editor || (!aiAvailable && !imageAiAvailable)) return;
     const block = activeBlock(editor);
     const selected = selectionText(editor);
     const context = block ? editor.state.doc.textBetween(Math.max(0, block.pos - 1500), Math.min(editor.state.doc.content.size, block.pos + block.node.nodeSize + 1500), "\n") : selected;
@@ -291,6 +294,51 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
       if (!changed) setMessage("해당 문구가 본문에 없습니다. 해당 필드에서 직접 확인해 주세요.");
     }
   };
+  function editableParagraphs() {
+    const paragraphs: { pos: number; text: string }[] = [];
+    editor?.state.doc.descendants((node, pos) => {
+      if (["paragraph", "lead", "pullQuote"].includes(node.type.name) && node.isTextblock) paragraphs.push({ pos: pos + 1, text: node.textBetween(0, node.content.size, "", "\n") });
+    });
+    return paragraphs;
+  }
+  async function requestAiReview() {
+    if (!editor || !aiAvailable || aiReviewBusy) return;
+    const paragraphs = editableParagraphs().map(item => item.text);
+    setAiReviewBusy(true); setMessage(""); setAiReview(null);
+    try {
+      const result = await recommendEditSuggestions(row.id, paragraphs);
+      if (result.suggestions) {
+        // Existing deterministic suggestions remain available above the AI results.
+        const extra = { breaks: result.suggestions.breaks.filter(item => !paragraphBreakSuggestions(paragraphs[item.paragraph]).includes(item.offset)), spacing: result.suggestions.spacing.filter(item => !assessment.spacingSuggestions.some(rule => rule.before === paragraphs[item.paragraph].slice(item.start, item.end) && rule.after === item.replacement)) };
+        setAiReview({ paragraphs, suggestions: extra });
+      }
+      if (result.message) setMessage(result.message);
+    } catch { setMessage("AI 문단·교정 제안을 가져오지 못했습니다."); }
+    finally { setAiReviewBusy(false); }
+  }
+  function applyAiReview(item: ParagraphSuggestion | SpacingEdit) {
+    if (!editor || !aiReview) return;
+    const paragraphs = editableParagraphs();
+    const original = aiReview.paragraphs[item.paragraph];
+    const current = paragraphs[item.paragraph];
+    if (!current || current.text !== original) { setMessage("본문이 변경되었습니다. AI 제안을 다시 확인해 주세요."); return; }
+    if ("offset" in item) {
+      editor.chain().focus().setTextSelection(current.pos + item.offset).run();
+      if (!splitSelectedParagraph(editor)) { setMessage("문단을 나눌 위치를 다시 확인해 주세요."); return; }
+    } else {
+      const edits = whitespaceChanges(original.slice(item.start, item.end), item.replacement);
+      if (!edits?.length) return;
+      const transaction = editor.state.tr;
+      for (const edit of edits) transaction.insertText(edit.text, current.pos + item.start + edit.from, current.pos + item.start + edit.to);
+      editor.view.dispatch(transaction.scrollIntoView());
+    }
+    const updated = reviewAfterApply(aiReview, item);
+    const actual = editableParagraphs().map(paragraph => paragraph.text);
+    setAiReview(JSON.stringify(actual) === JSON.stringify(updated.paragraphs) ? updated : null);
+  }
+  function ignoreAiReview(item: ParagraphSuggestion | SpacingEdit) {
+    setAiReview(current => current ? { ...current, suggestions: { breaks: current.suggestions.breaks.filter(value => value !== item), spacing: current.suggestions.spacing.filter(value => value !== item) } } : null);
+  }
   async function showVersions() {
     setVersions([]); setCompare(null); setVersionsLoading(true);
     try {
@@ -324,7 +372,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
     <Tool onClick={() => { editor.chain().focus().unsetAllMarks().run(); setMenu(null); }}>강조 지우기</Tool>
   </div> : null;
   const suggestions = selected ? [...treatments.filter(t => selected.includes(t.name) || selected.includes(t.menuName ?? t.name)).map(t => ({ label: t.name, href: t.detailPath })), ...relatedColumns.map(c => ({ label: c.title, href: `/column/${c.slug}` }))] : [];
-  const blockMenu = <div className={styles.blockMenu}>{availableBlocks.map(([type, label]) => <Tool key={type} disabled={(type === "ai" || type === "reference") && !aiAvailable} onClick={() => addBlock(type, isSlash)}>{label}</Tool>)}{!aiAvailable ? <small>API 키 연결 후 사용 가능</small> : null}</div>;
+  const blockMenu = <div className={styles.blockMenu}>{availableBlocks.map(([type, label]) => <Tool key={type} disabled={(type === "ai" || type === "reference") && !aiAvailable && !imageAiAvailable} onClick={() => addBlock(type, isSlash)}>{label}</Tool>)}{!aiAvailable ? <small>API 키 연결 후 사용 가능</small> : null}</div>;
   const plainBody = column.sections.flatMap(s => s.kind === "image" ? [] : s.body).join("\n");
 
   return <div ref={rootRef} className={`${styles.editor} ${columnMyeongjo.variable}`}>
@@ -343,7 +391,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
       <select aria-label="정렬" value={typography.align ?? ""} onChange={e => setStyle({ align: e.target.value || undefined })}><option value="">정렬</option>{[["left","왼쪽"],["center","가운데"],["right","오른쪽"],["justify","양쪽"]].map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select>
       <select aria-label="자간" value={typography.letterSpacing ?? ""} onChange={e => setStyle({letterSpacing:e.target.value === "" ? undefined : Number(e.target.value)})}><option value="">자간</option>{[-.05,-.03,-.01,0,.03,.05].map(n => <option key={n} value={n}>{n}em</option>)}</select><select aria-label="줄간격" value={typography.lineHeight ?? ""} onChange={e => setStyle({lineHeight:Number(e.target.value)||undefined})}><option value="">줄간격</option>{[1.4,1.6,1.8,1.9,2.1,2.4].map(n => <option key={n} value={n}>{n}</option>)}</select>
       <Tool active={typography.fitLine} onClick={() => setStyle({ fitLine: !typography.fitLine })}>한 줄 맞춤</Tool>
-      <Tool onClick={() => setMenu(menu === "blocks" ? null : "blocks")}>+ 블록</Tool><Tool disabled={!aiAvailable} onClick={() => openAi()}>✦ AI 이미지</Tool><Tool disabled={!aiAvailable} onClick={() => openAi(true)}>✦ 참고 이미지 다듬기</Tool><Tool onClick={() => setMenu("shortcuts")}>⌘/ 단축키</Tool>
+      <Tool onClick={() => setMenu(menu === "blocks" ? null : "blocks")}>+ 블록</Tool><Tool disabled={!aiAvailable && !imageAiAvailable} onClick={() => openAi()}>✦ AI 이미지</Tool><Tool disabled={!aiAvailable && !imageAiAvailable} onClick={() => openAi(true)}>✦ 참고 이미지 다듬기</Tool><Tool onClick={() => setMenu("shortcuts")}>⌘/ 단축키</Tool>
       {!aiAvailable ? <small>API 키 연결 후 사용 가능</small> : null}{emphasisOrigin === "toolbar" ? emphasis : null}{menu === "blocks" ? blockMenu : null}
     </div>
     {message ? <div className={styles.notice} role="alert">{message}<button type="button" onClick={() => setMessage("")}>×</button></div> : null}
@@ -355,7 +403,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
         <EditorContent editor={editor} />
         {editor ? <>
           <BubbleMenu editor={editor} pluginKey="column-selection" shouldShow={({ editor, state }) => !state.selection.empty && editor.isEditable && !!selectionText(editor).trim()} options={{ placement: "top", offset: 8 }} className={styles.bubble}>
-            {formatting("bubble")}<Tool onClick={toggleKey}>★ 핵심 문장</Tool>{/[.!?。！？][\s\S]+[.!?。！？]/.test(selected) ? <Tool onClick={() => splitSelectedParagraph(editor)}>¶ 문단 분리</Tool> : null}<Tool disabled={!aiAvailable} onClick={() => openAi()}>✦ 이미지 만들기</Tool><Tool onClick={() => setMenu(menu === "more" ? null : "more")}>⋯ 더보기</Tool>
+            {formatting("bubble")}<Tool onClick={toggleKey}>★ 핵심 문장</Tool>{/[.!?。！？][\s\S]+[.!?。！？]/.test(selected) ? <Tool onClick={() => splitSelectedParagraph(editor)}>¶ 문단 분리</Tool> : null}<Tool disabled={!aiAvailable && !imageAiAvailable} onClick={() => openAi()}>✦ 이미지 만들기</Tool><Tool onClick={() => setMenu(menu === "more" ? null : "more")}>⋯ 더보기</Tool>
             {menu === "more" ? <div className={styles.popover}><Tool onClick={() => splitSelectedParagraph(editor)}>문단 분리</Tool><Tool onClick={() => mergeParagraph(editor)}>문단 합치기</Tool><Tool onClick={() => insertSelectionAs("pullQuote")}>풀쿼트로 빼기</Tool><Tool onClick={() => insertSelectionAs("heading")}>소제목으로</Tool><Tool onClick={() => insertSelectionAs("columnFaq")}>FAQ로 보내기</Tool><Tool onClick={() => insertSelectionAs("comparisonTable")}>표로 만들기</Tool><Tool onClick={() => setMenu("links")}>관련 시술·칼럼 링크</Tool><Tool onClick={() => { setTab("checks"); setMenu(null); }}>띄어쓰기 교정 제안</Tool><Tool onClick={() => { requestBlockDelete(editor, editor.state.selection.from, editor.state.selection.to, "선택한 내용"); setMenu(null); }}>선택한 내용 삭제…</Tool></div> : null}
             {menu === "links" ? <div className={styles.popover}>{suggestions.map(item => <Tool key={item.href} onClick={() => { editor.chain().focus().setLink({ href: item.href }).run(); setMenu(null); }}>{item.label}</Tool>)}<Tool onClick={editLink}>직접 입력</Tool></div> : null}{emphasisOrigin === "bubble" ? emphasis : null}
           </BubbleMenu>
@@ -364,12 +412,16 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
       </div></div>
       <aside className={styles.sidebar}>
         <div className={styles.tabs} role="tablist">{tabs.map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>{label}{key === "checks" && checkCount ? <b>{checkCount}</b> : null}</button>)}</div>
-        {ai ? <ColumnAiImagePanel id={row.id} available={aiAvailable} selectedText={ai.selected} context={ai.context} referenceMode={ai.reference} onClose={() => { aiTarget.current = undefined; setAi(null); }} onInsert={async (image: AiImageCandidate) => storeImage(new File([await (await fetch(image.dataUrl)).blob()], "ai-image.webp", { type: "image/webp" }), { source: image.source, size: "body", caption: "AI 생성 이미지" }, true)} /> : null}
+        {ai ? <ColumnAiImagePanel id={row.id} available={aiAvailable} imageAvailable={imageAiAvailable} selectedText={ai.selected} context={ai.context} referenceMode={ai.reference} onClose={() => { aiTarget.current = undefined; setAi(null); }} onInsert={async (image: AiImageCandidate) => storeImage(new File([await (await fetch(image.dataUrl)).blob()], "ai-image.webp", { type: "image/webp" }), { source: image.source, size: "body", caption: "AI 생성 이미지" }, true)} /> : null}
         {tab === "settings" ? <div className={styles.panel}><h3>발행 설정</h3><label>카테고리<select value={column.categorySlug} onChange={e => updateMeta(c => { c.categorySlug = e.target.value as Column["categorySlug"]; })}>{categories.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label><h4>피부 고민</h4>{concernKeys.map((key,i) => <label key={key} className={styles.check}><input type="checkbox" checked={column.concerns.includes(key)} onChange={e => updateMeta(c => { c.concerns = e.target.checked ? [...c.concerns,key] : c.concerns.filter(x => x !== key); })} />{getConcernItems(content)[i]?.name ?? key}</label>)}<label>칼럼 요약<textarea data-field="summary" value={column.summary} rows={3} onChange={e => updateMeta(c => { c.summary = e.target.value; })}/></label><label>권하는 경우<textarea data-field="judgement.recommend" rows={3} value={column.judgement.recommend.join("\n")} onChange={e => updateMeta(c => { c.judgement.recommend = e.target.value.split("\n"); })}/></label><label>권하지 않는 경우<textarea data-field="judgement.notRecommend" rows={3} value={column.judgement.notRecommend.join("\n")} onChange={e => updateMeta(c => { c.judgement.notRecommend = e.target.value.split("\n"); })}/></label><label>주의사항<textarea data-field="precautions" rows={3} value={column.precautions.join("\n")} onChange={e => updateMeta(c => { c.precautions = e.target.value.split("\n"); })}/></label><label>감수일<input type="date" value={column.reviewedAt ?? ""} onChange={e => updateMeta(c => { c.reviewedAt = e.target.value; })} /></label><label>요약<textarea rows={4} value={column.summary} onChange={e => updateMeta(c => { c.summary = e.target.value; })} /></label><label>작성자 인사<textarea value={column.authorGreeting ?? ""} onChange={e => updateMeta(c => { c.authorGreeting = e.target.value; })} /></label><label>권하는 경우<textarea value={column.judgement.recommend.join("\n")} onChange={e => updateMeta(c => { c.judgement.recommend = e.target.value.split("\n"); })} /></label><label>권하지 않는 경우<textarea value={column.judgement.notRecommend.join("\n")} onChange={e => updateMeta(c => { c.judgement.notRecommend = e.target.value.split("\n"); })} /></label><label>주의사항<textarea value={column.precautions.join("\n")} onChange={e => updateMeta(c => { c.precautions = e.target.value.split("\n"); })} /></label></div> : null}
         {tab === "keys" ? <div className={styles.panel}><h3>핵심 문장 (최대 3개)</h3>{confirmedKeySentences(column).map(key => <div className={styles.checkRow} key={key}>{key}<Tool onClick={() => updateMeta(c => { c.key_sentences = confirmedKeySentences(c).filter(s => s !== key); })}>×</Tool></div>)}<Tool disabled={!aiAvailable} onClick={async () => { const r = await recommendKeySentences(row.id, getColumnSentences(column)); setSuggestedKeys(r.suggestions ?? []); if (r.message) setMessage(r.message); }}>AI 추천</Tool>{!aiAvailable ? <small>API 키 연결 후 사용 가능</small> : null}{suggestedKeys.map(s => <div className={styles.checkRow} key={s}>{s}<Tool onClick={() => updateMeta(c => { c.key_sentences = [...new Set([...confirmedKeySentences(c), s])].slice(0, 3); })}>추가</Tool></div>)}</div> : null}
         {tab === "video" ? <div className={styles.panel}><h3>원장 답변 영상</h3><label>영상 URL<input value={column.video?.src ?? ""} onChange={e => updateMeta(c => { c.video = { ...(c.video ?? { transcript: "" }), src: e.target.value }; })} /></label><label>영상 올리기<input type="file" accept="video/*" onChange={async e => { const file = e.target.files?.[0]; if (!file) return; try { const src = await uploadColumnVideoAsset(row.id, file); updateMeta(c => { c.video = { ...(c.video ?? { transcript: "" }), src }; }); } catch (err) { setMessage(String(err)); } }} /></label><label>대본<textarea rows={5} value={column.video?.transcript ?? ""} onChange={e => updateMeta(c => { c.video = { ...(c.video ?? { src: "" }), transcript: e.target.value }; })} /></label><Tool onClick={() => updateMeta(c => { delete c.video; })}>영상 제거</Tool></div> : null}
         {tab === "seo" ? <div className={styles.panel}><h3>검색 최적화</h3><p>검색 설명은 저장 시 핵심 문장을 기준으로 생성됩니다.</p><label>검색 제목<input data-field="metaTitle" value={column.metaTitle ?? ""} onChange={e => updateMeta(c => { c.metaTitle = e.target.value; })}/></label><label>검색 설명<textarea data-field="metaDescription" value={column.metaDescription || column.summary} readOnly /></label><Link href={`/admin/settings?tab=column&id=${row.id}`}>SEO 상세 설정 →</Link></div> : null}
         {tab === "checks" ? <div className={styles.panel}><h3>발행 전 확인 <b>{checkCount}</b></h3>
+          <Tool disabled={!aiAvailable || aiReviewBusy} onClick={() => void requestAiReview()}>{aiReviewBusy ? "AI 문단·교정 확인 중…" : "AI 문단·띄어쓰기 제안"}</Tool>{!aiAvailable ? <small>API 키 연결 후 사용 가능</small> : null}
+          {aiReview && <section><h4>AI 제안</h4>{!aiReview.suggestions.breaks.length && !aiReview.suggestions.spacing.length ? <p>추가 제안이 없습니다.</p> : null}
+          {aiReview.suggestions.breaks.map(item => <div className={styles.checkRow} key={`ai-break-${item.paragraph}-${item.offset}`}><span>문단 나누기 · {aiReview.paragraphs[item.paragraph].slice(item.offset, item.offset+45)}…</span><Tool onClick={() => applyAiReview(item)}>적용</Tool><Tool onClick={() => ignoreAiReview(item)}>무시</Tool></div>)}
+          {aiReview.suggestions.spacing.map(item => <div className={styles.checkRow} key={`ai-spacing-${item.paragraph}-${item.start}-${item.end}`}><span>{aiReview.paragraphs[item.paragraph].slice(item.start,item.end)} → {item.replacement}</span><Tool onClick={() => applyAiReview(item)}>적용</Tool><Tool onClick={() => ignoreAiReview(item)}>무시</Tool></div>)}</section>}
           {assessment.checks.map(c => <div key={c.label} className={styles.checkRow}>{c.ok ? "✓" : "!"} {c.label}</div>)}
           {assessment.warnings.map((w,i) => <button type="button" className={styles.checkRow} key={i} onClick={() => focusCheck(w.path, w.match)}>{w.label} · {w.match}</button>)}
           {assessment.spacingSuggestions.filter(s => !ignored.has(s.path+s.before)).map(s => <div className={styles.checkRow} key={s.path+s.before}><span>{s.before} → {s.after}</span><Tool onClick={() => applySpacing(s.before,s.after)}>적용</Tool><Tool onClick={() => setIgnored(v => new Set(v).add(s.path+s.before))}>무시</Tool></div>)}

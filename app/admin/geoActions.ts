@@ -16,7 +16,7 @@ async function geoAccess() {
   const preview = isAdminPreview();
   const session = await adminSession().catch(() => null);
   if (!session && !preview) throw new Error("관리자 로그인이 필요합니다.");
-  return { preview, client: session?.client ?? null };
+  return { preview, client: session?.client ?? null, actor: session?.account.user_id };
 }
 
 function refreshQuestions() {
@@ -28,9 +28,9 @@ function failed(error: unknown): ActionResult {
   return { ok: false, message: error instanceof Error ? error.message : "질문 관리 작업을 완료하지 못했습니다." };
 }
 
-export async function importNaverKeywordWorkbooks(files: unknown): Promise<ActionResult> {
+export async function importNaverKeywordWorkbooks(files: unknown, aiMode = false): Promise<ActionResult> {
   try {
-    const { preview } = await geoAccess();
+    const { preview, actor } = await geoAccess();
     if (!Array.isArray(files) || !files.length) throw new Error("네이버 키워드 엑셀을 선택해 주세요.");
     const rows: KeywordInput[] = [];
     for (const file of files) {
@@ -40,22 +40,22 @@ export async function importNaverKeywordWorkbooks(files: unknown): Promise<Actio
       }
       for (const row of file.rows) rows.push({ ...validateKeywordVolume(row), seed, source: "excel_upload" });
     }
-    const result = await saveGeoKeywords(rows, preview);
+    const result = await saveGeoKeywords(rows, preview, aiMode === true ? actor : undefined);
     refreshQuestions();
-    return { ok: true, message: `키워드 ${result.imported.toLocaleString("ko-KR")}개 저장 · 질문 ${result.questions.toLocaleString("ko-KR")}개 집계 완료` };
+    return { ok: true, message: `키워드 ${result.imported.toLocaleString("ko-KR")}개 저장 · 질문 ${result.questions.toLocaleString("ko-KR")}개 집계 완료${aiMode ? ` · AI 문장 ${result.aiQuestions ?? 0}개 다듬기 (나머지는 규칙 기반)` : ""}` };
   } catch (error) { return failed(error); }
 }
 
-export async function importNaverSearchAd(): Promise<ActionResult> {
+export async function importNaverSearchAd(aiMode = false): Promise<ActionResult> {
   try {
-    const { preview, client } = await geoAccess();
+    const { preview, client, actor } = await geoAccess();
     if (!hasNaverSearchAdKeys() || preview) return { ok: false, message: "네이버 키 없음 · 키워드 엑셀을 올려 주세요." };
     const state = await readGeoState(client);
     if (state.status !== "ready") return { ok: false, message: "먼저 GEO 데이터베이스 설정을 확인해 주세요." };
     const rows = await collectNaverKeywords();
-    const result = await saveGeoKeywords(rows);
+    const result = await saveGeoKeywords(rows, false, aiMode === true ? actor : undefined);
     refreshQuestions();
-    return { ok: true, message: `키워드 ${result.imported.toLocaleString("ko-KR")}개 저장 · 질문 ${result.questions.toLocaleString("ko-KR")}개 집계 완료` };
+    return { ok: true, message: `키워드 ${result.imported.toLocaleString("ko-KR")}개 저장 · 질문 ${result.questions.toLocaleString("ko-KR")}개 집계 완료${aiMode ? ` · AI 문장 ${result.aiQuestions ?? 0}개 다듬기 (나머지는 규칙 기반)` : ""}` };
   } catch (error) { return failed(error); }
 }
 

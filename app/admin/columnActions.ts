@@ -11,6 +11,8 @@ import { createPreviewDraft, readPreviewDraft, savePreviewDraft } from "@/lib/ad
 import { isAdminPreview } from "@/lib/adminPreview";
 import { adminSession, readAdminColumn, readNextColumnNumber } from "@/lib/adminColumnStore";
 import { aiDraftConfig, aiDraftToColumn, requestAiDraft } from "@/lib/aiColumnDraft";
+import { imageApiKey } from "@/lib/aiColumnImages";
+import { reserveTextUsage, recordTextUsage } from "@/lib/ai/usage";
 import { confirmedKeySentences, normalizeColumnLayout } from "@/lib/columnWebzine";
 import { computeClauseBreaks } from "@/lib/lineBreakGroups";
 import { cleanTextStyle, cleanBodyStyles } from "@/lib/columnTypography";
@@ -119,15 +121,10 @@ export async function createAiDraft(_previous: { message: string }, form: FormDa
     else {
       if (!actor) return { message: "관리자 로그인이 필요합니다." };
       const client = createSupabaseAdminClient();
-      const { data: usageId, error } = await client.rpc("reserve_ai_usage", { p_admin_user_id: actor, p_model: config.model });
-      if (error) return { message: "AI 사용량을 확인할 수 없습니다. 관리자 설정을 확인해 주세요." };
-      if (!usageId) return { message: "AI 초안은 1분에 3회, 하루 30회까지 만들 수 있습니다. 잠시 후 다시 시도해 주세요." };
-
+      const reservation = await reserveTextUsage(client, config, actor);
+      if (!reservation.id) return { message: reservation.message ?? "AI 사용량을 확인할 수 없습니다." };
       const result = await requestAiDraft(config, { question, treatments: selected.map((item) => item.name), notes });
-      if (result.usage) {
-        const { error: usageError } = await client.from("ai_usage").update(result.usage).eq("id", usageId);
-        if (usageError) console.warn("AI draft token usage could not be recorded.");
-      }
+      await recordTextUsage(client, reservation.id, result.usage);
       if (!result.draft) return { message: result.timedOut
         ? "초안 작성 시간이 초과됐습니다. 입력한 내용을 확인하고 다시 시도해 주세요."
         : "AI 초안을 만들지 못했습니다. 잠시 후 다시 시도해 주세요." };
@@ -409,7 +406,7 @@ export async function uploadColumnImage(id: string, form: FormData): Promise<{ s
       .rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 87 }).toBuffer({ resolveWithObject: true });
     if (!session) return { src: await writePreviewColumnImage(id, image.data), width: image.info.width, height: image.info.height };
-    const key = `articles/${id}/${form.get("aiGenerated") === "true" && aiDraftConfig().key ? "ai-" : ""}${crypto.randomUUID()}.webp`;
+    const key = `articles/${id}/${form.get("aiGenerated") === "true" && imageApiKey() ? "ai-" : ""}${crypto.randomUUID()}.webp`;
     const bucket = createSupabaseAdminClient().storage.from("column-images");
     const { error } = await bucket.upload(key, image.data, { contentType: "image/webp", cacheControl: "31536000" });
     if (error) return { message: "이미지를 올리지 못했습니다." };

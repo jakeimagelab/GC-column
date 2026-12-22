@@ -5,8 +5,8 @@ import type { AiImageCandidate } from "@/lib/aiColumnImages";
 import { generateAiColumnImages, writeColumnImagePrompt } from "./columnAiActions";
 import styles from "./columnEditor.module.css";
 
-export function ColumnAiImagePanel({ id, available, selectedText = "", context = "", referenceMode = false, onClose, onInsert }: {
-  id: string; available: boolean; selectedText?: string; context?: string; referenceMode?: boolean; onClose: () => void; onInsert: (image: AiImageCandidate) => Promise<string | undefined>;
+export function ColumnAiImagePanel({ id, available, imageAvailable, selectedText = "", context = "", referenceMode = false, onClose, onInsert }: {
+  id: string; available: boolean; imageAvailable: boolean; selectedText?: string; context?: string; referenceMode?: boolean; onClose: () => void; onInsert: (image: AiImageCandidate) => Promise<string | undefined>;
 }) {
   const [description, setDescription] = useState("");
   const [style, setStyle] = useState("photo");
@@ -42,7 +42,7 @@ export function ColumnAiImagePanel({ id, available, selectedText = "", context =
     }
   }, [id, selectedText, context, referenceMode, writePrompt]);
   useEffect(() => () => { if (referencePreview) URL.revokeObjectURL(referencePreview); }, [referencePreview]);
-  const canGenerate = available && description.trim() && (!external || !reference || referenceSource.trim()) && !busy && !writing;
+  const canGenerate = imageAvailable && description.trim() && (!external || !reference || referenceSource.trim()) && !busy && !writing;
   async function generate(edit = false) {
     if (!canGenerate || (edit && (!images[selected] || !revision.trim()))) return;
     setBusy(true); setMessage("");
@@ -72,8 +72,9 @@ export function ColumnAiImagePanel({ id, available, selectedText = "", context =
   return <section className={styles.aiImagePanel} aria-label="AI 이미지 패널">
     <header><h3>{referenceMode ? "참고 이미지 다듬기" : "AI 이미지 만들기"}</h3><button type="button" disabled={busy} onClick={onClose} aria-label="AI 이미지 패널 닫기">×</button></header>
     {selectedText ? <blockquote>{selectedText}</blockquote> : null}
-    {!available ? <p className={styles.aiKeyNotice}>API 키 연결 후 사용 가능</p> : null}
-    <fieldset disabled={!available || busy || writing}>
+    {!available ? <p className={styles.aiKeyNotice}>텍스트 AI · API 키 연결 후 사용 가능</p> : null}
+    {!imageAvailable ? <p className={styles.aiKeyNotice}>OpenAI 이미지 · API 키 연결 후 사용 가능</p> : null}
+    <fieldset disabled={busy || writing}>
       <label>참고 이미지 <small>선택 · 본문에 저장하지 않음</small><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
         const file = event.target.files?.[0] ?? null;
         setReference(file);
@@ -86,7 +87,7 @@ export function ColumnAiImagePanel({ id, available, selectedText = "", context =
       {reference ? <><label>참고 이미지 출처<select value={external ? "external" : "own"} onChange={(event) => { setExternal(event.target.value === "external"); setSimilar(false); }}><option value="own">직접 보유한 자료</option><option value="external">외부 자료</option></select></label>{external ? <label>자료 이름<input value={referenceSource} onChange={(event) => setReferenceSource(event.target.value)} maxLength={300} placeholder="자료 이름 입력" /></label> : null}
         <div className={styles.aiStyleChips}><button type="button" aria-pressed={!similar} onClick={() => setSimilar(false)}>구도·내용만 참고</button><button type="button" aria-pressed={similar} disabled={external} onClick={() => setSimilar(true)}>최대한 비슷하게</button></div></> : null}
       <label>AI 이미지 프롬프트<textarea rows={6} value={description} maxLength={3000} onChange={(event) => setDescription(event.target.value)} placeholder={writing ? "프롬프트 작성 중…" : "만들 이미지의 구도와 내용을 입력하세요."} /></label>
-      <button type="button" disabled={!selectedText && !reference} onClick={() => void writePrompt(reference ?? undefined)}>프롬프트 다시 작성</button>
+      <button type="button" disabled={!available || (!selectedText && !reference)} onClick={() => void writePrompt(reference ?? undefined)}>프롬프트 다시 작성</button>
       <div className={styles.aiStyleChips}>{["16:9", "4:3", "1:1", "9:16"].map(value => <button type="button" key={value} aria-pressed={ratio === value} onClick={() => setRatio(value)}>{value}</button>)}</div>
       <div className={styles.aiStyleChips}>{[["photo", "웹진 사진풍"], ["illustration", "부드러운 일러스트"], ["diagram", "단순 도해"]].map(([value, label]) => <button type="button" key={value} aria-pressed={style === value} onClick={() => setStyle(value)}>{label}</button>)}</div>
       <div className={styles.aiTone}><span><i/><i/><i/><i/></span> 글로리 톤 자동 적용 · 베이지·브라운, 부드러운 빛, 여백, 글자 없음</div>

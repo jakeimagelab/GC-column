@@ -19,9 +19,11 @@
     "line-groups": "node --experimental-strip-types scripts/line-groups.mjs",
     "line-groups:dry-run": "node --experimental-strip-types scripts/line-groups.mjs --dry-run",
     "test:line-groups": "node --experimental-strip-types --test tests/lineBreakGroups.test.mjs",
-    "verify:line-breaks": "node scripts/verify-line-breaks.mjs"
+    "verify:line-breaks": "node scripts/verify-line-breaks.mjs",
+    "test:ai": "node --experimental-strip-types --test tests/aiText.test.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.24.0",
     "@google-analytics/data": "7.3.0",
     "@heroicons/react": "^2.2.0",
     "@supabase/ssr": "0.12.7",
@@ -36,6 +38,7 @@
     "@tiptap/pm": "3.35.3",
     "@tiptap/react": "3.35.3",
     "@tiptap/starter-kit": "3.35.3",
+    "ajv": "8.20.0",
     "fflate": "0.8.3",
     "next": "16.4.5",
     "react": "19.2.0",

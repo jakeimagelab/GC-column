@@ -16,7 +16,7 @@ const branchPattern = /(?:글로리(?:피부과)?(?:의원|클리닉|피부과)|
 const namedClinicPattern = /[가-힣A-Za-z0-9&·.-]{1,30}(?:[ \t]+(?=(?:피부과의원|피부과|의원|병원|클리닉|성형외과|Dermatology|Clinic|Hospital)))?(?:피부과의원|피부과|의원|병원|클리닉|성형외과|Dermatology|Clinic|Hospital)(?:\s+[가-힣]{2,8}(?:점|지점)(?=\s|[,.():]|$))?/giu;
 const genericName = /^(?:근처|주변|지역|서울|강남|언주역|유명한|좋은|추천|전문|가까운|동네|일반|다른|피부|의료|대학|종합|개인)(?:피부과|의원|병원|클리닉)$/u;
 
-function scanCandidates(raw: string, clinics: GeoClinic[]) {
+function scanCandidates(raw: string, clinics: GeoClinic[], aiNames: string[]) {
   const candidates: Candidate[] = [];
   // Prefer the complete branch name over a substring matching a registered alias.
   for (const match of raw.matchAll(branchPattern)) candidates.push({ name: match[0].trim(), start: match.index!, end: match.index! + match[0].length, known: true });
@@ -34,6 +34,10 @@ function scanCandidates(raw: string, clinics: GeoClinic[]) {
       if (end - start > name.length + 20 || /\n/.test(raw.slice(start, end))) continue;
       candidates.push({ name: raw.slice(start, end), start, end, known: true });
     }
+  }
+  for (const name of aiNames) {
+    if (!name || name.length > 100 || genericName.test(name.replace(/\s/g, "")) || normalizeClinicName(name).length < 3) continue;
+    for (let start = raw.indexOf(name); start >= 0; start = raw.indexOf(name, start + name.length)) candidates.push({ name, start, end: start + name.length, known: true });
   }
   for (const match of raw.matchAll(namedClinicPattern)) {
     const name = match[0].trim();
@@ -60,11 +64,11 @@ function localContext(raw: string, candidates: Candidate[], index: number) {
   return raw.slice(start, end).trim().slice(0, 500);
 }
 
-export function extractClinicMentions(rawResponse: string, clinics: GeoClinic[]): ExtractedMention[] {
+export function extractClinicMentions(rawResponse: string, clinics: GeoClinic[], aiNames: string[] = []): ExtractedMention[] {
   // Strip URLs from the name scan but preserve their positions and source snippets.
   const raw = rawResponse.normalize("NFKC");
   const searchable = raw.replace(/https?:\/\/[^\s)\]]+/g, (url) => " ".repeat(url.length));
-  const candidates = scanCandidates(searchable, clinics);
+  const candidates = scanCandidates(searchable, clinics, aiNames);
   const output: ExtractedMention[] = [];
   const seen = new Set<string>();
   for (const [index, candidate] of candidates.entries()) {
