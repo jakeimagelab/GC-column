@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import type { ColumnTextStyle as Typography } from "@/content/types";
 import { typographyCss } from "@/lib/columnTypography";
 
 // Measure the actual rendered glyphs (including bold/serif and Korean word
 // grouping). Only compress orphan endings; never force nowrap or clip text.
-export function ColumnTextStyle({ typography, children }: { typography?: Typography; children: ReactNode }) {
-  const ref = useRef<HTMLSpanElement>(null);
+export function useFitColumnLine(ref: RefObject<HTMLElement | null>, typography: Typography | undefined, content: unknown) {
   useEffect(() => {
     const node = ref.current;
     if (!node || !typography?.fitLine) return;
@@ -61,7 +60,12 @@ export function ColumnTextStyle({ typography, children }: { typography?: Typogra
     window.addEventListener("resize", schedule);
     schedule();
     return () => { live = false; observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener("resize", schedule); node.style.letterSpacing = initialSpacing; };
-  }, [typography, children]);
+  }, [ref, typography, content]);
+}
+
+export function ColumnTextStyle({ typography, children }: { typography?: Typography; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useFitColumnLine(ref, typography, children);
   if (!typography) return <>{children}</>;
   return <span ref={ref} data-column-typography="" data-fit-line={typography.fitLine || undefined} style={{ display: "block", ...typographyCss(typography) }}>{children}</span>;
 }

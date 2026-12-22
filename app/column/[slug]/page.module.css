@@ -369,3 +369,9 @@
 }
 :global(body.devEditActive) .articleCoverMedia,
 :global(body.devEditActive) .page [data-section-number] { animation: none !important; transform: none !important; opacity: 1 !important; }
+
+.editorAccent { color:#b4553a; font-weight:600; }
+.editorUnderline { text-decoration-color:#b4553a; text-underline-offset:3px; }
+.editorLeadEmphasis { font:400 1.25em/1.6 var(--webzine-serif); }
+.editorList { padding-left:1.5em; margin:0 0 28px; line-height:1.9; }
+.editorList li > p { margin:0 0 8px; }

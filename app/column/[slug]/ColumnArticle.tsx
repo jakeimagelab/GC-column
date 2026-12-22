@@ -34,6 +34,8 @@ import { doctorExperienceYears, columnTrustChips } from "@/lib/clinicProfile";
 import { confirmedKeySentences, isColumnParagraph, isColumnQuote, columnQuoteText, resolveInlineFigure, normalizedSentence, firstSectionHighlight } from "@/lib/columnWebzine";
 import { columnMyeongjo } from "@/app/fonts";
 import styles from "./page.module.css";
+import { retainedEditorDoc, columnToEditorDoc } from "@/lib/columnEditorDoc";
+import { EditedInline, EditedSectionBlocks, hasRichMarks, hasAnyMarks } from "./EditedColumnBlocks";
 
 function detailDate(value: string) { return value.slice(0, 10).replace(/-/g, "."); }
 
@@ -187,6 +189,21 @@ export function ColumnArticle({
     if (section.figure) figureNumbers.set(`${sectionIndex}-figure`, ++figureCount);
   });
 
+  const richDoc = editor ? undefined : retainedEditorDoc(column);
+  const richTitle = richDoc?.content?.find(node => node.type === "columnTitle");
+  const richSummary = richDoc?.content?.find(node => node.type === "summaryBox")?.content;
+  const richAnswer = richDoc?.content?.find(node => node.type === "shortAnswerBox");
+  const richAnswerTitle = richAnswer?.content?.find(node => node.type === "shortAnswerTitle");
+  const richAnswerNote = richAnswer?.content?.find(node => node.type === "answerNote");
+  const richAnswerParagraphs = richAnswer?.content?.filter(node => node.type === "paragraph");
+  const richSections = new Map(richDoc?.content?.filter(node => node.type === "columnSection").map(node => [node.attrs?.meta?.id, node.content ?? []]));
+  const canonicalSections = new Map(columnToEditorDoc({ ...column, editorDoc: undefined }).content?.filter(node => node.type === "columnSection").map(node => [node.attrs?.meta?.id, node.content ?? []]));
+  const docFigures = new Map<object, number>();
+  let docFigureCount = 0;
+  for (const node of richDoc?.content ?? []) {
+    if (node.type === "columnFigure") docFigures.set(node, ++docFigureCount);
+    else for (const block of node.content ?? []) if (block.type === "columnFigure") docFigures.set(block, ++docFigureCount);
+  }
   const shortAnswerBody = column.shortAnswer?.body ?? [];
   const answerHighlight = firstSectionHighlight(shortAnswerBody, keys);
   const answerTitleKey = !answerHighlight && keys.includes(normalizedSentence(column.shortAnswer?.title ?? ""));
@@ -195,10 +212,12 @@ export function ColumnArticle({
   const shortAnswer = hasShortAnswer ? (
     <section className={styles.shortAnswer} id="ans">
       <span>{column.shortAnswer?.eyebrow ?? "핵심 답변"}</span>
-      {editor || column.shortAnswer?.title ? <h2>{editor ? editor.field("shortAnswer.title", column.shortAnswer?.title ?? "", "핵심 답변 제목을 입력하세요.", "plain") : <ColumnTextStyle typography={column.shortAnswer?.titleStyle}><span className={answerTitleKey ? "key" : undefined}>{column.shortAnswer?.title}</span></ColumnTextStyle>}</h2> : null}
+      {editor || column.shortAnswer?.title ? <h2>{editor ? editor.field("shortAnswer.title", column.shortAnswer?.title ?? "", "핵심 답변 제목을 입력하세요.", "plain") : <ColumnTextStyle typography={column.shortAnswer?.titleStyle}><span className={answerTitleKey ? "key" : undefined}>{richAnswerTitle && hasAnyMarks(richAnswerTitle) ? <EditedInline node={richAnswerTitle}/> : column.shortAnswer?.title}</span></ColumnTextStyle>}</h2> : null}
       {editor ? <div className={styles.webzineParagraph}>{editor.body("shortAnswer.body", 0, column.shortAnswer?.body ?? [], "핵심 답변을 입력하세요.")}</div>
         : shortAnswerBody.map((paragraph, index) => {
           if (!paragraph.trim()) return null;
+          const rich = richAnswerParagraphs?.[index];
+          if (rich && hasRichMarks(rich)) return <p key={index}><ColumnTextStyle typography={column.shortAnswer?.bodyStyles?.[index] ?? undefined}><EditedInline node={rich}/></ColumnTextStyle></p>;
           if (index === lastAnswerIndex && !answerHighlight) {
             return <p key={index} className={styles.verdict}><ColumnTextStyle typography={column.shortAnswer?.bodyStyles?.[index] ?? undefined}>{verdictParts(paragraph, verdictNames)}</ColumnTextStyle></p>;
           }
@@ -206,7 +225,7 @@ export function ColumnArticle({
         })}
       {keys.length ? <ul className={styles.keySentences}>{keys.map((sentence, index) => <li key={sentence}>{!answerHighlight && !answerTitleKey && index === 0 ? <span className="key">{sentence}</span> : <strong>{sentence}</strong>}</li>)}</ul> : null}
       {editor ? <small>{editor.field("shortAnswer.note", column.shortAnswer?.note ?? "", "보충 설명 입력 (선택)")}</small>
-        : column.shortAnswer?.note ? <small>{column.shortAnswer.note}</small> : null}
+        : column.shortAnswer?.note ? <small>{richAnswerNote && hasRichMarks(richAnswerNote) ? <EditedInline node={richAnswerNote}/> : column.shortAnswer.note}</small> : null}
     </section>
   ) : null;
 
@@ -227,7 +246,7 @@ export function ColumnArticle({
             <div className={styles.issueLine} data-detail-entry="breadcrumb">
               <span>{category.nameEn}</span><span aria-hidden="true">·</span><span>{column.readMinutes} MIN READ</span>
             </div>
-            <h1>{editor ? editor.field("title", column.title, "질문형 제목을 입력하세요.", "plain") : <ColumnTextStyle typography={column.titleStyle}>{coverTitleLines(column.title).map((line, index) => (
+            <h1>{editor ? editor.field("title", column.title, "질문형 제목을 입력하세요.", "plain") : <ColumnTextStyle typography={column.titleStyle}>{richTitle && hasAnyMarks(richTitle) ? <EditedInline node={richTitle}/> : coverTitleLines(column.title).map((line, index) => (
               <span key={index} className={styles.heroTitleLine}><span data-detail-entry={`title-${index + 1}`}>{line}</span></span>
             ))}</ColumnTextStyle>}</h1>
             <div className={styles.bylineRow} data-detail-entry="byline">
@@ -274,7 +293,7 @@ export function ColumnArticle({
               <span>핵심 요약 · 원장이 직접 답합니다</span>
               {editor ? <p>{editor.field("summary", column.summary, "글의 요약을 입력하세요.")}</p> : null}
               <ul className={styles.quickPoints} id="summary">
-                {editor ? editor.lines("keyPoints", column.keyPoints, "핵심 요약을 입력하세요.") : summaryGroups.map((group, index) => <li key={index}>{group.map((point, pointIndex) => <span className={pointIndex ? styles.summaryContinuation : undefined} key={pointIndex}><InlineRichText value={visibleReviewText(point, showReview)} showReview={showReview} /></span>)}</li>)}
+                {editor ? editor.lines("keyPoints", column.keyPoints, "핵심 요약을 입력하세요.") : summaryGroups.map((group, index) => <li key={index}>{group.map((point, pointIndex) => <span className={pointIndex ? styles.summaryContinuation : undefined} key={pointIndex}>{(() => { const rich = richSummary?.[column.keyPoints.indexOf(point)]; return rich && hasRichMarks(rich) ? <EditedInline node={rich}/> : <InlineRichText value={visibleReviewText(point, showReview)} showReview={showReview} />; })()}</span>)}</li>)}
               </ul>
             </div>
             {!editor && tocItems.length ? (
@@ -307,6 +326,10 @@ export function ColumnArticle({
               const emphasisValues = [lead, ...visibleBody.map(({ paragraph }) =>
                 isColumnParagraph(paragraph) || isColumnQuote(paragraph) ? columnQuoteText(visibleReviewText(paragraph, showReview)) : "")];
               const selectedHighlight = firstSectionHighlight(emphasisValues, keys);
+              const richBlocks = richSections.get(section.id);
+              const blockOrder = (blocks: typeof richBlocks) => blocks?.map(node => `${node.type}:${node.attrs?.placement ?? ""}`).join("|");
+              const richHeader = richBlocks?.find(node => node.type === "sectionHeader");
+              const editedBlocks = richBlocks && (section.additionalBlocks?.length || richBlocks.some(hasRichMarks) || blockOrder(richBlocks) !== blockOrder(canonicalSections.get(section.id))) ? richBlocks : undefined;
               const highlightedKeys = (index: number) => selectedHighlight?.index === index ? [selectedHighlight.sentence] : [];
               return (
                 <section className={styles.articleSection} id={section.id} key={section.id} data-admin-section={editor ? sectionIndex : undefined} data-detail-reveal="section">
@@ -315,7 +338,8 @@ export function ColumnArticle({
                     <span data-section-number>{section.no}</span>
                     {section.en ? <b>{section.en}</b> : null}
                   </div>
-                  <h2>{editor ? editor.field(`sections.${sectionIndex}.heading`, section.heading, "소제목을 입력하세요.", "plain") : <ColumnTextStyle typography={section.headingStyle}>{section.heading}</ColumnTextStyle>}</h2>
+                  <h2>{editor ? editor.field(`sections.${sectionIndex}.heading`, section.heading, "소제목을 입력하세요.", "plain") : <ColumnTextStyle typography={section.headingStyle}>{richHeader && hasAnyMarks(richHeader) ? <EditedInline node={richHeader}/> : section.heading}</ColumnTextStyle>}</h2>
+                  {editedBlocks ? <EditedSectionBlocks blocks={editedBlocks} section={section} keys={keys} highlight={highlightedKeys} figureNumber={node => docFigures.get(node) ?? 1} showReview={showReview}/> : <>
                   {editor && section.lead !== undefined ? <p><strong>{editor.field(`sections.${sectionIndex}.lead`, section.lead, "도입 문장을 입력하세요.")}</strong></p> : null}
                   {!editor && lead ? <HighlightedParagraph value="" lead={lead} showReview={showReview} sentenceLines reader boldKeys={keys} typography={section.leadStyle} keySentences={highlightedKeys(0)} className={styles.lead} /> : null}
                   {editor?.insertionBar(sectionIndex, 0)}
@@ -400,7 +424,7 @@ export function ColumnArticle({
                         </article>
                       ))}
                     </div>
-                  ) : null}
+                  ) : null}</>}
                 </section>
               );
             })}

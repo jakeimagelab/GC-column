@@ -89,6 +89,11 @@ export type ColumnArticleSection = {
   callout?: ColumnCallout;
   twoCol?: ColumnTwoCol;
   table?: { caption?: string; head: string[]; rows: string[][] };
+  additionalBlocks?: Array<
+    | { type: "comparisonTable"; data: { caption?: string; head: string[]; rows: string[][] } }
+    | { type: "calloutCard"; data: ColumnCallout }
+    | { type: "twoCards"; data: ColumnTwoCol }
+  >;
   figure?:
     | {
       kind: "layers";
@@ -106,6 +111,8 @@ export type ColumnImageSection = ColumnFigureImage & {
 export type ColumnSection = ColumnArticleSection | ColumnImageSection;
 
 export type Column = {
+  /** Optional ProseMirror document, including emphasis not expressible in the legacy strings. */
+  editorDoc?: import("@tiptap/core").JSONContent;
   status: "draft" | "published";
   draftOrigin?: "ai" | "ai-preview";
   slug: string;

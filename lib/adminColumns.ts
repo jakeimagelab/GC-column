@@ -136,7 +136,7 @@ function textFields(value: unknown, path: string, label: string): EditorField[] 
 export function assessColumn(value: Column, date: string) {
   const column = normalizeForPublication(value, date);
   const fields = [
-    ...["title", "summary", "shortAnswer", "keyPoints", "key_sentences", "judgement", "precautions", "faqs", "metaTitle", "authorGreeting"]
+    ...["title", "summary", "shortAnswer", "keyPoints", "key_sentences", "judgement", "precautions", "faqs", "metaTitle", "metaDescription", "authorGreeting"]
       .flatMap((key) => textFields(value[key as keyof Column], key, ({
         title: "제목", summary: "요약", shortAnswer: "핵심 답변", keyPoints: "핵심 요약",
         judgement: "원장 판단", precautions: "주의사항", faqs: "자주 묻는 질문",
