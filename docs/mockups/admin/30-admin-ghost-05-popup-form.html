@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>관리자 ⑤ 팝업 추가 창</title></head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Montserrat:wght@300;400;500&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F6F1EA}
+.a{font-family:'Noto Sans KR',sans-serif;color:#2A211C;background:#F6F1EA;position:relative;word-break:keep-all;overflow:hidden;font-size:15px;line-height:1.6}
+.a p,.a h1,.a h2,.a h3{margin:0;font-weight:400}
+.l{display:block;white-space:nowrap}
+.top{height:64px;display:flex;align-items:center;padding:0 40px;gap:6px;border-bottom:1px solid #E2D8CC;font-size:14.5px}
+.brand{font-family:'Montserrat',sans-serif;font-weight:400;letter-spacing:.2em;font-size:16px;margin-right:34px}
+.top .m{padding:0 13px;height:64px;display:flex;align-items:center;color:#6E6057;white-space:nowrap}
+.top .m.on{color:#2A211C;font-weight:700;box-shadow:inset 0 -2px 0 #B4553A}
+.sp{flex:1}
+.w{width:1160px;margin:0 auto}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;padding:56px 0 34px}
+.a h1{font-family:'Nanum Myeongjo',serif;font-size:42px;line-height:1.35;letter-spacing:-.03em}
+.a h2{font-family:'Nanum Myeongjo',serif;font-size:25px;line-height:1.45;letter-spacing:-.02em}
+.hint{color:#75665A;font-size:14.5px}
+.b{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 20px;border-radius:9px;font-size:14.5px;white-space:nowrap;border:1px solid transparent}
+.b.pri{background:#B4553A;color:#fff;font-weight:700}
+.b.line{background:#fff;border-color:#D8CCBF;color:#3A3028}
+.b.txt{padding:0 8px;color:#3A3028}
+.b.del{background:#fff;border-color:#DDB3A5;color:#A2402A}
+.b.off{background:#E9E0D5;color:#8A7C6F}
+.b.sm{height:34px;padding:0 13px;font-size:13.5px;border-radius:8px}
+.tabs{display:flex;gap:28px;border-bottom:1px solid #E2D8CC;font-size:15px}
+.tabs span{padding:12px 0 13px;color:#75665A;white-space:nowrap}.tabs span.on{color:#2A211C;font-weight:700;box-shadow:inset 0 -2px 0 #2A211C}
+.tabs em{font-style:normal;font-family:'Montserrat',sans-serif;font-size:13px;margin-left:5px;font-weight:400}
+.st{display:inline-flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}.st i{width:7px;height:7px;border-radius:50%;background:#3E8E5B}.st.d{color:#75665A}.st.d i{background:none;border:1.5px solid #A8998A}
+.sw{width:46px;height:27px;border-radius:14px;background:#B4553A;display:inline-block;position:relative;flex:none}.sw:after{content:"";position:absolute;right:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff}.sw.n{background:#CFC4B8}.sw.n:after{right:auto;left:3px}
+.in{height:44px;border:1px solid #D8CCBF;border-radius:9px;background:#fff;display:flex;align-items:center;padding:0 14px;font-size:15px;gap:10px}.in.ph{color:#84766A}.in .c{margin-left:auto;color:#75665A;font-size:12px}
+.menu{background:#fff;border:1px solid #E2D8CC;border-radius:12px;box-shadow:0 14px 40px rgba(40,25,15,.14);padding:7px;width:172px;font-size:14.5px}
+.menu div{padding:9px 12px;border-radius:8px}.menu div.on{background:#F4EEE7}.menu div.x{color:#A2402A}.menu hr{border:0;border-top:1px solid #EFE7DD;margin:6px 5px}
+.modal{background:#fff;border-radius:16px;padding:30px 32px 28px;box-shadow:0 22px 60px rgba(40,25,15,.16)}
+.modal h2{font-size:25px}.modal p{margin-top:10px;font-size:15px;color:#5C4F45;line-height:1.75}
+.act{display:flex;justify-content:flex-end;gap:9px;margin-top:26px}
+.dim{position:absolute;inset:0;background:rgba(42,33,28,.42)}
+.toast{display:inline-flex;align-items:center;gap:11px;background:#2A211C;color:#fff;border-radius:10px;padding:13px 18px;font-size:14.5px;white-space:nowrap}.toast i{width:8px;height:8px;border-radius:50%;background:#7CC295}.toast.e i{background:#F0A48D}.toast u{color:#F2B9A3;text-underline-offset:3px;margin-left:8px}
+.lab{font-size:14px;font-weight:700;margin-bottom:8px;display:block}
+.cap{font-size:13.5px;color:#75665A;margin-top:7px}
+.dash{font-family:'Montserrat',sans-serif;font-weight:300;font-size:46px;line-height:1;color:#2A211C}
+</style>
+<div class="a" style="width:1440px;height:820px"><div class="top"><span class="brand">GLORY</span><span class="m">대시보드</span><span class="m">칼럼</span><span class="m">프로모션</span><span class="m on">메인 팝업</span><span class="m">사이트 설정</span><span class="m">GEO 레이더</span><span class="sp"></span><span class="m">사이트 보기 ↗</span><span class="m">로그아웃</span></div><div class="w"><div class="head"><div><h1>메인 팝업</h1><p class="hint" style="margin-top:8px">홈에서 PC는 앞의 최대 3개를 개별 창으로 표시하고, 모바일은 순서대로 한 장씩 넘겨봅니다.</p></div><div style="display:flex;gap:10px;align-items:center"><span class="b pri">+ 팝업 추가</span></div></div><div style="display:grid;grid-template-columns:420px 1fr;gap:64px;border-top:1px solid #2A211C;padding-top:28px"><div><div style="display:flex;justify-content:space-between;align-items:center;height:50px"><h2>팝업 목록</h2><span class="hint">켜짐 0 / 5</span></div><div style="padding:52px 0 46px;text-align:center;border-bottom:1px solid #E2D8CC"><p style="font-family:'Nanum Myeongjo',serif;font-size:20px">등록된 팝업이 없습니다</p><div style="margin-top:18px"><span class="b line">첫 팝업 만들기</span></div></div><p style="font-size:14.5px;line-height:1.75;color:#6B4B12;padding-top:20px">가격·할인·이벤트가 들어간 팝업은 의료광고 심의 대상일 수 있습니다. 등록 전에 확인하세요.</p></div><div><div style="display:flex;justify-content:space-between;align-items:center"><h2>홈 화면 팝업 배치</h2><div class="tabs" style="border:0"><span class="on">PC</span><span>모바일</span></div></div><div style="margin-top:16px;height:430px;background:#2A211C;border-radius:12px;position:relative;overflow:hidden"><img src="img/feature-director.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 25%;opacity:.32;display:block"><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-size:15px;white-space:nowrap">현재 노출 중인 팝업이 없습니다</span></div><p class="hint" style="margin-top:14px">순서를 끌어 바꾸고, 창을 옮길 때 정렬선을 활용하세요.</p></div></div></div><div class="dim"></div><div class="modal" style="position:absolute;left:300px;top:56px;width:840px;padding:34px 40px 30px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:30px">팝업 추가</h2><span style="font-size:20px;color:#6E6057">✕</span></div><div style="display:grid;grid-template-columns:260px 1fr;gap:40px;margin-top:26px"><div><span class="lab">PC 이미지</span><div style="height:300px;border:1.5px dashed #CDBFAF;border-radius:12px;background:#FBF8F4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><span class="b line sm">이미지 올리기</span><span class="cap" style="margin:0">가로 600px 이상 권장</span></div><div style="margin-top:16px;font-size:14.5px;color:#A2482F">+ 모바일 이미지 따로 넣기</div><div class="cap" style="margin-top:4px">비우면 PC 이미지를 사용합니다.</div></div><div><span class="lab">이름 (관리용)</span><div class="in"></div><span class="lab" style="margin-top:20px">이미지 대체텍스트</span><div class="in"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px"><div><span class="lab">클릭 링크 (선택)</span><div class="in ph" style="font-size:14px">/column/… 또는 https://…</div></div><div><span class="lab">프로모션에서 선택</span><div class="in">프로모션 선택<span class="c">▾</span></div></div><div><span class="lab">시작일</span><div class="in ph">날짜 선택</div></div><div><span class="lab">종료일</span><div class="in ph">날짜 선택</div></div></div><p class="cap" style="font-size:13.5px;margin-top:9px;color:#75665A">날짜를 비우면 기간 제한이 없습니다.</p></div></div><p style="color:#6B4B12;font-size:14px;margin-top:20px">가격·할인·이벤트가 들어간 팝업은 의료광고 심의 대상일 수 있습니다. 등록 전에 확인하세요.</p><div style="display:flex;align-items:center;gap:12px;margin-top:22px;padding-top:22px;border-top:1px solid #EFE7DD"><span class="sw n"></span><span>팝업 켜기</span><span class="sp"></span><span class="b line">취소</span><span class="b pri">저장하기</span></div></div></div>
+
+</body></html>

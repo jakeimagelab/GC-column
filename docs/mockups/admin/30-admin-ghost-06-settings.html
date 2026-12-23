@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>관리자 ⑥ 사이트 설정</title></head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Montserrat:wght@300;400;500&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F6F1EA}
+.a{font-family:'Noto Sans KR',sans-serif;color:#2A211C;background:#F6F1EA;position:relative;word-break:keep-all;overflow:hidden;font-size:15px;line-height:1.6}
+.a p,.a h1,.a h2,.a h3{margin:0;font-weight:400}
+.l{display:block;white-space:nowrap}
+.top{height:64px;display:flex;align-items:center;padding:0 40px;gap:6px;border-bottom:1px solid #E2D8CC;font-size:14.5px}
+.brand{font-family:'Montserrat',sans-serif;font-weight:400;letter-spacing:.2em;font-size:16px;margin-right:34px}
+.top .m{padding:0 13px;height:64px;display:flex;align-items:center;color:#6E6057;white-space:nowrap}
+.top .m.on{color:#2A211C;font-weight:700;box-shadow:inset 0 -2px 0 #B4553A}
+.sp{flex:1}
+.w{width:1160px;margin:0 auto}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;padding:56px 0 34px}
+.a h1{font-family:'Nanum Myeongjo',serif;font-size:42px;line-height:1.35;letter-spacing:-.03em}
+.a h2{font-family:'Nanum Myeongjo',serif;font-size:25px;line-height:1.45;letter-spacing:-.02em}
+.hint{color:#75665A;font-size:14.5px}
+.b{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 20px;border-radius:9px;font-size:14.5px;white-space:nowrap;border:1px solid transparent}
+.b.pri{background:#B4553A;color:#fff;font-weight:700}
+.b.line{background:#fff;border-color:#D8CCBF;color:#3A3028}
+.b.txt{padding:0 8px;color:#3A3028}
+.b.del{background:#fff;border-color:#DDB3A5;color:#A2402A}
+.b.off{background:#E9E0D5;color:#8A7C6F}
+.b.sm{height:34px;padding:0 13px;font-size:13.5px;border-radius:8px}
+.tabs{display:flex;gap:28px;border-bottom:1px solid #E2D8CC;font-size:15px}
+.tabs span{padding:12px 0 13px;color:#75665A;white-space:nowrap}.tabs span.on{color:#2A211C;font-weight:700;box-shadow:inset 0 -2px 0 #2A211C}
+.tabs em{font-style:normal;font-family:'Montserrat',sans-serif;font-size:13px;margin-left:5px;font-weight:400}
+.st{display:inline-flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}.st i{width:7px;height:7px;border-radius:50%;background:#3E8E5B}.st.d{color:#75665A}.st.d i{background:none;border:1.5px solid #A8998A}
+.sw{width:46px;height:27px;border-radius:14px;background:#B4553A;display:inline-block;position:relative;flex:none}.sw:after{content:"";position:absolute;right:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff}.sw.n{background:#CFC4B8}.sw.n:after{right:auto;left:3px}
+.in{height:44px;border:1px solid #D8CCBF;border-radius:9px;background:#fff;display:flex;align-items:center;padding:0 14px;font-size:15px;gap:10px}.in.ph{color:#84766A}.in .c{margin-left:auto;color:#75665A;font-size:12px}
+.menu{background:#fff;border:1px solid #E2D8CC;border-radius:12px;box-shadow:0 14px 40px rgba(40,25,15,.14);padding:7px;width:172px;font-size:14.5px}
+.menu div{padding:9px 12px;border-radius:8px}.menu div.on{background:#F4EEE7}.menu div.x{color:#A2402A}.menu hr{border:0;border-top:1px solid #EFE7DD;margin:6px 5px}
+.modal{background:#fff;border-radius:16px;padding:30px 32px 28px;box-shadow:0 22px 60px rgba(40,25,15,.16)}
+.modal h2{font-size:25px}.modal p{margin-top:10px;font-size:15px;color:#5C4F45;line-height:1.75}
+.act{display:flex;justify-content:flex-end;gap:9px;margin-top:26px}
+.dim{position:absolute;inset:0;background:rgba(42,33,28,.42)}
+.toast{display:inline-flex;align-items:center;gap:11px;background:#2A211C;color:#fff;border-radius:10px;padding:13px 18px;font-size:14.5px;white-space:nowrap}.toast i{width:8px;height:8px;border-radius:50%;background:#7CC295}.toast.e i{background:#F0A48D}.toast u{color:#F2B9A3;text-underline-offset:3px;margin-left:8px}
+.lab{font-size:14px;font-weight:700;margin-bottom:8px;display:block}
+.cap{font-size:13.5px;color:#75665A;margin-top:7px}
+.dash{font-family:'Montserrat',sans-serif;font-weight:300;font-size:46px;line-height:1;color:#2A211C}
+</style>
+<div class="a" style="width:1440px;height:1590px"><div class="top"><span class="brand">GLORY</span><span class="m">대시보드</span><span class="m">칼럼</span><span class="m">프로모션</span><span class="m">메인 팝업</span><span class="m on">사이트 설정</span><span class="m">GEO 레이더</span><span class="sp"></span><span class="m">사이트 보기 ↗</span><span class="m">로그아웃</span></div><div class="w"><div class="head"><div><h1>사이트 설정</h1><p class="hint" style="margin-top:8px">사이트 이름·아이콘, 검색엔진 연결, AI 검색 노출을 여기서 관리합니다.</p></div><div style="display:flex;gap:10px;align-items:center"></div></div><div class="tabs"><span class="on">기본 정보</span><span>검색·분석 연결</span><span>AI 검색(GEO)</span><span>칼럼별 SEO</span></div><section style="display:grid;grid-template-columns:300px 1fr;gap:60px;padding:40px 0;border-bottom:1px solid #E2D8CC"><div><h2>검색 노출</h2><p class="hint" style="margin-top:8px"><span class="l">점검 중일 때만 잠깐 끄세요.</span><span class="l">끄면 검색·AI에 새로 수집되지 않습니다.</span></p></div><div><div style="display:flex;align-items:center;gap:18px;height:44px"><b style="font-weight:500">검색엔진·AI 노출 허용</b><span class="st"><i></i>노출 중</span><span class="sp"></span><span class="sw"></span></div></div></section><section style="display:grid;grid-template-columns:300px 1fr;gap:60px;padding:40px 0;border-bottom:1px solid #E2D8CC"><div><h2>사이트 정보</h2><p class="hint" style="margin-top:8px"><span class="l">브라우저 탭, 검색 결과,</span><span class="l">공유 미리보기에 쓰입니다.</span></p></div><div><span class="lab">사이트 이름</span><div class="in">언주역피부과 글로리의원</div><div class="cap">페이지 제목 뒤에 붙습니다 · 예: 세르프와 써마지의 차이 | 언주역피부과 글로리의원</div><span class="lab" style="margin-top:24px">사이트 설명</span><div class="in" style="height:78px;align-items:flex-start;padding-top:10px">대표원장이 직접 상담하고 시술하는 글로리의원</div><div class="cap" style="display:flex;justify-content:space-between"><span>칼럼별 설명이 없을 때 이 문구를 씁니다</span><span>24 / 160자</span></div></div></section><section style="display:grid;grid-template-columns:300px 1fr;gap:60px;padding:40px 0;border-bottom:1px solid #E2D8CC"><div><h2>이미지</h2><p class="hint" style="margin-top:8px">권장 크기를 지키면 잘리지 않습니다.</p></div><div><div style="display:grid;grid-template-columns:1fr 1fr;gap:40px"><div><span class="lab">공유 대표 이미지</span><div style="height:176px;border:1.5px dashed #CDBFAF;border-radius:12px;background:#FBF8F4;display:flex;align-items:center;justify-content:center"><span class="b line sm">이미지 올리기</span></div><div class="cap"><span class="l">1200 × 630</span><span class="l">카카오톡·문자로 주소를 보낼 때 함께 뜨는 그림입니다.</span></div></div><div><span class="lab">파비콘</span><div style="height:176px;border:1.5px dashed #CDBFAF;border-radius:12px;background:#FBF8F4;display:flex;align-items:center;justify-content:center"><span class="b line sm">이미지 올리기</span></div><div class="cap"><span class="l">PNG 512 × 512</span><span class="l">브라우저 탭과 휴대폰 홈 화면 아이콘으로 쓰입니다.</span></div></div></div></div></section><section style="display:grid;grid-template-columns:300px 1fr;gap:60px;padding:40px 0;border-bottom:1px solid #E2D8CC"><div><h2>연결 링크</h2><p class="hint" style="margin-top:8px"><span class="l">AI가 같은 병원으로 묶어 알아보도록</span><span class="l">공식 채널만 넣으세요.</span></p></div><div><div style="display:grid;grid-template-columns:1fr 1fr;gap:20px 24px"><div><span class="lab">네이버 플레이스</span><div class="in ph">https://</div></div><div><span class="lab">카카오맵</span><div class="in ph">https://</div></div><div><span class="lab">인스타그램</span><div class="in ph">https://</div></div><div><span class="lab">유튜브</span><div class="in ph">https://</div></div><div><span class="lab">블로그</span><div class="in ph">https://</div></div><div><span class="lab">네이버 예약</span><div class="in ph">https://</div></div></div></div></section></div><div style="position:absolute;left:0;right:0;bottom:0;height:76px;background:#fff;border-top:1px solid #E2D8CC"><div class="w" style="display:flex;align-items:center;justify-content:flex-end;gap:10px;height:76px"><span class="b line">변경 취소</span><span class="b pri">저장</span></div></div></div>
+
+</body></html>

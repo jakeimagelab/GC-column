@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>칼럼 메인 확정 시안 · 스크롤 모션 (PC · 모바일)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Montserrat:wght@300;400;500&display=swap">
+<style>
+:root{--cover:#2E2621;--paper:#fbfaf7;--cream:#F3EBE2;--accent:#D88A6E;--line:#ddd7ce;--muted:#766e66;
+--logo:'Tinos','Liberation Serif','Times New Roman',serif;--mj:'Nanum Myeongjo',serif;--en:'Montserrat',sans-serif;--bar:72px;--hero:740px}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:#3a3028;font-family:'Noto Sans KR',sans-serif;word-break:keep-all;overflow-x:clip}
+.l{display:block;white-space:nowrap}
+/* 상단 바: 스크롤이 끝나면 어두운 면이 이 높이만큼만 남는다 */
+.top{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:20;background:transparent}
+.top.on{background:var(--cover)}
+.top nav{position:absolute;right:56px;top:0;height:100%;display:flex;align-items:center;gap:10px;color:#E6DACF;font-size:13.5px}
+.top nav span{border:1px solid rgba(243,235,226,.6);padding:9px 15px;white-space:nowrap}
+/* 제목 두 단어: 큰 제목 자리 → 상단 로고 자리로 이동 */
+.w1,.w2{position:fixed;left:0;top:0;z-index:21;font-family:var(--logo);line-height:1;white-space:nowrap;transform-origin:0 0;will-change:transform;color:var(--cream);font-size:168px;font-weight:400;letter-spacing:-.02em}
+.logo{position:fixed;left:56px;top:24px;z-index:21;font-family:var(--logo);font-weight:700;font-size:23px;line-height:1;color:var(--cream);opacity:0;white-space:nowrap}.logo i{font-weight:400;color:var(--accent)}
+.w2{font-style:italic;color:var(--accent)}
+.hero{position:relative;height:var(--hero);background:var(--cover);color:var(--cream)}
+.eyebrow{position:absolute;left:100px;top:150px;font-family:var(--en);font-size:11px;letter-spacing:.32em;color:#B3A497;white-space:nowrap}
+.sub{position:absolute;left:1000px;top:470px;font-family:var(--mj);font-size:22px;line-height:1.7;color:#E6DACF}
+.cue{position:absolute;left:50%;top:610px;transform:translateX(-50%);font-family:var(--en);font-size:10px;letter-spacing:.3em;color:#A09186}
+.cue:after{content:"";display:block;width:1px;height:36px;background:#A09186;margin:10px auto 0}
+/* 검색창: 경계에 걸쳐 있다가 상단 바 안으로 */
+.search{position:fixed;left:0;top:0;z-index:22;overflow:hidden;border:1px solid transparent}
+.search .a,.search .b{position:absolute;inset:0;display:flex;align-items:center;white-space:nowrap}
+.search .a{padding:0 12px 0 32px;font-size:19px;color:#84766A}.search .a b{font-size:14.5px;color:#2E2621;margin-right:22px}.search .a em{margin-left:auto;font-style:normal;background:#2E2621;color:#fff;font-size:15px;padding:18px 32px}
+.search .b{padding:0 16px;font-size:14px;color:#B3A497;gap:10px}
+.search svg{width:16px;height:16px;flex:none}
+.kw{height:150px;padding:66px 0 0 240px;display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#766e66}
+.kw i{font-style:normal;padding:7px 6px 0 0;white-space:nowrap}.kw span{border:1px solid #DCD1C5;border-radius:999px;padding:6px 14px;color:#3a3028;background:#fff;white-space:nowrap}
+/* 아래는 지금 사이트 그대로 (숫자 "01"만 제외) */
+.issue{width:min(1180px,calc(100% - 48px));height:60px;margin:24px auto 0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:30px;color:var(--muted);font-family:var(--en);font-size:10px;font-weight:500;letter-spacing:.28em}.issue i{height:1px;background:var(--line)}
+.feature{position:relative;padding:38px 0 188px}
+.meta{width:min(1180px,calc(100% - 48px));min-height:54px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-family:var(--en),'Noto Sans KR';font-size:10px;font-weight:500;letter-spacing:.28em}
+.vis{position:relative;height:720px;overflow:hidden}.vis img{position:absolute;left:0;top:-96px;width:100%;height:calc(100% + 192px);object-fit:cover;object-position:50% 27%}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgb(28 22 18/62%),rgb(28 22 18/12%) 58%,transparent)}
+.ft{position:absolute;left:max(72px,calc((100vw - 1180px)/2));bottom:68px;color:#fff;font-family:var(--mj);font-weight:400;font-size:84px;letter-spacing:-.04em;line-height:1.08}
+.card{position:absolute;z-index:2;right:max(72px,calc((100vw - 1180px)/2));bottom:72px;width:520px;padding:34px 38px 30px;background:#fff;box-shadow:0 26px 60px rgb(31 24 19/18%)}
+.card h3{font-family:var(--mj);font-size:25px;font-weight:400;line-height:1.55}.card hr{border:0;height:1px;margin:22px 0;background:#3a3028}.card b{font-size:12px}.card p{margin:12px 0 24px;color:#5e5e5e;font-size:14px;line-height:1.9}
+.tr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted)}.tr a{border:1px solid var(--line);border-radius:18px;padding:7px 13px;color:#3a3028;white-space:nowrap}
+.rest{padding:60px 24px 90px;text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.pc{display:block}.mo{display:none}
+@media(max-width:640px){
+:root{--bar:56px;--hero:520px}
+.top nav{right:16px;gap:8px;font-size:13px}.top nav span{padding:7px 11px}.top nav .hp{display:none}
+.w1,.w2{font-size:84px}.logo{left:20px;top:18px;font-size:20px}
+.eyebrow{left:22px;top:92px;font-size:9.5px;letter-spacing:.22em}
+.sub{left:22px;top:344px;font-size:19px}.cue{display:none}
+.search .a{padding:0 7px 0 18px;font-size:15px}.search .a b{display:none}.search .a em{padding:13px 19px;font-size:14px}
+.search .b{padding:0;justify-content:center;color:var(--cream)}.search .b u{display:none}.search .b svg{width:18px;height:18px}
+.kw{height:auto;padding:52px 22px 40px;flex-wrap:nowrap;overflow:hidden;gap:7px}.kw i{display:none}.kw span{padding:6px 12px}
+.issue{display:none}
+.feature{padding:0}.meta{position:absolute;z-index:3;top:20px;left:22px;width:auto;min-height:0;color:#fff;font-size:9px;letter-spacing:.2em}.meta span:last-child{display:none}
+.vis{height:460px}.vis img{object-position:61% 50%}.shade{background:linear-gradient(180deg,rgba(20,16,13,.04) 35%,rgba(24,18,14,.82) 100%)}
+.ft{left:22px;bottom:76px;font-size:38px;line-height:1.16}
+.card{position:relative;right:auto;bottom:auto;width:calc(100% - 44px);margin:-56px 22px 56px;padding:30px 20px 26px;box-shadow:0 18px 40px rgba(31,24,19,.13)}
+.card h3{font-size:19px}.card hr{display:none}.card b{display:inline-block;margin-top:20px}.card p{margin:5px 0 16px;font-size:13.5px;line-height:1.75}
+.tr{flex-wrap:nowrap;gap:4px}.tr>span{display:none}.tr a{flex:1;text-align:center;padding:7px 4px;font-size:11.5px}
+.pc{display:none}.mo{display:block}
+}
+</style></head><body>
+<div class="top" id="top"><nav><span>칼럼 목록</span><span class="hp">홈페이지 →</span></nav></div>
+<div class="logo" id="logo" aria-hidden="true">Glory's <i>Column</i></div>
+<h1 style="font-size:0"><span class="w1" id="w1">Glory's</span> <span class="w2" id="w2">Column</span></h1>
+<div class="search" id="search"><div class="a" id="sa"><b>칼럼 검색</b><span>예: 울쎄라, 세르프, 붓기, 리쥬란</span><em>검색</em></div><div class="b" id="sb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg><u style="text-decoration:none">울쎄라, 세르프, 붓기… 칼럼 검색</u></div></div>
+<section class="hero"><div class="eyebrow f">GLORY MEDICAL WEBZINE · ISSUE 01</div><div class="sub f"><span class="l">시술 전에 궁금한 것,</span><span class="l">대표원장이 직접 답합니다.</span></div><div class="cue f">SCROLL</div></section>
+<div class="kw" id="kw"><i>많이 찾는 키워드</i><span>울쎄라</span><span>세르프</span><span>써마지</span><span>붓기</span><span>리쥬란</span></div>
+<div class="issue"><span>ISSUE 01 / 2026 NOVEMBER</span><i></i><span>GLORY MEDICAL WEBZINE</span></div>
+<section class="feature"><div class="meta"><span>FEATURE 01 · 처짐·탄력</span><span>READ 06 MIN · 대표원장 이호</span></div>
+<div class="vis"><img src="img/feature-director.jpg" alt=""><div class="shade"></div><h2 class="ft"><span class="l">피부를</span><span class="l">읽는 기준</span></h2></div>
+<div class="card"><h3><span class="pc"><span class="l">세르프(XERF)와 써마지FLX의 차이,</span><span class="l">누구에게 맞을까요? →</span></span><span class="mo"><span class="l">세르프(XERF)와</span><span class="l">써마지FLX의 차이,</span><span class="l">누구에게 맞을까요? →</span></span></h3><hr><b>결론부터</b><p><span class="pc"><span class="l">세르프는 울쎄라·써마지를 합친 효과를 어느 정도는 내줄 수 있지만,</span><span class="l">울쎄라의 효과를 완벽하게 따라갈 순 없습니다.</span></span><span class="mo"><span class="l">세르프는 울쎄라·써마지를 합친 효과를</span><span class="l">어느 정도는 내줄 수 있지만,</span><span class="l">울쎄라의 효과를 완벽하게 따라갈 순 없습니다.</span></span></p><div class="tr"><span>관련 시술</span><a>세르프 →</a><a>써마지 FLX →</a><a>울쎄라 프라임 →</a></div></div></section>
+<div class="rest"><span class="l">이 아래(고민별로 읽기 · 질문 · 시술 · 푸터)는</span><span class="l">지금 사이트 그대로입니다.</span></div>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),L=(a,b,t)=>a+(b-a)*t,C=t=>Math.min(1,Math.max(0,t)),E=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const PC={hero:740,bar:72,size:168,logo:23,w1:[100,196,56,24],w2:[280,364,0,24],s:[240,700,84],e:[520,42]};
+const MO={hero:520,bar:56,size:84,logo:20,w1:[22,132,20,18],w2:[74,216,0,18],s:[20,488,60],e:[38,38]};
+function draw(){
+ const vw=document.documentElement.clientWidth,m=vw<=640?MO:PC,y=Math.max(0,scrollY),end=m.hero-m.bar,p=C(y/end),t=E(p),w1=$('w1'),w2=$('w2');
+ const k=m===PC?Math.min(1,vw/1440):1,ox=m===PC?Math.max(0,(vw-1440)/2):0; // 큰 제목 시작 위치만 화면 폭에 맞춤
+ const sc=L(k,m.logo/m.size,t),word=(el,x0,y0,x1,y1)=>el.style.transform=`translate(${L(x0*k+ox,x1,t)}px,${L(y0,y1,t)}px) scale(${sc})`;
+ word(w1,...m.w1);
+ // Column은 Glory's의 오른쪽 끝을 먼저 따라잡아 두 단어가 겹치지 않는다
+ const u=E(C(t/.72)),right=L(m.w1[0]*k+ox,m.w1[2],t)+w1.offsetWidth*sc+m.size*sc*.26;
+ w2.style.transform=`translate(${L(m.w2[0]*k+ox,right,u)}px,${L(m.w2[1],m.w2[3],t)}px) scale(${sc})`;
+ const z=C((p-.94)/.06);$('logo').style.opacity=z;w1.style.opacity=w2.style.opacity=1-z;
+ document.querySelectorAll('.f').forEach(e=>e.style.opacity=C(1-p/.4));
+ $('top').classList.toggle('on',p>=1);
+ // 검색창: 마지막 구간에서 상단 바 안으로 줄어든다
+ const q=E(C((y-(end-150))/150)),x0=m===PC?Math.max(48,(vw-960)/2):m.s[0],w0=vw-2*x0,s=$('search');
+ const xe=m===PC?(vw-m.e[0])/2:vw-16-79-8-m.e[0];
+ const qw=C(q*1.7);s.style.width=L(w0,m.e[0],qw)+'px';s.style.height=L(m.s[2],m.e[1],q)+'px';
+ s.style.transform=`translate(${L(x0,xe,qw)}px,${L(m.s[1]-y,(m.bar-m.e[1])/2,q)}px)`;
+ s.style.background=`rgb(${L(255,63,q)},${L(255,55,q)},${L(255,50,q)})`;s.style.borderColor=`rgba(243,235,226,${.28*q})`;s.style.boxShadow=`0 18px 50px rgba(40,25,15,${.16*(1-q)})`;
+ $('sa').style.opacity=C(1-q*4);$('sb').style.opacity=C(q*2.5-1.2);$('kw').style.opacity=1-q;
+}
+let r;addEventListener('scroll',()=>{cancelAnimationFrame(r);r=requestAnimationFrame(draw)},{passive:true});addEventListener('resize',draw);document.fonts&&document.fonts.ready.then(draw);draw();
+})();
+</script></body></html>

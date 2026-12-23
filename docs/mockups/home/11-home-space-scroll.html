@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>홈 · 병원 공간 스크롤 시안 (PC 전용 · 모바일은 지금 그대로)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Montserrat:wght@300;400;500;700&display=swap">
+<style>
+:root{--bg:#BAAB9C;--ink:#2A211C;--sub:#43372E;--gut:max(48px,calc((100vw - 1180px)/2))}
+*{box-sizing:border-box;margin:0}body{background:#fff;color:#2b2b2b;font-family:'Noto Sans KR',sans-serif;word-break:keep-all;overflow-x:clip}
+.l{display:block;white-space:nowrap}
+.near{padding:120px var(--gut)}.near small{font-family:Montserrat;font-size:12px;letter-spacing:.24em;color:#6e6052}.near h2{font-weight:300;font-size:36px;line-height:1.45;margin-top:14px}
+/* 화면은 고정되고 스크롤이 공간을 넘긴다 */
+#sp{position:relative;height:calc(100svh + 7.6*62svh);background:var(--bg)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:var(--ink)}
+/* 사진은 항상 가로 3:2, 자르지 않는다. 글은 사진 위·아래 선에 맞춘다 */
+.stage{--w:min(calc(100vw - var(--gut) - 400px),calc((100svh - 190px)*1.5));--h:calc(var(--w)/1.5);--y:calc((100svh - var(--h))/2 + 24px)}
+.ph{position:absolute;right:0;top:var(--y);width:var(--w);height:var(--h);overflow:hidden}
+.ph div{position:absolute;inset:0;overflow:hidden;will-change:clip-path}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+.ph .tall{inset:0 0 auto;height:auto} /* 세로 사진: 너비에 맞추고 위에서 아래로 훑는다 */
+.hd{position:absolute;left:var(--gut);top:calc(var(--y) - 2px)}.hd small{display:block;font-family:Montserrat;font-size:13px;letter-spacing:.24em}.hd h2{font-weight:300;font-size:36px;line-height:1.45;margin-top:14px}.hd b{display:block;font-weight:700}
+.nm{position:absolute;left:var(--gut);top:calc(var(--y) + var(--h) - 100px);height:104px;width:400px}
+.nm .no{font-family:Montserrat;font-weight:300;font-size:46px;line-height:1}.nm .no i{font-style:normal;font-size:16px;color:var(--sub);margin-left:8px}
+.nm h3{position:absolute;left:0;top:62px;font-size:30px;line-height:1.4;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+</style></head><body>
+<section class="near" style="padding-bottom:160px"><small>DOCTOR'S COLUMN</small><h2><span class="l">진료실 질문에</span><span class="l"><b>원장이 직접 답합니다</b></span></h2></section>
+<section id="sp" aria-label="글로리의원 공간"><div class="stage">
+<div class="ph" id="ph"></div>
+<div class="hd"><small>Glory Clinic</small><h2><span class="l">자연스러운 변화를 위한</span><b>글로리의원</b></h2></div>
+<div class="nm"><div class="no"><span id="n">01</span><i>/ 06</i></div><div id="hs"></div></div></div></section>
+<section class="near" style="background:#F2F1EC;min-height:70vh"><small>LOCATION</small><h2><b>오시는 길</b></h2></section>
+<script>
+(()=>{
+// 밖에서 안으로 들어오는 순서 [사진, 이름]
+const D=[['exterior','건물 외관'],['overview','병원 전경'],['reception','리셉션'],['waiting','대기실'],['laser-room','레이저실'],['director-office','원장실']];
+const $=i=>document.getElementById(i),N=D.length,add=(p,h)=>{const t=document.createElement('template');t.innerHTML=h;const e=t.content.firstChild;$(p).append(e);return e};
+const P=D.map((d,i)=>add('ph',`<div style="z-index:${i}"><img src="img/room-${d[0]}.webp" alt="글로리의원 ${d[1]}"${i?'':' class="tall"'}></div>`)),H=D.map(d=>add('hs',`<h3>${d[1]}</h3>`));
+const C=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),L=(a,b,t)=>a+(b-a)*t,E=t=>t*t*(3-2*t),still=matchMedia('(prefers-reduced-motion:reduce)');
+const PAN=1.6,step=()=>($('sp').offsetHeight-innerHeight)/(N+PAN); // PAN: 첫 사진을 훑는 데 더 쓰는 스크롤
+function draw(){
+ const p=(scrollY-$('sp').offsetTop)/step(),v=C((p-.1)/1.85),pan=still.matches?1:.5*v+.5*E(v),f=C(p-PAN-.5,0,N-1),k=Math.floor(f),g=still.matches?Math.round(f):k+E(C((f-k-.2)/.6));
+ D.forEach((_,i)=>{
+  const o=i?C(g-i+1):1,away=C(g-i); // 다음 사진이 아래에서 올라와 덮는다
+  P[i].style.clipPath=`inset(${(1-o)*100}% 0 0 0)`;P[i].style.visibility=o>0&&away<1?'visible':'hidden';
+  const m=P[i].firstChild,h0=P[i].clientHeight;m.style.transform=`translateY(${((1-o)*.22-away*.05)*h0-(i?0:pan*(m.offsetHeight-h0))}px)`;
+  const a=Math.abs(i-g),h=H[i].style;h.opacity=C(1-a*2.4);h.transform=`translateY(${(i-g)*30}px)`;h.visibility=a<.42?'visible':'hidden'});
+ $('n').textContent=String(Math.round(g)+1).padStart(2,'0');
+}
+let r;const q=()=>{cancelAnimationFrame(r);r=requestAnimationFrame(draw)};addEventListener('scroll',q,{passive:true});addEventListener('resize',q);document.fonts.ready.then(q);P[0].firstChild.addEventListener('load',q);draw();
+})();
+</script></body></html>

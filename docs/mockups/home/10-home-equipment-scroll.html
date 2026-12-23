@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>홈 · 보유 장비 스크롤 시안 (PC 전용 · 모바일은 지금 그대로)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Montserrat:wght@300;400;500;700&display=swap">
+<style>
+:root{--bg:#EFE6DB;--ink:#2A211C;--sub:#6E5F53;--line:#A98A63;--accent:#B4553A;--gut:max(48px,calc((100vw - 1180px)/2))}
+*{box-sizing:border-box;margin:0}body{background:#fff;color:#2b2b2b;font-family:'Noto Sans KR',sans-serif;word-break:keep-all;overflow-x:clip}
+.l{display:block;white-space:nowrap}
+.vision{position:relative;height:100vh;height:100svh;background:#241C17;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.vision img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
+.vision div{position:relative;z-index:1}.vision small{font-family:Montserrat;font-size:12px;letter-spacing:.24em}.vision h2{font-weight:300;font-size:clamp(25px,3vw,42px);line-height:1.6;margin-top:18px}.vision b{display:block;font-weight:700}
+/* 장비 무대: 화면은 고정되고 스크롤이 장비를 넘긴다 */
+#eq{position:relative;height:calc(100svh + 8*58svh);background:var(--bg)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:var(--ink)}
+.word{position:absolute;left:50%;top:43%;width:100vw;height:16vw;will-change:transform}.word text{font-family:Montserrat;font-weight:700;font-size:13.4vw;letter-spacing:-.02em;text-anchor:middle;stroke:var(--line)}.word mask text{stroke:none}
+.m{position:absolute;left:50%;bottom:15.5%;height:62vh;height:62svh;width:auto;transform-origin:50% 100%;will-change:transform,opacity}
+.sh{position:absolute;left:50%;bottom:13.6%;width:18vw;max-width:270px;height:3.4vh;background:radial-gradient(closest-side,rgba(20,12,6,.45),transparent);transform:translateX(-50%)}
+.hd{position:absolute;left:var(--gut);top:108px}.hd small{font-family:Montserrat;font-size:12px;letter-spacing:.24em;color:var(--sub);display:block}.hd h2{font-weight:300;font-size:32px;margin-top:10px}.hd b{font-weight:700}
+.tx{position:absolute;z-index:3;left:var(--gut);bottom:23%;width:330px;will-change:transform,opacity}.tx h3{font-size:34px;font-weight:700;letter-spacing:-.02em}.tx p{font-size:17px;line-height:1.75;color:#54483F;margin-top:12px}
+.tx div{display:flex;gap:18px;margin-top:22px;font-size:14.5px}.tx a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:3px;white-space:nowrap}
+.no{position:absolute;right:var(--gut);top:122px;font-family:Montserrat;font-weight:300;font-size:58px;line-height:1}.no i{font-style:normal;font-size:17px;color:var(--sub);margin-left:8px}
+.nav{position:absolute;left:var(--gut);right:var(--gut);bottom:34px;display:flex;justify-content:space-between;border-top:1px solid #CFC1B0}
+.bar{position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:0 0}
+.nav button{all:unset;cursor:pointer;position:relative;padding:16px 0 4px;font-size:14px;color:var(--sub);white-space:nowrap;display:grid;justify-items:center}.nav button:after{content:attr(data-t);font-weight:700;height:0;overflow:hidden;visibility:hidden}.nav button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.nav button.on{color:var(--ink);font-weight:700}
+.after{padding:120px var(--gut) 160px;background:#fff}.after small{font-family:Montserrat;font-size:12px;letter-spacing:.24em;color:#6e6052}.after h2{font-weight:300;font-size:clamp(24px,2.6vw,36px);margin-top:14px}
+</style></head><body>
+<section class="vision"><img src="img/vision.jpg" alt=""><div><small>OUR VISION</small><h2><span class="l">가족에게 할 수 있는 시술만</span><b>권해드립니다</b></h2></div></section>
+<section id="eq" aria-label="글로리의원 보유 장비"><div class="stage"><div id="words"></div><div class="sh" id="sh"></div><div id="ms"></div>
+<div class="hd" id="hd"><small>EQUIPMENT</small><h2>글로리의원 <b>보유 장비</b></h2></div><div id="txs"></div><div class="no" id="no"><span id="n">01</span><i>/ 08</i></div><div class="nav" id="nav"><div class="bar" id="bar"></div></div></div></section>
+<section class="after"><small>DOCTOR'S COLUMN</small><h2><span class="l">진료실 질문에</span><span class="l"><b>원장이 직접 답합니다</b></span></h2></section>
+<script>
+(()=>{
+// 문구는 지금 사이트 그대로 [파일, 뒤 배경 글자, 이름, 설명 줄, 시술 안내가 있는지]
+const D=[['ulthera','ULTHERA','울쎄라피 프라임',['더 정밀해진 초음파 리프팅','미국 FDA 승인'],0],['thermage','THERMAGE','써마지FLX',['핵심 쿨링 기술로','피부 데미지 최소화'],1],['xerf','XERF','세르프',['고주파에','더 깊은 층 모드를 더한 리프팅'],0],['titanium','TITANIUM','티타늄레이저',['3파장 리프팅'],0],['onda','ONDA','온다',['지방 세포 파괴로','리프팅 효과와 지방감소'],1],['oligio','OLIGIO','올리지오',['고주파 리프팅'],0],['tuneface','TUNEFACE','튠페이스',['고주파와 입체초음파로 리프팅'],0],['shurink','SHURINK','슈링크',['초음파 리프팅'],0]];
+const $=i=>document.getElementById(i),N=D.length,add=(p,h)=>{const t=document.createElement('template');t.innerHTML=h;const e=t.content.firstChild;$(p).append(e);return e};
+const W=D.map(d=>add('words',`<svg class="word" aria-hidden="true"><mask id="k${d[0]}" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><rect width="100%" height="100%" fill="#fff"/><text x="50%" y="80%">${d[1]}</text></mask><text x="50%" y="80%" fill="none" stroke-opacity=".66" stroke-width="2.4" mask="url(#k${d[0]})">${d[1]}</text></svg>`)),M=D.map(d=>add('ms',`<img class="m" src="img/${d[0]}.webp" alt="${d[2]}">`)),
+T=D.map(d=>add('txs',`<div class="tx"><h3>${d[2]}</h3><p>${d[3].map(x=>`<span class="l">${x}</span>`).join('')}</p><div>${d[4]?'<a href="#">시술 안내 보기 →</a>':''}<a href="#">관련 칼럼 읽기 →</a></div></div>`)),
+B=D.map((d,i)=>{const b=add('nav',`<button data-t="${d[2]}" aria-label="${d[2]} 보기">${d[2]}</button>`);b.onclick=()=>scrollTo({top:$('eq').offsetTop+(i+.5)*step(),behavior:'smooth'});return b});
+const C=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),L=(a,b,t)=>a+(b-a)*t,E=t=>t*t*(3-2*t),still=matchMedia('(prefers-reduced-motion:reduce)');
+const step=()=>($('eq').offsetHeight-innerHeight)/N;
+function draw(){
+ const p=(scrollY-$('eq').offsetTop)/step(),f=C(p-.5,0,N-1),k=Math.floor(f);
+ // 한 대가 가운데에서 잠깐 머물고, 그다음 다음 장비로 넘어간다
+ const g=still.matches?Math.round(f):k+E(C((f-k-.24)/.52)),gap=innerWidth*.31,lit=1;
+ $('hd').style.opacity=$('no').style.opacity=$('nav').style.opacity=C(lit*1.4-.4);$('sh').style.opacity=lit*C(1-Math.abs(g-Math.round(g))*6);
+ D.forEach((_,i)=>{const d=i-g,a=Math.abs(d),n=Math.min(a,1),s=M[i].style;
+  s.transform=`translate(calc(-50% + ${d*gap*(a>1?.94:1)}px),${-n*innerHeight*.035+(1-lit)*60}px) scale(${L(1,.52,n)})`;
+  s.opacity=(d<0?C(1-a*1.05):a>1?L(.42,0,C(a-1.1)):L(1,.42,n))*L(.12,1,lit) // 지나간 장비는 글 자리에서 사라짐
+  ;s.zIndex=a<.5?2:1;
+  W[i].style.transform=`translate(calc(-50% + ${d*innerWidth*.86}px),-50%)`;W[i].style.opacity=C(1-a*1.1)*lit;
+  const t=T[i].style,o=C(1-a*3)*lit;t.opacity=o;t.transform=`translateY(${d*46}px)`;t.visibility=o>.02?'visible':'hidden';
+  B[i].classList.toggle('on',Math.round(g)===i)});
+ // 진행선: 지금 장비 이름의 오른쪽 끝까지 차오른다
+ const R=i=>(B[i].offsetLeft+B[i].offsetWidth)/$('nav').clientWidth,c=Math.floor(g);$('bar').style.transform=`scaleX(${L(R(c),R(Math.min(c+1,N-1)),g-c)})`;
+ $('n').textContent=String(Math.round(g)+1).padStart(2,'0');
+}
+let r;const q=()=>{cancelAnimationFrame(r);r=requestAnimationFrame(draw)};addEventListener('scroll',q,{passive:true});addEventListener('resize',q);draw();
+})();
+</script></body></html>

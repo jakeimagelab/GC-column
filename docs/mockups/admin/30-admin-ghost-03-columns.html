@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>관리자 ③ 칼럼 목록</title></head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Montserrat:wght@300;400;500&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F6F1EA}
+.a{font-family:'Noto Sans KR',sans-serif;color:#2A211C;background:#F6F1EA;position:relative;word-break:keep-all;overflow:hidden;font-size:15px;line-height:1.6}
+.a p,.a h1,.a h2,.a h3{margin:0;font-weight:400}
+.l{display:block;white-space:nowrap}
+.top{height:64px;display:flex;align-items:center;padding:0 40px;gap:6px;border-bottom:1px solid #E2D8CC;font-size:14.5px}
+.brand{font-family:'Montserrat',sans-serif;font-weight:400;letter-spacing:.2em;font-size:16px;margin-right:34px}
+.top .m{padding:0 13px;height:64px;display:flex;align-items:center;color:#6E6057;white-space:nowrap}
+.top .m.on{color:#2A211C;font-weight:700;box-shadow:inset 0 -2px 0 #B4553A}
+.sp{flex:1}
+.w{width:1160px;margin:0 auto}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;padding:56px 0 34px}
+.a h1{font-family:'Nanum Myeongjo',serif;font-size:42px;line-height:1.35;letter-spacing:-.03em}
+.a h2{font-family:'Nanum Myeongjo',serif;font-size:25px;line-height:1.45;letter-spacing:-.02em}
+.hint{color:#75665A;font-size:14.5px}
+.b{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 20px;border-radius:9px;font-size:14.5px;white-space:nowrap;border:1px solid transparent}
+.b.pri{background:#B4553A;color:#fff;font-weight:700}
+.b.line{background:#fff;border-color:#D8CCBF;color:#3A3028}
+.b.txt{padding:0 8px;color:#3A3028}
+.b.del{background:#fff;border-color:#DDB3A5;color:#A2402A}
+.b.off{background:#E9E0D5;color:#8A7C6F}
+.b.sm{height:34px;padding:0 13px;font-size:13.5px;border-radius:8px}
+.tabs{display:flex;gap:28px;border-bottom:1px solid #E2D8CC;font-size:15px}
+.tabs span{padding:12px 0 13px;color:#75665A;white-space:nowrap}.tabs span.on{color:#2A211C;font-weight:700;box-shadow:inset 0 -2px 0 #2A211C}
+.tabs em{font-style:normal;font-family:'Montserrat',sans-serif;font-size:13px;margin-left:5px;font-weight:400}
+.st{display:inline-flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}.st i{width:7px;height:7px;border-radius:50%;background:#3E8E5B}.st.d{color:#75665A}.st.d i{background:none;border:1.5px solid #A8998A}
+.sw{width:46px;height:27px;border-radius:14px;background:#B4553A;display:inline-block;position:relative;flex:none}.sw:after{content:"";position:absolute;right:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff}.sw.n{background:#CFC4B8}.sw.n:after{right:auto;left:3px}
+.in{height:44px;border:1px solid #D8CCBF;border-radius:9px;background:#fff;display:flex;align-items:center;padding:0 14px;font-size:15px;gap:10px}.in.ph{color:#84766A}.in .c{margin-left:auto;color:#75665A;font-size:12px}
+.menu{background:#fff;border:1px solid #E2D8CC;border-radius:12px;box-shadow:0 14px 40px rgba(40,25,15,.14);padding:7px;width:172px;font-size:14.5px}
+.menu div{padding:9px 12px;border-radius:8px}.menu div.on{background:#F4EEE7}.menu div.x{color:#A2402A}.menu hr{border:0;border-top:1px solid #EFE7DD;margin:6px 5px}
+.modal{background:#fff;border-radius:16px;padding:30px 32px 28px;box-shadow:0 22px 60px rgba(40,25,15,.16)}
+.modal h2{font-size:25px}.modal p{margin-top:10px;font-size:15px;color:#5C4F45;line-height:1.75}
+.act{display:flex;justify-content:flex-end;gap:9px;margin-top:26px}
+.dim{position:absolute;inset:0;background:rgba(42,33,28,.42)}
+.toast{display:inline-flex;align-items:center;gap:11px;background:#2A211C;color:#fff;border-radius:10px;padding:13px 18px;font-size:14.5px;white-space:nowrap}.toast i{width:8px;height:8px;border-radius:50%;background:#7CC295}.toast.e i{background:#F0A48D}.toast u{color:#F2B9A3;text-underline-offset:3px;margin-left:8px}
+.lab{font-size:14px;font-weight:700;margin-bottom:8px;display:block}
+.cap{font-size:13.5px;color:#75665A;margin-top:7px}
+.dash{font-family:'Montserrat',sans-serif;font-weight:300;font-size:46px;line-height:1;color:#2A211C}
+</style>
+<div class="a" style="width:1440px;height:980px"><div class="top"><span class="brand">GLORY</span><span class="m">대시보드</span><span class="m on">칼럼</span><span class="m">프로모션</span><span class="m">메인 팝업</span><span class="m">사이트 설정</span><span class="m">GEO 레이더</span><span class="sp"></span><span class="m">사이트 보기 ↗</span><span class="m">로그아웃</span></div><div class="w" style="position:relative"><div class="head"><div><h1>칼럼</h1></div><div style="display:flex;gap:10px;align-items:center"><span class="b pri">+ 새 칼럼 쓰기</span></div></div><div style="display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid #2A211C"><div class="tabs" style="border:0"><span class="on" style="box-shadow:inset 0 -3px 0 #2A211C">전체<em>13</em></span><span>발행<em>5</em></span><span>임시저장<em>8</em></span></div><div style="display:flex;gap:10px;padding-bottom:12px"><div class="in ph" style="width:250px;height:40px">칼럼 제목 검색</div><div class="in" style="width:160px;height:40px">전체 카테고리<span class="c">▾</span></div></div></div><div><div style="display:grid;grid-template-columns:1fr 100px 120px 90px 84px;align-items:center;height:76px;border-bottom:1px solid #E2D8CC"><span style="font-family:'Nanum Myeongjo',serif;font-size:19.5px;letter-spacing:-.02em;white-space:nowrap">울쎄라 써마지, 어떤 시술이 내게 잘 맞을까?</span><span class="hint">리프팅</span><span class="st"><i></i>발행</span><span class="hint">12. 22.</span><span style="text-align:right;font-size:14.5px;letter-spacing:.08em">···</span></div></div><div style="background:#EFE7DD;margin:0 -20px;padding:0 20px"><div style="display:grid;grid-template-columns:1fr 100px 120px 90px 84px;align-items:center;height:76px;border-bottom:1px solid #E2D8CC"><span style="font-family:'Nanum Myeongjo',serif;font-size:19.5px;letter-spacing:-.02em;white-space:nowrap">울쎄라 볼패임이 생기는 이유와 예방법</span><span class="hint">리프팅</span><span class="st"><i></i>발행</span><span class="hint">12. 21.</span><span style="text-align:right;font-size:14.5px;letter-spacing:.08em"><span class="b line sm">수정</span></span></div></div><div><div style="display:grid;grid-template-columns:1fr 100px 120px 90px 84px;align-items:center;height:76px;border-bottom:1px solid #E2D8CC"><span style="font-family:'Nanum Myeongjo',serif;font-size:19.5px;letter-spacing:-.02em;white-space:nowrap">울쎄라 300샷과 400샷, 효과 차이?</span><span class="hint">리프팅</span><span class="st"><i></i>발행</span><span class="hint">12. 21.</span><span style="text-align:right;font-size:14.5px;letter-spacing:.08em">···</span></div></div><div><div style="display:grid;grid-template-columns:1fr 100px 120px 90px 84px;align-items:center;height:76px;border-bottom:1px solid #E2D8CC"><span style="font-family:'Nanum Myeongjo',serif;font-size:19.5px;letter-spacing:-.02em;white-space:nowrap">리프팅 시술 후 냉찜질에 대해서 궁금한 점</span><span class="hint">리프팅</span><span class="st"><i></i>발행</span><span class="hint">12. 21.</span><span style="text-align:right;font-size:14.5px;letter-spacing:.08em">···</span></div></div><div><div style="display:grid;grid-template-columns:1fr 100px 120px 90px 84px;align-items:center;height:76px;border-bottom:1px solid #E2D8CC"><span style="font-family:'Nanum Myeongjo',serif;font-size:19.5px;letter-spacing:-.02em;white-space:nowrap">바디 써마지와 바디 온다 어떻게 선택하면 좋나요?</span><span class="hint">리프팅</span><span class="st d"><i></i>임시저장</span><span class="hint">12. 21.</span><span style="text-align:right;font-size:14.5px;letter-spacing:.08em">···</span></div></div><div><div style="display:grid;grid-template-columns:1fr 100px 120px 90px 84px;align-items:center;height:76px;border-bottom:1px solid #E2D8CC"><span style="font-family:'Nanum Myeongjo',serif;font-size:19.5px;letter-spacing:-.02em;white-space:nowrap">세르프(XERF)와 써마지FLX의 차이, 누구에게 맞을까요?</span><span class="hint">리프팅</span><span class="st"><i></i>발행</span><span class="hint">12. 21.</span><span style="text-align:right;font-size:14.5px;letter-spacing:.08em">···</span></div></div><div><div style="display:grid;grid-template-columns:1fr 100px 120px 90px 84px;align-items:center;height:76px;border-bottom:1px solid #E2D8CC"><span style="font-family:'Nanum Myeongjo',serif;font-size:19.5px;letter-spacing:-.02em;white-space:nowrap">리쥬란, 몇 번 맞아야 하나요?</span><span class="hint">주사시술</span><span class="st d"><i></i>임시저장</span><span class="hint">12. 21.</span><span style="text-align:right;font-size:14.5px;letter-spacing:.08em">···</span></div></div><div><div style="display:grid;grid-template-columns:1fr 100px 120px 90px 84px;align-items:center;height:76px;border-bottom:1px solid #E2D8CC"><span style="font-family:'Nanum Myeongjo',serif;font-size:19.5px;letter-spacing:-.02em;white-space:nowrap">울쎄라만 받으면 세르프는 필요 없나요?</span><span class="hint">리프팅</span><span class="st d"><i></i>임시저장</span><span class="hint">12. 21.</span><span style="text-align:right;font-size:14.5px;letter-spacing:.08em">···</span></div></div><p class="hint" style="padding-top:24px;text-align:center">5개 더 보기</p><div class="menu" style="position:absolute;right:0;top:392px"><div class="on">미리보기</div><div>복제</div><div>발행 취소</div><hr><div class="x">삭제</div></div></div></div>
+
+</body></html>
