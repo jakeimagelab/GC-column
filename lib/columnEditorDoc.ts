@@ -14,8 +14,11 @@ const same = (a: unknown, b: unknown) => {
   const stable = (value: unknown): string => JSON.stringify(value, (_key, item) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item);
   return stable(a) === stable(b);
 };
-export const EDITOR_NODE_TYPES = ["columnTitle", "sectionHeader", "paragraph", "lead", "pullQuote", "shortAnswerTitle", "summaryPoint", "answerNote", "columnFigure", "comparisonTable", "twoCards", "calloutCard", "columnFaq", "shortAnswerBox", "summaryBox", "columnSection", "bulletList", "orderedList", "listItem", "blockquote", "heading", "text", "hardBreak", "doc"] as const;
+export const EDITOR_NODE_TYPES = ["columnTitle", "sectionHeader", "paragraph", "lead", "pullQuote", "shortAnswerTitle", "summaryPoint", "answerNote", "columnFigure", "comparisonTable", "twoCards", "calloutCard", "columnFaq", "columnDivider", "shortAnswerBox", "summaryBox", "columnSection", "bulletList", "orderedList", "listItem", "blockquote", "heading", "text", "hardBreak", "doc"] as const;
 const markNames = new Set(["bold", "italic", "underline", "highlight", "link", "accent", "leadEmphasis", "strike", "code"]);
+
+// A section body line holding only this marker is a divider (구분선).
+export const COLUMN_DIVIDER = "---";
 
 export function safeHref(value: unknown): string | undefined {
   return typeof value === "string" && (/^\/(?!\/)/.test(value) || /^https?:\/\//i.test(value) || /^mailto:/i.test(value)) && !/[\\\u0000-\u0020\u007f]/.test(value) ? value : undefined;
@@ -107,7 +110,8 @@ function legacyDocument(column: Column): ColumnEditorDoc {
       if (match) {
         const metadata = inlineFigures?.find(f => f.src === match[2]);
         content.push(dataNode("columnFigure", metadata ?? { src: match[2], alt: match[1], caption: match[1] }, { placement: "inline", raw, hadMetadata: !!metadata, originalData: metadata ?? null, typography: bodyStyles?.[i] ?? null }));
-      } else if (raw.startsWith("> ")) content.push(textNode("pullQuote", raw.slice(2), bodyStyles?.[i] ?? undefined));
+      } else if (raw.trim() === COLUMN_DIVIDER) content.push({ type: "columnDivider" });
+      else if (raw.startsWith("> ")) content.push(textNode("pullQuote", raw.slice(2), bodyStyles?.[i] ?? undefined));
       else content.push(textNode("paragraph", raw, bodyStyles?.[i] ?? undefined));
     }
     if (figure) content.push(dataNode("columnFigure", figure, { placement: "attached" }));
@@ -170,6 +174,7 @@ export function editorDocToColumn(doc: ColumnEditorDoc, base: Column): Column {
         case "calloutCard": if (!section.callout) section.callout = clone(a.data) as ColumnArticleSection["callout"]; else (section.additionalBlocks ??= []).push({ type: "calloutCard", data: clone(a.data) as NonNullable<ColumnArticleSection["callout"]> }); break;
         case "twoCards": if (!section.twoCol) section.twoCol = clone(a.data) as ColumnArticleSection["twoCol"]; else (section.additionalBlocks ??= []).push({ type: "twoCards", data: clone(a.data) as NonNullable<ColumnArticleSection["twoCol"]> }); break;
         case "columnFaq": faqs.push(clone(a.data) as ColumnFaq); break;
+        case "columnDivider": section.body.push(COLUMN_DIVIDER); styles.push(null); break;
       }
     }
     if (figures.length || attrs(node).hadInlineFigures) section.inlineFigures = figures;
@@ -302,11 +307,11 @@ export function sanitizeEditorDoc(input: JSONContent): ColumnEditorDoc {
     const content = node.content?.map(child => visit(child, depth + 1)) ?? [];
     const allowed: Record<string, string[]> = {
       doc: ["columnTitle", "shortAnswerBox", "summaryBox", "columnSection", "columnFigure", "columnFaq"],
-      columnSection: ["sectionHeader", "paragraph", "heading", "lead", "pullQuote", "columnFigure", "comparisonTable", "calloutCard", "twoCards", "blockquote", "bulletList", "orderedList"],
+      columnSection: ["sectionHeader", "paragraph", "heading", "lead", "pullQuote", "columnFigure", "comparisonTable", "calloutCard", "twoCards", "blockquote", "bulletList", "orderedList", "columnDivider"],
       shortAnswerBox: ["shortAnswerTitle", "paragraph", "answerNote"], summaryBox: ["summaryPoint"],
       bulletList: ["listItem"], orderedList: ["listItem"], listItem: ["paragraph", "bulletList", "orderedList"], blockquote: ["paragraph", "heading", "lead", "pullQuote"],
     };
-    const accepted = allowed[node.type!] ?? (["columnFigure", "comparisonTable", "calloutCard", "twoCards", "columnFaq", "hardBreak"].includes(node.type!) ? [] : ["text", "hardBreak"]);
+    const accepted = allowed[node.type!] ?? (["columnFigure", "comparisonTable", "calloutCard", "twoCards", "columnFaq", "columnDivider", "hardBreak"].includes(node.type!) ? [] : ["text", "hardBreak"]);
     if (content.some(child => !accepted.includes(child.type!))) throw new Error("invalid editor block placement");
     return { type: node.type, ...(Object.keys(safe).length ? { attrs: safe } : {}), ...(node.content ? { content } : {}) };
   };

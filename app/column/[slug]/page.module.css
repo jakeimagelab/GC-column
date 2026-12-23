@@ -167,6 +167,8 @@
   .page :global(.br-body) { display: inline; }
 }
 .articleSection > :last-child { margin-bottom: 0; }
+/* A divider line (구분선) between paragraphs. */
+.columnDivider { width: 100%; height: 0; margin: 48px 0; border: 0; border-top: 1px solid var(--line); }
 .subheading { margin: 34px 0 22px; color: #2A211C; font: 400 28px/1.45 var(--webzine-serif); }
 .callout { margin-top: 40px; padding: 28px 30px; border-left: 3px solid var(--section-accent); background: #fff; }
 .callout > span, .twoCol article > span { color: #8C7B6B; font: 400 10px var(--font-en); letter-spacing: .2em; text-transform: uppercase; }

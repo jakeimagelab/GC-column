@@ -7,7 +7,8 @@ import styles from "./ScrollToTopButton.module.css";
 
 export function ScrollToTopButton() {
   const pathname = usePathname();
-  const isSiteSettings = pathname === "/admin/settings";
+  // The column editor (docs/mockups/admin/20-editor-ghost) has no TOP button.
+  const isSiteSettings = pathname === "/admin/settings" || /^\/admin\/columns\/[^/]+\/edit$/.test(pathname);
   const [visible, setVisible] = useState(false);
   const visibleRef = useRef(false);
 

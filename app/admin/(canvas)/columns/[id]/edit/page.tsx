@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ColumnEditor } from "@/app/admin/ColumnEditor";
+import { ColumnEditorShell } from "@/app/admin/ColumnEditorShell";
 import { isAdminPreview } from "@/lib/adminPreview";
 import { previewColumns } from "@/lib/adminPreviewData";
 import { getRelatedColumns } from "@/lib/column-display";
@@ -15,9 +16,15 @@ export const maxDuration = 180;
 
 export default async function EditColumn({ params, searchParams }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ example?: string }>;
+  searchParams: Promise<{ example?: string; frame?: string }>;
 }) {
-  const [{ id }, { example }] = await Promise.all([params, searchParams]);
+  const [{ id }, { example, frame }] = await Promise.all([params, searchParams]);
+  // The editor itself runs in a frame so PC/모바일 can change its width.
+  if (frame !== "1") {
+    await getAdminColumn(id);
+    const query = new URLSearchParams({ frame: "1", ...(example ? { example } : {}) });
+    return <ColumnEditorShell src={`/admin/columns/${encodeURIComponent(id)}/edit?${query}`} />;
+  }
   const [{ row, workingCopy }, content, related] = await Promise.all([
     getAdminColumn(id), readPublicSiteContent(),
     isAdminPreview() ? previewColumns.map(({ data }) => data) : getPublishedColumns(),

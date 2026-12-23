@@ -41,6 +41,7 @@ export function EditedSectionBlocks({ blocks, section, keys, highlight, figureNu
     const typography = node.attrs?.typography as Typography | undefined;
     const data = node.attrs?.data;
     if (node.type === "sectionHeader") return null;
+    if (node.type === "columnDivider") return <hr key={key} className={styles.columnDivider} />;
     if (node.type === "columnFigure") {
       const figure = data as ColumnFigureImage & { kind?: string; needsReview?: boolean };
       const number = figureNumber(node);

@@ -25,6 +25,9 @@
 }
 
 .admin:has(> .previewBanner) { --admin-preview-height: 26px; }
+/* The column editor frame shows the banner once, in the outer page. */
+.admin:has([data-editor-frame]) > .previewBanner { display: none; }
+.admin:has([data-editor-frame]) { --admin-preview-height: 0px; }
 .previewBanner {
   position: sticky;
   top: 0;

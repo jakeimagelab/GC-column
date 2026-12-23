@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AiImageCandidate } from "@/lib/aiColumnImages";
 import { generateAiColumnImages, writeColumnImagePrompt } from "./columnAiActions";
-import styles from "./columnEditor.module.css";
+import { AdminDialog, dialogButton } from "./ui/AdminDialog";
+import styles from "./columnEditorV2.module.css";
 
 export function ColumnAiImagePanel({ id, available, imageAvailable, selectedText = "", context = "", referenceMode = false, onClose, onInsert }: {
   id: string; available: boolean; imageAvailable: boolean; selectedText?: string; context?: string; referenceMode?: boolean; onClose: () => void; onInsert: (image: AiImageCandidate) => Promise<string | undefined>;
@@ -69,36 +70,67 @@ export function ColumnAiImagePanel({ id, available, imageAvailable, selectedText
     try { const error = await onInsert(images[selected]); if (error) setMessage(error); else onClose(); }
     finally { setBusy(false); }
   }
-  return <section className={styles.aiImagePanel} aria-label="AI 이미지 패널">
-    <header><h3>{referenceMode ? "참고 이미지 다듬기" : "AI 이미지 만들기"}</h3><button type="button" disabled={busy} onClick={onClose} aria-label="AI 이미지 패널 닫기">×</button></header>
-    {selectedText ? <blockquote>{selectedText}</blockquote> : null}
-    {!available ? <p className={styles.aiKeyNotice}>텍스트 AI · API 키 연결 후 사용 가능</p> : null}
-    {!imageAvailable ? <p className={styles.aiKeyNotice}>OpenAI 이미지 · API 키 연결 후 사용 가능</p> : null}
-    <fieldset disabled={busy || writing}>
-      <label>참고 이미지 <small>선택 · 본문에 저장하지 않음</small><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
-        const file = event.target.files?.[0] ?? null;
-        setReference(file);
-        setReferencePreview(file ? URL.createObjectURL(file) : "");
-        if (file) void writePrompt(file);
-      }} /></label>
-      {/* Temporary object URL, revoked when the file changes or the panel closes. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {referencePreview ? <img className={styles.aiReferencePreview} src={referencePreview} alt="참고 이미지 미리보기" /> : null}
-      {reference ? <><label>참고 이미지 출처<select value={external ? "external" : "own"} onChange={(event) => { setExternal(event.target.value === "external"); setSimilar(false); }}><option value="own">직접 보유한 자료</option><option value="external">외부 자료</option></select></label>{external ? <label>자료 이름<input value={referenceSource} onChange={(event) => setReferenceSource(event.target.value)} maxLength={300} placeholder="자료 이름 입력" /></label> : null}
-        <div className={styles.aiStyleChips}><button type="button" aria-pressed={!similar} onClick={() => setSimilar(false)}>구도·내용만 참고</button><button type="button" aria-pressed={similar} disabled={external} onClick={() => setSimilar(true)}>최대한 비슷하게</button></div></> : null}
-      <label>AI 이미지 프롬프트<textarea rows={6} value={description} maxLength={3000} onChange={(event) => setDescription(event.target.value)} placeholder={writing ? "프롬프트 작성 중…" : "만들 이미지의 구도와 내용을 입력하세요."} /></label>
-      <button type="button" disabled={!available || (!selectedText && !reference)} onClick={() => void writePrompt(reference ?? undefined)}>프롬프트 다시 작성</button>
-      <div className={styles.aiStyleChips}>{["16:9", "4:3", "1:1", "9:16"].map(value => <button type="button" key={value} aria-pressed={ratio === value} onClick={() => setRatio(value)}>{value}</button>)}</div>
-      <div className={styles.aiStyleChips}>{[["photo", "웹진 사진풍"], ["illustration", "부드러운 일러스트"], ["diagram", "단순 도해"]].map(([value, label]) => <button type="button" key={value} aria-pressed={style === value} onClick={() => setStyle(value)}>{label}</button>)}</div>
-      <div className={styles.aiTone}><span><i/><i/><i/><i/></span> 글로리 톤 자동 적용 · 베이지·브라운, 부드러운 빛, 여백, 글자 없음</div>
-      <p className={styles.aiKeyNotice}>실제 환자처럼 보이는 얼굴, 시술 전후 비교, 효과 보장 표현, 장비 이미지 생성 금지. 장비는 정품 사진을 사용합니다.</p>
-      <button type="button" className={styles.aiPrimary} disabled={!canGenerate} onClick={() => void generate()}>{busy ? "생성 중…" : images.length ? "다시 만들기" : "이미지 4장 만들기"}</button>
-      {images.length ? <><div className={styles.aiResults}>{images.map((image, index) => <button key={index} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)}>
-        {/* Preview is a temporary generated data URL, not an uploaded asset. */}
+  const chips = (items: string[][], value: string, change: (value: string) => void) => <div className={styles.aiChips}>
+    {items.map(([key, label]) => <button type="button" key={key} aria-pressed={value === key} onClick={() => change(key)}>{label}</button>)}
+  </div>;
+  const pickReference = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = "";
+    if (!file) return;
+    setReference(file);
+    setReferencePreview(file ? URL.createObjectURL(file) : "");
+    void writePrompt(file);
+  };
+  return <AdminDialog title={referenceMode ? "참고 이미지 다듬기" : "이미지 만들기"} size="xl" closeButton className={styles.aiDialog} onClose={() => { if (!busy) onClose(); }} actions={<>
+    <small className={styles.aiFootnote}>캡션에 &quot;AI 생성 이미지&quot;가 자동으로 표시됩니다.</small>
+    {images.length ? <>
+      <button type="button" className={dialogButton("line")} disabled={!canGenerate} onClick={() => void generate()}>{busy ? "만드는 중…" : "다시 만들기"}</button>
+      <button type="button" className={dialogButton("pri")} disabled={busy} onClick={() => void insert()}>본문에 넣기</button>
+    </> : <button type="button" className={dialogButton("pri")} disabled={!canGenerate} onClick={() => void generate()}>{busy ? "만드는 중…" : "이미지 4장 만들기"}</button>}
+  </>}>
+    <div className={styles.aiGrid}>
+      <fieldset className={styles.aiForm} disabled={busy || writing}>
+        {!available ? <p className={styles.aiNotice}>텍스트 AI · API 키 연결 후 사용 가능</p> : null}
+        {!imageAvailable ? <p className={styles.aiNotice}>OpenAI 이미지 · API 키 연결 후 사용 가능</p> : null}
+        {referenceMode ? <>
+          <div className={styles.aiLabel}><b>참고 이미지</b>{reference ? <label className={styles.aiLink}>바꾸기<input type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={pickReference} /></label> : null}</div>
+          {/* Temporary object URL, revoked when the file changes or the panel closes. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {referencePreview ? <img className={styles.aiReference} src={referencePreview} alt="참고 이미지 미리보기" />
+            : <label className={styles.aiUpload}>참고 이미지 올리기<input type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={pickReference} /></label>}
+          <small className={styles.aiHint}>참고만 하고 본문에는 올라가지 않습니다.</small>
+          {reference ? <div className={styles.aiSource}>
+            <select aria-label="참고 이미지 출처" value={external ? "external" : "own"} onChange={(event) => { setExternal(event.target.value === "external"); setSimilar(false); }}><option value="own">직접 보유한 자료</option><option value="external">외부 자료</option></select>
+            {external ? <input aria-label="자료 이름" value={referenceSource} onChange={(event) => setReferenceSource(event.target.value)} maxLength={300} placeholder="자료 이름 입력" /> : null}
+          </div> : null}
+        </> : selectedText ? <>
+          <div className={styles.aiLabel}><b>선택한 글</b></div>
+          <blockquote className={styles.aiQuote}>{selectedText}</blockquote>
+        </> : null}
+        <div className={styles.aiLabel}><b>{referenceMode ? "AI가 읽은 내용" : "그릴 내용"}</b><small>직접 고칠 수 있어요</small></div>
+        <textarea className={styles.aiText} rows={referenceMode ? 3 : 6} value={description} maxLength={3000} onChange={(event) => setDescription(event.target.value)} placeholder={writing ? "그릴 내용을 쓰는 중…" : referenceMode ? "참고 이미지를 올리면 AI가 읽은 내용이 여기에 나옵니다." : "만들 이미지의 구도와 내용을 입력하세요."} />
+        {referenceMode ? <><div className={styles.aiLabel}><b>참고 정도</b></div>
+          <div className={styles.aiChips}><button type="button" aria-pressed={!similar} onClick={() => setSimilar(false)}>구도·내용만 참고</button><button type="button" aria-pressed={similar} disabled={external} onClick={() => setSimilar(true)}>최대한 비슷하게</button></div></> : null}
+        <div className={styles.aiLabel}><b>스타일</b></div>
+        {chips([["photo", "웹진 사진풍"], ["illustration", "부드러운 일러스트"], ["diagram", "단순 도해"]], style, setStyle)}
+        {!referenceMode ? <><div className={styles.aiLabel}><b>비율</b></div>{chips([["16:9", "16:9"], ["4:3", "4:3"], ["1:1", "1:1"], ["9:16", "9:16"]], ratio, setRatio)}</> : null}
+        <small className={styles.aiHint}>실제 환자처럼 보이는 얼굴, 시술 전후 비교, 효과 보장 표현, 장비 이미지 생성 금지. 장비는 정품 사진을 사용합니다.</small>
+      </fieldset>
+      <div className={styles.aiPick}>
+        <div className={styles.aiLabel}><b>고르기</b></div>
+        {/* Previews are temporary generated data URLs, not uploaded assets. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image.dataUrl} alt={`AI 생성 후보 ${index + 1}`} />
-      </button>)}</div><label>조금 수정<textarea rows={2} value={revision} maxLength={1000} onChange={(event) => setRevision(event.target.value)} /></label>
-      <div className={styles.aiStyleChips}><button type="button" disabled={!canGenerate || !revision.trim()} onClick={() => void generate(true)}>조금 수정</button><button type="button" className={styles.aiPrimary} onClick={() => void insert()}>본문에 넣기</button></div></> : null}
-    </fieldset>{message ? <p role="alert">{message}</p> : null}
-  </section>;
+        <div className={styles.aiMain} data-ratio={ratio}>{images[selected] ? <img src={images[selected].dataUrl} alt={`AI 생성 후보 ${selected + 1}`} /> : <span>{busy ? "이미지를 만드는 중입니다…" : "만든 이미지 4장이 여기에 나옵니다."}</span>}</div>
+        {images.length ? <div className={styles.aiThumbs}>{images.map((image, index) => <button key={index} type="button" aria-pressed={selected === index} aria-label={`후보 ${index + 1}`} onClick={() => setSelected(index)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image.dataUrl} alt="" />
+        </button>)}</div> : null}
+        {images.length ? <div className={styles.aiRevise}>
+          <input aria-label="조금 수정" value={revision} maxLength={1000} disabled={busy} placeholder="고칠 점을 적고 조금 수정" onChange={(event) => setRevision(event.target.value)} />
+          <button type="button" className={dialogButton("line", true)} disabled={!canGenerate || !revision.trim()} onClick={() => void generate(true)}>조금 수정</button>
+        </div> : null}
+        {message ? <p className={styles.aiError} role="alert">{message}</p> : null}
+      </div>
+    </div>
+  </AdminDialog>;
 }

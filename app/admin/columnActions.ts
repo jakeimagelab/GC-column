@@ -313,6 +313,12 @@ function cleanWorkingCopy(input: Column, original: Column, id: string, published
       if (poster && !validVideoAsset(poster, original.video?.poster)) throw new Error("invalid video poster");
       return { src, poster, title: optionalText(input.video!.title, 200), transcript: text(input.video!.transcript ?? "", 4000) };
     })() : undefined,
+    // A new cover photo (배경 사진 바꾸기) must be an image uploaded for this column.
+    heroImage: input.heroImage && input.heroImage !== original.heroImage ? (() => {
+      const src = text(input.heroImage, 1500);
+      if (src !== published?.heroImage && !validNewImage(src)) throw new Error("invalid cover image");
+      return src;
+    })() : original.heroImage,
     updatedAt: koreanDate(),
   };
   if ((result.key_sentences?.length ?? 0) > 3) throw new Error("too many key sentences");
