@@ -12,7 +12,7 @@ import { DEFAULT_SITE_NAME, getSiteSettings } from "@/lib/siteSettings";
 import { approvedSetting } from "@/lib/siteSettingsModel";
 import { getText } from "@/content/site-content-types";
 import { SITE_URL } from "@/content/site";
-import { cormorantGaramond, montserrat, nanumPenScript, notoSansKr, notoSerifKr } from "./fonts";
+import { cormorantGaramond, logoTinos, montserrat, nanumPenScript, notoSansKr, notoSerifKr } from "./fonts";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -45,7 +45,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const naverId = connectionCode(search.naverAnalytics);
   const metaId = connectionCode(search.metaPixel);
   return (
-    <html lang="ko" className={`${notoSansKr.variable} ${montserrat.variable} ${nanumPenScript.variable} ${notoSerifKr.variable} ${cormorantGaramond.variable}`}>
+    <html lang="ko" className={`${notoSansKr.variable} ${montserrat.variable} ${nanumPenScript.variable} ${notoSerifKr.variable} ${cormorantGaramond.variable} ${logoTinos.variable}`}>
       <body>
         {children}
         {COLUMN_TRANSITION_ENABLED && <Suspense fallback={null}><ColumnTransitionOverlay /></Suspense>}

@@ -12,7 +12,7 @@
   display: inline-flex;
   align-items: baseline;
   flex: none;
-  font-family: var(--webzine-serif, var(--font-en));
+  font-family: var(--font-logo), var(--webzine-serif, var(--font-en));
   font-size: clamp(15px, 1.6vw, 19px);
   font-weight: 700;
   letter-spacing: -.02em;

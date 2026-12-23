@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import { MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { getText, textEditProps, type SiteContent } from "@/content/site-content-types";
 import { getSuggestions, SearchAutocomplete, type SearchSuggestion } from "./SearchAutocomplete";
 import { getLegacyConcern } from "@/lib/column-filters";
@@ -26,7 +26,7 @@ export type ColumnSearchProps = {
   faqIndex: SearchFaq[];
   treatments: string[];
   idPrefix?: string;
-  variant?: "default" | "bookmark";
+  variant?: "default" | "bookmark" | "masthead";
   autoFocus?: boolean;
 };
 
@@ -45,6 +45,7 @@ export function ColumnSearch({
   const [resultsVisible, setResultsVisible] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const composing = useRef(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -56,7 +57,9 @@ export function ColumnSearch({
   const suggestions = useMemo(() => getSuggestions(suggestionIndex, query), [query, suggestionIndex]);
   const suggestionsOpen = inputFocused && suggestions.length > 0;
   const suggestionsId = `${idPrefix}-suggestions`;
-  const editableProps = (id: string) => variant === "default" ? textEditProps(id) : {};
+  const editableProps = (id: string) => variant === "bookmark" ? {} : textEditProps(id);
+  const masthead = variant === "masthead";
+  const hasSearch = Boolean(searchQuery);
 
   const runSearch = (nextQuery: string) => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
@@ -93,6 +96,24 @@ export function ColumnSearch({
   useEffect(() => () => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
   }, []);
+
+  // Masthead: results open under the top bar, so bring the page to the docked position.
+  useEffect(() => {
+    if (!masthead || !hasSearch) return;
+    const anchor = document.getElementById("column-search-anchor");
+    if (!anchor) return;
+    if (window.matchMedia("(max-width: 640px)").matches) setMobileOpen(true);
+    const top = anchor.getBoundingClientRect().top + window.scrollY;
+    if (window.scrollY >= top - 2) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+  }, [masthead, hasSearch]);
+
+  useEffect(() => {
+    if (!masthead) return;
+    const hash = window.location.hash;
+    if ((hash === "#search" || hash === "#column-search-anchor") && window.matchMedia("(max-width: 640px)").matches) setMobileOpen(true);
+  }, [masthead]);
 
   const results = useMemo(() => {
     const q = searchQuery.toLowerCase();
@@ -131,11 +152,16 @@ export function ColumnSearch({
     router.push(suggestion.href);
   };
 
-  return (
-    <div className={`${styles.search} ${variant === "bookmark" ? styles.bookmark : ""}`} id={variant === "default" ? "search" : undefined} data-column-search>
+  const inputRow = (
       <div className={`${styles.inputRow} ${suggestionsOpen ? styles.inputRowOpen : ""}`} data-column-search-box>
         <label htmlFor={idPrefix} {...editableProps("column.search.label")}>{getText(content, "column.search.label")}</label>
         <MagnifyingGlassIcon className={styles.searchIcon} aria-hidden="true" />
+        {masthead ? (
+          <span className={styles.mastheadPlaceholder} aria-hidden="true" hidden={Boolean(query)}>
+            <span className={styles.placeholderA}>{getText(content, "column.search.placeholder")}</span>
+            <span className={styles.placeholderB} {...editableProps("column.search.dockedPlaceholder")}>{getText(content, "column.search.dockedPlaceholder")}</span>
+          </span>
+        ) : null}
         <input
           ref={inputRef}
           id={idPrefix}
@@ -158,7 +184,10 @@ export function ColumnSearch({
           onKeyDown={(event) => {
             if (event.key === "ArrowDown" && suggestionsOpen) { event.preventDefault(); setActiveSuggestion((value) => (value + 1) % suggestions.length); }
             else if (event.key === "ArrowUp" && suggestionsOpen) { event.preventDefault(); setActiveSuggestion((value) => value <= 0 ? suggestions.length - 1 : value - 1); }
-            else if (event.key === "Escape") { setInputFocused(false); }
+            else if (event.key === "Escape") {
+              if (masthead && mobileOpen && !suggestionsOpen) setMobileOpen(false);
+              setInputFocused(false);
+            }
             else if (event.key === "Enter" && !composing.current) {
               if (suggestionsOpen && activeSuggestion >= 0) { event.preventDefault(); selectSuggestion(suggestions[activeSuggestion]); }
               else runSearch(query);
@@ -169,10 +198,33 @@ export function ColumnSearch({
         />
         {query ? <button type="button" className={styles.clear} aria-label="검색어 지우기" onClick={() => chooseQuery("")} data-edit-control>{getText(content, "column.search.clear")}</button> : null}
         <button type="button" className={styles.submit} onClick={() => runSearch(query)} data-edit-control>{getText(content, "column.search.submit")}</button>
+        {masthead ? (
+          <>
+            <button
+              type="button"
+              className={styles.mastheadOpen}
+              aria-label="칼럼 검색 열기"
+              aria-expanded={false}
+              onClick={(event) => {
+                // Un-collapse synchronously so the input can take focus inside the tap (opens the mobile keyboard).
+                const box = event.currentTarget.closest<HTMLElement>("[data-masthead-search]");
+                box?.removeAttribute("data-collapsed");
+                box?.setAttribute("data-expanded", "");
+                setMobileOpen(true);
+                inputRef.current?.focus();
+              }}
+              data-edit-control
+            />
+            <button type="button" className={styles.mastheadClose} aria-label="검색 닫기" onClick={() => setMobileOpen(false)} data-edit-control>
+              <XMarkIcon aria-hidden="true" />
+            </button>
+          </>
+        ) : null}
         {suggestionsOpen ? <SearchAutocomplete id={suggestionsId} items={suggestions} query={query} activeIndex={activeSuggestion} onActive={setActiveSuggestion} onSelect={selectSuggestion} /> : null}
       </div>
+  );
 
-      {searchQuery ? (
+  const resultRegion = searchQuery ? (
         <div className={`${styles.resultRegion} ${resultsVisible ? styles.resultRegionVisible : ""}`} aria-live="polite">
           {!isEmpty ? (
             <div className={styles.results}>
@@ -205,12 +257,32 @@ export function ColumnSearch({
             </div>
           )}
         </div>
-      ) : null}
+      ) : null;
 
-      <div className={styles.popular} data-column-keywords>
+  const popularRow = (
+      <div className={`${styles.popular} ${masthead ? styles.mastheadKeywords : ""}`} data-column-keywords data-masthead-keywords={masthead ? "" : undefined}>
         <span>{getText(content, "column.search.popularLabel")}</span>
         {popular.map((keyword) => <button type="button" onClick={() => chooseQuery(keyword.value)} key={keyword.id} data-edit-control data-column-keyword>{keyword.value}</button>)}
       </div>
+  );
+
+  if (masthead) {
+    return (
+      <>
+        <div className={`${styles.search} ${styles.masthead}`} data-column-search data-masthead-search data-stage="a" data-expanded={mobileOpen ? "" : undefined}>
+          {inputRow}
+          {resultRegion}
+        </div>
+        {popularRow}
+      </>
+    );
+  }
+
+  return (
+    <div className={`${styles.search} ${variant === "bookmark" ? styles.bookmark : ""}`} id={variant === "default" ? "search" : undefined} data-column-search>
+      {inputRow}
+      {resultRegion}
+      {popularRow}
     </div>
   );
 }

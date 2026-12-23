@@ -5,6 +5,7 @@ import {
   Nanum_Pen_Script,
   Noto_Sans_KR,
   Noto_Serif_KR,
+  Tinos,
 } from "next/font/google";
 
 export const notoSansKr = Noto_Sans_KR({
@@ -46,6 +47,15 @@ export const notoSerifKr = Noto_Serif_KR({
 export const cormorantGaramond = Cormorant_Garamond({
   variable: "--font-cormorant-garamond",
   weight: ["400", "500", "600"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// English column logo ("Glory's Column"): docs/mockups/column/10-column-main-scroll.
+export const logoTinos = Tinos({
+  variable: "--font-logo",
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
   subsets: ["latin"],
   display: "swap",
 });

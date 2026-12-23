@@ -868,6 +868,14 @@
     "type": "text",
     "value": "궁금한 시술이나 고민을 입력하세요. 대표원장이 쓴 답을 바로 찾아드립니다."
   },
+  "column.cover.eyebrow": {
+    "type": "text",
+    "value": "GLORY MEDICAL WEBZINE · ISSUE 01"
+  },
+  "column.cover.intro": {
+    "type": "text",
+    "value": "시술 전에 궁금한 것,\n대표원장이 직접 답합니다."
+  },
   "column.feature.eyebrow": {
     "type": "text",
     "value": "FEATURE 01 · 처짐·탄력"
@@ -1009,6 +1017,10 @@
   "column.search.placeholder": {
     "type": "text",
     "value": "예: 울쎄라, 세르프, 붓기, 리쥬란"
+  },
+  "column.search.dockedPlaceholder": {
+    "type": "text",
+    "value": "울쎄라, 세르프, 붓기… 칼럼 검색"
   },
   "column.search.clear": {
     "type": "text",

@@ -5,9 +5,10 @@ import { byPublication, concernKeys, filterColumns } from "@/lib/column-filters"
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ColumnFooter } from "@/components/ColumnFooter";
-import { ColumnHomeLink } from "@/components/ColumnHomeLink";
+import { ColumnMasthead } from "@/components/ColumnMasthead";
+import { columnMyeongjo } from "@/app/fonts";
 import { ColumnList } from "@/components/ColumnList";
-import { ColumnSearch, type SearchColumn } from "@/components/ColumnSearch";
+import type { SearchColumn } from "@/components/ColumnSearch";
 import { DevEditorMount } from "@/components/DevEditorMount";
 import { FaqList, type FaqListItem } from "@/components/FaqList";
 import { ImageSlot } from "@/components/ImageSlot";
@@ -72,12 +73,6 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
   const answeredThisWeek = faqRecords.filter((faq) => faq.answeredAt && new Date(`${faq.answeredAt}T23:59:59+09:00`) >= sevenDaysAgo).length;
   const latestFaq = latestFaqs[0];
-  const coverTitleTop = getText(content, "column.cover.titleTop");
-  const coverTitleBottom = getText(content, "column.cover.titleBottom");
-  const coverDescription = getText(content, "column.cover.description");
-  const coverDescriptionBreak = coverDescription.indexOf(". ");
-  const coverDescriptionLead = coverDescriptionBreak >= 0 ? coverDescription.slice(0, coverDescriptionBreak + 1) : coverDescription;
-  const coverDescriptionRest = coverDescriptionBreak >= 0 ? coverDescription.slice(coverDescriptionBreak + 2) : "";
   const treatmentSlugs = [...new Set(published.flatMap((column) => column.treatmentSlugs))];
   const concernItems = getConcernItems(content);
   const concernNames = new Map<string, string>(concernKeys.map((key, index) => [key, concernItems[index]?.name ?? ""]));
@@ -98,44 +93,9 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
   );
 
   return (
-    <main className={styles.page} data-column-page>
+    <main className={`${styles.page} ${columnMyeongjo.variable}`} data-column-page>
       <ColumnMainMotion />
-      <ColumnHomeLink content={content} overlay />
-      <div className={styles.heroStage} data-column-hero>
-        <section className={styles.cover}>
-          <span className={styles.verticalLabel}>
-            <span data-column-entry="meta" {...textEditProps("column.cover.vertical")}>{getText(content, "column.cover.vertical")}</span>
-          </span>
-          <div className={styles.coverInner}>
-            <div className={styles.coverMeta} data-column-entry="meta">
-              <span {...textEditProps("column.cover.kicker")}>{getText(content, "column.cover.kicker")}</span>
-              <span {...textEditProps("column.cover.issue")}>{getText(content, "column.cover.issue")}</span>
-            </div>
-            <h1 className={`${styles.masthead} ${styles.desktopMasthead}`}>
-              <span className={styles.mastheadLine}><span data-column-entry="title-top" {...textEditProps("column.cover.titleTop")}>{coverTitleTop}</span></span>
-              <span className={styles.mastheadLine}><span data-column-entry="title-bottom" {...textEditProps("column.cover.titleBottom")}>{coverTitleBottom}</span></span>
-            </h1>
-            <h1 className={styles.mobileMasthead} aria-label={`${coverTitleTop} ${coverTitleBottom}`}>
-              <span className={styles.mastheadLine}><span data-column-entry="title-top" {...textEditProps("column.cover.titleTop")}>{coverTitleTop}</span></span>
-              <span className={styles.mastheadLine}><span data-column-entry="title-bottom" {...textEditProps("column.cover.titleBottom")}>{coverTitleBottom}</span></span>
-            </h1>
-            <div className={styles.descriptionFade}>
-              <p data-column-entry="description" {...textEditProps("column.cover.description")}>
-                {coverDescriptionLead}
-                {coverDescriptionRest ? <><br className={styles.mobileBreak} /><span className={styles.desktopSpace}> </span>{coverDescriptionRest}</> : null}
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div id="column-search-anchor" className={styles.searchAnchor} data-column-search-anchor aria-hidden="true" />
-      <header className={styles.searchDock} data-column-search-dock>
-        <div className={styles.searchShell} data-column-entry="search">
-          <ColumnSearch columns={searchColumns} content={content} faqIndex={faqIndex} treatments={columnTreatmentSearchNames} />
-        </div>
-      </header>
-      <div className={styles.searchGutter} aria-hidden="true" />
+      <ColumnMasthead columns={searchColumns} content={content} faqIndex={faqIndex} treatments={columnTreatmentSearchNames} />
 
       <div className={styles.issueBar} aria-label="발행 정보" data-column-section-motion="issue">
         <span {...textEditProps("column.cover.issueShort")}>{getText(content, "column.cover.issueShort")}</span>
@@ -155,7 +115,6 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
             </div>
             <div className={styles.featureShade} aria-hidden="true" />
             <div className={styles.featureTitle} data-column-reveal="feature-title">
-              <span {...textEditProps("column.feature.number")}>{getText(content, "column.feature.number")}</span>
               <h2 id="feature-heading" {...textEditProps("column.feature.title")}>{getText(content, "column.feature.title")}</h2>
             </div>
           </div>

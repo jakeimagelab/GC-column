@@ -11,7 +11,7 @@
 .progressTrack { position: relative; display: block; height: 2px; background: #E2D8CC; overflow: hidden; }
 .progressTrack i { position: absolute; inset: 0; width: 100%; height: 100%; background: #B4553A; transform-origin: left center; transform: scaleX(0); display: block; }
 .row { display: flex; align-items: center; height: 60px; padding: 0 48px; gap: 24px; }
-.logo { flex: none; display: inline-flex; align-items: baseline; font-family: var(--webzine-serif, var(--font-en)); font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: #231C17; white-space: nowrap; }
+.logo { flex: none; display: inline-flex; align-items: baseline; font-family: var(--font-logo), var(--webzine-serif, var(--font-en)); font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: #231C17; white-space: nowrap; }
 .logo i { font-style: italic; font-weight: 400; color: var(--section-accent, #B4553A); }
 .divider { flex: none; width: 1px; height: 22px; background: #D9CCBE; }
 .now { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; }
