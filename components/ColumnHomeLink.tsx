@@ -8,8 +8,7 @@ export function ColumnHomeLink({ content, overlay = false }: { content: SiteCont
   return (
     <div className={`${styles.row} ${overlay ? styles.overlay : ""}`}>
       <Link href="/column" className={styles.wordmark}>
-        <span>{getText(content, "column.cover.titleTop")}</span>
-        <span>{getText(content, "column.cover.titleBottom")}</span>
+        {getText(content, "column.cover.titleTop")}&apos;s <i>{getText(content, "column.cover.titleBottom")}</i>
       </Link>
       <div className={styles.actions}>
         <ButtonLink href="/column" variant={variant} className={styles.link}>칼럼 목록</ButtonLink>

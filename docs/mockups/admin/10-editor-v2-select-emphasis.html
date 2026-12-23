@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>편집기 V2 ① 단어 선택 · 강조 6가지 · 블록 끌어서 이동</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Montserrat:wght@300;400;500&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EDE6DD}
+.ed{font-family:'Noto Sans KR',sans-serif;color:#2A211C;background:#EDE6DD;position:relative;word-break:keep-all}
+.top{height:60px;background:#fff;border-bottom:1px solid #E2D8CC;display:flex;align-items:center;padding:0 20px;gap:14px;font-size:14px}
+.top .back{font-weight:700}.top .sv{color:#6E625A;font-size:13px;display:flex;align-items:center;gap:6px}.top .sv i{width:7px;height:7px;border-radius:50%;background:#3E8E5B;display:inline-block}
+.ib{width:34px;height:34px;border:1px solid #E2D8CC;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;background:#fff}
+.ib.off{color:#C9BFB3}
+.seg{display:inline-flex;border:1px solid #E2D8CC;border-radius:8px;overflow:hidden}.seg span{padding:7px 14px;font-size:13px}.seg span.on{background:#2A211C;color:#fff}
+.btn{padding:9px 16px;border:1px solid #CDBFAF;border-radius:8px;font-size:13.5px;background:#fff}.btn.pri{background:#B4553A;color:#fff;border-color:#B4553A;font-weight:700}
+.sp{flex:1}
+.tb{height:50px;background:#FBF8F4;border-bottom:1px solid #E2D8CC;display:flex;align-items:center;gap:4px;padding:0 20px;font-size:14px}
+.tb .t{min-width:34px;height:34px;padding:0 9px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:#3A3028}
+.tb .t:hover{background:#EFE7DD}.tb .dd{border:1px solid #E2D8CC;background:#fff;padding:0 12px;min-width:110px;justify-content:space-between;gap:10px}
+.tb .sep{width:1px;height:22px;background:#E2D8CC;margin:0 6px}
+.tb .ai{color:#B4553A;font-weight:700}
+.wrap{display:flex}
+.canvas{flex:1;padding:36px 0 60px;display:flex;justify-content:center}
+.paper{width:820px;background:#F6F1EA;box-shadow:0 1px 0 #E2D8CC,0 10px 30px rgba(60,40,25,.06);padding:56px 90px 80px;position:relative}
+.side{width:360px;background:#fff;border-left:1px solid #E2D8CC;padding:18px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #E2D8CC;margin:-2px -18px 16px;padding:0 12px}
+.tabs span{padding:12px 10px;font-size:13px;color:#6E625A;border-bottom:2px solid transparent}.tabs span.on{color:#2A211C;font-weight:700;border-color:#B4553A}
+.tabs b{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:#B4553A;color:#fff;font-size:11px;text-align:center;line-height:18px;margin-left:4px}
+.blk{position:relative;padding:6px 0;border-radius:6px}
+.blk.hov{outline:1px dashed #CDBFAF;outline-offset:8px}
+.hdl{position:absolute;left:-58px;top:4px;display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid #E2D8CC;border-radius:8px;padding:3px}
+.hdl span{width:28px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#6E625A}.hdl .del{color:#B4553A}
+.secno{display:flex;align-items:baseline;gap:12px}.secno span{font-family:'Montserrat',sans-serif;font-weight:300;font-size:48px;color:#B4553A;line-height:1}.secno i{font-family:'Montserrat',sans-serif;font-style:normal;letter-spacing:.24em;font-size:11px;color:#9A8A7A}
+h2{font-family:'Nanum Myeongjo',serif;font-weight:400;font-size:32px;line-height:1.42;letter-spacing:-.02em;margin:14px 0 22px}
+.p{font-size:17px;line-height:1.95;margin:0}
+.sel{background:#C9DDF7;box-shadow:0 0 0 1px #9CC0EE}
+.hl{background:linear-gradient(transparent 58%,#F7D9CC 58%)}
+.fig img{width:100%;display:block;border:1px solid #E2D8CC;background:#fff}
+.fig figcaption{font-size:13px;color:#8C7B6B;margin-top:8px}
+.fig{margin:0}
+.drop{height:3px;background:#B4553A;border-radius:2px;position:relative;margin:6px 0}.drop:before,.drop:after{content:"";position:absolute;top:-4px;width:11px;height:11px;border-radius:50%;background:#B4553A}.drop:before{left:-6px}.drop:after{right:-6px}
+.ghost{opacity:.55;transform:rotate(-1deg);box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.ft{position:absolute;z-index:20;background:#2A211C;color:#fff;border-radius:10px;display:flex;align-items:center;padding:5px;gap:2px;box-shadow:0 12px 30px rgba(0,0,0,.22);font-size:13px;white-space:nowrap}
+.ft span{height:32px;min-width:32px;padding:0 9px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center}
+.ft span.on{background:#4A3F37}.ft .sep{width:1px;height:20px;background:#5A4E45;margin:0 4px;min-width:1px;padding:0}
+.ft .ai{background:#B4553A;font-weight:700}
+.sub{position:absolute;z-index:21;background:#fff;border:1px solid #E2D8CC;border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.14);padding:6px;font-size:13.5px;min-width:220px}
+.sub .r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px}.sub .r.on{background:#F4EDE5}
+.sub .r em{font-style:normal;margin-left:auto;color:#9A8A7A;font-size:12px}
+.sub .h{font-size:11px;color:#9A8A7A;padding:8px 10px 4px;letter-spacing:.04em}
+.sw{width:26px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;border:1px solid #E2D8CC}
+.ann{position:absolute;z-index:30;background:#B4553A;color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;white-space:nowrap}
+.card{border:1px solid #E2D8CC;border-radius:10px;padding:14px;margin-bottom:12px}
+.card h4{margin:0 0 10px;font-size:14px}
+.lab{font-size:12px;color:#6E625A;margin:12px 0 6px;display:flex;justify-content:space-between}.lab em{font-style:normal;color:#B4553A}
+.ta{border:1px solid #E2D8CC;border-radius:8px;padding:10px 12px;font-size:12.8px;line-height:1.7;background:#FBF8F4;color:#3A3028}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{border:1px solid #E2D8CC;border-radius:999px;padding:5px 11px;font-size:12px}.chips span.on{background:#2A211C;color:#fff;border-color:#2A211C}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px}.res div{aspect-ratio:16/10;border-radius:6px;background:#E9DFD3 center/cover;position:relative;border:2px solid transparent}.res div.on{border-color:#B4553A}
+.res div:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(180,85,58,.15),rgba(246,241,234,.2))}
+.bar2{display:flex;gap:6px;margin-top:10px}.bar2 .btn{flex:1;text-align:center;padding:9px 6px}
+.chk .r{display:flex;gap:10px;padding:9px 0;border-top:1px solid #F0E9E1;font-size:13px;align-items:flex-start}.chk .r b{flex:none;width:18px;height:18px;border-radius:50%;font-size:11px;color:#fff;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.ok{background:#3E8E5B}.wn{background:#D38B2C}.er{background:#B4553A}
+.stat{position:absolute;left:0;right:0;bottom:0;height:32px;background:#fff;border-top:1px solid #E2D8CC;display:flex;align-items:center;gap:18px;padding:0 20px;font-size:12px;color:#6E625A}
+.modal-bg{position:absolute;inset:0;background:rgba(42,33,28,.35);z-index:40}
+.modal{position:absolute;z-index:41;left:50%;top:50%;transform:translate(-50%,-50%);width:400px;background:#fff;border-radius:14px;padding:26px;box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 8px;font-size:18px}.modal p{margin:0;font-size:14px;color:#6E625A;line-height:1.7}.modal .bar2{margin-top:20px}
+.slash{position:absolute;z-index:22;width:300px;background:#fff;border:1px solid #E2D8CC;border-radius:12px;box-shadow:0 16px 36px rgba(0,0,0,.14);padding:6px}
+.slash .r{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:8px;font-size:13.5px}.slash .r.on{background:#F4EDE5}
+.slash .r i{width:30px;height:30px;border:1px solid #E2D8CC;border-radius:7px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;background:#FBF8F4}
+.slash .r small{display:block;color:#9A8A7A;font-size:11.5px}
+.ph{color:#B8AC9F}
+.adw{text-decoration:underline wavy #D04A3A;text-underline-offset:4px}
+</style>
+</head>
+<body>
+
+<div class="ed" style="height:1100px"><div class="top"><span class="back">← 칼럼 목록</span><span class="sv"><i></i>자동 저장됨 · 09:41</span>
+<span class="ib" title="실행취소">↶</span><span class="ib off" title="다시실행">↷</span><span class="btn" style="padding:7px 12px">버전 기록</span>
+<span class="sp"></span><span class="seg"><span class="on">PC</span><span class="">모바일</span></span><span class="btn">미리보기</span><span class="btn">임시저장</span><span class="btn pri">발행하기</span></div>
+<div class="tb"><span class="t dd">본문 <small>▾</small></span><span class="sep"></span><span class="t"><b>B</b></span><span class="t"><i>I</i></span><span class="t"><u>U</u></span><span class="t">강조 ▾</span><span class="sep"></span><span class="t">• 목록</span><span class="t">1. 목록</span><span class="t">“ 인용</span><span class="t">🔗 링크</span><span class="sep"></span><span class="t">¶ 문단 분리</span><span class="t">⤒ 문단 합치기</span><span class="sep"></span><span class="t">+ 블록</span><span class="t ai">✦ AI 이미지</span><span class="t ai">✦ 참고 이미지 다듬기</span><span class="sp"></span><span class="t" style="color:#6E625A">⌘/ 단축키</span></div>
+<div class="wrap"><div class="canvas"><div class="paper">
+<div class="blk"><div class="secno"><span>02</span><i>DIFFERENCE</i></div><h2>세르프와 써마지는<br>무엇이 다른가요?</h2></div>
+<div class="blk"><p class="p">먼저 써마지는 <span class="sel">모노폴라 RF 방식</span>으로 피부에 에너지를 넣습니다. 바이폴라 방식(예: 포텐자, 시크릿RF)보다 조금 더 깊이 들어가지만 진피층까지만 에너지가 전달되고, 피하지방이나 근막층까지는 닿지 않습니다.</p></div>
+<div class="ft" style="left:120px;top:204px"><span>본문 ▾</span><span class="sep"></span><span><b>B</b></span><span><i>I</i></span><span><u>U</u></span><span class="on">강조 ▾</span><span>🔗</span><span>★ 핵심</span><span class="sep"></span><span class="ai">✦ 이미지 만들기</span><span>⋯</span></div>
+<div class="sub" style="left:330px;top:254px;width:250px"><div class="h">강조 방식</div>
+<div class="r on"><span class="sw" style="background:linear-gradient(transparent 55%,#F7D9CC 55%)">가</span>형광펜<em>⌘⇧H</em></div>
+<div class="r"><span class="sw"><b>가</b></span>굵게<em>⌘B</em></div>
+<div class="r"><span class="sw">“”</span>따옴표로 감싸기</div>
+<div class="r"><span class="sw" style="color:#B4553A;font-weight:700">가</span>강조색 글자</div>
+<div class="r"><span class="sw" style="text-decoration:underline;text-decoration-color:#B4553A;text-underline-offset:3px">가</span>밑줄 강조</div>
+<div class="r"><span class="sw" style="font-family:Nanum Myeongjo">가</span>명조로 크게 (리드)</div>
+<div class="r" style="border-top:1px solid #F0E9E1;margin-top:4px"><span class="sw">✕</span>강조 지우기</div></div>
+<div class="blk" style="margin-top:22px"><p class="p">그래서 피하지방층과 근막층처럼 비교적 안쪽까지 에너지를 넣으려면 울쎄라를 함께 시술하고, 이 조합을 "울써마지"라고 부르기도 합니다.</p></div>
+<div class="drop"></div>
+<div class="blk hov" style="margin-top:10px"><div class="hdl"><span title="끌어서 이동">⋮⋮</span><span>↑</span><span>↓</span><span class="del" title="삭제">🗑</span></div><figure class="fig"><img src="../column/img/depth.jpg" alt=""><figcaption><b>그림 1.</b> 피부 구조와 장비별 에너지 전달 방식 비교</figcaption></figure></div>
+<div class="blk ghost" style="position:absolute;left:470px;top:560px;width:280px;background:#F6F1EA;padding:10px;border-radius:6px"><img src="../column/img/depth.jpg" style="width:100%;display:block"></div>
+<div class="blk" style="margin-top:22px"><p class="p">세르프는 써마지와 달리 DEEP 모드가 하나 더 있습니다. 써마지는 6.78MHz로 진피층에 에너지를 넣지만, 세르프는 2MHz의 비교적 낮은 고주파로 더 깊이 에너지를 넣어 피하지방과 근막층까지 열에너지를 전달합니다.</p></div>
+<span class="ann" style="left:-4px;top:158px">① 단어 드래그 → 글자 도구</span>
+<span class="ann" style="left:600px;top:290px">② 강조: 형광펜 외 6가지</span>
+<span class="ann" style="left:-4px;top:520px">③ 사진·문단을 끌어서 위치 바꾸기 (놓일 자리 선)</span>
+<span class="ann" style="left:-4px;top:600px">④ 블록마다 이동·삭제</span>
+</div></div>
+<aside class="side"><div class="tabs"><span class="">발행 설정</span><span class="">핵심 문장</span><span class="">영상</span><span class="">SEO</span><span class="on">발행 전 확인<b>2</b></span></div><div class="card chk"><h4>발행 전 확인</h4>
+<div class="r"><b class="wn">!</b><div>띄어쓰기 교정 제안 3건<br><small style="color:#6E625A">"울쎄라 처럼" → "울쎄라처럼" [적용] [무시]</small></div></div>
+<div class="r"><b class="wn">!</b><div>5문장 넘는 문단 1개 · 문단 나누기 제안 [보기]</div></div>
+<div class="r"><b class="ok">✓</b><div>의료광고 금지 표현 없음</div></div>
+<div class="r"><b class="ok">✓</b><div>괄호 짝 · 그림 출처 · 대체텍스트</div></div></div><div class="card"><h4>단축키</h4><div style="font-size:12.5px;line-height:2;color:#4A3F37">⌘Z 실행취소 · ⇧⌘Z 다시실행<br>⌘B 굵게 · ⌘I 기울임 · ⌘⇧H 형광펜<br>Enter 새 문단 · ⇧Enter 줄바꿈<br>/ 블록 메뉴 · ⌥↑↓ 블록 이동</div></div></aside>
+</div><div class="stat"><span>글자 2,184자</span><span>읽는 시간 6분</span><span>문단 18개</span><span style="color:#D38B2C">발행 전 확인 2건</span><span class="sp"></span><span>⌘Z 실행취소 · ⇧⌘Z 다시실행 · / 블록 메뉴</span></div></div>
+
+</body>
+</html>

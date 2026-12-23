@@ -55,7 +55,6 @@ registerHooks({
 });
 
 const { ColumnArticle } = await import("../app/column/[slug]/ColumnArticle.tsx");
-const { FloatingQuickMenu } = await import("../components/FloatingQuickMenu.tsx");
 const { columns } = await import("../content/columns.ts");
 const { getCategory } = await import("../content/treatments.ts");
 const { getRelatedColumns } = await import("../lib/column-display.ts");
@@ -84,11 +83,9 @@ function assertRenderedArticle(column, published) {
   assert.ok(questionDialog && !questionDialog.hasAttribute("open"));
   assert.ok(questionDialog.querySelector(`textarea[id='qna-question-${column.slug}-modal']`));
   assert.equal(questionDialog.querySelectorAll("h2").length, 0);
-  const quickMenu = dom.querySelector("[data-column-quick-menu]");
-  assert.ok(quickMenu);
-  const homeMenu = parse(renderToStaticMarkup(createElement(FloatingQuickMenu, { content, homeIntro: true }))).querySelector("nav[aria-label='빠른 상담 메뉴']");
-  const menuLinks = (nav) => nav.querySelectorAll("a").map((link) => [link.getAttribute("href"), link.textContent]);
-  assert.deepEqual(menuLinks(quickMenu), menuLinks(homeMenu));
+  // The floating quick-action bar (call/kakao/directions/promotion/...) only
+  // shows on home/treatment pages, not on column pages - see ColumnArticle.tsx.
+  assert.equal(dom.querySelectorAll("[data-column-quick-menu]").length, 0);
   assert.equal(dom.querySelectorAll("[data-mobile-bottom-bar]").length, 0);
 
   const actualSections = body.querySelectorAll("[data-detail-reveal='section']");
@@ -146,8 +143,98 @@ for (const slug of slugs) test(`${slug}: actual column markup and medical text`,
   assertRenderedArticle(columns.find((column) => column.slug === slug), columns);
 });
 
+test("Saved typography appears in the reader without changing the visible text or JSON-LD", () => {
+  const column = structuredClone(columns[0]);
+  const section = column.sections.find(s => s.kind !== "image" && s.body.length >= 1);
+  section.bodyStyles = [{ font: "serif", size: 20, fitLine: true, align: "center" }];
+  section.headingStyle = { size: 32, align: "left" };
+  const rendered = parse(renderToStaticMarkup(createElement(ColumnArticle, { column, content, relatedColumns: getRelatedColumns(column, columns) })));
+  const fit = rendered.querySelector("[data-fit-line]");
+  assert.ok(fit);
+  assert.match(fit.getAttribute("style"), /text-align:center/);
+  assert.match(fit.getAttribute("style"), /20px/);
+  assertRenderedArticle(column, columns);
+});
+
 const beforeDir = process.env.COLUMN_LAYOUT_BEFORE_DIR;
 test("actual markup using captured published rows", { skip: !beforeDir }, () => {
   const published = JSON.parse(readFileSync(path.join(beforeDir, "published.json"), "utf8")).map((row) => normalizeColumnLayout({ ...row.data, publishedAt: row.published_at ?? row.data.publishedAt, updatedAt: row.data.updatedAt ?? (!row.data.publishedAt ? row.updated_at.slice(0, 10) : undefined) }));
   for (const column of published) assertRenderedArticle(column, published);
+});
+
+const { columnToEditorDoc, editorDocToColumn, sanitizeEditorDoc } = await import('../lib/columnEditorDoc.ts');
+const { getSchema } = await import('@tiptap/core');
+const { columnExtensions } = await import('../app/admin/columnEditorExtensions.tsx');
+const editorSchema = getSchema(columnExtensions());
+for (const slug of slugs) test(`${slug}: ProseMirror round trip keeps text and figures`, () => {
+  const original = normalizeColumnLayout(columns.find(column => column.slug === slug));
+  const doc = editorSchema.nodeFromJSON(columnToEditorDoc(original));
+  doc.check();
+  const restored = editorDocToColumn(sanitizeEditorDoc(doc.toJSON()), original);
+  assert.equal(restored.title, original.title);
+  assert.deepEqual(restored.shortAnswer, original.shortAnswer);
+  assert.deepEqual(restored.keyPoints, original.keyPoints);
+  assert.deepEqual(restored.faqs, original.faqs);
+  assert.deepEqual(restored.sections, original.sections);
+});
+
+test('ProseMirror undo restores formatting, splits, moves and deleted blocks', async () => {
+  const { EditorState, TextSelection } = await import('@tiptap/pm/state');
+  const { history, undo, redo } = await import('@tiptap/pm/history');
+  const { moveEditorBlock, splitSelectedParagraph } = await import('../app/admin/columnEditorExtensions.tsx');
+  const original = normalizeColumnLayout(columns.find(c => c.slug === slugs[0]));
+  const doc = editorSchema.nodeFromJSON(columnToEditorDoc(original));
+  let state = EditorState.create({ doc, plugins: [history()] });
+  const dispatch = tr => { state = state.apply(tr); };
+  const facade = { get state() { return state; }, view: { dispatch } };
+  const paragraphs = [];
+  state.doc.descendants((node, pos) => { if (node.type.name === 'paragraph' && node.textContent.length > 15) paragraphs.push({ node, pos }); });
+  const { pos } = paragraphs[0];
+  dispatch(state.tr.setSelection(TextSelection.create(state.doc, pos + 1, pos + 8)));
+  dispatch(state.tr.addMark(pos + 1, pos + 8, editorSchema.marks.italic.create()));
+  assert.ok(undo(state, dispatch));
+  assert.deepEqual(state.doc.toJSON(), doc.toJSON());
+  assert.ok(redo(state, dispatch));
+  const formatted = state.doc.toJSON();
+  assert.ok(splitSelectedParagraph(facade));
+  assert.ok(undo(state, dispatch));
+  assert.deepEqual(state.doc.toJSON(), formatted);
+  let movable;
+  state.doc.descendants((node, p) => { if (!movable && node.type.name === 'paragraph') { const $p = state.doc.resolve(p); const next = $p.parent.maybeChild($p.index() + 1); if (next?.type.name === 'paragraph') movable = { node, pos: p }; } });
+  assert.ok(movable);
+  assert.ok(moveEditorBlock(facade, movable.pos, 1));
+  assert.ok(undo(state, dispatch));
+  assert.deepEqual(state.doc.toJSON(), formatted);
+  let figure;
+  state.doc.descendants((node, pos) => { if (!figure && node.type.name === 'columnFigure') figure = { node, pos }; });
+  assert.ok(figure);
+  dispatch(state.tr.delete(figure.pos, figure.pos + figure.node.nodeSize));
+  assert.ok(undo(state, dispatch));
+  assert.deepEqual(state.doc.toJSON(), formatted);
+  const restored = editorDocToColumn(state.doc.toJSON(), original);
+  restored.editorDoc = sanitizeEditorDoc(state.doc.toJSON());
+  const reopened = columnToEditorDoc(JSON.parse(JSON.stringify(restored)));
+  assert.ok(JSON.stringify(reopened).includes('"italic"'));
+});
+
+test('Rich marks and additional comparison blocks survive saved column JSON and render publicly', () => {
+  const original = normalizeColumnLayout(columns.find(c => c.slug === slugs[0]));
+  const doc = columnToEditorDoc(original);
+  const section = doc.content.find(n => n.type === 'columnSection' && n.content.some(p => p.type === 'paragraph' && p.content?.length));
+  const para = section.content.find(n => n.type === 'paragraph' && n.content?.length);
+  const run = para.content.find(n => n.type === 'text');
+  run.marks = [...(run.marks ?? []), { type: 'italic' }, { type: 'underline' }, { type: 'accent' }];
+  section.content.push({ type: 'comparisonTable', attrs: { data: { head: ['A', 'B'], rows: [['테스트 A', '테스트 B']] } } });
+  section.content.push({ type: 'comparisonTable', attrs: { data: { head: ['C', 'D'], rows: [['테스트 C', '테스트 D']] } } });
+  const schemaDoc = editorSchema.nodeFromJSON(doc); schemaDoc.check();
+  const sanitized = sanitizeEditorDoc(schemaDoc.toJSON());
+  const projected = editorDocToColumn(sanitized, original);
+  projected.editorDoc = sanitized;
+  const saved = normalizeColumnLayout(JSON.parse(JSON.stringify(projected)));
+  assert.ok(JSON.stringify(columnToEditorDoc(saved)).includes('"italic"'));
+  const view = parse(renderToStaticMarkup(createElement(ColumnArticle, { column: saved, content, relatedColumns: [] })));
+  const rendered = view.querySelector(`[id="${section.attrs.meta.id}"]`);
+  assert.ok(rendered.querySelector('em u') || rendered.querySelector('u em'));
+  assert.match(rendered.textContent, /테스트 A/);
+  assert.match(rendered.textContent, /테스트 C/);
 });

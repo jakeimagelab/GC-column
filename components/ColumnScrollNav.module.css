@@ -7,10 +7,12 @@
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid #E2D8CC;
 }
+.navHidden { height: 0; overflow: hidden; border-bottom: 0; opacity: 0; pointer-events: none; }
 .progressTrack { position: relative; display: block; height: 2px; background: #E2D8CC; overflow: hidden; }
 .progressTrack i { position: absolute; inset: 0; width: 100%; height: 100%; background: #B4553A; transform-origin: left center; transform: scaleX(0); display: block; }
 .row { display: flex; align-items: center; height: 60px; padding: 0 48px; gap: 24px; }
-.logo { flex: none; display: inline-flex; align-items: baseline; gap: .3em; font-family: var(--font-en); font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: #231C17; white-space: nowrap; }
+.logo { flex: none; display: inline-flex; align-items: baseline; font-family: var(--webzine-serif, var(--font-en)); font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: #231C17; white-space: nowrap; }
+.logo i { font-style: italic; font-weight: 400; color: var(--section-accent, #B4553A); }
 .divider { flex: none; width: 1px; height: 22px; background: #D9CCBE; }
 .now { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; }
 .now > span { flex: none; color: #B4553A; font: 500 12px var(--font-en); white-space: nowrap; }

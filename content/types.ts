@@ -58,6 +58,16 @@ export type ColumnFigureDetails = {
 };
 export type ColumnFigureImage = ColumnFigureDetails & { src: string; alt: string; caption: string };
 
+export type ColumnTextStyle = {
+  font?: "sans" | "serif";
+  size?: number;
+  align?: "left" | "center" | "right" | "justify";
+  letterSpacing?: number;
+  lineHeight?: number;
+  weight?: "normal" | "bold";
+  fitLine?: boolean;
+};
+
 export type ColumnArticleSection = {
   kind?: "section";
   id: string;
@@ -66,6 +76,9 @@ export type ColumnArticleSection = {
   heading: string;
   lead?: string;
   body: string[];
+  headingStyle?: ColumnTextStyle;
+  leadStyle?: ColumnTextStyle;
+  bodyStyles?: (ColumnTextStyle | null)[];
   // 구절 (clause) breakdown per body[] paragraph, computed by computeClauseBreaks()
   // and cached on save (scripts/line-groups.mjs backfills existing rows).
   // Not read by the renderer (which recomputes live, cheaply, from the
@@ -76,6 +89,11 @@ export type ColumnArticleSection = {
   callout?: ColumnCallout;
   twoCol?: ColumnTwoCol;
   table?: { caption?: string; head: string[]; rows: string[][] };
+  additionalBlocks?: Array<
+    | { type: "comparisonTable"; data: { caption?: string; head: string[]; rows: string[][] } }
+    | { type: "calloutCard"; data: ColumnCallout }
+    | { type: "twoCards"; data: ColumnTwoCol }
+  >;
   figure?:
     | {
       kind: "layers";
@@ -93,6 +111,8 @@ export type ColumnImageSection = ColumnFigureImage & {
 export type ColumnSection = ColumnArticleSection | ColumnImageSection;
 
 export type Column = {
+  /** Optional ProseMirror document, including emphasis not expressible in the legacy strings. */
+  editorDoc?: import("@tiptap/core").JSONContent;
   status: "draft" | "published";
   draftOrigin?: "ai" | "ai-preview";
   slug: string;
@@ -105,6 +125,7 @@ export type Column = {
   listImage?: string;
   heroOverlay?: string;
   title: string;
+  titleStyle?: ColumnTextStyle;
   metaTitle?: string;
   metaDescription?: string;
   ogImage?: string;
@@ -118,6 +139,8 @@ export type Column = {
     eyebrow: string;
     title: string;
     body: string[];
+    titleStyle?: ColumnTextStyle;
+    bodyStyles?: (ColumnTextStyle | null)[];
     note?: string;
   };
   photo: { src?: string | null; label: string; caption: string; alt: string };

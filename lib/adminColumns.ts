@@ -69,9 +69,16 @@ export function normalizeForPublication(value: Column, date: string): Column {
   clean.title = clean.title.trim();
   clean.keyPoints = clean.keyPoints.filter((point) => point.trim());
   clean.summary = clean.summary.trim() || clean.keyPoints[0] || clean.shortAnswer?.body.find((line) => line.trim()) || "";
-  clean.shortAnswer = clean.shortAnswer && { ...clean.shortAnswer, body: clean.shortAnswer.body.filter((line) => line.trim()) };
+  if (clean.shortAnswer) {
+    const indexes = clean.shortAnswer.body.flatMap((line, index) => line.trim() ? [index] : []);
+    clean.shortAnswer.body = indexes.map((index) => clean.shortAnswer!.body[index]);
+    if (clean.shortAnswer.bodyStyles) clean.shortAnswer.bodyStyles = indexes.map((index) => clean.shortAnswer!.bodyStyles?.[index] ?? null);
+  }
   clean.sections = numberArticleSections(clean.sections.map((section) =>
-    section.kind === "image" ? section : { ...section, body: section.body.filter((paragraph) => columnQuoteText(paragraph).trim()) }));
+    section.kind === "image" ? section : {
+      ...section, body: section.body.filter((paragraph) => columnQuoteText(paragraph).trim()),
+      ...(section.bodyStyles ? { bodyStyles: section.body.flatMap((paragraph, index) => columnQuoteText(paragraph).trim() ? [section.bodyStyles?.[index] ?? null] : []) } : {}),
+    }));
   clean.key_sentences = confirmedKeySentences(clean);
   clean.faqs = clean.faqs.filter((faq) => faq.q.trim() || faq.a.trim() || faq.summary?.trim());
   clean.judgement.recommend = clean.judgement.recommend.filter((line) => line.trim());
@@ -129,14 +136,14 @@ function textFields(value: unknown, path: string, label: string): EditorField[] 
 export function assessColumn(value: Column, date: string) {
   const column = normalizeForPublication(value, date);
   const fields = [
-    ...["title", "summary", "shortAnswer", "keyPoints", "key_sentences", "judgement", "precautions", "faqs", "metaTitle", "authorGreeting"]
+    ...["title", "summary", "shortAnswer", "keyPoints", "key_sentences", "judgement", "precautions", "faqs", "metaTitle", "metaDescription", "authorGreeting"]
       .flatMap((key) => textFields(value[key as keyof Column], key, ({
         title: "제목", summary: "요약", shortAnswer: "핵심 답변", keyPoints: "핵심 요약",
         judgement: "원장 판단", precautions: "주의사항", faqs: "자주 묻는 질문",
         metaTitle: "검색 제목", metaDescription: "검색 설명", authorGreeting: "원장 인사",
       })[key] ?? key)),
     ...value.sections.flatMap((section, index) => textFields(section, `sections.${index}`, `본문 ${index + 1}`)),
-  ].filter((field) => !/\.(?:id|kind|no|src|ratio|answeredAt)$/.test(field.path));
+  ].filter((field) => !/\.(?:id|kind|no|src|ratio|answeredAt)$/.test(field.path) && !/\.(?:clauseBreaks|lineGroups)\./.test(field.path)).map(field => ({ ...field, value: inlineColumnImage.exec(field.value)?.[1] ?? field.value }));
   const warnings = fields.flatMap((field) => {
     const text = inlineColumnImage.exec(field.value)?.[1] ?? field.value;
     return findAdRuleWarnings(stripMotionMarkup(text)).map((warning) => ({ ...field, ...warning }));

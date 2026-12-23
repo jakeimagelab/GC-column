@@ -1,6 +1,8 @@
 import "server-only";
 import sharp from "sharp";
-import { aiDraftConfig } from "./aiColumnDraft";
+import { isAdminPreview } from "./adminPreview";
+
+export function imageApiKey() { return isAdminPreview() ? "" : process.env.OPENAI_API_KEY?.trim() || ""; }
 
 const stylePrompts = {
   photo: "웹진 사진풍, 자연스럽고 사실적인 정물·공간 사진",
@@ -18,16 +20,17 @@ export function aiImageModel(reference: boolean) {
 
 export type AiImageCandidate = { dataUrl: string; width: number; height: number; source: string };
 
-export async function requestColumnImages(input: { description: string; style: keyof typeof stylePrompts; reference?: File; external: boolean; referenceSource: string; similar: boolean; }) {
-  const { key } = aiDraftConfig();
+export async function requestColumnImages(input: { description: string; style: keyof typeof stylePrompts; reference?: File; external: boolean; referenceSource: string; similar: boolean; ratio?: "16:9" | "4:3" | "1:1" | "9:16" }) {
+  const key = imageApiKey();
   if (!key) throw new Error("API 키 연결 후 사용 가능");
   const model = aiImageModel(Boolean(input.reference));
   const guidance = input.reference ? input.external || !input.similar
     ? "참고 자료의 일반적인 구도와 내용만 참고하되, 독립적인 새 표현으로 제작하십시오. 자료의 글자, 고유한 형태 및 시각적 표현을 복제하지 마십시오."
     : "사용자가 제공한 원본의 구도와 내용에 충실하게 편집하십시오." : "";
-  const prompt = `${input.description}\n스타일: ${stylePrompts[input.style]}\n${guidance}\n${gloryTone}`;
+  const ratio = input.ratio ?? "16:9";
+  const prompt = `${input.description}\n스타일: ${stylePrompts[input.style]}\n비율: ${ratio}, 핵심 요소가 안전한 중앙 영역에 유지되도록 구성\n${guidance}\n${gloryTone}`;
   const headers: Record<string, string> = { Authorization: `Bearer ${key}` };
-  const common = { model, prompt, n: 4, output_format: "webp", size: "1536x1024" };
+  const common = { model, prompt, n: 4, output_format: "webp", size: ratio === "1:1" ? "1024x1024" : ratio === "9:16" ? "1024x1536" : "1536x1024" };
   let body: BodyInit;
   if (input.reference) {
     const form = new FormData();
@@ -49,8 +52,9 @@ export async function requestColumnImages(input: { description: string; style: k
   const source = input.external && input.referenceSource ? `참고: ${input.referenceSource}` : "AI 생성 이미지";
   return Promise.all(entries.map(async ({ b64_json }): Promise<AiImageCandidate> => {
     const original = Buffer.from(b64_json!, "base64");
-    let image = await sharp(original, { limitInputPixels: 48_000_000 }).resize({ width: 1536, height: 1536, fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
-    if (image.data.length > 700_000) image = await sharp(original).resize({ width: 1080, height: 1080, fit: "inside", withoutEnlargement: true }).webp({ quality: 72 }).toBuffer({ resolveWithObject: true });
+    const [width, height] = ratio === "9:16" ? [864, 1536] : ratio === "4:3" ? [1360, 1020] : ratio === "1:1" ? [1024, 1024] : [1536, 864];
+    let image = await sharp(original, { limitInputPixels: 48_000_000 }).resize({ width, height, fit: "cover" }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
+    if (image.data.length > 700_000) image = await sharp(original).resize({ width: Math.round(width * .7), height: Math.round(height * .7), fit: "cover" }).webp({ quality: 72 }).toBuffer({ resolveWithObject: true });
     if (image.data.length > 700_000) throw new Error("생성 이미지 용량이 너무 큽니다.");
     return { dataUrl: `data:image/webp;base64,${image.data.toString("base64")}`, width: image.info.width, height: image.info.height, source };
   }));

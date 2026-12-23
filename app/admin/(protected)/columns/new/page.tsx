@@ -16,7 +16,7 @@ import { WriteInfo } from "./WriteInfo";
 import styles from "./newColumn.module.css";
 
 export const metadata: Metadata = { title: "새 칼럼 쓰기" };
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 const path = "/admin/columns/new";
 const steps = [

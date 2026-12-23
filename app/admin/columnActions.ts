@@ -11,8 +11,11 @@ import { createPreviewDraft, readPreviewDraft, savePreviewDraft } from "@/lib/ad
 import { isAdminPreview } from "@/lib/adminPreview";
 import { adminSession, readAdminColumn, readNextColumnNumber } from "@/lib/adminColumnStore";
 import { aiDraftConfig, aiDraftToColumn, requestAiDraft } from "@/lib/aiColumnDraft";
+import { imageApiKey } from "@/lib/aiColumnImages";
+import { reserveTextUsage, recordTextUsage } from "@/lib/ai/usage";
 import { confirmedKeySentences, normalizeColumnLayout } from "@/lib/columnWebzine";
 import { computeClauseBreaks } from "@/lib/lineBreakGroups";
+import { cleanTextStyle, cleanBodyStyles } from "@/lib/columnTypography";
 import { automaticColumnSeo } from "@/lib/seo";
 import { revalidatePublicColumn } from "@/lib/indexing";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -20,6 +23,7 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 import { writePreviewColumnImage } from "@/lib/adminPreviewImages";
 import { allowedQuestion } from "@/lib/geo-radar/keywordClassify";
 import { compactTopic } from "@/lib/geo-radar/treatmentAliases";
+import { sanitizeEditorDoc, editorDocToColumn, reconcileEditorDoc } from "@/lib/columnEditorDoc";
 
 type SaveResult = { ok: true; version: string; publishedUrl?: string } | { ok: false; message: string; conflict?: boolean };
 const conflict = { ok: false, conflict: true, message: "다른 곳에서 수정됨, 새로고침 필요" } as const;
@@ -117,15 +121,10 @@ export async function createAiDraft(_previous: { message: string }, form: FormDa
     else {
       if (!actor) return { message: "관리자 로그인이 필요합니다." };
       const client = createSupabaseAdminClient();
-      const { data: usageId, error } = await client.rpc("reserve_ai_usage", { p_admin_user_id: actor, p_model: config.model });
-      if (error) return { message: "AI 사용량을 확인할 수 없습니다. 관리자 설정을 확인해 주세요." };
-      if (!usageId) return { message: "AI 초안은 1분에 3회, 하루 30회까지 만들 수 있습니다. 잠시 후 다시 시도해 주세요." };
-
+      const reservation = await reserveTextUsage(client, config, actor);
+      if (!reservation.id) return { message: reservation.message ?? "AI 사용량을 확인할 수 없습니다." };
       const result = await requestAiDraft(config, { question, treatments: selected.map((item) => item.name), notes });
-      if (result.usage) {
-        const { error: usageError } = await client.from("ai_usage").update(result.usage).eq("id", usageId);
-        if (usageError) console.warn("AI draft token usage could not be recorded.");
-      }
+      await recordTextUsage(client, reservation.id, result.usage);
       if (!result.draft) return { message: result.timedOut
         ? "초안 작성 시간이 초과됐습니다. 입력한 내용을 확인하고 다시 시도해 주세요."
         : "AI 초안을 만들지 못했습니다. 잠시 후 다시 시도해 주세요." };
@@ -197,19 +196,27 @@ function cleanFigureDetails(figure: ColumnFigureDetails, src: string): ColumnFig
   };
 }
 
-function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
+function cleanWorkingCopy(input: Column, original: Column, id: string, published?: Column): Column {
+  const document = input.editorDoc ? sanitizeEditorDoc(input.editorDoc) : undefined;
+  if (document) input = editorDocToColumn(document, input);
   const category = getCategory(input.categorySlug);
   if (!category || !Array.isArray(input.concerns) || !input.concerns.every((key) => concernKeys.some((concern) => concern === key) || original.concerns.includes(key))) {
     throw new Error("invalid publishing settings");
   }
-  const originals = new Map(original.sections.flatMap((section) => section.kind === "image" ? [] : [[section.id, section]]));
-  const imageSources = new Set(original.sections.flatMap((section) => section.kind === "image" ? [section.src] : []));
-  const inlineSources = new Set(original.sections.flatMap((section) =>
-    section.kind === "image" ? [] : section.body.flatMap((line) => inlineColumnImage.exec(line)?.[2] ?? [])));
+  const knownSections = [...(published?.sections ?? []), ...original.sections];
+  const originals = new Map(knownSections.flatMap((section) => section.kind === "image" ? [] : [[section.id, section]]));
+  const imageSources = new Set(knownSections.flatMap((section) => section.kind === "image" ? [section.src] : []));
+  const inlineSources = new Set(knownSections.flatMap((section) =>
+    section.kind === "image" ? [section.src] : [...section.body.flatMap((line) => inlineColumnImage.exec(line)?.[2] ?? []), ...(section.figure?.kind === "image" ? [section.figure.src] : [])]));
   const url = getSupabaseConfig()?.url;
   const imageOrigin = url ? new URL(`/storage/v1/object/public/column-images/articles/${id}/`, url).href : "";
   const validNewImage = (src: string) => Boolean(imageOrigin && src.startsWith(imageOrigin) && /^(?:ai-)?[0-9a-f-]+\.webp$/.test(src.slice(imageOrigin.length))) ||
     (isAdminPreview() && src.startsWith(`/api/admin/column-preview/${id}/`) && /^[a-f0-9-]+\.webp$/.test(src.split("/").at(-1) ?? ""));
+  if (document) for (const block of (document.content ?? []).flatMap(node => node.type === "columnSection" ? node.content ?? [] : [node])) {
+    if (block.type !== "columnFigure" || block.attrs?.data?.kind === "layers") continue;
+    const src = text(block.attrs?.data?.src, 1500);
+    if (!inlineSources.has(src) && !validNewImage(src)) throw new Error("invalid document figure");
+  }
   const videoOrigin = url ? new URL(`/storage/v1/object/public/column-videos/articles/${id}/`, url).href : "";
   const isYoutubeShorts = (src: string) => /^https:\/\/(?:www\.)?(?:youtube\.com\/shorts\/|youtu\.be\/)[\w-]+/.test(src.trim());
   const validVideoAsset = (src: string, previous?: string) => src === previous || isYoutubeShorts(src) ||
@@ -221,7 +228,7 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
   const sections = input.sections.map((section): ColumnSection => {
     if (section.kind === "image") {
       const src = text(section.src, 1500);
-      if (!imageSources.has(src) && !validNewImage(src)) throw new Error("invalid image");
+      if (!imageSources.has(src) && !inlineSources.has(src) && !validNewImage(src)) throw new Error("invalid image");
       const existing = original.sections.find((item) => item.kind === "image" && item.src === src);
       const dimensions = (value: unknown): value is number =>
         typeof value === "number" && Number.isInteger(value) && value > 0 && value <= 2400;
@@ -246,27 +253,30 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
     const inlineFigures = section.inlineFigures?.filter((item) => bodySources.has(item.src)).map((item): ColumnFigureImage => ({
       src: text(item.src, 1500), alt: text(item.alt, 500), caption: text(item.caption, 1000), ...cleanFigureDetails(item, item.src),
     }));
-    const figure = previous?.figure && section.figure && previous.figure.kind === section.figure.kind
-      ? { ...previous.figure, caption: text(section.figure.caption, 1000),
-        ...(section.figure.kind === "image" ? { alt: text(section.figure.alt, 500), ...cleanFigureDetails(section.figure, section.figure.src) } : {}) }
-      : undefined;
-    const table = previous?.table && section.table ? {
+    const figure = section.figure?.kind === "image" ? (() => {
+      const value = section.figure;
+      const src = text(value.src, 1500);
+      if (!inlineSources.has(src) && !validNewImage(src)) throw new Error("invalid figure");
+      return { kind: "image" as const, src, caption: text(value.caption, 1000), alt: text(value.alt, 500), ...cleanFigureDetails(value, src) };
+    })() : section.figure?.kind === "layers" ? { kind: "layers" as const, caption: text(section.figure.caption, 1000), needsReview: section.figure.needsReview === true || undefined } : undefined;
+    const table = section.table ? {
       caption: optionalText(section.table.caption, 1000),
-      head: previous.table.head.map((_, index) => text(section.table!.head[index], 1000)),
-      rows: previous.table.rows.map((row, i) => row.map((_, j) => text(section.table!.rows[i][j], 2000))),
-    } : previous?.table;
-    const callout = previous?.callout && section.callout ? {
+      head: lines(section.table.head).map(cell => text(cell, 1000)),
+      rows: section.table.rows.slice(0, 120).map(row => lines(row).map(cell => text(cell, 2000))),
+    } : document ? undefined : previous?.table;
+    const callout = section.callout ? {
       eyebrow: text(section.callout.eyebrow, 300), title: text(section.callout.title, 400), body: text(section.callout.body),
-    } : previous?.callout;
-    const twoCol = previous?.twoCol && section.twoCol ? {
-      items: previous.twoCol.items.map((_, i) => ({
+    } : document ? undefined : previous?.callout;
+    const twoCol = section.twoCol ? {
+      items: section.twoCol.items.slice(0, 2).map((_, i) => ({
         eyebrow: text(section.twoCol!.items[i].eyebrow, 300),
         title: text(section.twoCol!.items[i].title, 400),
         body: text(section.twoCol!.items[i].body),
       })),
-    } : previous?.twoCol;
-    return { ...previous, kind: "section", id: sectionId, no: "01", heading: text(section.heading, 400), body, inlineFigures,
-      lead: optionalText(section.lead), figure, table, callout, twoCol };
+    } : document ? undefined : previous?.twoCol;
+    return { ...previous, kind: "section", id: sectionId, no: "01", en: optionalText(section.en, 200), heading: text(section.heading, 400), body, inlineFigures,
+      headingStyle: cleanTextStyle(section.headingStyle), leadStyle: cleanTextStyle(section.leadStyle), bodyStyles: cleanBodyStyles(section.bodyStyles, body.length),
+      lead: optionalText(section.lead), figure, table, callout, twoCol, additionalBlocks: document ? section.additionalBlocks : previous?.additionalBlocks };
   });
 
   const reviewedAt = dateOrNull(optionalText(input.reviewedAt, 10)) ?? undefined;
@@ -274,19 +284,22 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
   const result: Column = {
     ...original,
     categorySlug: category.slug, concerns: [...new Set(input.concerns)],
-    title: text(input.title, 180), summary: text(input.summary), keyPoints: lines(input.keyPoints),
+    title: text(input.title, 180), titleStyle: cleanTextStyle(input.titleStyle), summary: text(input.summary), keyPoints: lines(input.keyPoints),
+    metaTitle: optionalText(input.metaTitle, 180),
     key_sentences: input.key_sentences ? lines(input.key_sentences) : [],
     shortAnswer: input.shortAnswer ? {
-      eyebrow: original.shortAnswer?.eyebrow ?? "핵심 답변",
+      eyebrow: optionalText(input.shortAnswer.eyebrow, 300) ?? original.shortAnswer?.eyebrow ?? "핵심 답변",
       title: text(input.shortAnswer.title, 400), body: lines(input.shortAnswer.body),
+      titleStyle: cleanTextStyle(input.shortAnswer.titleStyle), bodyStyles: cleanBodyStyles(input.shortAnswer.bodyStyles, input.shortAnswer.body.length),
       note: optionalText(input.shortAnswer.note),
-    } : original.shortAnswer,
+    } : document ? undefined : original.shortAnswer,
     sections: numberArticleSections(sections),
     judgement: { recommend: lines(input.judgement.recommend), notRecommend: lines(input.judgement.notRecommend) },
     precautions: lines(input.precautions),
     faqs: input.faqs.map((faq) => {
       const q = text(faq.q, 1000);
       return { ...faqFlags.get(q), q, a: text(faq.a), summary: optionalText(faq.summary),
+        answeredAt: dateOrNull(optionalText(faq.answeredAt, 10)) ?? faqFlags.get(q)?.answeredAt,
         needsReview: faq.needsReview === true || undefined,
         summaryNeedsReview: faq.summaryNeedsReview === true || undefined,
       };
@@ -307,7 +320,19 @@ function cleanWorkingCopy(input: Column, original: Column, id: string): Column {
   result.metaDescription = automaticColumnSeo(result).description;
   result.sections = result.sections.map((section) =>
     section.kind === "image" ? section : { ...section, clauseBreaks: section.body.map(computeClauseBreaks) });
+  delete result.editorDoc;
+  if (document) result.editorDoc = reconcileEditorDoc(document, result);
   return result;
+}
+
+export async function readColumnVersions(id: string): Promise<{ versions?: { id: string; created_at: string; data: Column; kind: string }[]; published?: Column | null; message?: string }> {
+  const session = await adminSession();
+  if (!session) return { message: "관리자 로그인 후 버전 기록을 확인할 수 있습니다." };
+  const current = await readAdminColumn(session.client, id);
+  if (!current) return { message: "칼럼을 찾을 수 없습니다." };
+  const { data, error } = await createSupabaseAdminClient().from("column_revisions").select("id,data,saved_at").eq("column_id", id).order("saved_at", { ascending: false }).order("id", { ascending: false }).limit(50);
+  if (error) return { message: "버전 기록을 불러오지 못했습니다." };
+  return { versions: (data ?? []).map(v => ({ id: v.id, created_at: v.saved_at, data: normalizeColumnLayout(v.data as Column), kind: v.data.status === "published" ? "발행" : "저장" })), published: current.row.status === "published" ? normalizeColumnLayout(current.row.data) : null };
 }
 
 export async function saveColumn(id: string, version: string, input: Column, publish: boolean): Promise<SaveResult> {
@@ -334,7 +359,7 @@ export async function saveColumn(id: string, version: string, input: Column, pub
   const { row, workingCopy } = result;
   let draft: Column;
   try {
-    draft = cleanWorkingCopy(input, workingCopy, id);
+    draft = cleanWorkingCopy(input, workingCopy, id, normalizeColumnLayout(row.data));
   } catch {
     return invalidInput;
   }
@@ -381,7 +406,7 @@ export async function uploadColumnImage(id: string, form: FormData): Promise<{ s
       .rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 87 }).toBuffer({ resolveWithObject: true });
     if (!session) return { src: await writePreviewColumnImage(id, image.data), width: image.info.width, height: image.info.height };
-    const key = `articles/${id}/${form.get("aiGenerated") === "true" && aiDraftConfig().key ? "ai-" : ""}${crypto.randomUUID()}.webp`;
+    const key = `articles/${id}/${form.get("aiGenerated") === "true" && imageApiKey() ? "ai-" : ""}${crypto.randomUUID()}.webp`;
     const bucket = createSupabaseAdminClient().storage.from("column-images");
     const { error } = await bucket.upload(key, image.data, { contentType: "image/webp", cacheControl: "31536000" });
     if (error) return { message: "이미지를 올리지 못했습니다." };

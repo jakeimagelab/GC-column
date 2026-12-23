@@ -1,6 +1,7 @@
 import type { Column, ColumnArticleSection, ColumnFigureImage, ColumnFigureSize } from "@/content/types";
 import { formattedCharacters } from "@/lib/motion";
 import { computeClauseBreaks } from "@/lib/lineBreakGroups";
+import { cleanBodyStyles } from "@/lib/columnTypography";
 
 export const inlineColumnImage = /^!\[([^\]]*)\]\(([^)]+)\)$/;
 export const isColumnQuote = (value: string) => value.startsWith("> ");
@@ -50,26 +51,30 @@ export function normalizeColumnLayout(column: Column): Column {
   let no = 0;
   const sections = column.sections.flatMap((section): Column["sections"] => {
     if (section.kind === "image") return [sizedColumnFigure(section)];
-    const { figure, table, callout, twoCol, ...base } = section;
+    const { figure, table, callout, twoCol, bodyStyles, ...base } = section;
     const parts: ColumnArticleSection[] = [{ ...base, kind: "section", body: [] }];
-    for (const paragraph of section.body) {
+    const styleParts: (NonNullable<ColumnArticleSection["bodyStyles"]>)[] = [[]];
+    for (const [index, paragraph] of section.body.entries()) {
       const heading = /^###\s+([\s\S]+)$/.exec(paragraph);
       if (!heading) {
         parts[parts.length - 1].body.push(paragraph);
+        styleParts.at(-1)!.push(bodyStyles?.[index] ?? null);
         continue;
       }
       let id = `${section.id}-sub-${parts.length}`;
       while (ids.has(id)) id += "-sub";
       ids.add(id);
-      parts.push({ kind: "section", id, no: "", heading: heading[1], body: [] });
+      parts.push({ kind: "section", id, no: "", heading: heading[1], headingStyle: bodyStyles?.[index] ?? undefined, body: [] });
+      styleParts.push([]);
     }
     const last = parts[parts.length - 1];
     if (figure) last.figure = figure.kind === "image" ? sizedColumnFigure(figure) : figure;
     if (table) last.table = table;
     if (callout) last.callout = callout;
     if (twoCol) last.twoCol = twoCol;
-    return parts.map((part) => ({
+    return parts.map((part, index) => ({
       ...part,
+      ...(cleanBodyStyles(styleParts[index], part.body.length) ? { bodyStyles: cleanBodyStyles(styleParts[index], part.body.length) } : {}),
       no: String(++no).padStart(2, "0"),
       inlineFigures: part.body.flatMap((paragraph) => {
         const image = resolveInlineFigure(section, paragraph);

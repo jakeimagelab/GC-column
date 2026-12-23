@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { clinicSourceStatuses, fetchHiraClinics, fetchKakaoClinics } from "./clinics";
-import { extractClinicMentions } from "./entities";
+import { extractClinicsWithTextAI } from "./aiText";
 import { geoRpc, readGeoClinics } from "./measurementStore";
 import { getGeoRegion, type GeoJob, type GeoProvider, type GeoProviderResult } from "./measureTypes";
 import { GeoProviderError, getGeoProviderStatuses, runGeoProvider } from "./providers";
@@ -41,7 +41,7 @@ export async function runGeoWorker(db: SupabaseClient, options: WorkerOptions = 
           readGeoClinics(db),
         ]);
         if (response.error || !response.data) throw new Error("추출할 응답을 불러오지 못했습니다.");
-        const mentions = extractClinicMentions(response.data.raw_response, clinics);
+        const mentions = await extractClinicsWithTextAI(db, response.data.raw_response, clinics);
         await geoRpc(db, "geo_complete_extract", { ...lease, p_mentions: mentions });
       } else if (job.kind === "score") {
         await geoRpc(db, "geo_complete_score", lease);

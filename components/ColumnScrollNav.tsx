@@ -19,7 +19,19 @@ type ColumnScrollNavProps = {
 export function ColumnScrollNav({ tocItems, sectionIds, askLabel, logoTop, logoBottom }: ColumnScrollNavProps) {
   const [activeId, setActiveId] = useState(tocItems[0]?.id ?? "");
   const [open, setOpen] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
+
+  // The nav stays fully hidden while the hero is still on screen - it should
+  // only appear once the reader has scrolled past it, not sit visibly right
+  // under the hero in normal document flow.
+  useEffect(() => {
+    const hero = document.querySelector<HTMLElement>("[data-detail-hero]");
+    if (!hero) { setPastHero(true); return; }
+    const observer = new IntersectionObserver(([entry]) => setPastHero(!entry.isIntersecting), { rootMargin: "-1px 0px 0px 0px" });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const elements = tocItems.flatMap((item) => {
@@ -84,14 +96,15 @@ export function ColumnScrollNav({ tocItems, sectionIds, askLabel, logoTop, logoB
   }, [open]);
 
   const sectionIndex = Math.max(0, sectionIds.indexOf(activeId));
-  const activeLabel = tocItems.find((item) => item.id === activeId)?.label ?? "";
   const inSection = sectionIds.includes(activeId);
+  const activeLabel = inSection ? tocItems.find((item) => item.id === activeId)?.label ?? "" : "짧은 답";
+  const panelItems = tocItems.filter((item) => item.id !== "ans");
 
   return (
-    <div className={styles.nav} data-column-block="toc">
+    <div className={`${styles.nav}${pastHero ? "" : ` ${styles.navHidden}`}`} data-column-block="toc">
       <span className={styles.progressTrack} aria-hidden="true"><i ref={progressRef} /></span>
       <div className={styles.row}>
-        <Link href="/column" className={styles.logo}><span>{logoTop}</span><span>{logoBottom}</span></Link>
+        <Link href="/column" className={styles.logo}>{logoTop}&apos;s <i>{logoBottom}</i></Link>
         <span className={styles.divider} aria-hidden="true" />
         <div className={styles.now}>
           {inSection ? <span>{String(sectionIndex + 1).padStart(2, "0")} / {String(sectionIds.length).padStart(2, "0")}</span> : null}
@@ -101,7 +114,7 @@ export function ColumnScrollNav({ tocItems, sectionIds, askLabel, logoTop, logoB
           <div className={styles.dots}>
             {sectionIds.map((id, index) => (
               <button type="button" key={id} aria-label={tocItems.find((item) => item.id === id)?.label ?? id}
-                className={index === sectionIndex && inSection ? styles.dotOn : index < sectionIndex || !inSection ? styles.dotDone : undefined}
+                className={index === sectionIndex && inSection ? styles.dotOn : inSection && index < sectionIndex ? styles.dotDone : undefined}
                 onClick={() => document.getElementById(id)?.scrollIntoView({ block: "start" })} />
             ))}
           </div>
@@ -112,7 +125,7 @@ export function ColumnScrollNav({ tocItems, sectionIds, askLabel, logoTop, logoB
           </button>
           {open ? (
             <nav className={styles.tocPanel} aria-label="이 글의 목차">
-              {tocItems.map((item) => (
+              {panelItems.map((item) => (
                 <a href={`#${item.id}`} key={item.id} className={activeId === item.id ? styles.tocActive : undefined}
                   onClick={() => setOpen(false)}>{item.label}</a>
               ))}

@@ -14,16 +14,18 @@ type ActionResult = { ok: boolean; message: string };
 type Busy = "parse" | "api" | "save" | "manage";
 const statusLabels = { draft: "초안", approved: "승인", rejected: "제외", archived: "보관" } as const;
 
-export function KeywordQuestionManager({ roots, variants, status, naverAvailable, keywordCount, lastCollected }: {
+export function KeywordQuestionManager({ roots, variants, status, naverAvailable, textAiAvailable, keywordCount, lastCollected }: {
   roots: RootQuestion[];
   variants: QuestionVariant[];
   status: "ready" | "migration" | "unavailable";
   naverAvailable: boolean;
+  textAiAvailable: boolean;
   keywordCount: number;
   lastCollected: string | null;
 }) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
+  const [aiMode, setAiMode] = useState(false);
   const [workbooks, setWorkbooks] = useState<PendingWorkbook[]>([]);
   const [busy, setBusy] = useState<Busy | null>(null);
   const [feedback, setFeedback] = useState<ActionResult | null>(null);
@@ -89,8 +91,9 @@ export function KeywordQuestionManager({ roots, variants, status, naverAvailable
       <StatusBadge status={naverAvailable ? "live" : "off"}>{naverAvailable ? "네이버 API 연결" : "네이버 키 없음"}</StatusBadge>
     }>
       <p>대표 시술 6개와 주사 시술의 연관키워드를 수집해 같은 질문 유형으로 묶습니다.</p>
+      <label><input type="checkbox" checked={aiMode && textAiAvailable} disabled={!textAiAvailable || busy !== null} onChange={event => setAiMode(event.target.checked)}/> AI 질문 문장 다듬기 {textAiAvailable ? "" : "· API 키 연결 후 사용 가능"}</label>
       <div className={styles.keywordButtons}>
-        <AdminButton variant="primary" disabled={!naverAvailable || !ready || busy !== null} onClick={() => void run("api", importNaverSearchAd)}>
+        <AdminButton variant="primary" disabled={!naverAvailable || !ready || busy !== null} onClick={() => void run("api", () => importNaverSearchAd(aiMode))}>
           {busy === "api" ? "검색량 가져오는 중…" : "네이버에서 검색량 가져오기"}
         </AdminButton>
         <AdminButton disabled={busy !== null} onClick={() => fileInput.current?.click()}>
@@ -111,7 +114,7 @@ export function KeywordQuestionManager({ roots, variants, status, naverAvailable
         </div>)}
         {pendingCount > MAX_KEYWORDS_PER_IMPORT ? <p className={styles.keywordWarning}>한 번에 키워드 10,000개까지 저장할 수 있습니다.</p> : null}
         <AdminButton variant="primary" disabled={!ready || busy !== null || pendingCount > MAX_KEYWORDS_PER_IMPORT || workbooks.some(({ seed }) => !seed.trim())}
-          onClick={() => void run("save", () => importNaverKeywordWorkbooks(workbooks.map(({ seed, rows }) => ({ seed, rows })) ))}>
+          onClick={() => void run("save", () => importNaverKeywordWorkbooks(workbooks.map(({ seed, rows }) => ({ seed, rows })), aiMode))}>
           {busy === "save" ? "질문 집계·저장 중…" : "검색량 저장 및 질문 만들기"}
         </AdminButton>
       </div> : null}

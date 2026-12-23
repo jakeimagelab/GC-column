@@ -11,15 +11,15 @@
 .wordmark {
   display: inline-flex;
   align-items: baseline;
-  gap: .3em;
   flex: none;
-  font-family: var(--font-en);
+  font-family: var(--webzine-serif, var(--font-en));
   font-size: clamp(15px, 1.6vw, 19px);
   font-weight: 700;
   letter-spacing: -.02em;
   color: inherit;
   white-space: nowrap;
 }
+.wordmark i { font-style: italic; font-weight: 400; color: var(--section-accent, inherit); }
 
 .actions {
   display: flex;

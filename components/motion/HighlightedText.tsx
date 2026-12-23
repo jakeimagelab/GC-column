@@ -1,6 +1,8 @@
 "use client";
 
 import { Fragment, type ReactNode } from "react";
+import { ColumnTextStyle } from "@/components/ColumnTextStyle";
+import type { ColumnTextStyle as Typography } from "@/content/types";
 import styles from "./HighlightedText.module.css";
 import { splitColumnLines } from "@/lib/columnWebzine";
 import { computeLineGroups } from "@/lib/lineBreakGroups";
@@ -165,15 +167,17 @@ export function BodyText({ value, keys = [], showReview = false, boldKeys = [], 
   ))}</>;
 }
 
-export function HighlightedParagraph({ value, lead, showReview = false, desktopBreaks = false, className, sentenceLines = false, bodyText = false, keySentences = [], boldKeys = [], reader = false }: { value: string; lead?: string; showReview?: boolean; desktopBreaks?: boolean; className?: string; sentenceLines?: boolean; bodyText?: boolean; keySentences?: string[]; boldKeys?: string[]; reader?: boolean }) {
+export function HighlightedParagraph({ value, lead, showReview = false, desktopBreaks = false, className, sentenceLines = false, bodyText = false, keySentences = [], boldKeys = [], reader = false, typography }: { value: string; lead?: string; showReview?: boolean; desktopBreaks?: boolean; className?: string; sentenceLines?: boolean; bodyText?: boolean; keySentences?: string[]; boldKeys?: string[]; reader?: boolean; typography?: Typography }) {
   const hasHighlight = value.includes("==") || Boolean(lead?.includes("=="));
 
   return (
     <p className={[hasHighlight ? styles.paragraph : "", desktopBreaks ? styles.desktopBreakParagraph : "", className ?? ""].filter(Boolean).join(" ")}>
+      <ColumnTextStyle typography={typography}>
       {lead ? <><strong>{sentenceLines ? <ColumnSentenceText value={lead} keys={keySentences} showReview={showReview} reader={reader} boldKeys={boldKeys} /> : inlineParts(lead, showReview, desktopBreaks)}</strong>{value ? " " : null}</> : null}
       {sentenceLines ? <ColumnSentenceText value={value} keys={keySentences} showReview={showReview} reader={reader} boldKeys={boldKeys} />
         : bodyText ? <BodyText value={value} keys={keySentences} showReview={showReview} boldKeys={boldKeys} reader={reader} />
         : inlineParts(value, showReview, desktopBreaks)}
+      </ColumnTextStyle>
     </p>
   );
 }

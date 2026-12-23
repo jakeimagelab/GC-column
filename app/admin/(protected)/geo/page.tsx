@@ -1,3 +1,4 @@
+import { textConfig } from "@/lib/ai/text";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -20,7 +21,7 @@ import { CostOverview, formatDate, GapList, jobLabels, MonthlyReport, promptType
 import styles from "./radar.module.css";
 
 export const metadata: Metadata = { title: "GEO 레이더" };
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 const resultTabs = [
   ["ranking", "AI 추천 순위"], ["map", "지도"], ["site", "사이트 점수"], ["gap", "갭 · 다음 칼럼"], ["trend", "추이"], ["report", "보고서"], ["questions", "질문 관리"],
@@ -214,7 +215,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
     return <div className={styles.radar} data-admin-compact>
       <PageHeader eyebrow={<span className={styles.accent}>GEO 레이더</span>} title="질문 관리" actions={<AdminLink href="/admin/columns/new?start=format" variant="primary">칼럼 쓰기 →</AdminLink>}><p>승인한 뿌리 질문과 베리에이션을 측정에 사용합니다.</p></PageHeader>
       <RadarTabs tab={tab} region={region.key} />
-      <KeywordQuestionManager {...state} naverAvailable={!isAdminPreview() && hasNaverSearchAdKeys()} />
+      <KeywordQuestionManager {...state} naverAvailable={!isAdminPreview() && hasNaverSearchAdKeys()} textAiAvailable={Boolean(textConfig("fast").key)} />
     </div>;
   }
   let db: SupabaseClient | null = null;
