@@ -18,9 +18,10 @@ export function AdminNavigation() {
   const pathname = usePathname();
   const navigation = useRef<HTMLElement>(null);
 
+  // The whole top bar scrolls sideways on narrow screens: keep the current menu in view.
   useEffect(() => {
-    const menu = navigation.current;
-    const active = menu?.querySelector<HTMLElement>('[aria-current="page"]');
+    const menu = navigation.current?.parentElement;
+    const active = navigation.current?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!menu || !active || menu.scrollWidth <= menu.clientWidth) return;
     const menuBounds = menu.getBoundingClientRect();
     const activeBounds = active.getBoundingClientRect();

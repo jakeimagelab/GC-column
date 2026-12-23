@@ -6,15 +6,33 @@ function classes(...values: (string | undefined)[]) {
   return values.filter(Boolean).join(" ");
 }
 
-type ButtonVariant = "primary" | "secondary" | "ghost";
+// Buttons (30-admin-ghost-01): primary = the one main action on a screen,
+// secondary = outlined, ghost = text link, danger = hard to undo.
+type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+type ButtonSize = "md" | "sm";
 
-export function AdminButton({ variant = "secondary", className, type = "button", ...props }: ComponentProps<"button"> & { variant?: ButtonVariant }) {
-  return <button {...props} type={type} className={classes(styles.button, styles[variant], className)} />;
+export function adminButtonClass(variant: ButtonVariant = "secondary", size: ButtonSize = "md") {
+  return classes(styles.button, styles[variant], size === "sm" ? styles.small : undefined);
 }
 
-export function AdminLink({ variant = "secondary", className, ...props }: ComponentProps<typeof Link> & { variant?: ButtonVariant }) {
-  return <Link {...props} className={classes(styles.button, styles[variant], className)} />;
+export function AdminButton({ variant = "secondary", size = "md", className, type = "button", ...props }: ComponentProps<"button"> & { variant?: ButtonVariant; size?: ButtonSize }) {
+  return <button {...props} type={type} className={classes(adminButtonClass(variant, size), className)} />;
 }
+
+export function AdminLink({ variant = "secondary", size = "md", className, ...props }: ComponentProps<typeof Link> & { variant?: ButtonVariant; size?: ButtonSize }) {
+  return <Link {...props} className={classes(adminButtonClass(variant, size), className)} />;
+}
+
+export function AdminSwitch({ className, children, ...props }: Omit<ComponentProps<"input">, "type"> & { children?: ReactNode }) {
+  const control = <span className={classes(styles.switch, children ? undefined : className)}><input {...props} type="checkbox" role="switch" /></span>;
+  return children ? <label className={classes(styles.switchLabel, className)}>{control}<span>{children}</span></label> : control;
+}
+
+export function SectionTitle({ className, ...props }: ComponentProps<"h2">) {
+  return <h2 {...props} className={classes(styles.sectionTitle, className)} />;
+}
+
+export const adminStyles = styles;
 
 export function AdminCard({ heading, actions, className, children, ...props }: ComponentProps<"section"> & { heading?: ReactNode; actions?: ReactNode }) {
   return <section {...props} className={classes(styles.card, className)}>
@@ -43,8 +61,8 @@ export function AdminLabel({ className, children, hint, ...props }: ComponentPro
   </label>;
 }
 
-export function SegmentTabs({ className, ...props }: ComponentProps<"nav">) {
-  return <nav {...props} className={classes(styles.segmentTabs, className)} />;
+export function SegmentTabs({ className, plain, ...props }: ComponentProps<"nav"> & { plain?: boolean }) {
+  return <nav {...props} className={classes(styles.segmentTabs, plain ? styles.plainTabs : undefined, className)} />;
 }
 
 type Status = "published" | "draft" | "live" | "scheduled" | "ended" | "off";

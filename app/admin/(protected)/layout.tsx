@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BrandMonogram } from "@/components/BrandMark";
 import { requireAdminPage } from "@/lib/adminColumnStore";
 import { logout } from "../actions";
 import styles from "../admin.module.css";
@@ -11,19 +10,15 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
 
   return (
     <div className={styles.shell}>
-      <aside className={styles.sidebar}>
-        <div className={styles.sidebarInner}>
-          <Link href="/admin" className={styles.sidebarLogo} aria-label="GLORY 관리자 대시보드">
-            <BrandMonogram className={styles.sidebarMonogram} />
-            <span>GLORY</span>
-          </Link>
+      <header className={styles.topbar}>
+        <div className={styles.topbarInner}>
+          <Link href="/admin" className={styles.brand} aria-label="GLORY 관리자 대시보드">GLORY</Link>
           <AdminNavigation />
-          <div className={styles.sidebarFooter}>
-            <Link href="/" target="_blank" rel="noopener noreferrer">사이트 보기 ↗</Link>
-            <form action={logout}><button type="submit">로그아웃</button></form>
-          </div>
+          <span className={styles.topSpacer} aria-hidden="true" />
+          <Link className={styles.topLink} href="/" target="_blank" rel="noopener noreferrer">사이트 보기 ↗</Link>
+          <form action={logout}><button className={styles.topLink} type="submit">로그아웃</button></form>
         </div>
-      </aside>
+      </header>
       <main className={styles.workspace}>{children}</main>
     </div>
   );

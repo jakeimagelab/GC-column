@@ -244,3 +244,61 @@
   .report footer { color:#50483e; }
   @page { size:A4; margin:16mm; }
 }
+
+/* docs/mockups/admin/30-admin-ghost-07-geo-radar (overrides the rules above). */
+.radar { display: block; }
+.radar > * + * { margin-top: 0; }
+.radar > header p { margin: 8px 0 0; font-size: 14.5px; }
+.regionForm { display: flex; margin: 0; }
+.regionForm select { width: 150px; height: 42px; padding-right: 30px; }
+.toolMenu { position: relative; }
+.toolMenu summary { list-style: none; }
+.toolMenu summary::-webkit-details-marker { display: none; }
+.toolMenu > div { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; }
+.toolMenu a[aria-current="page"] { font-weight: 700; }
+.radar > header .actionGroup { position: relative; align-items: flex-end; }
+.radar > header .actionGroup small { position: absolute; top: calc(100% + 6px); right: 0; white-space: nowrap; font-size: 12.5px; }
+.providerPanel { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 40px; padding: 28px 32px; border: 0; border-radius: 16px; background: var(--admin-text); color: var(--admin-paper); }
+.providerHeading { display: block; flex: 1 1 320px; }
+.providerHeading h2 { margin: 0; font-family: var(--admin-serif); font-size: 25px; font-weight: 400; line-height: 1.45; letter-spacing: -.02em; }
+.providerHeading p { margin: 6px 0 0; color: #d9c9ba; font-size: 14.5px; }
+.providerHeading small { display: block; margin-top: 4px; color: #bfae9f; font-size: 12.5px; }
+.providerGrid { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 0; padding: 0; list-style: none; }
+.providerItem { display: grid; gap: 2px; padding: 0; border: 0; white-space: nowrap; }
+.providerItem strong { font-size: 15px; font-weight: 400; }
+.providerItem span { color: #f2b9a3; font-size: 13.5px; }
+.providerItem span[data-ready] { color: #a9d7b6; }
+.radar > nav[aria-label="GEO 레이더 메뉴"] { margin-top: 40px; }
+.tabs :is(button, a) { min-height: 0; padding-inline: 0; font-size: 15px; }
+.metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-bottom: 1px solid var(--admin-border); }
+.metric { gap: 0; padding: 28px 24px 30px 28px; border-left: 1px solid var(--admin-border); }
+.metric:first-child { padding-left: 0; border-left: 0; }
+.metric span { color: var(--admin-text); font-size: 15px; font-weight: 500; }
+.metric strong, .radar .metric strong { margin-top: 18px; font-family: var(--admin-number); font-size: 46px; font-weight: 300; line-height: 1; }
+.radar .metric:last-child strong { font-size: 46px; line-height: 1; }
+.radar .metric strong[data-text] { font-family: inherit; font-size: 18px; font-weight: 500; line-height: 1.5; }
+.metric small { margin-top: 14px; color: var(--admin-muted); font-size: 14.5px; }
+.resultHead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-top: 44px; padding-bottom: 16px; border-bottom: 1px solid var(--admin-text); }
+.compactFilters { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.compactFilters select { flex: none; width: 128px; height: 38px; padding: 0 28px 0 14px; font-size: 14px; text-overflow: ellipsis; }
+.compactFilters select[name="provider"] { width: 118px; }
+.compactFilters select[name="root"], .compactFilters select[name="run"] { width: 152px; }
+.viewTabs { margin-top: 14px; }
+.dataSection { display: grid; gap: 14px; min-width: 0; margin-top: 14px; }
+.dataSection > p { margin: 0; }
+.emptyState { padding: 48px 0; border: 0; border-radius: 0; background: none; gap: 8px; }
+.emptyState strong { font-family: var(--admin-serif); font-size: 21px; font-weight: 400; }
+.emptyState p { font-size: 14.5px; }
+.keywordWarning, .keywordHint { margin: 16px 0 0; }
+.radar > .providerPanel { margin-top: 0; }
+@media (max-width: 900px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric:nth-child(3) { padding-left: 0; border-left: 0; border-top: 1px solid var(--admin-border); }
+  .metric:nth-child(4) { border-top: 1px solid var(--admin-border); }
+}
+@media (max-width: 560px) {
+  .metrics { grid-template-columns: minmax(0, 1fr); }
+  .metric { padding-left: 0 !important; border-left: 0 !important; }
+  .metric + .metric { border-top: 1px solid var(--admin-border); }
+  .compactFilters select { max-width: 100%; flex: 1 1 140px; }
+}

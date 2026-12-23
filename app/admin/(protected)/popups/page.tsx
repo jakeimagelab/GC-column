@@ -19,7 +19,7 @@ export default async function PopupsPage() {
     slug, title, active: Boolean(event.thumb_image) && promotionStatus(event, promotionRequestTime()) === "live",
   }));
 
-  return <div className={styles.page} data-admin-compact>
+  return <div className={styles.page}>
     {snapshot ? <PopupManager {...snapshot} promotionChoices={promotionChoices} /> : <>
       <PageHeader title="메인 팝업" />
       <AdminCard><p role="alert">팝업 목록을 불러오지 못했습니다. DB 마이그레이션과 서버 연결을 확인해 주세요.</p></AdminCard>

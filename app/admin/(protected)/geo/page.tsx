@@ -2,7 +2,8 @@ import { textConfig } from "@/lib/ai/text";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { AdminButton, AdminCard, AdminInput, AdminLabel, AdminLink, AdminSelect, AdminTable, PageHeader, SegmentTabs, StatusBadge } from "@/app/admin/ui";
+import { AdminButton, AdminCard, AdminInput, AdminLabel, AdminLink, AdminSelect, AdminTable, PageHeader, SectionTitle, SegmentTabs, StatusBadge, adminButtonClass, adminStyles } from "@/app/admin/ui";
+import { SubmitOnChangeSelect } from "@/app/admin/columnControls";
 import { requireAdminPage } from "@/lib/adminColumnStore";
 import { isAdminPreview } from "@/lib/adminPreview";
 import { isGa4Configured, getGeoWeeklyTraffic } from "@/lib/ga4";
@@ -56,21 +57,36 @@ function pageIndex(value: string | undefined, count: number, size: number) {
   return Math.min(Math.max(0, Math.ceil(count / size) - 1), Number.isSafeInteger(number) && number > 0 ? number - 1 : 0);
 }
 
+// AI connection banner (30-admin-ghost-07). Setup details stay in each name's tooltip.
 function ProviderPanel({ statuses, cron }: { statuses: ReturnType<typeof getGeoProviderStatuses>; cron: boolean }) {
-  return <AdminCard className={styles.providerPanel}>
-    <div className={styles.providerHeading}><h2>AI 연결 상태</h2><small>연결된 AI만 질문당 3회 측정</small></div>
-    <div className={styles.providerGrid}>{statuses.map((item) => <div key={item.key} className={styles.providerItem}>
-      <div><strong>{item.label}</strong><StatusBadge status={item.status === "ready" ? "live" : "off"}>{item.status === "ready" ? "연결됨" : item.status === "key_missing" ? "키 없음" : "모델 미설정"}</StatusBadge></div>
-      <small>{item.status === "ready" ? item.model : `${item.status === "key_missing" ? item.keyEnv + " · " : ""}${item.modelEnv} 설정`}</small>
-    </div>)}</div>
-    {!cron ? <p className={styles.dataNote}>CRON_SECRET을 연결하면 대기열 워커와 정기 측정이 동작합니다.</p> : null}
-  </AdminCard>;
+  const connected = statuses.some((item) => item.status === "ready");
+  return <section className={styles.providerPanel} aria-labelledby="geo-providers">
+    <div className={styles.providerHeading}>
+      <h2 id="geo-providers">{connected ? "AI 연결 상태" : "AI를 연결하면 측정이 시작돼요"}</h2>
+      <p>연결된 AI만 질문당 3회 측정합니다.</p>
+      {!cron ? <small>CRON_SECRET을 연결하면 대기열 워커와 정기 측정이 동작합니다.</small> : null}
+    </div>
+    <ul className={styles.providerGrid}>{statuses.map((item) => <li key={item.key} className={styles.providerItem}
+      title={item.status === "ready" ? item.model ?? undefined : `${item.status === "key_missing" ? item.keyEnv + " · " : ""}${item.modelEnv} 설정`}>
+      <strong>{item.label}</strong>
+      <span data-ready={item.status === "ready" || undefined}>{item.status === "ready" ? "연결됨" : item.status === "key_missing" ? "키 없음" : "모델 미설정"}</span>
+    </li>)}</ul>
+  </section>;
 }
 
-function Filters({ params, base, runId, simple = false }: { params: Params; base: RadarBase; runId?: string; simple?: boolean }) {
+function Filters({ params, base, runId, simple = false, compact = false }: { params: Params; base: RadarBase; runId?: string; simple?: boolean; compact?: boolean }) {
   const types = [...new Set(base.prompts.map(promptType))].sort((a, b) => typeLabel(a).localeCompare(typeLabel(b), "ko"));
   const roots = base.prompts.filter((prompt) => !prompt.variant_id);
   const provider = geoProviders.some((item) => item.key === params.provider) ? params.provider : "";
+  if (compact) return <form method="get" className={styles.compactFilters}>
+    <input type="hidden" name="tab" value={params.tab ?? "ranking"} /><input type="hidden" name="region" value={params.region ?? "eonju"} />
+    {params.view ? <input type="hidden" name="view" value={params.view} /> : null}
+    {base.runs.length ? <SubmitOnChangeSelect className={adminStyles.input} name="run" aria-label="측정 실행" defaultValue={runId ?? ""}><option value="">최근 측정</option>{base.runs.map((run) => <option key={run.id} value={run.id}>{formatDate(run.created_at)} · {runLabels[run.status]}</option>)}</SubmitOnChangeSelect> : null}
+    <SubmitOnChangeSelect className={adminStyles.input} name="provider" aria-label="AI" defaultValue={provider ?? ""}><option value="">전체 AI</option>{geoProviders.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</SubmitOnChangeSelect>
+    <SubmitOnChangeSelect className={adminStyles.input} name="type" aria-label="질문 유형" defaultValue={types.includes(params.type ?? "") ? params.type : ""}><option value="">전체 유형</option>{types.map((type) => <option key={type} value={type}>{typeLabel(type)}</option>)}</SubmitOnChangeSelect>
+    <SubmitOnChangeSelect className={adminStyles.input} name="root" aria-label="뿌리 질문" defaultValue={roots.some((root) => root.root_question_id === params.root) ? params.root : ""}><option value="">전체 뿌리 질문</option>{roots.map((root) => <option key={root.id} value={root.root_question_id ?? ""}>{root.question}</option>)}</SubmitOnChangeSelect>
+    <button type="submit" className="srOnly">적용</button>
+  </form>;
   return <form method="get" className={styles.filterForm}>
     <input type="hidden" name="tab" value={params.tab ?? "ranking"} /><input type="hidden" name="region" value={params.region ?? "eonju"} />
     {params.view ? <input type="hidden" name="view" value={params.view} /> : null}
@@ -199,8 +215,11 @@ async function RadarContent({ tab, region, params, base, db, cron }: { tab: Tab;
   return <>
     <SummaryCards responses={filtered.responses} mentions={mentions} clinics={clinics} prompts={filtered.prompts} />
     {chosenRun ? <RunProgress run={chosenRun} /> : null}
-    <Filters params={params} base={base} runId={chosenRun?.id} />
-    <SegmentTabs aria-label="측정 결과 보기" className={styles.tabs}><Link href={url(params,{ view: undefined,page:undefined })} aria-current={!questionMode ? "page" : undefined}>병원별 보기</Link><Link href={url(params,{ view:"questions",page:undefined })} aria-current={questionMode ? "page" : undefined}>질문별 보기</Link></SegmentTabs>
+    <div className={styles.resultHead}>
+      <SectionTitle>{questionMode ? "질문별 결과" : "AI가 언급한 병원"}</SectionTitle>
+      <Filters params={params} base={base} runId={chosenRun?.id} compact />
+    </div>
+    <SegmentTabs plain aria-label="측정 결과 보기" className={styles.viewTabs}><Link href={url(params,{ view: undefined,page:undefined })} aria-current={!questionMode ? "page" : undefined}>병원별 보기</Link><Link href={url(params,{ view:"questions",page:undefined })} aria-current={questionMode ? "page" : undefined}>질문별 보기</Link></SegmentTabs>
     {questionMode ? <><QuestionResults prompts={shown} responses={filtered.responses} details={details} mentions={mentions} clinics={clinics} /><Pagination params={params} count={questionPrompts.length} size={8} /></> : <RankingTable rows={ranks} measured={filtered.responses.length > 0} />}
   </>;
 }
@@ -212,8 +231,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
   const params = { ...input, region: region.key, tab, provider: geoProviders.some((provider) => provider.key === input.provider) ? input.provider : undefined };
   if (tab === "questions") {
     const state = await readGeoState(client);
-    return <div className={styles.radar} data-admin-compact>
-      <PageHeader eyebrow={<span className={styles.accent}>GEO 레이더</span>} title="질문 관리" actions={<AdminLink href="/admin/columns/new?start=format" variant="primary">칼럼 쓰기 →</AdminLink>}><p>승인한 뿌리 질문과 베리에이션을 측정에 사용합니다.</p></PageHeader>
+    return <div className={styles.radar}>
+      <PageHeader title="질문 관리" actions={<AdminLink href="/admin/columns/new?start=format" variant="primary">칼럼 쓰기 →</AdminLink>}><p>승인한 뿌리 질문과 베리에이션을 측정에 사용합니다.</p></PageHeader>
       <RadarTabs tab={tab} region={region.key} />
       <KeywordQuestionManager {...state} naverAvailable={!isAdminPreview() && hasNaverSearchAdKeys()} textAiAvailable={Boolean(textConfig("fast").key)} />
     </div>;
@@ -232,14 +251,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
   let content;
   try { content = await RadarContent({ tab, region, params, base, db, cron }); }
   catch (error) { content = <AdminCard><RadarEmpty title="데이터 연결 확인">{geoErrorMessage(error)}</RadarEmpty></AdminCard>; }
-  return <div className={styles.radar} data-admin-compact>
-    <PageHeader eyebrow={<span className={styles.accent}>GEO 레이더</span>} title={`글로리의원 — ${region.label}`} actions={<StartMeasurement region={region.key} disabled={Boolean(reason)} reason={reason} />}>
+  return <div className={styles.radar}>
+    <PageHeader title={`글로리의원 — ${region.label}`} actions={<>
+      <form method="get" className={styles.regionForm}>
+        <input type="hidden" name="tab" value={tab} />
+        <SubmitOnChangeSelect className={adminStyles.input} name="region" aria-label="지역 범위" defaultValue={region.key}>{geoRegions.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</SubmitOnChangeSelect>
+        <button type="submit" className="srOnly">선택</button>
+      </form>
+      <details className={styles.toolMenu}>
+        <summary className={adminButtonClass("secondary")}>도구 ▾</summary>
+        <div className={adminStyles.menu}>{toolTabs.map(([key,label]) => <Link aria-current={tab===key?"page":undefined} href={tabUrl(region.key,key)} key={key}>{label}</Link>)}</div>
+      </details>
+      <StartMeasurement region={region.key} disabled={Boolean(reason)} reason={reason} />
+    </>}>
       <p>{tabName(tab)} · 승인 질문 {active.toLocaleString("ko-KR")}개 · 연결 AI {connected}개 · 새 측정 {active * connected * 3}회 예정</p>
     </PageHeader>
     <RadarAutoRefresh enabled={running} />
-    <aside className={styles.tools} aria-label="GEO 레이더 도구"><form method="get" className={styles.regionForm}><input type="hidden" name="tab" value={tab} /><AdminLabel>지역 범위<AdminSelect name="region" defaultValue={region.key}>{geoRegions.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</AdminSelect></AdminLabel><AdminButton type="submit">선택</AdminButton></form>
-      <div><small>도구</small>{toolTabs.map(([key,label]) => <Link className={styles.toolLink} aria-current={tab===key?"page":undefined} href={tabUrl(region.key,key)} key={key}>{label}</Link>)}</div>
-    </aside>
     <ProviderPanel statuses={providers} cron={cron} />
     {base.status === "migration" ? <p className={styles.keywordWarning} role="status">Supabase에 0012_geo_radar_measure.sql을 적용하면 실제 측정·병원 목록·추이가 연결됩니다. (0011_geo_keywords.sql 적용 후 실행)</p> : null}
     {base.status === "preview" ? <p className={styles.keywordHint}>관리자 미리보기 · 측정 DB 연결 전입니다.</p> : null}

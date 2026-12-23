@@ -85,7 +85,7 @@ export default async function SiteSettingsPage({ searchParams }: { searchParams:
     : await columnTab();
 
   return <div className={styles.settingsPage} data-admin-settings>
-    <PageHeader eyebrow="사이트 운영" title="사이트 설정">
+    <PageHeader title="사이트 설정">
       <p>사이트 이름·아이콘, 검색엔진 연결, AI 검색 노출을 여기서 관리합니다.</p>
     </PageHeader>
     <SegmentTabs className={styles.tabs} aria-label="사이트 설정">

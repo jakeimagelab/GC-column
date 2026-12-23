@@ -1,13 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { adminButtonClass } from "./index";
 import styles from "./dialog.module.css";
 
 export const dialogStyles = styles;
 
-type ButtonTone = "pri" | "line" | "txt" | "del" | "delSolid";
+// Dialog buttons are the shared admin buttons (30-admin-ghost-01).
+type ButtonTone = "pri" | "line" | "txt" | "del";
+const toneVariant = { pri: "primary", line: "secondary", txt: "ghost", del: "danger" } as const;
 export function dialogButton(tone: ButtonTone = "line", small = false) {
-  return `${styles.btn} ${styles[tone]} ${small ? styles.sm : ""}`.trim();
+  return `${adminButtonClass(toneVariant[tone], small ? "sm" : "md")} ${styles.btn}`;
+}
+
+// Dialogs render into the admin root so they keep its fonts and colours even
+// when opened from inside a menu or a table row.
+function AdminPortal({ children }: { children: ReactNode }) {
+  const [target, setTarget] = useState<Element | null>(null);
+  useEffect(() => { setTarget(document.querySelector("[data-admin-root]") ?? document.body); }, []);
+  return target ? createPortal(children, target) : null;
 }
 
 // A modal built on <dialog>: the browser traps focus, Esc closes it and the
@@ -59,7 +71,7 @@ export type ConfirmOptions = {
 export function ConfirmDialog({ title, body, confirmLabel = "삭제", cancelLabel = "취소", tone = "danger", onConfirm, onCancel }: ConfirmOptions & { onConfirm: () => void; onCancel: () => void }) {
   return <AdminDialog title={title} onClose={onCancel} initialFocus="first" actions={<>
     <button type="button" className={dialogButton("line")} onClick={onCancel}>{cancelLabel}</button>
-    <button type="button" className={dialogButton(tone === "danger" ? "delSolid" : "pri")} onClick={onConfirm}>{confirmLabel}</button>
+    <button type="button" className={dialogButton(tone === "danger" ? "del" : "pri")} onClick={onConfirm}>{confirmLabel}</button>
   </>}>{body ? <p>{body}</p> : null}</AdminDialog>;
 }
 
@@ -69,7 +81,7 @@ export function useConfirm(): [(options: ConfirmOptions) => Promise<boolean>, Re
   const [request, setRequest] = useState<(ConfirmOptions & { resolve: (value: boolean) => void }) | null>(null);
   const confirm = useCallback((options: ConfirmOptions) => new Promise<boolean>((resolve) => setRequest({ ...options, resolve })), []);
   const finish = (value: boolean) => { request?.resolve(value); setRequest(null); };
-  const element = request ? <ConfirmDialog {...request} onConfirm={() => finish(true)} onCancel={() => finish(false)} /> : null;
+  const element = request ? <AdminPortal><ConfirmDialog {...request} onConfirm={() => finish(true)} onCancel={() => finish(false)} /></AdminPortal> : null;
   return [confirm, element];
 }
 

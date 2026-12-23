@@ -9,10 +9,8 @@ export function Ga4Refresh({ available, updatedAt, updateLabel }: { available: b
   const [message, action, pending] = useActionState(refreshGa4, "");
   return <div className={styles.refresh}>
     <form action={action}>
-      <span>GA4 ·</span>
-      {updatedAt ? <time dateTime={updatedAt}>업데이트 {updateLabel}</time> : <span>업데이트 —</span>}
-      <span aria-hidden="true">·</span>
-      <AdminButton type="submit" variant="ghost" disabled={!available || pending} aria-label="방문 통계 새로고침">
+      {updatedAt ? <time dateTime={updatedAt}>업데이트 {updateLabel}</time> : null}
+      <AdminButton type="submit" size="sm" disabled={!available || pending} aria-label="방문 통계 새로고침">
         {pending ? "갱신 중…" : "새로고침"}
       </AdminButton>
     </form>

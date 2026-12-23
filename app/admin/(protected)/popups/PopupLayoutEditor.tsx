@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type CSSProperties, type PointerEvent } from "react";
-import { AdminButton, AdminCard, AdminInput, AdminLabel } from "@/app/admin/ui";
+import { AdminButton, AdminInput, AdminLabel, SectionTitle, SegmentTabs } from "@/app/admin/ui";
 import { savePopupLayout } from "@/app/admin/popupActions";
 import { PopupSlides, PopupWindows } from "@/components/HomePopups";
 import { alignPopupAxis, type PopupAlignmentAxis } from "@/lib/popupAlignment";
@@ -125,15 +125,14 @@ export function PopupLayoutEditor({ rows, now, activePromotionSlugs }: { rows: P
     });
   }
 
-  return <AdminCard className={styles.layoutEditor} heading="홈 화면 팝업 배치" actions={
-    <div className={styles.deviceButtons} role="group" aria-label="미리보기 화면 선택">
-      <AdminButton aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}>PC</AdminButton>
-      <AdminButton aria-pressed={device === "mobile"} onClick={() => setDevice("mobile")}>모바일</AdminButton>
+  return <section className={styles.layoutEditor} aria-labelledby="popup-layout-title">
+    <div className={styles.layoutHeader}>
+      <SectionTitle id="popup-layout-title">홈 화면 팝업 배치</SectionTitle>
+      <SegmentTabs plain role="group" aria-label="미리보기 화면 선택">
+        <button type="button" aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}>PC</button>
+        <button type="button" aria-pressed={device === "mobile"} onClick={() => setDevice("mobile")}>모바일</button>
+      </SegmentTabs>
     </div>
-  }>
-    <p>{device === "desktop"
-      ? "순서를 끌어 바꾸고, 창을 옮길 때 정렬선을 활용하세요."
-      : "순서대로 한 장씩 표시됩니다. 카드를 끌어 순서를 바꾸세요."}</p>
     {entries.length ? <ol className={styles.layoutOrder} aria-label="팝업 표시 순서">
       {entries.map((entry, index) => (
         <li key={entry.id} data-popup-order-index={index} data-drop-target={orderTarget === index || undefined}>
@@ -159,8 +158,8 @@ export function PopupLayoutEditor({ rows, now, activePromotionSlugs }: { rows: P
           </button>
         </li>
       ))}
-    </ol> : <p>현재 노출 중인 팝업이 없습니다.</p>}
-    <div className={styles.previewScreen} ref={frame} data-device={device}
+    </ol> : null}
+    <div className={styles.previewScreen} ref={frame} data-device={device} data-empty={entries.length ? undefined : ""}
       style={{ "--preview-ratio": viewport.width / viewport.height } as CSSProperties}>
       {scale > 0 ? <div className={styles.previewCanvas} data-popup-canvas style={{ ...viewport, transform: `scale(${scale})` }}>
         <iframe src="/" title="실제 홈 화면" data-popup-preview tabIndex={-1} />
@@ -183,7 +182,11 @@ export function PopupLayoutEditor({ rows, now, activePromotionSlugs }: { rows: P
           </>}
         </> : null}
       </div> : null}
+      {entries.length ? null : <p className={styles.previewEmpty}>현재 노출 중인 팝업이 없습니다</p>}
     </div>
+    <p className={styles.layoutHint}>{device === "desktop"
+      ? "순서를 끌어 바꾸고, 창을 옮길 때 정렬선을 활용하세요."
+      : "순서대로 한 장씩 표시됩니다. 카드를 끌어 순서를 바꾸세요."}</p>
     {selected ? <>
       <div className={styles.positionControls}>
         <div className={styles.positionTitle}>
@@ -213,5 +216,5 @@ export function PopupLayoutEditor({ rows, now, activePromotionSlugs }: { rows: P
         {message ? <p role="status" className={message.ok ? styles.success : styles.error}>{message.message}</p> : null}
       </div>
     </> : null}
-  </AdminCard>;
+  </section>;
 }

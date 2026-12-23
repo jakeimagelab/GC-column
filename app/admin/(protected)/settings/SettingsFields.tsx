@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { AdminButton, AdminCard, AdminInput, AdminTextarea } from "@/app/admin/ui";
+import { AdminButton, AdminInput, AdminTextarea, adminButtonClass } from "@/app/admin/ui";
 import { replayIndexNow } from "@/app/admin/seoActions";
 import { saveSettings } from "@/app/admin/siteSettingsActions";
 import { aiCrawlers, analyticsProviders, approvedSetting, socialLinks, verificationProviders, type Connection, type SearchProvider, type SearchSettings, type SiteBasics, type SiteSettingKey } from "@/lib/siteSettingsModel";
@@ -13,9 +13,11 @@ function FieldLabel({ children }: { children: ReactNode }) {
   return <span className={styles.label}>{children}</span>;
 }
 
-export function SettingsSection({ title, note, children, id }: { title: string; note?: string; children: ReactNode; id?: string }) {
+// A settings group: serif title and note on the left, fields on the right (30-admin-ghost-06).
+// A note given as lines keeps those line breaks.
+export function SettingsSection({ title, note, children, id }: { title: string; note?: string | string[]; children: ReactNode; id?: string }) {
   return <section className={styles.section} id={id}>
-    <h2>{title}{note ? <small>{note}</small> : null}</h2>
+    <h2>{title}{note ? <small>{Array.isArray(note) ? note.map((line) => <span className={styles.line} key={line}>{line}</span>) : note}</small> : null}</h2>
     <div className={styles.rows}>{children}</div>
   </section>;
 }
@@ -41,7 +43,7 @@ export function SettingsForm({ tab, children }: FormProps) {
   const [result, action, pending] = useActionState(saveSettings.bind(null, tab), null);
   const [reset, setReset] = useState(0);
   return <form action={action} onReset={() => setReset(n => n + 1)} className={styles.form}>
-    <AdminCard className={styles.card} data-settings-group={tab} key={reset}>{children}</AdminCard>
+    <div className={styles.groups} data-settings-group={tab} key={reset}>{children}</div>
     <SettingsActions result={result} pending={pending} />
   </form>;
 }
@@ -52,11 +54,11 @@ export function SettingsActions({ result, pending, uploading, onCancel }: {
   uploading?: boolean;
   onCancel?: () => void;
 }) {
-  return <div className={styles.actions}>
+  return <div className={styles.actions}><div className={styles.actionsInner}>
     {result ? <p className={result.ok ? styles.saved : styles.error} role="status">{result.message}</p> : null}
     <AdminButton type={onCancel ? "button" : "reset"} onClick={onCancel} disabled={pending || uploading}>변경 취소</AdminButton>
     <AdminButton variant="primary" type="submit" disabled={pending || uploading}>{pending ? "저장 중…" : "저장"}</AdminButton>
-  </div>;
+  </div></div>;
 }
 
 export function ShareImagePreview({ src, alt, children }: { src?: string; alt: string; children?: ReactNode }) {
@@ -66,30 +68,34 @@ export function ShareImagePreview({ src, alt, children }: { src?: string; alt: s
   </div>;
 }
 
-function AssetInput({ name, current, onPreview }: { name: "favicon" | "shareImage"; current?: string; onPreview?: (url?: string) => void }) {
+// Image upload as a dashed drop area with the current picture inside (30-admin-ghost-06).
+function AssetDrop({ name, current, preview, onPreview }: { name: "favicon" | "shareImage"; current?: string; preview?: string; onPreview?: (url?: string) => void }) {
   const id = useId();
   const created = useRef<string>(undefined);
   const [file, setFile] = useState<File>();
   useEffect(() => () => { if (created.current) URL.revokeObjectURL(created.current); }, []);
-  return <div className={styles.assetInput}>
-    <input className="srOnly" id={id} type="file" name={name} accept={name === "favicon" ? "image/png" : "image/png,image/jpeg,image/webp,image/avif"} onChange={event => {
-      if (created.current) URL.revokeObjectURL(created.current);
-      const next = event.target.files?.[0];
-      setFile(next);
-      created.current = next ? URL.createObjectURL(next) : undefined;
-      onPreview?.(created.current);
-    }}/>
-    <label htmlFor={id} className={styles.fileButton}>{name === "favicon" ? "업로드" : "변경"}</label>
-    {file ? <small title={file.name}>{file.name}</small> : null}
+  return <div className={styles.assetDrop}>
+    <label className={styles.dropzone} data-kind={name} data-filled={preview ? "" : undefined}>
+      {preview ? <Image src={preview} alt="" width={name === "favicon" ? 64 : 1200} height={name === "favicon" ? 64 : 630} unoptimized /> : null}
+      <span className={adminButtonClass("secondary", "sm")}>이미지 올리기</span>
+      <input className="srOnly" id={id} type="file" name={name} accept={name === "favicon" ? "image/png" : "image/png,image/jpeg,image/webp,image/avif"} onChange={event => {
+        if (created.current) URL.revokeObjectURL(created.current);
+        const next = event.target.files?.[0];
+        setFile(next);
+        created.current = next ? URL.createObjectURL(next) : undefined;
+        onPreview?.(created.current);
+      }}/>
+    </label>
+    {file ? <small className={styles.fileName} title={file.name}>{file.name}</small> : null}
     {current && !file ? <label className={styles.resetImage}><input type="checkbox" name={name === "favicon" ? "resetFavicon" : "resetShareImage"}/> 기본값으로 복원</label> : null}
   </div>;
 }
 
-export function BasicSettings({ site, fallbackName, hostname }: { site: SiteBasics; fallbackName: string; hostname: string }) {
-  return <SettingsForm tab="site"><BasicFields key={JSON.stringify(site)} site={site} fallbackName={fallbackName} hostname={hostname} /></SettingsForm>;
+export function BasicSettings({ site, fallbackName }: { site: SiteBasics; fallbackName: string; hostname?: string }) {
+  return <SettingsForm tab="site"><BasicFields key={JSON.stringify(site)} site={site} fallbackName={fallbackName} /></SettingsForm>;
 }
 
-function BasicFields({ site, fallbackName, hostname }: { site: SiteBasics; fallbackName: string; hostname: string }) {
+function BasicFields({ site, fallbackName }: { site: SiteBasics; fallbackName: string }) {
   const [allowed, setAllowed] = useState(site.searchAllowed !== false);
   const [name, setName] = useState(site.name || fallbackName);
   const [description, setDescription] = useState(site.description ?? "");
@@ -98,49 +104,47 @@ function BasicFields({ site, fallbackName, hostname }: { site: SiteBasics; fallb
   const icon = faviconPreview || site.favicons?.[32] || site.favicon;
   const share = sharePreview || site.shareImage;
   return <>
-    <div className={styles.sectionStack}>
-      <SettingsSection title="검색 노출" note="점검 중일 때만 잠깐 끄세요. 끄면 검색·AI에 새로 수집되지 않습니다.">
-        <Field label="검색엔진·AI 노출 허용" action={<Switch name="searchAllowed" label="검색엔진·AI 노출 허용" checked={allowed} onChange={setAllowed} />}>
-          <span className={`${styles.badge} ${allowed ? styles.active : styles.off}`}>{allowed ? "✓ 노출 중" : "노출 꺼짐"}</span>
-        </Field>
-      </SettingsSection>
-      <SettingsSection title="사이트 정보" note="브라우저 탭, 검색 결과, 공유 미리보기에 쓰입니다.">
-        <Field label="사이트 이름" name="site-name">
-          <AdminInput id="site-name" name="name" maxLength={100} value={name} onChange={e => setName(e.target.value)} />
-          <small>페이지 제목 뒤에 붙습니다 · 예: 세르프와 써마지의 차이 | {name || fallbackName}</small>
-        </Field>
-        <Field label="사이트 설명" name="site-description">
-          <AdminTextarea id="site-description" name="description" maxLength={160} rows={2} placeholder="사이트 기본 설명 — 검색 결과에서 제목 아래에 표시됩니다."
-            value={description} onChange={e => setDescription(e.target.value)} />
-          <small className={styles.counter}>{description.length} / 160자 · 칼럼별 설명이 없을 때 이 문구를 씁니다</small>
-        </Field>
-      </SettingsSection>
-    </div>
-    <div className={styles.sectionStack}>
-      <SettingsSection title="이미지" note="권장 크기를 지키면 잘리지 않습니다.">
-        <Field label="공유 대표 이미지" action={<AssetInput name="shareImage" current={site.shareImage} onPreview={setSharePreview} />}>
-          <ShareImagePreview src={share !== "/opengraph-image" ? share : undefined} alt="공유 대표 이미지">
-            <small>카카오톡·문자로 주소를 보낼 때 함께 뜨는 그림입니다.</small>
-          </ShareImagePreview>
-        </Field>
-        <Field label="파비콘" action={<AssetInput name="favicon" current={site.favicon || site.favicons?.[32]} onPreview={setFaviconPreview} />}>
-          <div className={styles.iconInfo}><Image src={icon || "/icon.svg"} width={48} height={48} alt="" unoptimized /><small>PNG · 512 × 512px (작게 줄여 자동 생성)</small></div>
-          <div className={styles.tabPreview} aria-label="브라우저 탭 미리보기">
-            <div className={styles.tabStrip}>
-              <i aria-hidden="true" />
-              <span><Image src={icon || "/icon.svg"} width={16} height={16} alt="" unoptimized />{name || fallbackName}</span>
-            </div>
-            <small>{hostname}</small>
-          </div>
-          <small>브라우저 탭과 휴대폰 홈 화면 아이콘으로 쓰입니다.</small>
-        </Field>
-      </SettingsSection>
-      <SettingsSection title="연결 링크" note="AI가 같은 병원으로 묶어 알아보도록 공식 채널만 넣으세요.">
-        {socialLinks.map(([key, label, placeholder]) => <Field key={key} label={label} name={key}>
+    <SettingsSection title="검색 노출" note={["점검 중일 때만 잠깐 끄세요.", "끄면 검색·AI에 새로 수집되지 않습니다."]}>
+      <div className={styles.toggleRow}>
+        <b>검색엔진·AI 노출 허용</b>
+        <span className={`${styles.state} ${allowed ? "" : styles.stateOff}`}>{allowed ? "노출 중" : "노출 꺼짐"}</span>
+        <span className={styles.spacer} aria-hidden="true" />
+        <Switch name="searchAllowed" label="검색엔진·AI 노출 허용" checked={allowed} onChange={setAllowed} />
+      </div>
+    </SettingsSection>
+    <SettingsSection title="사이트 정보" note={["브라우저 탭, 검색 결과,", "공유 미리보기에 쓰입니다."]}>
+      <div className={styles.stack}>
+        <label className={styles.stackLabel} htmlFor="site-name">사이트 이름</label>
+        <AdminInput id="site-name" name="name" maxLength={100} value={name} onChange={e => setName(e.target.value)} />
+        <small className={styles.cap}>페이지 제목 뒤에 붙습니다 · 예: 세르프와 써마지의 차이 | {name || fallbackName}</small>
+        <label className={`${styles.stackLabel} ${styles.nextField}`} htmlFor="site-description">사이트 설명</label>
+        <AdminTextarea id="site-description" name="description" maxLength={160} rows={2} className={styles.description} placeholder="사이트 기본 설명 — 검색 결과에서 제목 아래에 표시됩니다."
+          value={description} onChange={e => setDescription(e.target.value)} />
+        <div className={styles.capRow}><small>칼럼별 설명이 없을 때 이 문구를 씁니다</small><small>{description.length} / 160자</small></div>
+      </div>
+    </SettingsSection>
+    <SettingsSection title="이미지" note="권장 크기를 지키면 잘리지 않습니다.">
+      <div className={styles.imageGrid}>
+        <div>
+          <span className={styles.stackLabel}>공유 대표 이미지</span>
+          <AssetDrop name="shareImage" current={site.shareImage} preview={share && share !== "/opengraph-image" ? share : undefined} onPreview={setSharePreview} />
+          <small className={styles.cap}><span className={styles.line}>1200 × 630</span><span className={styles.line}>카카오톡·문자로 주소를 보낼 때 함께 뜨는 그림입니다.</span></small>
+        </div>
+        <div>
+          <span className={styles.stackLabel}>파비콘</span>
+          <AssetDrop name="favicon" current={site.favicon || site.favicons?.[32]} preview={icon || undefined} onPreview={setFaviconPreview} />
+          <small className={styles.cap}><span className={styles.line}>PNG 512 × 512</span><span className={styles.line}>브라우저 탭과 휴대폰 홈 화면 아이콘으로 쓰입니다.</span></small>
+        </div>
+      </div>
+    </SettingsSection>
+    <SettingsSection title="연결 링크" note={["AI가 같은 병원으로 묶어 알아보도록", "공식 채널만 넣으세요."]}>
+      <div className={styles.linkGrid}>
+        {socialLinks.map(([key, label, placeholder]) => <div key={key}>
+          <label className={styles.stackLabel} htmlFor={key}>{label}</label>
           <AdminInput id={key} name={key} type="url" placeholder={placeholder} defaultValue={site.links?.[key]} />
-        </Field>)}
-      </SettingsSection>
-    </div>
+        </div>)}
+      </div>
+    </SettingsSection>
   </>;
 }
 

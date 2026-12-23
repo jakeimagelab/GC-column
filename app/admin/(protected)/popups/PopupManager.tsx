@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type ChangeEvent, type FormEvent } from "react";
-import { AdminButton, AdminCard, AdminInput, AdminLabel, AdminSelect, PageHeader, StatusBadge } from "@/app/admin/ui";
+import { AdminButton, AdminInput, AdminLabel, AdminSelect, PageHeader, SectionTitle, StatusBadge, adminButtonClass } from "@/app/admin/ui";
+import { useConfirm } from "@/app/admin/ui/AdminDialog";
 import { changePopup, savePopup } from "@/app/admin/popupActions";
 import {
   MAX_DESKTOP_POPUPS, MAX_HOME_POPUPS, POPUP_AD_NOTICE, popupDateInput, popupImageSource, popupLink, popupStatus,
@@ -49,8 +50,8 @@ async function prepareFile(file: File) {
   }
 }
 
-function ImageField({ name, label, existing, required, help }: {
-  name: "pc" | "mobile"; label: string; existing: string | null; required?: boolean; help: string;
+function ImageField({ name, label, existing, required, help, tall }: {
+  name: "pc" | "mobile"; label: string; existing: string | null; required?: boolean; help: string; tall?: boolean;
 }) {
   const [preview, setPreview] = useState<string | null>(null);
   const objectUrl = useRef<string | null>(null);
@@ -61,10 +62,16 @@ function ImageField({ name, label, existing, required, help }: {
     objectUrl.current = file ? URL.createObjectURL(file) : null;
     setPreview(objectUrl.current);
   }
+  const source = preview || existing;
 
   return <div className={styles.imageField}>
-    <Thumbnail src={preview || existing} alt="" className={styles.uploadThumbnail} />
-    <AdminLabel hint={help}>{label}<AdminInput name={name} type="file" accept={imageTypes} required={required} onChange={select} /></AdminLabel>
+    <span className={styles.fieldLabel} id={`popup-${name}-label`}>{label}</span>
+    <label className={styles.dropzone} data-tall={tall || undefined} data-filled={source ? "" : undefined}>
+      {source ? <Thumbnail src={source} alt="" className={styles.dropPreview} /> : null}
+      <span className={adminButtonClass("secondary", "sm")}>이미지 올리기</span>
+      <small>{help}</small>
+      <input name={name} type="file" accept={imageTypes} required={required} onChange={select} aria-labelledby={`popup-${name}-label`} />
+    </label>
   </div>;
 }
 
@@ -84,6 +91,7 @@ function PopupForm({ row, limit, promotionChoices, onDismiss, onSaved }: {
   const pc = row?.image_pc ? popupImageSource(row.image_pc) : null;
   const mobile = row?.image_mobile ? popupImageSource(row.image_mobile) : null;
   const atLimit = !row?.enabled && limit;
+  const [mobileOpen, setMobileOpen] = useState(Boolean(mobile));
 
   useEffect(() => {
     const modal = dialog.current;
@@ -121,37 +129,51 @@ function PopupForm({ row, limit, promotionChoices, onDismiss, onSaved }: {
     onClose={(event) => { if (!event.currentTarget.open) onDismiss(); }}
     onCancel={(event) => { if (pending) event.preventDefault(); }}>
     <header><h2 id="popup-form-title">{row ? "팝업 수정" : "팝업 추가"}</h2>
-      <AdminButton disabled={pending} onClick={() => dialog.current?.close()}>닫기</AdminButton>
+      <button type="button" className={styles.close} aria-label="닫기" disabled={pending} onClick={() => dialog.current?.close()}>✕</button>
     </header>
     <form className={styles.form} onSubmit={submit}>
-      <AdminLabel>이름 (관리용)<AdminInput name="title" required maxLength={120} value={title} onChange={(event) => setTitle(event.target.value)} /></AdminLabel>
-      <ImageField name="pc" label="PC 이미지" existing={pc} required={!pc} help="가로 600px 이상 권장 · 비율 자유" />
-      <ImageField name="mobile" label="모바일 이미지 (선택)" existing={mobile} help="비우면 PC 이미지를 사용합니다." />
-      {mobile ? <label className={styles.check}><input name="removeMobile" type="checkbox" /> 기존 모바일 이미지 제거</label> : null}
-      <AdminLabel>이미지 대체텍스트<AdminInput name="alt" required maxLength={500} value={alt} onChange={(event) => setAlt(event.target.value)} /></AdminLabel>
+      <div className={styles.formGrid}>
+        <div className={styles.imageColumn}>
+          <ImageField name="pc" label="PC 이미지" existing={pc} required={!pc} help="가로 600px 이상 권장" tall />
+          {mobileOpen ? <>
+            <ImageField name="mobile" label="모바일 이미지 (선택)" existing={mobile} help="비우면 PC 이미지를 사용합니다." />
+            {mobile ? <label className={styles.check}><input name="removeMobile" type="checkbox" /> 기존 모바일 이미지 제거</label> : null}
+          </> : <div className={styles.addMobile}>
+            <button type="button" onClick={() => setMobileOpen(true)}>+ 모바일 이미지 따로 넣기</button>
+            <small>비우면 PC 이미지를 사용합니다.</small>
+          </div>}
+        </div>
+        <div className={styles.fieldColumn}>
+          <AdminLabel>이름 (관리용)<AdminInput name="title" required maxLength={120} value={title} onChange={(event) => setTitle(event.target.value)} /></AdminLabel>
+          <AdminLabel>이미지 대체텍스트<AdminInput name="alt" required maxLength={500} value={alt} onChange={(event) => setAlt(event.target.value)} /></AdminLabel>
+          <div className={styles.dates}>
+            <AdminLabel>클릭 링크 (선택)<AdminInput name="link" placeholder="/column/… 또는 https://…" maxLength={1800}
+              value={link} onChange={(event) => setLink(event.target.value)} /></AdminLabel>
+            <AdminLabel>프로모션에서 선택<AdminSelect
+              value={promotionChoices.some(({ slug }) => link === `/promotion/${slug}`) ? link : ""}
+              onChange={(event) => { if (event.target.value) setLink(event.target.value); }}>
+              <option value="">프로모션 선택</option>
+              {promotionChoices.map(({ slug, title, active }) => <option key={slug} value={`/promotion/${slug}`}>{title}{active ? "" : " (현재 미노출)"}</option>)}
+            </AdminSelect></AdminLabel>
+            {external ? <label className={`${styles.check} ${styles.fullRow}`}><input name="newTab" type="checkbox" defaultChecked={row?.open_in_new_tab} /> 새 창에서 열기</label> : null}
+            <AdminLabel>시작일<AdminInput name="starts" type="date" value={start} max={end || undefined} onChange={(event) => setStart(event.target.value)} /></AdminLabel>
+            <AdminLabel>종료일<AdminInput name="ends" type="date" value={end} min={start || undefined} onChange={(event) => setEnd(event.target.value)} /></AdminLabel>
+          </div>
+          <small>서울 시간 기준입니다. 종료일을 포함하며, 날짜를 비우면 해당 기간 제한이 없습니다.</small>
+        </div>
+      </div>
       <p className={alert ? styles.dangerNotice : styles.notice} aria-live="polite">{POPUP_AD_NOTICE}</p>
-      <div className={styles.dates}>
-        <AdminLabel>클릭 링크 (선택)<AdminInput name="link" placeholder="/column/… 또는 https://…" maxLength={1800}
-          value={link} onChange={(event) => setLink(event.target.value)} /></AdminLabel>
-        <AdminLabel>프로모션에서 선택<AdminSelect
-          value={promotionChoices.some(({ slug }) => link === `/promotion/${slug}`) ? link : ""}
-          onChange={(event) => { if (event.target.value) setLink(event.target.value); }}>
-          <option value="">프로모션 선택</option>
-          {promotionChoices.map(({ slug, title, active }) => <option key={slug} value={`/promotion/${slug}`}>{title}{active ? "" : " (현재 미노출)"}</option>)}
-        </AdminSelect></AdminLabel>
-      </div>
-      {external ? <label className={styles.check}><input name="newTab" type="checkbox" defaultChecked={row?.open_in_new_tab} /> 새 창에서 열기</label> : null}
-      <div className={styles.dates}>
-        <AdminLabel>시작일<AdminInput name="starts" type="date" value={start} max={end || undefined} onChange={(event) => setStart(event.target.value)} /></AdminLabel>
-        <AdminLabel>종료일<AdminInput name="ends" type="date" value={end} min={start || undefined} onChange={(event) => setEnd(event.target.value)} /></AdminLabel>
-      </div>
-      <small>서울 시간 기준입니다. 종료일을 포함하며, 날짜를 비우면 해당 기간 제한이 없습니다.</small>
-      <label className={styles.check}><input type="checkbox" name="enabled" defaultChecked={row?.enabled} disabled={atLimit} /> 팝업 켜기</label>
       {atLimit ? <small className={styles.limit}>켜진 팝업은 최대 5개입니다. 지금은 꺼진 상태로 저장할 수 있습니다.</small> : null}
       <div className={styles.saveRow}>
+        <label className={styles.enabledSwitch}>
+          <span className={styles.switchTrack}><input type="checkbox" role="switch" name="enabled" defaultChecked={row?.enabled} disabled={atLimit} /></span>
+          팝업 켜기
+        </label>
+        <span className={styles.spacer} aria-hidden="true" />
+        <AdminButton disabled={pending} onClick={() => dialog.current?.close()}>취소</AdminButton>
         <AdminButton variant="primary" type="submit" disabled={pending}>{pending ? "저장 중…" : "저장하기"}</AdminButton>
-        {error ? <p className={styles.error} role="alert">{error}</p> : null}
       </div>
+      {error ? <p className={styles.error} role="alert">{error}</p> : null}
     </form>
   </dialog>;
 }
@@ -161,16 +183,17 @@ export function PopupManager({ rows, now, promotionChoices }: { rows: PopupRow[]
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
   const [isPending, startTransition] = useTransition();
   const [busyId, setBusyId] = useState<string>();
+  const [confirm, confirmDialog] = useConfirm();
   const enabled = rows.filter((row) => row.enabled).length;
   const atLimit = enabled >= MAX_HOME_POPUPS;
 
-  function run(row: PopupRow, command: Command) {
+  async function run(row: PopupRow, command: Command) {
     if (isPending) return;
     if (command === "toggle" && !row.enabled && atLimit) {
       setFeedback({ ok: false, message: "켜진 팝업은 최대 5개입니다. 다른 팝업을 끈 뒤 다시 시도해 주세요." });
       return;
     }
-    if (command === "delete" && !window.confirm(`“${row.title}” 팝업을 삭제하시겠습니까?`)) return;
+    if (command === "delete" && !await confirm({ title: "이 팝업을 삭제할까요?", body: `“${row.title}” 팝업이 목록과 홈 화면에서 사라집니다.`, confirmLabel: "삭제" })) return;
     setBusyId(row.id);
     startTransition(async () => {
       try {
@@ -190,16 +213,16 @@ export function PopupManager({ rows, now, promotionChoices }: { rows: PopupRow[]
     </PageHeader>
     <div className={styles.workspace}>
       <section className={styles.listPane} aria-labelledby="popup-list">
-        <div className={styles.listHeader}><h2 id="popup-list">팝업 목록</h2><span>켜짐 {enabled} / {MAX_HOME_POPUPS}</span></div>
+        <div className={styles.listHeader}><SectionTitle id="popup-list">팝업 목록</SectionTitle><span>켜짐 {enabled} / {MAX_HOME_POPUPS}</span></div>
         <div role="status" className={feedback?.ok ? styles.success : styles.error}>{feedback?.message}</div>
         {rows.length ? <ul className={styles.list}>
           {rows.map((row, index) => {
             const state = popupStatus(row, now);
             const link = row.link_url ? popupLink(row.link_url) : null;
-            return <li key={row.id}><AdminCard className={styles.card} aria-busy={isPending && busyId === row.id}>
+            return <li key={row.id} className={styles.card} aria-busy={isPending && busyId === row.id}>
               <div className={styles.order} aria-label={`${index + 1}번째 팝업`}>
-                <AdminButton disabled={isPending || index === 0} aria-label={`${row.title} 위로`} onClick={() => run(row, "up")}>▲</AdminButton>
-                <AdminButton disabled={isPending || index === rows.length - 1} aria-label={`${row.title} 아래로`} onClick={() => run(row, "down")}>▼</AdminButton>
+                <AdminButton variant="ghost" size="sm" disabled={isPending || index === 0} aria-label={`${row.title} 위로`} onClick={() => run(row, "up")}>▲</AdminButton>
+                <AdminButton variant="ghost" size="sm" disabled={isPending || index === rows.length - 1} aria-label={`${row.title} 아래로`} onClick={() => run(row, "down")}>▼</AdminButton>
               </div>
               <Thumbnail className={styles.thumbnail} src={row.image_pc ? popupImageSource(row.image_pc) : null} alt="" />
               <div className={styles.cardText}>
@@ -211,13 +234,16 @@ export function PopupManager({ rows, now, promotionChoices }: { rows: PopupRow[]
                 <button type="button" role="switch" aria-label={`${row.title} 표시`} aria-checked={row.enabled}
                   className={styles.switch} disabled={isPending} onClick={() => run(row, "toggle")}><i aria-hidden="true" />{row.enabled ? "켜짐" : "꺼짐"}</button>
                 <div>
-                  <AdminButton variant="ghost" className={styles.textButton} aria-label={`${row.title} 수정`} disabled={isPending} onClick={() => setEditor(row)}>수정</AdminButton>
-                  <AdminButton variant="ghost" className={styles.textButton} aria-label={`${row.title} 삭제`} onClick={() => run(row, "delete")} disabled={isPending}>삭제</AdminButton>
+                  <AdminButton variant="ghost" size="sm" aria-label={`${row.title} 수정`} disabled={isPending} onClick={() => setEditor(row)}>수정</AdminButton>
+                  <AdminButton variant="ghost" size="sm" className={styles.deleteButton} aria-label={`${row.title} 삭제`} onClick={() => run(row, "delete")} disabled={isPending}>삭제</AdminButton>
                 </div>
               </div>
-            </AdminCard></li>;
+            </li>;
           })}
-        </ul> : <p className={styles.empty}>등록된 팝업이 없습니다.</p>}
+        </ul> : <div className={styles.empty}>
+          <p>등록된 팝업이 없습니다</p>
+          <AdminButton disabled={isPending} onClick={() => setEditor(null)}>첫 팝업 만들기</AdminButton>
+        </div>}
         <p className={styles.notice}>{POPUP_AD_NOTICE}</p>
       </section>
       <PopupLayoutEditor rows={rows} now={now} activePromotionSlugs={promotionChoices.filter(({ active }) => active).map(({ slug }) => slug)} />
@@ -227,5 +253,6 @@ export function PopupManager({ rows, now, promotionChoices }: { rows: PopupRow[]
         setEditor(undefined);
         setFeedback({ ok: true, message });
       }} /> : null}
+    {confirmDialog}
   </>;
 }

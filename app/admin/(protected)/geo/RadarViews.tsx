@@ -39,20 +39,20 @@ export function SummaryCards({ responses, mentions, clinics, prompts }: { respon
     ["gloryclinic.kr 인용률", percent(rates.citationRate), rates.total ? `${rates.total}개 확인 답변` : "측정 전"],
     ["가장 큰 갭", gap?.prompt.question ?? "—", gap ? `미노출 ${gap.misses}회 · 월 ${gap.prompt.search_volume.toLocaleString("ko-KR")}회` : rates.verified ? "미노출 질문 없음" : "측정 전"],
   ];
-  return <div className={styles.metrics}>{items.map(([label, value, note]) => <AdminCard className={styles.metric} key={label}><span>{label}</span><strong>{value}</strong><small>{note}</small></AdminCard>)}</div>;
+  return <div className={styles.metrics}>{items.map(([label, value, note]) => <div className={styles.metric} key={label}><span>{label}</span><strong data-text={label === "가장 큰 갭" && value !== "—" ? "" : undefined}>{value}</strong><small>{note}</small></div>)}</div>;
 }
 
 export function RankingTable({ rows, measured }: { rows: ReturnType<typeof clinicRankings>; measured: boolean }) {
-  return <AdminCard heading="AI가 언급한 병원" className={styles.dataCard}>
+  return <section className={styles.dataSection} aria-label="AI가 언급한 병원">
     {measured ? <AdminTable className={styles.table}>
       <thead><tr>{["순위", "병원", "언급률", "상위 3위", "AI 일치 수"].map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
       <tbody>{rows.map(({ clinic, rank, mentionRate, topThreeRate, aiAgreement }) => <tr key={clinic.id} className={clinic.is_glory ? styles.clinic : undefined}>
         <td>{rank ?? "—"}</td><th scope="row">{clinic.canonical_name}{clinic.is_glory ? <small className={styles.ownLabel}>우리 병원 · 언주역</small> : null}</th>
         <td><span className={styles.rateCell}>{percent(mentionRate)}<span className={styles.bar}><i style={{ width: `${(mentionRate ?? 0) * 100}%` }} /></span></span></td><td>{percent(topThreeRate)}</td><td>{aiAgreement}개</td>
       </tr>)}</tbody>
-    </AdminTable> : <RadarEmpty>측정 결과가 저장되면 병원별 언급률과 순위가 표시됩니다.</RadarEmpty>}
-    <p className={styles.dataNote}>답변 안의 병원 등장 순서와 실제 언급을 집계합니다. 검수 대기 중인 글로리 후보는 확인 후 언급률에 반영됩니다.</p>
-  </AdminCard>;
+    </AdminTable> : <RadarEmpty title="아직 측정한 결과가 없습니다">측정 결과가 저장되면 병원별 언급률과 순위가 표시됩니다.</RadarEmpty>}
+    {measured ? <p className={styles.dataNote}>답변 안의 병원 등장 순서와 실제 언급을 집계합니다. 검수 대기 중인 글로리 후보는 확인 후 언급률에 반영됩니다.</p> : null}
+  </section>;
 }
 
 export function QuestionResults({ prompts, responses, details, mentions, clinics }: { prompts: GeoPrompt[]; responses: GeoResponse[]; details: GeoResponseDetail[]; mentions: GeoMention[]; clinics: GeoClinic[] }) {
