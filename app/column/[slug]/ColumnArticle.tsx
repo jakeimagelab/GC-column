@@ -87,10 +87,6 @@ function panelParts(value: string) {
   return { eyebrow: eyebrow.trim(), title: title.join("/").trim() };
 }
 
-function relatedColor(slug: string, fallback?: string) {
-  return slug === "thermage-flx" ? "#9c7fc8" : fallback ?? "#8c7b6b";
-}
-
 function isReviewOnly(value: string) {
   return value.includes("[원장 확인]");
 }
@@ -155,6 +151,9 @@ export function ColumnArticle({
     ...(hasPrecautions ? [{ id: "precautions", label: getText(content, "column.detail.precautions.title") }] : []),
     { id: "qa", label: column.faqTitle ?? "자주 묻는 질문" },
   ];
+  // The CONTENTS box lists only numbered sections (not the short answer,
+  // the summary or the FAQ); the scroll nav keeps the full list.
+  const contentsItems = tocItems.filter((item) => !["ans", "a30", "qa"].includes(item.id));
   const rawFaqItems: FaqListItem[] = [
     ...column.faqs.flatMap((faq, index) => faq.a.trim() && (showReview || (!faq.needsReview && !faq.a.includes('[원장 확인]'))) ? [{ ...faq, id: `faq-${index + 1}` }] : []),
     ...readerQuestions.flatMap((question) => question.answer ? [{ q: question.question, a: question.answer, id: `reader-${question.id}` }] : []),
@@ -182,6 +181,12 @@ export function ColumnArticle({
     <>{column.readMinutes}분 읽기</>,
   ].filter((segment) => segment !== null);
   const trustChips = columnTrustChips(content);
+  // "글로리의원 대표원장" is already the author box title, so the career line
+  // shows only school and former clinics.
+  const careerItems = getText(content, "column.detail.author.career").split("·").map((item) => item.trim()).filter((item) => item && !item.includes("대표원장"));
+  const careerSchools = careerItems.filter((item) => !item.startsWith("前"));
+  const careerFormer = careerItems.filter((item) => item.startsWith("前"));
+  const careerFormerPairs = careerFormer.flatMap((item, index) => index % 2 ? [] : [careerFormer.slice(index, index + 2)]);
   const recommendPanel = panelParts(getText(content, "column.detail.judgement.recommend"));
   const consultPanel = panelParts(getText(content, "column.detail.judgement.consult"));
   const relatedConsultText = getText(content, "column.detail.related.consult");
@@ -233,7 +238,7 @@ export function ColumnArticle({
           if (index === lastAnswerIndex && answerHighlight?.index !== index) {
             return <p key={index} className={styles.verdict}><ColumnTextStyle typography={column.shortAnswer?.bodyStyles?.[index] ?? undefined}>{verdictParts(paragraph, verdictNames)}</ColumnTextStyle></p>;
           }
-          return <HighlightedParagraph key={index} value={paragraph} showReview={showReview} sentenceLines reader boldKeys={keys} typography={column.shortAnswer?.bodyStyles?.[index] ?? undefined} className={index === 0 ? styles.drop : undefined} keySentences={answerHighlight?.index === index ? [answerHighlight.sentence] : []} />;
+          return <HighlightedParagraph key={index} value={paragraph} showReview={showReview} sentenceLines reader boldKeys={keys} typography={column.shortAnswer?.bodyStyles?.[index] ?? undefined} keySentences={answerHighlight?.index === index ? [answerHighlight.sentence] : []} />;
         })}
       {keys.length ? <ul className={styles.keySentences}>{keys.map((sentence, index) => <li key={sentence}>{!answerHighlight && !answerTitleKey && index === 0 ? <span className="key">{sentence}</span> : <strong>{sentence}</strong>}</li>)}</ul> : null}
       {editor ? <small>{editor.field("shortAnswer.note", column.shortAnswer?.note ?? "", "보충 설명 입력 (선택)")}</small>
@@ -317,10 +322,10 @@ export function ColumnArticle({
                 {editor ? editor.lines("keyPoints", column.keyPoints, "핵심 요약을 입력하세요.") : summaryGroups.map((group, index) => <li key={index}>{group.map((point, pointIndex) => <span className={pointIndex ? styles.summaryContinuation : undefined} key={pointIndex}>{(() => { const rich = richSummary?.[column.keyPoints.indexOf(point)]; return rich && hasRichMarks(rich) ? <EditedInline node={rich}/> : <InlineRichText value={visibleReviewText(point, showReview)} showReview={showReview} />; })()}</span>)}</li>)}
               </ul>
             </div>
-            {!editor && tocItems.length ? (
+            {!editor && contentsItems.length ? (
               <nav className={styles.contentsBox} aria-label="이 글의 목차">
                 <b>CONTENTS</b>
-                {tocItems.filter((item) => item.id !== "qa" || faqItems.length > 0).map((item) => <a href={`#${item.id}`} key={item.id}>{item.label}</a>)}
+                {contentsItems.map((item) => <a href={`#${item.id}`} key={item.id}>{item.label}</a>)}
               </nav>
             ) : null}
           </section> : null}
@@ -483,21 +488,49 @@ export function ColumnArticle({
         </section>
       ) : null}
 
-      <section className={`${styles.lowerWrap} ${styles.authorSection}`} data-column-block="author">
-        <div className={styles.authorBox}>
-          <ImageSlot className={styles.authorPhoto} label="" alt={getImage(content, "home.doctor.photo").alt} image={getImage(content, "home.doctor.photo")} sizes="88px" />
-          <div className={styles.authorCopy}>
-            <div className={styles.authorHeading}>
-              <span {...textEditProps("column.detail.author.eyebrow")}>{getText(content, "column.detail.author.eyebrow")}</span>
-              <h2 {...textEditProps("column.detail.author.title")}>{getText(content, "column.detail.author.title")}</h2>
+      {/* Ending: author + question side by side (stacked on narrow screens),
+          read next, share, then the treatments in this article + consult. */}
+      <section className={`${styles.lowerWrap} ${styles.authorAsk}`} data-column-block="author">
+        <div className={styles.authorBlock}>
+          <ImageSlot className={styles.authorPhoto} label="" alt={getImage(content, "home.doctor.photo").alt} image={getImage(content, "home.doctor.photo")} sizes="96px" />
+          <div className={styles.authorText}>
+            <div className={styles.authorNameRow}>
+              <div className={styles.authorHeading}>
+                <span {...textEditProps("column.detail.author.eyebrow")}>{getText(content, "column.detail.author.eyebrow")}</span>
+                <h2 {...textEditProps("column.detail.author.title")}>{getText(content, "column.detail.author.title")}</h2>
+              </div>
+              <Link className={`${styles.moreLink} ${styles.profileLink}`} href="/doctor/lee-ho" {...textEditProps("column.detail.author.action")}>{getText(content, "column.detail.author.action")}</Link>
             </div>
-            <div className={styles.authorBio}>
-              <p className={styles.authorIdentity}><strong>언주역 피부과 글로리의원 대표원장 이호입니다.</strong></p>
-              {editor || column.authorGreeting ? <p className={styles.authorGreeting}>{editor ? editor.field("authorGreeting", column.authorGreeting ?? "", "원장 인사를 입력하세요.") : column.authorGreeting}</p> : null}
-              <p className={styles.desktopCareer} {...textEditProps("column.detail.author.career")}>피부미용진료 {years}년 경력 · {getText(content, "column.detail.author.career")}</p>
-            </div>
+            <p className={styles.authorIntro}>
+              <span className={styles.introLine}>언주역 피부과 글로리의원</span>
+              <span className={styles.introLine}><span className={styles.introPart}>대표원장이 직접 책임지고</span> <span className={styles.introPart}>1:1 상담과 시술을 진행합니다.</span></span>
+            </p>
+            <p className={styles.authorCareer} {...textEditProps("column.detail.author.career")}>
+              <span className={styles.careerLine}>
+                <span className={styles.careerItem}>피부미용진료 {years}년 경력</span>
+                {careerSchools.map((item) => <Fragment key={item}><span className={styles.careerSep}> · </span><span className={styles.careerItem}>{item}</span></Fragment>)}
+              </span>
+              {careerFormer.length ? (
+                <span className={styles.careerLine}>
+                  {/* Two former clinics per line on mobile; one line on PC. */}
+                  {careerFormerPairs.map((pair, pairIndex) => (
+                    <Fragment key={pairIndex}>
+                      {pairIndex ? <span className={styles.careerSep}>{"\u00a0· "}</span> : null}
+                      <span className={styles.careerPair}>{pair.map((item, index) => <Fragment key={item}>{index ? " " : null}<span className={styles.careerItem}>{item}{index < pair.length - 1 ? "\u00a0·" : null}</span></Fragment>)}</span>
+                    </Fragment>
+                  ))}
+                </span>
+              ) : null}
+            </p>
           </div>
-          <Link className={styles.moreLink} href="/doctor/lee-ho" {...textEditProps("column.detail.author.action")}>{getText(content, "column.detail.author.action")}</Link>
+        </div>
+        <div className={styles.askBox} id="ask-doctor">
+          <h3><span>읽고도 궁금한 점이</span><span>남으셨나요?</span></h3>
+          <p {...textEditProps("home.latest.ctaLine2")}>{getText(content, "home.latest.ctaLine2")}</p>
+          <details className={styles.askDetails} id="ask-doctor-mobile">
+            <summary className={styles.askButton} {...textEditProps("home.latest.ctaButton")}>{getText(content, "home.latest.ctaButton")}</summary>
+            <QuestionForm content={content} columnSlug={column.slug} idSuffix="article" headingTag="p" />
+          </details>
         </div>
       </section>
 
@@ -505,61 +538,42 @@ export function ColumnArticle({
         <section className={`${styles.lowerWrap} ${styles.readNext}`} aria-labelledby="read-next-title" data-column-block="related">
           <header className={styles.lowerHeading}>
             <div><span>READ NEXT</span><h2 id="read-next-title">함께 읽으면 좋은 글</h2></div>
-            <Link className={styles.moreLink} href="/column">칼럼 전체 보기 →</Link>
+            <Link className={`${styles.moreLink} ${styles.wideOnlyLink}`} href="/column">칼럼 전체 보기 →</Link>
           </header>
           <div className={styles.readNextGrid}>
             {relatedColumns.map((item) => (
               <Link href={`/column/${item.slug}`} key={item.slug}>
-                <span className={styles.readNextImage}><Image src={getColumnCardCover(item)} alt="" fill sizes="(max-width: 760px) 240px, (max-width: 1240px) 30vw, 374px" /></span>
-                <span>{getCategory(item.categorySlug)?.name}</span>
-                <b>{item.title}</b>
-                <small>{item.readMinutes}분 읽기</small>
+                <span className={styles.readNextImage}><Image src={getColumnCardCover(item)} alt="" fill sizes="(max-width: 760px) 112px, (max-width: 1240px) 30vw, 328px" /></span>
+                <span className={styles.readNextText}>
+                  <span>{getCategory(item.categorySlug)?.name}</span>
+                  <b><TitleLines text={item.title} /></b>
+                  <small>{item.readMinutes}분 읽기</small>
+                </span>
               </Link>
             ))}
           </div>
         </section>
       ) : null}
 
-      <div className={`${styles.lowerWrap} ${styles.articleActions}`}>
+      <div className={`${styles.lowerWrap} ${styles.shareRow}`}>
         <details className={styles.shareDisclosure} id="share-actions">
           <summary>공유·저장</summary>
           <ShareButtons content={content} title={column.title} summary={column.summary} url={pageUrl} image={new URL(columnShareImage(column) || `${pageUrl}/opengraph-image`, SITE_URL).href} kakaoKey={process.env.NEXT_PUBLIC_KAKAO_JS_KEY ?? ""} />
         </details>
-        <Link className={styles.columnListButton} href="/column">
-          <span aria-hidden="true">←</span> 전체 칼럼 보기
-        </Link>
+        <Link className={`${styles.moreLink} ${relatedColumns.length ? styles.narrowOnlyLink : ""}`} href="/column">칼럼 전체 보기 →</Link>
       </div>
-
-      <section className={styles.visitPrep}>
-        <div className={styles.visitBackdrop} aria-hidden="true">
-          <Image src={getImage(content, "home.gallery.lounge").src || "/uploads/glory-gallery-overview.webp"} alt="" fill sizes="100vw" />
-        </div>
-        <div className={styles.lowerWrap}>
-          <header className={`${styles.lowerHeading} ${styles.visitHeading}`}><div><span {...textEditProps("column.detail.visit.eyebrow")}>{getText(content, "column.detail.visit.eyebrow")}</span><h2 {...textEditProps("column.detail.visit.title")}>{getText(content, "column.detail.visit.title")}</h2></div></header>
-          <div className={styles.visitGrid}>
-            {[0, 1, 2].map((index) => <div key={index}><span>{String(index + 1).padStart(2, "0")}</span><p {...textEditProps(`column.detail.visit.${index}`)}>{getText(content, `column.detail.visit.${index}`)}</p></div>)}
-          </div>
-        </div>
-      </section>
-
-      <section className={`${styles.lowerWrap} ${styles.articleQuestionForm}`} id="ask-doctor">
-        <details id="ask-doctor-mobile">
-          <summary className={styles.questionBox}>
-            <span><span {...textEditProps("home.latest.ctaLine1")}>{getText(content, "home.latest.ctaLine1")}</span><br /><strong {...textEditProps("home.latest.ctaLine2")}>{getText(content, "home.latest.ctaLine2")}</strong></span>
-            <span className={styles.questionBoxAction} {...textEditProps("home.latest.ctaButton")}>{getText(content, "home.latest.ctaButton")}</span>
-          </summary>
-          <QuestionForm content={content} columnSlug={column.slug} idSuffix="article" headingTag="p" />
-        </details>
-      </section>
 
       <section className={styles.relatedBand}>
         <div className={`${styles.lowerWrap} ${styles.relatedInner}`}>
           <div>
             <span {...textEditProps("column.detail.related.eyebrow")}>{getText(content, "column.detail.related.eyebrow")}</span>
             <h2 {...textEditProps("column.detail.related.title")}>{getText(content, "column.detail.related.title")}</h2>
-            <div className={styles.relatedChips}>{relatedTreatments.map((treatment) => { const color = relatedColor(treatment.slug, treatment.brandColor); return <Link href={treatment.detailPath} key={treatment.slug} style={{ borderColor: color }}><i style={{ background: color }} />{treatment.name} →</Link>; })}</div>
+            <div className={styles.relatedChips}>{relatedTreatments.map((treatment) => <Link href={treatment.detailPath} key={treatment.slug}>{treatment.name}</Link>)}</div>
           </div>
-          <div className={styles.relatedConsult}><p {...textEditProps("column.detail.related.consult")}><span>{relatedConsultLead}</span>{relatedConsultRest ? <><br className={styles.mobileConsultBreak} /><span className={styles.desktopConsultSpace}> </span><span>{relatedConsultRest}</span></> : null}</p><div className={styles.relatedActions}><a href={"https://pf.kakao.com/_xkRRPG"} target="_blank" rel="noopener noreferrer">{getText(content, "column.consult.kakao")}</a><a href="tel:0269587525">02-6958-7525</a></div></div>
+          <div className={styles.relatedConsult}>
+            <p {...textEditProps("column.detail.related.consult")}><span>{relatedConsultLead}</span>{relatedConsultRest ? <>{" "}<span>{relatedConsultRest}</span></> : null}</p>
+            <div className={styles.relatedActions}><a href={"https://pf.kakao.com/_xkRRPG"} target="_blank" rel="noopener noreferrer">{getText(content, "column.consult.kakao")}</a><a href="tel:0269587525">02-6958-7525</a></div>
+          </div>
         </div>
       </section>
 
