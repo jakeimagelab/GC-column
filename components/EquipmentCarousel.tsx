@@ -7,6 +7,7 @@ import { getTreatment, isTreatmentPageVisible } from "@/content/treatments";
 import { getTreatmentDetail } from "@/content/treatments/index";
 import { isVisualEditingMode } from "@/lib/motion";
 import { EditableRichText, renderRichText } from "./EditableRichText";
+import { EquipmentStage } from "./EquipmentStage";
 import { ImageSlot } from "./ImageSlot";
 import { useDesktopMotion } from "./motion/useDesktopMotion";
 import styles from "./EquipmentCarousel.module.css";
@@ -328,11 +329,13 @@ export function EquipmentCarousel({ items, content }: EquipmentCarouselProps) {
   };
 
   return (
+    <div id="equipment">
+    {/* PC (1024px+) uses the pinned scroll stage; the editor keeps this carousel on every width. */}
+    {editMode ? null : <EquipmentStage items={items} content={content} />}
     <section
       ref={sectionRef}
-      id="equipment"
       data-scroll-world-scene
-      className={`${styles.section} ${revealing ? styles.revealing : ""}`}
+      className={`${styles.section} ${editMode ? "" : styles.belowDesktop} ${revealing ? styles.revealing : ""}`}
     >
       <div className={styles.band} data-scroll-world-layer="counter" />
       <div className={styles.heading} data-scroll-world-layer="copy">
@@ -381,5 +384,6 @@ export function EquipmentCarousel({ items, content }: EquipmentCarouselProps) {
       </div>
       <div className={styles.page}>{String((editMode ? normalizedEditIndex : displayIndex) + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}</div>
     </section>
+    </div>
   );
 }

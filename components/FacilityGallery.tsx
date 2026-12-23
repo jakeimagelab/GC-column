@@ -6,6 +6,7 @@ import { getImage, getText, textEditProps, type SiteContent } from "@/content/si
 import { isVisualEditingMode } from "@/lib/motion";
 import { EditableRichText } from "./EditableRichText";
 import { ImageSlot } from "./ImageSlot";
+import { SpaceStage } from "./SpaceStage";
 import { useDesktopMotion } from "./motion/useDesktopMotion";
 import styles from "./FacilityGallery.module.css";
 
@@ -150,10 +151,12 @@ export function FacilityGallery({ content }: FacilityGalleryProps) {
   }, [modalIndex]);
 
   return (
+    <div id="gallery">
+    {/* PC (1024px+) uses the pinned scroll stage; the editor keeps this gallery on every width. */}
+    {editMode ? null : <SpaceStage content={content} />}
     <section
       ref={galleryRef}
-      className={styles.gallery}
-      id="gallery"
+      className={`${styles.gallery} ${editMode ? "" : styles.belowDesktop}`}
       data-scroll-world-scene
       onMouseEnter={() => setRotationActive(true)}
       onMouseLeave={() => setRotationActive(false)}
@@ -216,5 +219,6 @@ export function FacilityGallery({ content }: FacilityGalleryProps) {
         <button type="button" className={`${styles.modalArrow} ${styles.modalNext}`} onClick={() => setModalIndex(nextAvailable(modalIndex, 1))} aria-label={getText(content, "home.gallery.modalNext")}>›</button>
       </div> : null}
     </section>
+    </div>
   );
 }

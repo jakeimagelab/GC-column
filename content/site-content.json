@@ -1470,6 +1470,15 @@
     "focusX": 50,
     "focusY": 50
   },
+  "home.gallery.exteriorDesktop": {
+    "type": "image",
+    "src": "/uploads/glory-gallery-exterior-desktop.webp",
+    "label": "글로리의원 건물 외관 사진 (PC)",
+    "alt": "서울 강남구 봉은사로에 위치한 글로리의원 건물 외관",
+    "zoom": 100,
+    "focusX": 50,
+    "focusY": 50
+  },
   "home.gallery.lounge": {
     "type": "image",
     "src": "/uploads/glory-gallery-overview.webp",

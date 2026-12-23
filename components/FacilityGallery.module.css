@@ -71,3 +71,8 @@
   .modalPrevious { left: 14px; }
   .modalNext { right: 14px; }
 }
+
+/* 1024px+ shows the pinned SpaceStage instead (the editor keeps this gallery). */
+@media (min-width: 1024px) {
+  .belowDesktop { display: none; }
+}
