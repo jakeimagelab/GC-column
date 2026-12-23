@@ -21,7 +21,7 @@
 @media (max-width:640px) { .page { --editor-type-scale: .85; } }
 .page h1, .page h2, .page h3, .page p { text-wrap: pretty; }
 
-/* Hero: the cover photo runs edge to edge (560px on PC) under a left-to-right
+/* Hero: the cover photo runs edge to edge (644px on PC) under a left-to-right
    shade. Category line, title and byline sit at the bottom left of the
    1040px column in white. */
 .articleCover {
@@ -29,7 +29,7 @@
   isolation: isolate;
   display: flex;
   align-items: flex-end;
-  min-height: 560px;
+  min-height: 644px;
   overflow: hidden;
   background: var(--cover);
   color: #fff;
