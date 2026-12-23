@@ -27,9 +27,10 @@ export function ColumnVideoHero({ src, poster, title, transcript, kicker, durati
             : <video className={styles.frame} src={src} poster={poster} controls autoPlay playsInline />
         ) : (
           <button type="button" className={styles.playButton} data-video-play onClick={() => setPlaying(true)} aria-label="영상 재생">
-            {poster ? <Image src={poster} alt="" fill sizes="340px" className={styles.posterImage} /> : null}
+            {poster ? <Image src={poster} alt="" fill sizes="(max-width: 1023px) 86px, 300px" className={styles.posterImage} /> : null}
             <span className={styles.play} aria-hidden="true">▶</span>
             {duration ? <span className={styles.dur}>{duration}</span> : null}
+            <span className={styles.posterKicker} aria-hidden="true">{kicker}</span>
           </button>
         )}
       </div>

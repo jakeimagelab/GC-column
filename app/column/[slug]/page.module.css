@@ -9,7 +9,7 @@
   --muted: #9A8A7A;
   --section-accent: #B4553A;
   --webzine-gutter: 32px;
-  --webzine-body-width: min(720px, calc(100% - 2 * var(--webzine-gutter)));
+  --webzine-body-width: min(680px, calc(100% - 2 * var(--webzine-gutter)));
   --webzine-wide-width: min(1040px, calc(100vw - 2 * var(--webzine-gutter)));
   --webzine-serif: var(--font-column-myeongjo, var(--font-magazine));
   --section-gap: 96px;
@@ -21,65 +21,88 @@
 @media (max-width:640px) { .page { --editor-type-scale: .85; } }
 .page h1, .page h2, .page h3, .page p { text-wrap: pretty; }
 
-/* Magazine-style hero: light background, title block beside a vertical
-   doctor's-answer video (or a cropped cover photo when there's no video). */
-.articleCover { position: relative; background: var(--paper); padding: 72px 0; }
-.coverBanner { display: none; margin: 0; }
-.articleCoverInner {
+/* Hero: the cover photo runs edge to edge (560px on PC) under a left-to-right
+   shade. Category line, title and byline sit at the bottom left of the
+   1040px column in white. */
+.articleCover {
   position: relative;
-  width: var(--webzine-wide-width);
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: 1fr 340px;
-  gap: 64px;
-  align-items: center;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--cover);
+  color: #fff;
 }
-.titleBox { padding: 0; }
-.issueLine { display: flex; gap: 10px; font-family: var(--font-en); letter-spacing: .28em; font-size: 11px; color: #8C7B6B; }
-.issueLine span:first-child { color: var(--section-accent); font-weight: 500; }
-.heroFallbackPhoto { position: relative; margin: 0; width: 340px; aspect-ratio: 9/16; background: var(--cover); overflow: hidden; }
-.heroFallbackPhoto img { object-fit: cover; }
+.coverBanner { position: absolute; inset: 0; z-index: -1; margin: 0; }
+.coverBanner img { object-fit: cover; }
+.coverBanner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(30, 22, 17, .82) 0%, rgba(30, 22, 17, .74) 36%, rgba(30, 22, 17, .5) 60%, rgba(30, 22, 17, .16) 82%, rgba(30, 22, 17, .03) 100%);
+}
+.articleCoverInner { position: relative; width: var(--webzine-wide-width); margin-inline: auto; padding-block: 96px 60px; }
+.titleBox { max-width: 760px; }
+.issueLine { display: flex; gap: 10px; font-family: var(--font-en); letter-spacing: .28em; font-size: 11px; color: rgb(255 255 255 / 78%); }
+.issueLine span:first-child { color: #fff; font-weight: 500; }
 .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
 .breadcrumb a { color: inherit; }
 .articleCover h1 {
-  margin: 22px 0 0;
-  color: #231C17;
+  margin: 20px 0 0;
+  color: #fff;
   font-family: var(--webzine-serif);
-  font-size: 40px;
+  font-size: 44px;
   font-weight: 400;
-  line-height: 1.38;
+  line-height: 1.36;
   letter-spacing: -.02em;
   white-space: pre-line;
   text-wrap: balance;
+  text-shadow: 0 1px 24px rgb(20 14 10 / 25%);
 }
-.heroTitleLine, .heroTitleLine > span { display: block; }
-.bylineRow { margin-top: 30px; padding: 18px 0; border-block: 1px solid var(--line); }
-.byline { display: flex; align-items: center; gap: 16px; }
-.avatar { width: 46px !important; height: 46px !important; border-radius: 50%; overflow: hidden; flex: none; }
+/* Title lines (hero h1 and short-answer h2): each phrase line is a block and
+   wraps only between its nowrap chunks. */
+.titleLines { white-space: normal; }
+.titleLine { display: block; }
+.titleChunk { white-space: nowrap; }
+.bylineRow { margin-top: 28px; }
+.byline { display: flex; align-items: center; gap: 14px; }
+.avatar { width: 44px !important; height: 44px !important; border-radius: 50%; overflow: hidden; flex: none; box-shadow: 0 0 0 1px rgb(255 255 255 / 40%); }
 .avatar img { object-fit: cover; object-position: center 20%; }
 .byline > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.byline p { margin: 0; font-size: 14px; line-height: 1.6; color: #4A3F37; }
-.byline b { font-weight: 600; }
+.byline p { margin: 0; font-size: 14px; line-height: 1.6; color: rgb(255 255 255 / 88%); }
+.byline b { font-weight: 600; color: #fff; }
 .bylineExperience { display: inline-block; white-space: nowrap; }
-.dateLine, .dateLine time { color: var(--muted); font-size: 12.5px; line-height: 1.6; }
-.trustChips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-.trustChips > span { padding: 6px 14px; border: 1px solid #CDBFAF; border-radius: 999px; background: transparent; color: #4A3F37; font-size: 13px; }
+.dateLine, .dateLine time { color: rgb(255 255 255 / 72%); font-size: 12.5px; line-height: 1.6; }
+.dateSegment { white-space: nowrap; }
 
 @media (max-width: 1023px) {
-  .articleCover { padding: 0; }
-  .coverBanner { display: block; position: relative; height: 300px; }
-  .coverBanner img { object-fit: cover; }
-  .articleCoverInner { grid-template-columns: 1fr; gap: 0; width: 100%; padding: 32px 22px 24px; }
-  .titleBox { padding: 0; }
-  .heroFallbackPhoto { display: none; }
-  .articleCover h1 { font-size: 29px; line-height: 1.38; margin: 16px 0 24px; }
+  .articleCover { min-height: 500px; }
+  .coverBanner::after { background: linear-gradient(180deg, rgba(30, 22, 17, .08) 0%, rgba(30, 22, 17, .3) 36%, rgba(30, 22, 17, .84) 100%); }
+  .articleCoverInner { width: var(--webzine-body-width); padding-block: 88px 36px; }
+  .articleCover h1 { font-size: 36px; }
 }
 
-/* The body, reading controls and numbered sections share a single 720px column. */
-.bodyLayout { position: relative; width: var(--webzine-body-width); margin-inline: auto; padding-block: 64px var(--section-gap); }
+/* Below the hero: trust chips, then the short answer beside the vertical
+   video (1040px, two top-aligned columns, 64px apart). Without a video the
+   short answer stays in the 680px reading column. */
+.answerLead { width: 100%; }
+.answerLead[data-answer-layout="split"] { width: var(--webzine-wide-width); margin-inline: calc((100% - var(--webzine-wide-width)) / 2); }
+.answerLead[data-answer-layout="split"] .answerRow { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 64px; align-items: start; }
+.answerVideo { min-width: 0; }
+.trustChips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.trustChips > span { padding: 6px 14px; border: 1px solid #CDBFAF; border-radius: 999px; background: transparent; color: #4A3F37; font-size: 13px; }
+@media (max-width: 1023px) {
+  .answerLead[data-answer-layout="split"] { width: 100%; margin-inline: 0; }
+  .answerLead[data-answer-layout="split"] .answerRow { display: flex; flex-direction: column; align-items: stretch; }
+  .answerVideo { order: -1; }
+}
+
+/* The body, reading controls and numbered sections share a single 680px column. */
+.bodyLayout { position: relative; width: var(--webzine-body-width); margin-inline: auto; padding-block: 40px var(--section-gap); }
 .article { min-width: 0; width: 100%; }
 .article [id], .faqBand { scroll-margin-top: 112px; }
-.shortAnswer { padding: 34px 38px; border: 1px solid var(--line); border-top: 3px solid var(--cover); background: #fff; }
+.shortAnswer { padding-top: 30px; border-top: 3px solid var(--cover); }
 .shortAnswer > span { font: 400 11px var(--font-en); letter-spacing: 4px; color: #8C7B6B; text-transform: uppercase; }
 .shortAnswer h2 { margin: 10px 0 22px; font: 400 28px/1.45 var(--webzine-serif); letter-spacing: -.02em; white-space: pre-line; }
 .shortAnswer > p { margin: 0 0 22px; font-size: 17px; line-height: 1.9; }
@@ -99,7 +122,7 @@
 .page :global(.sl + .sl) { margin-top: 2px; }
 .page :global(.key) { background: linear-gradient(transparent 58%, #F7D9CC 58%); padding: 0 1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .page :global(.nb) { white-space: nowrap; }
-.shortAnswer + .quickAnswer { margin-top: 34px; }
+.answerLead + .quickAnswer { margin-top: 56px; }
 .quickAnswer { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .quickCopy { min-width: 0; padding: 30px 32px; background: #fff; border: 1px solid var(--line); }
 .quickCopy > span { display: inline-block; color: #8C7B6B; font-size: 13px; font-weight: 500; }
@@ -155,7 +178,7 @@
 .pullQuote {
   width: 100vw;
   margin: 56px calc(50% - 50vw) 32px;
-  padding: 96px calc((100vw - min(720px, 100vw - 64px)) / 2);
+  padding: 96px calc((100vw - min(680px, 100vw - 64px)) / 2);
   background: var(--cover);
   color: #fff;
   font: 400 32px/1.6 var(--webzine-serif);
@@ -280,8 +303,9 @@
 /* The visual editor uses the same reading column inside its canvas. */
 .page:not([data-column-reader]) { --webzine-wide-width: min(1040px, calc(100cqw - 2 * var(--webzine-gutter))); }
 .page:not([data-column-reader]) .articleCover { display: flex; flex-direction: column-reverse; align-items: center; min-height: 0; padding: 0; color: #2A211C; background: var(--paper); }
-.page:not([data-column-reader]) .articleCoverMedia { position: relative; width: var(--webzine-wide-width); aspect-ratio: 2/1; margin: 28px auto 0; }
-.page:not([data-column-reader]) .articleCoverMedia::after { content: none; }
+.page:not([data-column-reader]) .coverBanner { position: relative; inset: auto; z-index: auto; width: var(--webzine-wide-width); aspect-ratio: 2/1; margin: 28px auto 0; }
+.page:not([data-column-reader]) .coverBanner::after { content: none; }
+.page:not([data-column-reader]) .issueLine, .page:not([data-column-reader]) .byline p { color: var(--muted); text-shadow: none; }
 .page:not([data-column-reader]) .articleCover h1 { color: #2A211C; }
 .page:not([data-column-reader]) .breadcrumb, .page:not([data-column-reader]) .dateLine, .page:not([data-column-reader]) .dateLine time { color: var(--muted); }
 .page:not([data-column-reader]) .trustChips > span { color: var(--cover); background: #fff; border-color: var(--line); }
@@ -291,13 +315,18 @@
 }
 @media (max-width: 760px) {
   .page { --webzine-gutter: 20px; }
-  .bylineRow { margin-top: 22px; padding: 14px 0; }
+  .articleCover { min-height: 480px; }
+  .articleCoverInner { width: 100%; padding: 80px var(--webzine-gutter) 28px; }
+  .articleCover h1 { margin-top: 14px; font-size: 29px; line-height: 1.38; }
+  .bylineRow { margin-top: 20px; }
   .byline { gap: 12px; }
   .avatar { width: 40px !important; height: 40px !important; }
   .byline p { font-size: 13px; }
   .dateLine, .dateLine time { font-size: 11px; }
-  .bodyLayout { padding-top: 40px; }
-  .shortAnswer { padding: 24px 20px; }
+  .bodyLayout { padding-top: 28px; }
+  .trustChips { margin-bottom: 24px; }
+  .shortAnswer { padding-top: 24px; }
+  .answerLead + .quickAnswer { margin-top: 44px; }
   .sectionMarker > span { font-size: 40px; }
   .lead { font-size: 19px; line-height: 1.65; }
   .quickCopy, .contentsBox { padding: 22px 18px; }
@@ -352,6 +381,10 @@
 @media (max-width: 640px) {
   .sectionMarker { gap: 9px; }
   .sectionMarker > b { letter-spacing: .12em; }
+}
+/* 320-359px: keep each short-answer title phrase on one line. */
+@media (max-width: 359px) {
+  .shortAnswer h2 { font-size: 25px; }
 }
 
 /* No content is hidden pending hydration or a scroll observer. Only the photo

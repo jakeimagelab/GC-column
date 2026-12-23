@@ -34,21 +34,28 @@ import { confirmedKeySentences, isColumnParagraph, isColumnQuote, columnQuoteTex
 import { columnMyeongjo } from "@/app/fonts";
 import styles from "./page.module.css";
 import { retainedEditorDoc, columnToEditorDoc } from "@/lib/columnEditorDoc";
+import { titleLines } from "@/lib/titleLines";
 import { EditedInline, EditedSectionBlocks, hasRichMarks, hasAnyMarks } from "./EditedColumnBlocks";
 
 function detailDate(value: string) { return value.slice(0, 10).replace(/-/g, "."); }
 
-function coverTitleLines(title: string) {
-  let depth = 0;
-  for (let index = 0; index < title.length; index++) {
-    const character = title[index];
-    if (/[（(\[{]/.test(character)) depth++;
-    if (/[）)\]}]/.test(character)) depth = Math.max(0, depth - 1);
-    if (!depth && /[,，]/.test(character) && title.slice(index + 1).trim()) {
-      return [title.slice(0, index + 1), title.slice(index + 1)];
-    }
-  }
-  return [title];
+// Each phrase line starts on its own line; inside it, the text can only wrap
+// between nowrap chunks (see lib/titleLines.ts), never leaving one word alone.
+function TitleLines({ text, entry, keyClass }: { text: string; entry?: boolean; keyClass?: string }) {
+  return (
+    <span className={styles.titleLines}>
+      {titleLines(text).map((line, index) => (
+        <Fragment key={index}>
+          <span className={styles.titleLine} data-detail-entry={entry ? `title-${index + 1}` : undefined}>
+            <span className={keyClass}>
+              {line.chunks.map((chunk, chunkIndex) => <Fragment key={chunkIndex}><span className={styles.titleChunk}>{chunk.text}</span>{chunk.sep}</Fragment>)}
+            </span>
+          </span>
+          {line.sep}
+        </Fragment>
+      ))}
+    </span>
+  );
 }
 
 export type FigureLocation = { sectionIndex: number; bodyIndex?: number; attached?: boolean };
@@ -169,6 +176,11 @@ export function ColumnArticle({
     "--brand-highlight": column.primaryTreatment === "xerf" ? "#fbd5cf" : "#eee3d8",
   } as CSSProperties;
   const years = doctorExperienceYears(content);
+  const dateSegments = [
+    column.publishedAt ? <>작성 <time dateTime={column.publishedAt}>{detailDate(column.publishedAt)}</time></> : null,
+    column.updatedAt && column.updatedAt !== column.publishedAt ? <>업데이트 <time dateTime={column.updatedAt}>{detailDate(column.updatedAt)}</time></> : null,
+    <>{column.readMinutes}분 읽기</>,
+  ].filter((segment) => segment !== null);
   const trustChips = columnTrustChips(content);
   const recommendPanel = panelParts(getText(content, "column.detail.judgement.recommend"));
   const consultPanel = panelParts(getText(content, "column.detail.judgement.consult"));
@@ -212,7 +224,7 @@ export function ColumnArticle({
   const shortAnswer = hasShortAnswer ? (
     <section className={styles.shortAnswer} id="ans">
       <span>{column.shortAnswer?.eyebrow ?? "핵심 답변"}</span>
-      {editor || column.shortAnswer?.title ? <h2>{editor ? editor.field("shortAnswer.title", column.shortAnswer?.title ?? "", "핵심 답변 제목을 입력하세요.", "plain") : <ColumnTextStyle typography={column.shortAnswer?.titleStyle}><span className={answerTitleKey ? "key" : undefined}>{richAnswerTitle && hasAnyMarks(richAnswerTitle) ? <EditedInline node={richAnswerTitle}/> : column.shortAnswer?.title}</span></ColumnTextStyle>}</h2> : null}
+      {editor || column.shortAnswer?.title ? <h2>{editor ? editor.field("shortAnswer.title", column.shortAnswer?.title ?? "", "핵심 답변 제목을 입력하세요.", "plain") : <ColumnTextStyle typography={column.shortAnswer?.titleStyle}>{richAnswerTitle && hasAnyMarks(richAnswerTitle) ? <span className={answerTitleKey ? "key" : undefined}><EditedInline node={richAnswerTitle}/></span> : <TitleLines text={column.shortAnswer?.title ?? ""} keyClass={answerTitleKey ? "key" : undefined} />}</ColumnTextStyle>}</h2> : null}
       {editor ? <div className={styles.webzineParagraph}>{editor.body("shortAnswer.body", 0, column.shortAnswer?.body ?? [], "핵심 답변을 입력하세요.")}</div>
         : shortAnswerBody.map((paragraph, index) => {
           if (!paragraph.trim()) return null;
@@ -228,6 +240,10 @@ export function ColumnArticle({
         : column.shortAnswer?.note ? <small>{richAnswerNote && hasRichMarks(richAnswerNote) ? <EditedInline node={richAnswerNote}/> : column.shortAnswer.note}</small> : null}
     </section>
   ) : null;
+  const answerVideo = !editor && column.video?.src ? (
+    <ColumnVideoHero src={column.video.src} poster={column.video.poster} title={column.video.title}
+      transcript={column.video.transcript} duration={column.video.duration} kicker={`DOCTOR'S ANSWER${column.video.duration ? ` · ${column.video.duration}` : ""}`} />
+  ) : null;
 
   return (
     <main className={`${styles.page} ${columnMyeongjo.variable}`} style={articleStyle} data-column-detail-page data-column-slug={column.slug} data-column-reader={editor ? undefined : ""}>
@@ -236,6 +252,7 @@ export function ColumnArticle({
       {editor || !column.video?.src ? null : <ColumnFloatingVideo poster={column.video.poster} duration={column.video.duration} />}
       {editor ? null : <ColumnMobileBar kakaoHref="https://pf.kakao.com/_xkRRPG" />}
       {structured ? <JsonLd value={structured} /> : null}
+      {/* Hero: the cover photo fills the full width behind the title block. */}
       <header className={styles.articleCover} data-detail-hero>
         <figure className={styles.coverBanner} data-webzine-cover>
           <Image src={getColumnCover(column)} alt={column.ogImageAlt || column.title} fill sizes="100vw" preload />
@@ -245,31 +262,23 @@ export function ColumnArticle({
             <div className={styles.issueLine} data-detail-entry="breadcrumb">
               <span>{category.nameEn}</span><span aria-hidden="true">·</span><span>{column.readMinutes} MIN READ</span>
             </div>
-            <h1>{editor ? editor.field("title", column.title, "질문형 제목을 입력하세요.", "plain") : <ColumnTextStyle typography={column.titleStyle}>{richTitle && hasAnyMarks(richTitle) ? <EditedInline node={richTitle}/> : coverTitleLines(column.title).map((line, index) => (
-              <span key={index} className={styles.heroTitleLine}><span data-detail-entry={`title-${index + 1}`}>{line}</span></span>
-            ))}</ColumnTextStyle>}</h1>
+            <h1>{editor ? editor.field("title", column.title, "질문형 제목을 입력하세요.", "plain") : <ColumnTextStyle typography={column.titleStyle}>{richTitle && hasAnyMarks(richTitle) ? <EditedInline node={richTitle}/> : <TitleLines text={column.title} entry />}</ColumnTextStyle>}</h1>
             <div className={styles.bylineRow} data-detail-entry="byline">
               <div className={styles.byline}>
                 <ImageSlot className={styles.avatar} label="" alt={getImage(content, "home.doctor.photo").alt} image={getImage(content, "home.doctor.photo")} sizes="52px" />
                 <div>
                   <p><b>언주역 글로리의원 이호 대표원장</b><span className={styles.bylineExperience}>(피부미용진료 {years}년)이</span> 직접 답했습니다</p>
                   <small className={styles.dateLine}>
-                    {column.publishedAt ? <>작성 <time dateTime={column.publishedAt}>{detailDate(column.publishedAt)}</time></> : null}
-                    {column.updatedAt && column.updatedAt !== column.publishedAt ? <> · 업데이트 <time dateTime={column.updatedAt}>{detailDate(column.updatedAt)}</time></> : null}
-                    {column.publishedAt || column.updatedAt ? " · " : ""}{column.readMinutes}분 읽기
+                    {/* Each item stays on one line; a narrow screen wraps only after a "·". */}
+                    {dateSegments.map((segment, index) => (
+                      <Fragment key={index}><span className={styles.dateSegment}>{segment}{index < dateSegments.length - 1 ? " ·" : null}</span>{index < dateSegments.length - 1 ? " " : null}</Fragment>
+                    ))}
                     {editor ? <> · 감수일 {editor.field("reviewedAt", column.reviewedAt ?? "", "감수일을 입력하세요.", "date")}</> : null}
                   </small>
                 </div>
               </div>
             </div>
-            <div className={styles.trustChips}>{trustChips.map((chip) => <span key={chip}>{chip}</span>)}</div>
           </div>
-          {editor ? null : column.video?.src ? (
-            <ColumnVideoHero src={column.video.src} poster={column.video.poster} title={column.video.title}
-              transcript={column.video.transcript} duration={column.video.duration} kicker={`DOCTOR'S ANSWER${column.video.duration ? ` · ${column.video.duration}` : ""}`} />
-          ) : (
-            <figure className={styles.heroFallbackPhoto}><Image src={getColumnCover(column)} alt="" fill sizes="(max-width: 1023px) 0px, 340px" /></figure>
-          )}
         </div>
       </header>
 
@@ -286,7 +295,20 @@ export function ColumnArticle({
       <div className={styles.bodyLayout}>
         <article className={styles.article} data-article-body>
           {editor?.coachmark}
-          {shortAnswer}
+          {/* Trust chips, then the short answer with the vertical video beside it
+              (video first when stacked on narrow screens). Without a video the
+              short answer stays in the 680px reading column. */}
+          {trustChips.length || shortAnswer || answerVideo ? (
+            <div className={styles.answerLead} data-answer-layout={shortAnswer && answerVideo ? "split" : "single"}>
+              {trustChips.length ? <div className={styles.trustChips}>{trustChips.map((chip) => <span key={chip}>{chip}</span>)}</div> : null}
+              {shortAnswer || answerVideo ? (
+                <div className={styles.answerRow}>
+                  {shortAnswer}
+                  {answerVideo ? <div className={styles.answerVideo}>{answerVideo}</div> : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
           {hasSummary ? <section className={styles.quickAnswer} id="a30">
             <div className={styles.quickCopy}>
               <span>핵심 요약 · 원장이 직접 답합니다</span>

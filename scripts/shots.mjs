@@ -83,7 +83,7 @@ function checkColumnLayout() {
   const h1 = $("h1");
   const viewport = document.documentElement.clientWidth;
   const mobile = window.innerWidth <= 760;
-  const bodyWidth = Math.min(720, viewport - (mobile ? 40 : 64));
+  const bodyWidth = Math.min(680, viewport - (mobile ? 40 : 64));
   if (!root || !body || !hero || !cover || !h1) return { issues: ["공통 상세 렌더러를 찾을 수 없음"] };
 
   check($$("h1").length === 1, "H1은 한 개여야 함");
