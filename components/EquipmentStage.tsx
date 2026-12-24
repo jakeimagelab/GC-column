@@ -38,11 +38,11 @@ function desktopLines(desc: string) {
   return DESKTOP_LINES[joined] ?? desc.split("\n");
 }
 
-function backgroundWord(item: EquipmentContentItem) {
+export function backgroundWord(item: EquipmentContentItem) {
   return item.id.split("-")[0].toUpperCase();
 }
 
-function equipmentLinks(item: EquipmentContentItem) {
+export function equipmentLinks(item: EquipmentContentItem) {
   const treatment = getTreatment(item.id);
   const detailPath = treatment && isTreatmentPageVisible(treatment.slug) && getTreatmentDetail(treatment.categorySlug, treatment.slug) ? treatment.detailPath : "";
   const relatedPath = treatment ? `/column?treatment=${encodeURIComponent(treatment.slug)}#column-search-anchor` : "";

@@ -95,7 +95,5 @@
 
 }
 
-/* 1024px+ shows the pinned EquipmentStage instead (the editor keeps this carousel). */
-@media (min-width: 1024px) {
-  .belowDesktop { display: none; }
-}
+/* The public page shows EquipmentStage (1024px+) and EquipmentSwipe instead; the editor keeps this carousel. */
+.publicHidden { display: none; }

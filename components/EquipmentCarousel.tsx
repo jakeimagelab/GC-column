@@ -8,6 +8,7 @@ import { getTreatmentDetail } from "@/content/treatments/index";
 import { isVisualEditingMode } from "@/lib/motion";
 import { EditableRichText, renderRichText } from "./EditableRichText";
 import { EquipmentStage } from "./EquipmentStage";
+import { EquipmentSwipe } from "./EquipmentSwipe";
 import { ImageSlot } from "./ImageSlot";
 import { useDesktopMotion } from "./motion/useDesktopMotion";
 import styles from "./EquipmentCarousel.module.css";
@@ -330,12 +331,13 @@ export function EquipmentCarousel({ items, content }: EquipmentCarouselProps) {
 
   return (
     <div id="equipment">
-    {/* PC (1024px+) uses the pinned scroll stage; the editor keeps this carousel on every width. */}
+    {/* PC (1024px+) uses the pinned scroll stage, narrower widths the sideways swipe; the editor keeps this carousel on every width. */}
     {editMode ? null : <EquipmentStage items={items} content={content} />}
+    {editMode ? null : <EquipmentSwipe items={items} content={content} />}
     <section
       ref={sectionRef}
       data-scroll-world-scene
-      className={`${styles.section} ${editMode ? "" : styles.belowDesktop} ${revealing ? styles.revealing : ""}`}
+      className={`${styles.section} ${editMode ? "" : styles.publicHidden} ${revealing ? styles.revealing : ""}`}
     >
       <div className={styles.band} data-scroll-world-layer="counter" />
       <div className={styles.heading} data-scroll-world-layer="copy">

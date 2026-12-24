@@ -6,8 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { getConcernItems, getEquipmentItems, getImage, getText, getTypingExamples, getVisionPrinciples, type SiteContent } from "@/content/site-content-types";
-import { getTreatment, isTreatmentPageVisible } from "@/content/treatments";
-import { getTreatmentDetail } from "@/content/treatments/index";
+import { EquipmentSwipe } from "./EquipmentSwipe";
 import { BrandMark } from "./BrandMark";
 import { renderRichText } from "./EditableRichText";
 import { HomeMobileMap } from "./HomeMobileMap";
@@ -53,17 +52,6 @@ const categoryCards = [
   { name: "스페셜필러", count: "4", description: "목주름 · 손등 · 눈위·눈밑 · 귓볼", href: "/column/category/filler" },
 ];
 
-const equipmentLabels = {
-  onda: ["온다", "지방층까지 리프팅"],
-  "thermage-flx": ["써마지FLX", "고주파(RF) 리프팅"],
-  "ulthera-prime": ["울쎄라피프라임", "초음파 리프팅"],
-  titanium: ["티타늄레이저", "3파장 리프팅"],
-  xerf: ["세르프", "고주파 + 깊은 층 모드"],
-  tuneface: ["튠페이스", "고주파·입체초음파"],
-  shurink: ["슈링크유니버스", "초음파 리프팅"],
-  oligio: ["올리지오", "고주파(RF) 리프팅"],
-};
-
 function lines(value: string) {
   return value.split("\n").map((line, index, list) => <span key={`${line}-${index}`}>{line}{index < list.length - 1 ? <br /> : null}</span>);
 }
@@ -95,13 +83,7 @@ export function HomeMobile({
   const concernItems = getConcernItems(content);
   const principles = getVisionPrinciples(content);
   const careers = [0, 1, 2, 3, 4, 5].map((index) => getText(content, `home.doctor.career.${index}`));
-  const equipment = useMemo(() => {
-    const items = getEquipmentItems(content);
-    return Object.entries(equipmentLabels).flatMap(([id, [name, description]]) => {
-      const item = items.find((entry) => entry.id === id);
-      return item ? [{ ...item, name, description }] : [];
-    });
-  }, [content]);
+  const equipmentItems = getEquipmentItems(content);
   const typingExamples = useMemo(() => getTypingExamples(content), [content]);
   const popularQuestions = [0, 1, 2].map((index) => getText(content, `home.question.popular.${index}`));
   const suggestionIndex = useMemo<SearchSuggestion[]>(() => columns.flatMap((column) => [
@@ -283,25 +265,7 @@ export function HomeMobile({
         <div className={styles.directorButtons}><Link className={styles.primaryButton} href="/doctor/lee-ho">원장 프로필</Link><Link className={styles.outlineButton} href="/column">원장 칼럼 →</Link></div>
       </section>
 
-      <section className={`${styles.section} ${styles.equipment}`} id="mobile-equipment">
-        <div className={styles.sectionHeading}>
-          <div><span className={styles.equipmentLabel}>보유 장비</span><h2 className={styles.equipmentTitle}>직접 다루는,<br />여덟 가지 장비</h2></div>
-          <span className={styles.equipmentHint}>옆으로 넘기기 →</span>
-        </div>
-        <div className={`${styles.horizontalRow} ${styles.equipmentRow}`} aria-label="보유 장비 사진">
-          {equipment.map((item) => {
-            const treatment = getTreatment(item.id);
-            const detail = treatment && isTreatmentPageVisible(treatment.slug) && getTreatmentDetail(treatment.categorySlug, treatment.slug);
-            const card = <>
-              <span className={styles.equipmentImage}><span className={styles.equipmentCutout}><Image src={item.image.src || `/uploads/glory-equipment-${item.id}.png`} alt="" fill sizes="150px" /></span></span>
-              <b>{item.name}</b><span>{item.description}</span>
-            </>;
-            return treatment && detail
-              ? <Link className={styles.equipmentCard} key={item.id} href={treatment.detailPath}>{card}</Link>
-              : <article className={styles.equipmentCard} key={item.id}>{card}</article>;
-          })}
-        </div>
-      </section>
+      <EquipmentSwipe id="mobile-equipment" items={equipmentItems} content={content} />
 
       <section className={`${styles.section} ${styles.facility}`} id="mobile-facility">
         <div className={styles.sectionHeading}>
