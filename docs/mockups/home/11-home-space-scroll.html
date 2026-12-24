@@ -10,10 +10,11 @@
 #sp{position:relative;height:calc(100svh + 7.6*62svh);background:var(--bg)}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:var(--ink)}
 /* 사진은 항상 가로 3:2, 자르지 않는다. 글은 사진 위·아래 선에 맞춘다 */
-.stage{--w:calc(min(100vw - var(--gut) - 400px,(100svh - 190px)*1.5)*.7);--h:calc(var(--w)/1.5);--y:calc((100svh - var(--h))/2 + 24px)}
-.ph{position:absolute;left:calc(var(--gut) + 400px);top:var(--y);width:var(--w);height:var(--h);overflow:hidden}
-.ph div{position:absolute;inset:0;overflow:hidden;will-change:clip-path}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
-.ph .tall{inset:0 0 auto;height:auto} /* 세로 사진: 너비에 맞추고 위에서 아래로 훑는다 */
+.stage{--w:calc(min(100vw - var(--gut) - 400px,(100svh - 190px)*1.5)*.7);--h:calc(var(--w)/1.5);--y:calc((100svh - var(--h))/2 + 18px);--x:calc(var(--gut) + 400px)}
+/* 사진은 제자리(크게)와 다음 자리(오른쪽 작게) 사이를 커지며 옮겨 간다 */
+.ph{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h)}
+.ph div{position:absolute;inset:0;overflow:hidden;transform-origin:0 0;will-change:transform}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .tall{inset:0 0 auto;height:auto;will-change:transform} /* 세로 사진: 너비에 맞추고 위에서 아래로 훑는다 */
 .hd{position:absolute;left:var(--gut);top:calc(var(--y) - 2px)}.hd small{display:block;font-family:Montserrat;font-size:13px;letter-spacing:.24em}.hd h2{font-weight:300;font-size:36px;line-height:1.45;margin-top:14px}.hd b{display:block;font-weight:700}
 .nm{position:absolute;left:var(--gut);top:calc(var(--y) + var(--h) - 100px);height:104px;width:400px}
 .nm .no{font-family:Montserrat;font-weight:300;font-size:46px;line-height:1}.nm .no i{font-style:normal;font-size:16px;color:var(--sub);margin-left:8px}
@@ -36,10 +37,11 @@ const PAN=1.6,step=()=>($('sp').offsetHeight-innerHeight)/(N+PAN); // PAN: 첫 �
 function draw(){
  const p=(scrollY-$('sp').offsetTop)/step(),v=C((p-.1)/1.85),pan=still.matches?1:.5*v+.5*E(v),f=C(p-PAN-.5,0,N-1),k=Math.floor(f),g=still.matches?Math.round(f):k+E(C((f-k-.2)/.6));
  D.forEach((_,i)=>{
-  const o=i?C(g-i+1):1,away=C(g-i); // 다음 사진이 아래에서 올라와 덮는다
-  P[i].style.clipPath=`inset(${(1-o)*100}% 0 0 0)`;P[i].style.visibility=o>0&&away<1?'visible':'hidden';
-  const m=P[i].firstChild,h0=P[i].clientHeight;m.style.transform=`translateY(${((1-o)*.22-away*.05)*h0-(i?0:pan*(m.offsetHeight-h0))}px)`;
-  const a=Math.abs(i-g),h=H[i].style;h.opacity=C(1-a*2.4);h.transform=`translateY(${(i-g)*30}px)`;h.visibility=a<.42?'visible':'hidden'});
+  // t: 0 = 오른쪽 작은 자리, 1 = 큰 자리 / u: 화면 밖에서 작은 자리로 들어오는 정도
+  const t=i?C(g-i+1):1,u=i?E(C(g-i+2)):1,b=P[i],w=$('ph').clientWidth,h0=$('ph').clientHeight,S=.42,z=L(S,1,t);
+  b.style.transform=`translate(${(1-t)*(w+44)+(1-u)*(w*S+90)}px,${(1-t)*h0*(1-S)}px) scale(${z})`;b.style.visibility=g-i<1&&u>0?'visible':'hidden';
+  if(!i)b.firstChild.style.transform=`translateY(${-pan*(b.firstChild.offsetHeight-h0)}px)`;
+  const a=Math.abs(i-g),h=H[i].style;h.opacity=C(1-a*2.4);h.transform=`translateY(${(i-g)*30}px)`;h.visibility=a<.42?'visible':'hidden';});
  $('n').textContent=String(Math.round(g)+1).padStart(2,'0');
 }
 let r;const q=()=>{cancelAnimationFrame(r);r=requestAnimationFrame(draw)};addEventListener('scroll',q,{passive:true});addEventListener('resize',q);document.fonts.ready.then(q);P[0].firstChild.addEventListener('load',q);draw();
