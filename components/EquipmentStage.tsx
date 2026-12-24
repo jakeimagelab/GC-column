@@ -25,11 +25,14 @@ const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 // Magnetic stop between machines: wait this long after the last scroll movement,
-// then the stage settles on a spring (about 4% overshoot, settled in ~0.45s).
-const SNAP_IDLE_MS = 90;
-const SPRING_FREQUENCY = 13;
+// then move on once the scroll since the last stop reaches SNAP_THRESHOLD of
+// one machine's scroll length. The stage settles on a quick spring without
+// overshoot (about 0.4s).
+const SNAP_IDLE_MS = 130;
+const SNAP_THRESHOLD = .2;
+const SPRING_FREQUENCY = 15;
 const SPRING_STIFFNESS = SPRING_FREQUENCY * SPRING_FREQUENCY;
-const SPRING_DAMPING = 2 * .72 * SPRING_FREQUENCY;
+const SPRING_DAMPING = 2 * .9 * SPRING_FREQUENCY;
 
 export function orderEquipmentForDesktop(items: EquipmentContentItem[]) {
   const rank = (id: string) => {
@@ -106,7 +109,9 @@ export function EquipmentStage({ items, content, columnTreatments = [] }: { item
         const n = Math.min(a, 1);
         const machine = machines[i];
         if (machine) {
-          machine.style.transform = `translate(calc(-50% + ${d * gap * (a > 1 ? .94 : 1)}px),${-n * vh * .035}px) scale(${lerp(1, .52, n)})`;
+          // Same spots as the mockup at one and two places away, without its jump at one.
+          const x = a > 1 ? Math.sign(d) * (1 + (a - 1) * .88) : d;
+          machine.style.transform = `translate(calc(-50% + ${x * gap}px),${-n * vh * .035}px) scale(${lerp(1, .52, n)})`;
           // Machines that already passed fade out where the text sits.
           machine.style.opacity = String(d < 0 ? clamp(1 - a * 1.05) : a > 1 ? lerp(.42, 0, clamp(a - 1.1)) : lerp(1, .42, n));
           machine.style.zIndex = a < .5 ? "2" : "1";
@@ -175,12 +180,12 @@ export function EquipmentStage({ items, content, columnTreatments = [] }: { item
       frame = window.requestAnimationFrame(draw);
     };
 
-    // Magnetic stop: when a scroll gesture ends between two machines, the page
-    // moves on to the next machine in the scroll direction, so a small scroll
-    // is enough to bring one to the middle. Entering and leaving the section
-    // scroll freely.
+    // Magnetic stop: once the scroll since the last stop reaches SNAP_THRESHOLD,
+    // the page moves on to the next machine in that direction; smaller moves
+    // add up until they do. Entering and leaving the section scroll freely.
     let idleTimer = 0;
     let gestureFrom: number | null = null;
+    let anchor: number | null = null;
     let lastY = window.scrollY;
     let ownY: number | null = null;
     let holding = false;
@@ -203,24 +208,40 @@ export function EquipmentStage({ items, content, columnTreatments = [] }: { item
         return part <= .24 ? Math.floor(x) : part >= .76 ? Math.ceil(x) : null;
       };
       const end = at(window.scrollY);
-      if (end <= -.5 || end >= span + .5) return;
-      const start = at(from);
+      if (end <= -.5 || end >= span + .5) {
+        anchor = null;
+        return;
+      }
+      const originY = anchor ?? from;
+      const start = at(originY);
       const moved = end - start;
       const startRest = start >= -.5 && start <= span + .5 ? restOf(start) : null;
-      let index: number;
-      if (startRest !== null && Math.abs(moved) >= .06) {
-        // The gesture began on a machine: a small move is enough to go on to the next one.
-        index = moved > 0 ? Math.max(startRest + 1, Math.ceil(end)) : Math.min(startRest - 1, Math.floor(end));
+      const resting = restOf(end);
+      let index: number | null;
+      if (startRest !== null) {
+        if (resting !== null && resting !== startRest) index = resting;
+        else if (resting === startRest) index = Math.abs(moved) >= SNAP_THRESHOLD ? startRest + Math.sign(moved) : null;
+        else index = moved > 0 ? Math.ceil(end) : Math.floor(end);
       } else {
-        // A tiny nudge, or arriving from outside: the first and last machines
-        // already rest in the middle; elsewhere keep the resting machine or
-        // follow the direction mid-slide.
-        if (end <= 0 || end >= span) return;
-        index = restOf(end) ?? (moved < 0 ? Math.floor(end) : Math.ceil(end));
+        // Arriving from outside: the first and last machines already rest in the middle.
+        if (end <= 0 || end >= span) {
+          anchor = window.scrollY;
+          return;
+        }
+        index = resting ?? (moved < 0 ? Math.floor(end) : Math.ceil(end));
+      }
+      if (index === null) {
+        // Not far enough yet: nothing has moved on screen; keep counting from the last stop.
+        anchor = originY;
+        return;
       }
       // Past the first or last machine: leave the section freely.
-      if (index < 0 || index > span) return;
+      if (index < 0 || index > span) {
+        anchor = null;
+        return;
+      }
       const y = Math.round(sectionTop + (index + .5) * step);
+      anchor = y;
       if (Math.abs(y - window.scrollY) < 1) return;
       ownY = y;
       lastY = y;
@@ -259,7 +280,11 @@ export function EquipmentStage({ items, content, columnTreatments = [] }: { item
     window.addEventListener("touchcancel", release, { passive: true });
     window.addEventListener("mousedown", hold, { passive: true });
     window.addEventListener("mouseup", release, { passive: true });
-    window.addEventListener("resize", schedule);
+    const onResize = () => {
+      anchor = null;
+      schedule();
+    };
+    window.addEventListener("resize", onResize);
     still.addEventListener("change", schedule);
     document.fonts?.ready.then(schedule);
     return () => {
@@ -270,7 +295,7 @@ export function EquipmentStage({ items, content, columnTreatments = [] }: { item
       window.removeEventListener("touchcancel", release);
       window.removeEventListener("mousedown", hold);
       window.removeEventListener("mouseup", release);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", onResize);
       still.removeEventListener("change", schedule);
       window.clearTimeout(idleTimer);
       if (frame) window.cancelAnimationFrame(frame);
