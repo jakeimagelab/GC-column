@@ -1,0 +1,180 @@
+/* /doctor/lee-ho — layout, sizes and line breaks follow
+   docs/mockups/doctor/01-doctor-profile.html; colors and fonts are the site's. */
+
+/* The homepage header and quick menu, held in their settled post-intro state. */
+.page {
+  --home-intro-p: 1;
+  --home-intro-cue: 0;
+  --home-intro-logo: 1;
+  --home-intro-logo-visibility: visible;
+  --home-intro-header-pointer: auto;
+  --home-intro-menu: 1;
+  --home-intro-menu-visibility: visible;
+  --home-intro-mobile-menu: 1;
+  --home-intro-mobile-menu-visibility: visible;
+  --home-intro-side: 1;
+  --home-intro-side-visibility: visible;
+  --home-intro-search: 1;
+  --home-intro-search-visibility: visible;
+  --home-intro-search-shift: 0px;
+  --home-intro-after: 1;
+  --hh: 60px;
+  --quick: 0px;
+  --pw: min(calc((100vh - var(--hh)) * .71362), 46vw);
+  --sub: var(--dark-taupe);
+  color: var(--ink);
+}
+/* No page entry fade: the first screen is either still or in motion from home. */
+.page.page { animation: none; }
+@media (min-width: 761px) { .page { --hh: 64px; } }
+@media (min-width: 1024px) { .page { --hh: 84px; } }
+/* FloatingQuickMenu (homeIntro) is 76px wide from 1025px up. */
+@media (min-width: 1025px) { .page { --quick: 76px; } }
+
+.headerSlot { height: 0; }
+
+.l { display: block; white-space: nowrap; }
+br.mo { display: none; }
+
+.eye { width: fit-content; margin: 0; color: var(--brown); font-family: var(--font-en); font-size: 13px; letter-spacing: .24em; line-height: 1.4; }
+.word { width: fit-content; --outline-fill: none; --outline-stroke: #cfc2b3; user-select: none; }
+.page h1, .page h2 { margin: 0; font-weight: 300; line-height: 1.4; letter-spacing: -.02em; }
+.page h1 b, .page h2 b { font-weight: 700; }
+.page h3 { margin: 0; }
+.page ul { margin: 0; padding: 0; list-style: none; }
+
+/* ① first screen: sticky photo + text */
+.sp { position: relative; display: grid; grid-template-columns: var(--pw) minmax(0, 1fr); background: var(--paper); }
+.sp[data-doctor-flipping] { background: transparent; }
+.bg { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; background: var(--paper); pointer-events: none; }
+.pic { position: sticky; z-index: 1; top: var(--hh); align-self: start; margin-top: var(--hh); }
+.picFrame { width: 100%; aspect-ratio: 3214 / 4500; overflow: hidden; }
+.picInner { width: 100%; height: 100%; }
+.photo { width: 100% !important; height: 100% !important; }
+.tx {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding: 0 max(6vw, calc(var(--quick) + 12px)) 0 6vw;
+  container-type: inline-size;
+}
+
+.in { position: relative; min-height: 100vh; padding: calc(var(--hh) + 40px) 0 56px; display: flex; flex-direction: column; justify-content: center; }
+.inWord { font-size: min(8.8vw, 160px); margin-left: -.05em; }
+.in .eye { margin-top: 44px; }
+.name { width: fit-content; margin-top: 10px !important; font-size: clamp(42px, 4.5vw, 68px); white-space: nowrap; }
+.yr { width: fit-content; margin: 38px 0 0; display: flex; align-items: baseline; gap: .09em; font-size: min(clamp(84px, 8.6vw, 132px), 19cqi); white-space: nowrap; }
+.yr i { color: var(--taupe); font: 300 1em/.8 var(--font-en); letter-spacing: -.03em; }
+.yr span { font-size: .2em; font-weight: 500; }
+.ld { margin: 40px 0 0; padding-top: 28px; border-top: 1px solid var(--ink); color: var(--sub); font-size: min(17px, 3.9cqi); line-height: 1.7; }
+
+/* ② philosophy, ③ greeting: one block each, line spacing only */
+.ph { padding: 14vh 0 16vh; }
+.ph h2 { margin-top: 18px !important; font-size: min(clamp(32px, 3.2vw, 48px), 6.4cqi); }
+.bd { margin-top: 34px; color: var(--sub); font-size: min(17px, 3.9cqi); line-height: 1.9; }
+.bd p { margin: 0; }
+.bd .big { color: var(--ink); font-size: min(22px, 4.6cqi); font-weight: 700; line-height: 1.7; }
+.gr { padding-top: 0; }
+.gr::before { content: ""; display: block; margin-bottom: 14vh; border-top: 1px solid var(--line); }
+.sg { margin: 36px 0 0; display: flex; align-items: center; gap: 18px; color: var(--sub); font-size: 16px; }
+.sg b { color: var(--ink); font: 400 46px/1 var(--font-sign); white-space: pre; }
+
+/* Full-width sections */
+.wr { width: min(1240px, 88vw, calc(100vw - 2 * (var(--quick) + 16px))); margin: 0 auto; }
+.hd { margin-bottom: 56px; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
+.hd h2 { margin-top: 14px !important; font-size: clamp(30px, 2.9vw, 42px); }
+.hdWord { font-size: min(10.3vw, 142px); }
+
+.ca { padding: 150px 0 130px; }
+.cg { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 48px; }
+.cg h3 { padding-bottom: 16px; border-bottom: 1px solid var(--ink); font-size: 17px; font-weight: 700; }
+.cg li { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.7; white-space: nowrap; }
+
+.tr { margin-top: 88px; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 56px; }
+.tr h3 { font-size: 17px; font-weight: 700; }
+.tr > div { display: flex; flex-wrap: wrap; gap: 10px 44px; font-size: clamp(24px, 2.3vw, 33px); font-weight: 300; letter-spacing: -.02em; }
+.tr > div > :is(a, span) { border-bottom: 2px solid var(--c); color: inherit; line-height: 1.5; white-space: nowrap; transition: background .25s; }
+.tr > div > a:hover, .tr > div > a:focus-visible { background: color-mix(in srgb, var(--c) 28%, transparent); }
+
+.co { padding: 20px 0 150px; }
+.gd { display: grid; grid-template-columns: 1.12fr 1fr; gap: 64px; }
+.gdSingle { grid-template-columns: minmax(0, 1.12fr) 1fr; }
+.gd a { color: inherit; }
+.gd a:hover h3, .gd a:focus-visible h3 { color: var(--brown); }
+.fImage, .rwImage { position: relative; display: block; overflow: hidden; background: var(--paper); }
+.fImage { aspect-ratio: 16 / 9; }
+.fImage img, .rwImage img { object-fit: cover; }
+.f { display: block; }
+.f h3 { margin-top: 26px; font-size: clamp(24px, 2.1vw, 30px); font-weight: 700; line-height: 1.45; letter-spacing: -.02em; word-break: keep-all; }
+.f p { margin: 12px 0 0; color: var(--sub); font-size: 16px; line-height: 1.7; word-break: keep-all; }
+.gd small { display: block; margin-top: 10px; color: var(--sub); font-size: 13px; }
+.rw { padding: 18px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: center; gap: 24px; }
+.rw:first-child { padding-top: 0; }
+.rwImage { aspect-ratio: 16 / 9; }
+.rw h3 { font-size: 18px; font-weight: 500; line-height: 1.55; letter-spacing: -.02em; word-break: keep-all; }
+.rw small { margin-top: 6px; }
+
+.en { padding: 110px 0; background: var(--paper); }
+.en .wr { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
+.en h2 { font-size: clamp(30px, 2.9vw, 42px); }
+.en p { margin: 18px 0 0; color: var(--sub); font-size: 16px; line-height: 1.7; }
+.btns { display: flex; gap: 14px; }
+.btns a { height: 48px; padding: 0 22px; border: 1px solid var(--ink); display: inline-flex; align-items: center; color: var(--ink); font-size: 15px; font-weight: 500; white-space: nowrap; transition: background .2s, color .2s; }
+.btns a:not(.k):hover, .btns a:not(.k):focus-visible { background: var(--ink); color: #fff; }
+.btns .k { background: var(--ink); color: #fff; }
+.btns .k:hover, .btns .k:focus-visible { background: var(--dark-brown); }
+
+/* Phones and small tablets: photo, then text; lines fixed by vw sizes. */
+@media (max-width: 900px) {
+  br.mo { display: inline; }
+  .eye { font-size: 3vw; }
+  .sp { display: block; }
+  .pic { position: relative; top: auto; margin: var(--hh) 0 0; }
+  .tx { padding: 0 6vw; container-type: normal; }
+  .in { min-height: 0; padding: 34px 0 40px; }
+  .inWord { font-size: 17.8vw; }
+  .in .eye { margin-top: 24px; }
+  .name { margin-top: 6px !important; font-size: 10.4vw; }
+  .yr { margin-top: 22px; align-items: flex-end; font-size: 21vw; }
+  .yr span { font-size: .24em; line-height: 1.5; white-space: normal; word-break: keep-all; text-wrap: balance; }
+  .ld { margin-top: 28px; padding-top: 22px; font-size: 4vw; }
+  .ph { padding: 60px 0 40px; }
+  .ph h2 { font-size: 8vw; }
+  .bd { font-size: 4vw; }
+  .bd .big { font-size: 5.2vw; }
+  .gr { padding-bottom: 80px; }
+  .gr::before { margin-bottom: 60px; }
+  .gr h2 { font-size: 6.6vw; }
+  .sg { margin-top: 34px; font-size: 4vw; }
+  .sg b { font-size: 12vw; }
+
+  .wr { width: 88vw; }
+  .ca { padding: 84px 0 70px; }
+  .hd { margin-bottom: 34px; display: block; }
+  .hdWord { margin-bottom: 22px; font-size: 17.8vw; }
+  .hd { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 0; }
+  .hd h2 { margin-top: 8px !important; font-size: 8vw; }
+  .cg { display: block; }
+  .cg > div + div { margin-top: 40px; }
+  .cg li, .cg h3, .tr h3 { font-size: 4.1vw; }
+  .tr { margin-top: 54px; display: block; }
+  .tr > div { margin-top: 14px; display: grid; justify-items: start; gap: 14px; font-size: 6.6vw; }
+  .co { padding: 0 0 84px; }
+  .gd, .gdSingle { display: block; }
+  .gd > div { margin-top: 36px; }
+  .f h3 { margin-top: 18px; font-size: 5.8vw; }
+  .f p { font-size: 4vw; }
+  .rw { grid-template-columns: 32vw minmax(0, 1fr); gap: 4vw; }
+  .rw h3 { font-size: 4.2vw; }
+  .gd small { font-size: 3.3vw; }
+  .en { padding: 72px 0; }
+  .en .wr { display: block; }
+  .en h2 { font-size: 7.6vw; }
+  .en p { font-size: 4vw; }
+  .btns { margin-top: 28px; gap: 2.4vw; }
+  .btns a { padding: 0 4.4vw; font-size: 3.7vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr > div > :is(a, span), .btns a { transition: none; }
+}

@@ -24,6 +24,7 @@ import { HomeQuestionDialog } from "@/components/HomeQuestionDialog";
 import { ImageSlot } from "@/components/ImageSlot";
 import { KakaoMap } from "@/components/KakaoMap";
 import { JsonLd } from "@/components/JsonLd";
+import { DoctorFlipHome } from "@/components/motion/DoctorFlip";
 import { DoctorReveal } from "@/components/motion/DoctorReveal";
 import { MotionGroup } from "@/components/motion/MotionGroup";
 import { OutlineWord } from "@/components/motion/OutlineWord";
@@ -153,14 +154,14 @@ export default async function HomePage() {
       <div className={styles.desktopHome}>
       <HomeQuestionSearch columns={searchColumns} content={content} />
 
-      <DoctorReveal className={styles.doctorSection} id="doctor" scrollWorldScene>
-        <OutlineWord className={styles.directorOutline} text="DIRECTOR" fill="#fff" scrollWorldLayer="counter" />
-        <div className={styles.doctorPhotoWrap} data-scroll-world-layer="depth"><div /><ImageSlot className={styles.doctorPhoto} label="" alt="" align="end" editId="home.doctor.photo" image={getImage(content, "home.doctor.photo")} unoptimized motionRole="doctor-photo" /></div>
+      <DoctorReveal className={styles.doctorSection} id="doctor" scrollWorldScene flipRoot>
+        <OutlineWord className={styles.directorOutline} text="DIRECTOR" fill="#fff" scrollWorldLayer="counter" flipRole="word" />
+        <div className={styles.doctorPhotoWrap} data-scroll-world-layer="depth"><div data-doctor-flip="plane" /><ImageSlot className={styles.doctorPhoto} label="" alt="" align="end" editId="home.doctor.photo" image={getImage(content, "home.doctor.photo")} unoptimized motionRole="doctor-photo" /></div>
         <div className={styles.doctorCopy} data-scroll-world-layer="copy">
-          <span {...textEditProps("home.doctor.eyebrow")}>{getText(content, "home.doctor.eyebrow")}</span><h2><EditableRichText id="home.doctor.title" value={getText(content, "home.doctor.title")} /></h2>
-          <div className={styles.years}><EditableRichText id="home.doctor.years" value={getText(content, "home.doctor.years")} countValue={extractFirstNumber(getText(content, "home.doctor.years"))} /></div>
-          <div className={styles.careers}>{careers.map((career) => <span key={career.id} data-motion-career {...textEditProps(career.id)}>{career.value}</span>)}</div>
-          <div className={styles.doctorButtons}><ButtonLink href="/doctor/lee-ho" variant="dark"><span {...textEditProps("home.doctor.profileAction")}>{getText(content, "home.doctor.profileAction")}</span></ButtonLink><ButtonLink href="/column" variant="outline"><span {...textEditProps("home.doctor.columnAction")}>{getText(content, "home.doctor.columnAction")}</span></ButtonLink></div>
+          <span data-doctor-flip="eyebrow" {...textEditProps("home.doctor.eyebrow")}>{getText(content, "home.doctor.eyebrow")}</span><h2 data-doctor-flip="name"><EditableRichText id="home.doctor.title" value={getText(content, "home.doctor.title")} /></h2>
+          <div className={styles.years} data-doctor-flip="years"><EditableRichText id="home.doctor.years" value={getText(content, "home.doctor.years")} countValue={extractFirstNumber(getText(content, "home.doctor.years"))} /></div>
+          <div className={styles.careers} data-doctor-late>{careers.map((career) => <span key={career.id} data-motion-career {...textEditProps(career.id)}>{career.value}</span>)}</div>
+          <div className={styles.doctorButtons} data-doctor-late><ButtonLink href="/doctor/lee-ho" variant="dark"><span {...textEditProps("home.doctor.profileAction")}>{getText(content, "home.doctor.profileAction")}</span></ButtonLink></div>
         </div>
       </DoctorReveal>
 
@@ -234,6 +235,8 @@ export default async function HomePage() {
       <JsonLd value={pageGraph} />
       <HomeQuestionDialog content={content} />
       <DevEditorMount page="home" content={content} />
+      {/* Last in the tree: its layout effect runs after the intro has sized the page. */}
+      <DoctorFlipHome photoSrc={getImage(content, "home.doctor.photo").src || undefined} />
     </main>
     {popups.length ? <HomePopups popups={popups} /> : null}
   </>);

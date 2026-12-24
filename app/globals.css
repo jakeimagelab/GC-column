@@ -68,6 +68,12 @@ h1, h2, h3, p, li, summary, dd, figcaption {
   }
 }
 
+/* Home ↔ doctor profile motion: the moving section paints above its neighbours. */
+[data-doctor-flipping] {
+  position: relative;
+  z-index: 5;
+}
+
 @keyframes pageEntryFade {
   from { opacity: 0; }
   to { opacity: 1; }

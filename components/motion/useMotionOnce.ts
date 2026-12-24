@@ -27,7 +27,8 @@ export function useMotionOnce<T extends HTMLElement>(
     if (!element) return;
     let armFrame = 0;
     let playFrame = 0;
-    if (!desktop || motionDisabled()) {
+    // [data-motion-skip]: the section arrived through the doctor profile motion.
+    if (!desktop || motionDisabled() || element.closest("[data-motion-skip]")) {
       element.classList.remove(armedClass, playingClass);
       element.dataset.motionComplete = "true";
       return;

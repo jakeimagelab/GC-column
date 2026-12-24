@@ -262,21 +262,21 @@ export function HomeMobile({
         <HomeQuestionTrigger className={`${styles.primaryButton} ${styles.questionAction}`} editId="home.latest.ctaButton" label={getText(content, "home.latest.ctaButton")} />
       </section>
 
-      <section className={`${styles.section} ${styles.director}`} id="mobile-director">
+      <section className={`${styles.section} ${styles.director}`} id="mobile-director" data-doctor-flip-root data-doctor-flip="plane">
         <div className={styles.directorIntro}>
-          <div className={styles.directorPhoto}><Image src={getImage(content, "home.doctor.photo").src || "/uploads/glory-director-lee-ho-profile.jpg"} alt={getImage(content, "home.doctor.photo").alt} fill sizes="132px" /></div>
-          <div><span className={styles.eyebrow}>About the director</span><h2 className={`${styles.sectionTitle} ${styles.directorTitle}`}>대표원장 <b>이호</b></h2><p className={styles.years}>{renderRichText(getText(content, "home.doctor.years"))}</p></div>
+          <div className={styles.directorPhoto} data-doctor-flip="photo"><Image src={getImage(content, "home.doctor.photo").src || "/uploads/glory-director-lee-ho-profile.jpg"} alt={getImage(content, "home.doctor.photo").alt} fill sizes="132px" /></div>
+          <div><span className={styles.eyebrow} data-doctor-flip="eyebrow">About the director</span><h2 className={`${styles.sectionTitle} ${styles.directorTitle}`} data-doctor-flip="name">대표원장 <b>이호</b></h2><p className={styles.years} data-doctor-flip="years">{renderRichText(getText(content, "home.doctor.years"))}</p></div>
         </div>
-        <div className={styles.careerList}>
+        <div className={styles.careerList} data-doctor-late>
           {careers.slice(0, 3).map((career) => <div key={career}>{career}</div>)}
           {careersOpen ? careers.slice(3).map((career) => <div key={career}>{career}</div>) : null}
           <button type="button" className={styles.careerToggle} aria-expanded={careersOpen} onClick={() => setCareersOpen((value) => !value)}>{careersOpen ? "접기 −" : "경력 더 보기 +"}</button>
         </div>
-        <div id="mobile-vision" className={styles.visionCopy}><span className={styles.eyebrow}>Our vision</span><p>가족에게 할 수 있는 시술만<br /><b>권해드립니다</b></p><span className={styles.signature}><Image src="/uploads/glory-director-lee-ho-signature.png" alt="이호 대표원장 서명" fill sizes="82px" /></span></div>
-        <div className={`${styles.horizontalRow} ${styles.principleTrack}`} aria-label="진료 철학">
+        <div id="mobile-vision" className={styles.visionCopy} data-doctor-late><span className={styles.eyebrow}>Our vision</span><p>가족에게 할 수 있는 시술만<br /><b>권해드립니다</b></p><span className={styles.signature}><Image src="/uploads/glory-director-lee-ho-signature.png" alt="이호 대표원장 서명" fill sizes="82px" /></span></div>
+        <div className={`${styles.horizontalRow} ${styles.principleTrack}`} aria-label="진료 철학" data-doctor-late>
           {principles.map((principle) => <article className={styles.principleCard} key={principle.num}><small>{principle.num}</small><b>{principle.title}</b><p>{lines(principle.desc)}</p></article>)}
         </div>
-        <div className={styles.directorButtons}><Link className={styles.primaryButton} href="/doctor/lee-ho">원장 프로필</Link><Link className={styles.outlineButton} href="/column">원장 칼럼 →</Link></div>
+        <div className={styles.directorButtons} data-doctor-late><Link className={styles.primaryButton} href="/doctor/lee-ho">원장 프로필</Link><Link className={styles.outlineButton} href="/column">원장 칼럼 →</Link></div>
       </section>
 
       <EquipmentSwipe id="mobile-equipment" items={equipmentItems} content={content} columnTreatments={columnTreatments} />

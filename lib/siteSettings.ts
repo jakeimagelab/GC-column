@@ -117,6 +117,9 @@ export function applyPublicProfile(content: SiteContent, settings: SiteSettings)
     "clinic.areaServed": geo.areaServed,
     "home.doctor.years": getText(content, "home.doctor.years").replace(/(?:\{years\}|\d+)(?=(?:\*\*)?년)/, geo.experienceYears),
     "column.doctor.description": getText(content, "column.doctor.description").replace(/(?:\{years\}|\d+)(?=(?:\*\*)?년)/, geo.experienceYears),
+    // Doctor profile page copy: every {years} follows the same experience setting.
+    "doctor.philosophyBody": getText(content, "doctor.philosophyBody").replaceAll("{years}", geo.experienceYears),
+    "doctor.greetingBody": getText(content, "doctor.greetingBody").replaceAll("{years}", geo.experienceYears),
     "doctor.education": geo.education,
     "doctor.alumniOf": settings.geo.education === undefined ? undefined : geo.education,
     "doctor.careers": geo.career,

@@ -62,7 +62,7 @@ const definitions: SlideDefinition[] = [
   { pageId: "column", pageTitle: "칼럼 메인", id: "column-principles", title: "진료 원칙", description: "진료 원칙 사진과 세 가지 설명", prefixes: ["column.principles."] },
   { pageId: "column", pageTitle: "칼럼 메인", id: "column-location", title: "오시는 길", description: "지도와 예약·상담 문구", prefixes: ["column.location."] },
 
-  { pageId: "doctor", pageTitle: "원장 프로필", id: "doctor-profile", title: "프로필 정보", description: "이름·직함·경력·학력·학회·전문 분야", prefixes: ["doctor.", "home.doctor.photo"] },
+  { pageId: "doctor", pageTitle: "원장 프로필", id: "doctor-profile", title: "프로필 정보", description: "이름·직함·경력·학력·임상자문의·학회·주요 시술·철학·인사말", prefixes: ["doctor.", "home.doctor.photo"] },
   { pageId: "detail", pageTitle: "칼럼 상세 공통", id: "detail-reading", title: "읽기 안내·내원 준비", description: "읽기 깊이와 진료실에서 확인할 내용", prefixes: ["column.detail."] },
   { pageId: "detail", pageTitle: "칼럼 상세 공통", id: "detail-share", title: "공유 영역", description: "공유 버튼과 복사 안내 문구", prefixes: ["column.share."] },
   { pageId: "detail", pageTitle: "칼럼 상세 공통", id: "detail-qna", title: "독자 질문", description: "질문 입력·동의·완료 안내 문구", prefixes: ["qna."] },
@@ -115,7 +115,34 @@ const defaultMotion: BoardMotion = {
   easing: "smooth",
 };
 
+// Doctor profile page (/doctor/lee-ho) fields whose last id part alone would read poorly.
+const itemLabels: Record<string, string> = {
+  "doctor.consultants": "임상자문의 (한 줄에 하나)",
+  "doctor.associations": "학회 (한 줄에 하나)",
+  "doctor.careers": "경력 (한 줄에 하나)",
+  "doctor.education": "학력 (한 줄에 하나)",
+  "doctor.specialties": "주요 시술 (한 줄에 하나)",
+  "doctor.philosophyTitle": "철학 제목",
+  "doctor.philosophyBody": "철학 본문 ({years} = 진료 연차)",
+  "doctor.greetingTitle": "인사말 제목",
+  "doctor.greetingBody": "인사말 본문 ({years} = 진료 연차, **줄 전체** = 큰 글씨, | = 모바일 줄바꿈)",
+  "doctor.profile.lead": "첫 화면 안내 문구",
+  "doctor.profile.philosophyEyebrow": "철학 작은 제목",
+  "doctor.profile.greetingEyebrow": "인사말 작은 제목",
+  "doctor.profile.careerEyebrow": "약력 작은 제목",
+  "doctor.profile.careerTitle": "약력 제목",
+  "doctor.profile.careerLabel": "학력·경력 소제목",
+  "doctor.profile.consultantsLabel": "임상자문의 소제목",
+  "doctor.profile.associationsLabel": "학회 소제목",
+  "doctor.profile.treatmentsLabel": "주요 시술 소제목",
+  "doctor.profile.columnEyebrow": "칼럼 작은 제목",
+  "doctor.profile.columnTitle": "칼럼 제목",
+  "doctor.profile.readMinutes": "읽는 시간 ({minutes} = 분)",
+  "doctor.profile.consultTitle": "상담 안내 제목",
+};
+
 function humanLabel(id: string) {
+  if (itemLabels[id]) return itemLabels[id];
   const parts = id.split(".");
   const last = parts.at(-1) ?? id;
   if (/^\d+$/.test(last)) {

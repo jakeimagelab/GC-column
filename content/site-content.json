@@ -1409,7 +1409,7 @@
   },
   "doctor.associations": {
     "type": "text",
-    "value": ""
+    "value": "대한미용성형학회 정회원\n대한피부미용학회 정회원\n대한미용성형레이저의학회 정회원\n대한레이저피부모발학회 정회원"
   },
   "doctor.licenses": {
     "type": "text",
@@ -1417,7 +1417,7 @@
   },
   "doctor.specialties": {
     "type": "text",
-    "value": "울쎄라 프라임\n써마지 FLX\n세르프\n리쥬란"
+    "value": "울쎄라피 프라임\n써마지FLX\n세르프\n리쥬란"
   },
   "doctor.philosophy": {
     "type": "text",
@@ -1426,6 +1426,78 @@
   "doctor.sameAs": {
     "type": "text",
     "value": ""
+  },
+  "doctor.consultants": {
+    "type": "text",
+    "value": "레스틸렌 임상자문의\n리쥬란힐러 임상자문의\n벨라스트 임상자문의"
+  },
+  "doctor.profile.lead": {
+    "type": "text",
+    "value": "상담부터 시술까지,\n대표원장이 직접 진행합니다."
+  },
+  "doctor.profile.philosophyEyebrow": {
+    "type": "text",
+    "value": "PHILOSOPHY"
+  },
+  "doctor.philosophyTitle": {
+    "type": "text",
+    "value": "글로리의원의 핵심가치는\n**정직**입니다"
+  },
+  "doctor.philosophyBody": {
+    "type": "text",
+    "value": "글로리의원은 {years}년 임상경험을 가진 대표원장의\n정직한 운영을 핵심가치로 삼아 태어났습니다.\n글로리의원에서의 모든 상담과 시술은\n의사인 의료진이 직접 진행합니다.\n자연스러운 아름다움을 지향하며,\n개개인의 얼굴 맞춤 시술을 추구합니다."
+  },
+  "doctor.profile.greetingEyebrow": {
+    "type": "text",
+    "value": "GREETING"
+  },
+  "doctor.greetingTitle": {
+    "type": "text",
+    "value": "반갑습니다,\n글로리의원 대표원장 **이호**입니다"
+  },
+  "doctor.greetingBody": {
+    "type": "text",
+    "value": "피부과 시술 경력 {years}년차로 |대부분의 시술을 해왔습니다.\n하지만 이것저것 하는 병원이 아닌,\n제가 잘하고 좋아하는 것에 |집중하는 병원을 만들고자 합니다.\n**가족에게 권하지 못하는 시술이라면,**\n**고객에게도 권하지 않겠습니다.**\n부자연스러운 결과,\n획일화된 공장형 시술에 지친 분들에게\n도움을 드릴 수 있는 글로리의원이 되겠습니다."
+  },
+  "doctor.profile.careerEyebrow": {
+    "type": "text",
+    "value": "CAREER"
+  },
+  "doctor.profile.careerTitle": {
+    "type": "text",
+    "value": "이호 대표원장 **약력**"
+  },
+  "doctor.profile.careerLabel": {
+    "type": "text",
+    "value": "학력·경력"
+  },
+  "doctor.profile.consultantsLabel": {
+    "type": "text",
+    "value": "임상자문의"
+  },
+  "doctor.profile.associationsLabel": {
+    "type": "text",
+    "value": "학회"
+  },
+  "doctor.profile.treatmentsLabel": {
+    "type": "text",
+    "value": "주요 시술"
+  },
+  "doctor.profile.columnEyebrow": {
+    "type": "text",
+    "value": "DOCTOR'S COLUMN"
+  },
+  "doctor.profile.columnTitle": {
+    "type": "text",
+    "value": "원장이 **직접 쓴 칼럼**"
+  },
+  "doctor.profile.readMinutes": {
+    "type": "text",
+    "value": "{minutes}분 읽기"
+  },
+  "doctor.profile.consultTitle": {
+    "type": "text",
+    "value": "상담부터 시술까지,\n**대표원장이 직접 진행합니다**"
   },
   "column.category.lifting.intro": {
     "type": "text",
@@ -1454,7 +1526,7 @@
   },
   "home.doctor.photo": {
     "type": "image",
-    "src": "/uploads/glory-director-lee-ho-profile.jpg",
+    "src": "/uploads/glory-director-lee-ho-profile.webp",
     "label": "대표원장 이호 프로필 사진",
     "alt": "글로리의원 대표원장 이호 프로필 사진",
     "zoom": 100,
