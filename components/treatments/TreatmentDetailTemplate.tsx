@@ -2,14 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { ColumnHeader } from "@/components/ColumnHeader";
-import { FooterPolicyLinks } from "@/components/FooterPolicyLinks";
 import type { SiteContent } from "@/content/site-content-types";
 import { getText } from "@/content/site-content-types";
 import type { Column } from "@/content/types";
 import { getCategory, getTreatmentCategoryPath } from "@/content/treatments";
+import { getTreatmentHero } from "@/content/treatments/heroes";
 import { getPublicTreatmentFaqs, getTreatmentReviewDate, getTreatmentShortAnswer, isTreatmentTextPublic } from "@/content/treatments/public";
 import type { ReviewableValue, TreatmentDetail, TreatmentFaq } from "@/content/treatments/types";
-import { getDisplayedHours } from "@/lib/site-info";
+import { TreatmentFooter } from "./TreatmentFooter";
 import { TreatmentHero } from "./TreatmentHero";
 import { TreatmentReveal } from "./TreatmentReveal";
 import { TreatmentTipScroll } from "./TreatmentTipScroll";
@@ -138,10 +138,6 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
   const categoryPath = getTreatmentCategoryPath(treatment.category);
   const kakaoUrl = "https://pf.kakao.com/_xkRRPG";
   const phone = getText(content, "common.clinic.phone");
-  const address = getText(content, "common.clinic.address");
-  const businessNumber = getText(content, "common.clinic.businessNumber");
-  const footerNotice = getText(content, "home.footer.notice");
-  const hours = getDisplayedHours(content);
   const telHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
   const visibleGlanceItems = treatment.glance.items.filter((item) => showReview || !item.needsReview);
   const showGlanceVideo = Boolean(treatment.glance.video?.src || (showReview && treatment.glance.video));
@@ -160,10 +156,8 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
     "--tx-accent-soft": treatment.accentSoft,
     "--tx-accent-light": treatment.accentLight,
   } as CSSProperties;
-  const hero = {
-    ...treatment.hero,
-    chips: treatment.hero.chips.filter((chip) => showReview || !chip.needsReview),
-  };
+  const heroVisual = getTreatmentHero(treatment.slug);
+  const heroChips = treatment.hero.chips.filter((chip) => showReview || !chip.needsReview);
 
   const device = treatment.kind === "device" ? treatment : null;
   const mechanism = device?.mechanism && (showReview || !device.mechanism.needsReview) ? device.mechanism : undefined;
@@ -180,9 +174,9 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
 
   return (
     <main className={styles.page} style={theme}>
-      <ColumnHeader content={content} variant="overlay" page="home" lightOnScroll promotionOpen={promotionOpen} />
+      <ColumnHeader content={content} variant="overlay" page="home" lightOnScroll promotionOpen={promotionOpen} heroTone={heroVisual?.tone} />
       <div className={styles.heroFrame}>
-        <TreatmentHero hero={hero} categoryName={categoryName} categoryPath={categoryPath} accent={treatment.accent} accentLight={treatment.accentLight} showReview={showReview} kakaoUrl={kakaoUrl} reviewer={reviewedAt ? { name: `${treatment.doctor.title} ${treatment.doctor.name}`, date: reviewedAt } : undefined} />
+        {heroVisual ? <TreatmentHero visual={heroVisual} categoryName={categoryName} categoryPath={categoryPath} kakaoUrl={kakaoUrl} chips={heroChips} reviewer={reviewedAt ? { name: `${treatment.doctor.title} ${treatment.doctor.name}`, date: reviewedAt } : undefined} /> : null}
       </div>
 
       {shortAnswer ? <section className={`${styles.sectionRow} ${styles.shortAnswer}`} aria-label="핵심 답변">
@@ -334,7 +328,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
 
       <section className={styles.consultBand}><div><p>상담부터 시술까지,<br /><b>대표원장이 직접 진행합니다</b></p><div><a href={kakaoUrl} target="_blank" rel="noreferrer">카카오톡 상담</a><a href={telHref}>{phone}</a></div></div></section>
 
-      <footer className={styles.footer}><div className={styles.footerInner}><div><b>G 글로리의원</b><p>{address} · {treatment.doctor.title} {treatment.doctor.name} · {phone}</p><p>{hours}</p>{businessNumber ? <p>사업자등록번호 {businessNumber}</p> : null}<p>{footerNotice}</p></div><FooterPolicyLinks content={content} /></div></footer>
+      <TreatmentFooter content={content} doctor={treatment.doctor} />
     </main>
   );
 }

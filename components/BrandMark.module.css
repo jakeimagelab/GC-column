@@ -38,3 +38,26 @@
 }
 
 .footerMark { width: 128px; min-width: 0; height: 32px; }
+
+.tint {
+  position: absolute;
+  inset: 0;
+  display: none;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: var(--image-focus-x) var(--image-focus-y);
+  mask-position: var(--image-focus-x) var(--image-focus-y);
+  transform: scale(var(--image-scale));
+  transform-origin: var(--image-focus-x) var(--image-focus-y);
+}
+
+@media (max-width: 640px) {
+  .tint {
+    -webkit-mask-position: var(--image-mobile-focus-x) var(--image-mobile-focus-y);
+    mask-position: var(--image-mobile-focus-x) var(--image-mobile-focus-y);
+    transform: scale(var(--image-mobile-scale));
+    transform-origin: var(--image-mobile-focus-x) var(--image-mobile-focus-y);
+  }
+}

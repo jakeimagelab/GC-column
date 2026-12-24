@@ -1,13 +1,19 @@
 import type { TreatmentDetail } from "./types";
-import { isTreatmentPageOpen } from "../treatments";
+import { heroOnlyTreatmentSlugs, isTreatmentPageOpen } from "../treatments";
 import { ondaTreatment } from "./onda";
 import { thermageFlxTreatment } from "./thermage-flx";
 
 export const treatmentDetails: TreatmentDetail[] = [thermageFlxTreatment, ondaTreatment];
 
-// Treatment pages open to visitors (llms.txt lists only addresses that answer).
+// An open page that shows its full body. Open pages without one (hero-only
+// list, or no detail file yet) show the hero alone and stay out of search.
+export function hasTreatmentBodyPage(slug: string) {
+  return isTreatmentPageOpen(slug) && !heroOnlyTreatmentSlugs.has(slug) && treatmentDetails.some((treatment) => treatment.slug === slug);
+}
+
+// Full treatment pages (llms.txt lists only these).
 export function getPublicTreatmentDetails() {
-  return treatmentDetails.filter((treatment) => isTreatmentPageOpen(treatment.slug));
+  return treatmentDetails.filter((treatment) => hasTreatmentBodyPage(treatment.slug));
 }
 
 export function getTreatmentDetail(category: string, slug: string) {

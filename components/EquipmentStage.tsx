@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, type CSSProperties } from "react";
 import { getText, type EquipmentContentItem, type SiteContent } from "@/content/site-content-types";
 import { getTreatment, treatmentPageHref } from "@/content/treatments";
-import { getTreatmentDetail } from "@/content/treatments/index";
 import { renderRichText } from "./EditableRichText";
 import styles from "./EquipmentStage.module.css";
 
@@ -46,7 +45,7 @@ export function backgroundWord(item: EquipmentContentItem) {
 // least one published column covers the treatment (columnTreatments).
 export function equipmentLinks(item: EquipmentContentItem, columnTreatments: readonly string[] = []) {
   const treatment = getTreatment(item.id);
-  const detailPath = treatment && getTreatmentDetail(treatment.categorySlug, treatment.slug) ? treatmentPageHref(treatment.slug) ?? "" : "";
+  const detailPath = treatment ? treatmentPageHref(treatment.slug) ?? "" : "";
   const relatedPath = treatment && columnTreatments.includes(treatment.slug) ? `/column?treatment=${encodeURIComponent(treatment.slug)}#column-search-anchor` : "";
   return { detailPath, relatedPath };
 }

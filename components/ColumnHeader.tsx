@@ -13,7 +13,9 @@ import { categories, getTreatmentCategoryPath, isTreatmentPageVisible, megaMenuT
 import styles from "./ColumnHeader.module.css";
 
 // promotionOpen: at least one event is live; otherwise "프로모션" shows as plain text.
-type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail" | "promotion"; content: SiteContent; mobileClinicNavigation?: boolean; bookingUrl?: string; lightOnScroll?: boolean; promotionOpen?: boolean };
+// heroTone: treatment page heroes. "light" draws the header in dark ink over a light
+// background; on phones the header drops its band while the page is at the top.
+type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail" | "promotion"; content: SiteContent; mobileClinicNavigation?: boolean; bookingUrl?: string; lightOnScroll?: boolean; promotionOpen?: boolean; heroTone?: "light" | "dark" };
 type Panel = "concerns" | (typeof categories)[number]["slug"] | null;
 
 const menuGroups = categories.map((category) => ({
@@ -32,7 +34,7 @@ function Flag({ locale }: { locale: "us" | "cn" | "jp" }) {
   return <svg viewBox="0 0 28 18" aria-hidden="true"><rect width="28" height="18" fill="#fff"/><circle cx="14" cy="9" r="5" fill="#bc002d"/></svg>;
 }
 
-export function ColumnHeader({ content, variant = "taupe", page = "detail", mobileClinicNavigation = false, bookingUrl, lightOnScroll = false, promotionOpen = false }: ColumnHeaderProps) {
+export function ColumnHeader({ content, variant = "taupe", page = "detail", mobileClinicNavigation = false, bookingUrl, lightOnScroll = false, promotionOpen = false, heroTone }: ColumnHeaderProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [panelPinned, setPanelPinned] = useState(false);
@@ -47,6 +49,8 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   const concernLinks = siteAvailability.concernPages;
   const scrolled = useHeaderScrolled(isHome ? "(min-width: 0px)" : undefined);
   const lightScrolled = lightOnScroll && scrolled;
+  const pageScrolled = useHeaderScrolled(heroTone ? undefined : "(min-width: 0px)");
+  const heroClass = heroTone ? `${heroTone === "light" ? styles.heroLight : ""} ${pageScrolled ? "" : styles.heroTop}` : "";
   const concerns = getConcernItems(content);
   const activeConcern = concerns.find((concern) => concern.num === activeConcernNumber) ?? concerns[0];
   const concernPhotos = concerns.filter((concern) => concern.image?.src);
@@ -104,7 +108,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   };
 
   return (
-    <div className={`${styles.shell} ${styles[variant]} ${isHome ? styles.home : ""} ${isColumnMain ? styles.main : ""} ${isPromotion ? styles.promotion : ""}`}>
+    <div className={`${styles.shell} ${styles[variant]} ${isHome ? styles.home : ""} ${isColumnMain ? styles.main : ""} ${isPromotion ? styles.promotion : ""} ${heroClass}`}>
       <div
         ref={surfaceRef}
         className={`${styles.surface} ${panel || mobileOpen ? styles.open : ""} ${scrolled ? styles.scrolled : ""} ${lightScrolled ? styles.lightScrolled : ""}`}
@@ -121,7 +125,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
             if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
             window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }));
           }} onMouseEnter={closePanel}>
-            <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} compact plain onLightBackground={lightScrolled || (isHome && mobileOpen)} />
+            <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} compact plain onLightBackground={lightScrolled || (isHome && mobileOpen)} tint={heroTone === "light" ? "#2A211C" : undefined} />
             {!isHome && !isPromotion ? <span className={styles.badge} {...textEditProps("common.header.columnBadge")}>{getText(content, "common.header.columnBadge")}</span> : null}
           </Link>
 

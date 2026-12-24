@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
 import { JsonLd } from "@/components/JsonLd";
 import { TreatmentDetailTemplate } from "@/components/treatments/TreatmentDetailTemplate";
+import { TreatmentHeroPage } from "@/components/treatments/TreatmentHeroPage";
 import { TreatmentPreviewPage } from "@/components/treatments/TreatmentPreviewPage";
 import { getPublishedColumns } from "@/lib/columnsRepo";
 import { SITE_URL } from "@/content/site";
@@ -13,7 +14,8 @@ import {
   isTreatmentPageOpen,
   treatments as treatmentSummaries,
 } from "@/content/treatments";
-import { getTreatmentDetail } from "@/content/treatments/index";
+import { getTreatmentHero } from "@/content/treatments/heroes";
+import { getTreatmentDetail, hasTreatmentBodyPage } from "@/content/treatments/index";
 import { getPublicTreatmentFaqs, getTreatmentReviewDate, getTreatmentShortAnswer, isTreatmentTextPublic } from "@/content/treatments/public";
 import type { TreatmentDetail } from "@/content/treatments/types";
 import { readPublicSiteContent } from "@/lib/contentStore";
@@ -61,7 +63,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: TreatmentPageProps): Promise<Metadata> {
   const { category, slug } = await params;
   if (!isTreatmentPageOpen(slug)) return {};
-  const treatment = getTreatmentDetail(category, slug);
+  // Hero-only pages (no body yet) take the noindex branch below.
+  const treatment = hasTreatmentBodyPage(slug) ? getTreatmentDetail(category, slug) : undefined;
   const content = await readPublicSiteContent();
 
   if (!treatment) {
@@ -88,11 +91,18 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
   const { category, slug } = await params;
   if (!isTreatmentPageOpen(slug)) notFound();
 
-  const detail = getTreatmentDetail(category, slug);
+  const detail = hasTreatmentBodyPage(slug) ? getTreatmentDetail(category, slug) : undefined;
   const [content, promotionOpen] = await Promise.all([readPublicSiteContent(), hasLivePromotions()]);
   if (!detail) {
     const summary = getTreatment(slug);
     if (!summary || summary.categorySlug !== category) notFound();
+    const heroVisual = getTreatmentHero(slug);
+    if (heroVisual) return (
+      <div className="pageFrame">
+        <TreatmentHeroPage treatment={summary} visual={heroVisual} content={content} promotionOpen={promotionOpen} />
+        <FloatingQuickMenu content={content} promotionOpen={promotionOpen} />
+      </div>
+    );
     return (
       <div className="pageFrame">
         <TreatmentPreviewPage

@@ -5,6 +5,7 @@ import type { SiteContent } from "@/content/site-content-types";
 import { getText } from "@/content/site-content-types";
 import { getTreatment, treatmentPageHref } from "@/content/treatments";
 import { categories } from "@/content/treatments";
+import { hasTreatmentBodyPage } from "@/content/treatments/index";
 import { SITE_URL } from "@/content/site";
 import { localizedAlternates } from "./i18n";
 import { stripMotionMarkup } from "./motion";
@@ -227,8 +228,9 @@ export function articleGraph(content: SiteContent, column: Column, categoryName:
   const categoryUrl = `${SITE_URL}/column/category/${column.categorySlug}`;
   const procedures = column.treatmentSlugs.flatMap((slug) => {
     const treatment = getTreatment(slug);
-    // Closed treatment pages answer 404, so their address is not used as an id.
-    const href = treatmentPageHref(slug);
+    // Only full treatment pages carry a #procedure node; closed (404) and
+    // hero-only pages keep a column-local id.
+    const href = hasTreatmentBodyPage(slug) ? treatmentPageHref(slug) : undefined;
     return treatment && publicText(treatment.name) ? [{
       "@type": "MedicalProcedure",
       "@id": href ? `${SITE_URL}${href}#procedure` : `${url}#procedure-${treatment.slug}`,

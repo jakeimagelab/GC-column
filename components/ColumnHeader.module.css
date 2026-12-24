@@ -226,3 +226,25 @@
 @media (prefers-reduced-motion: reduce) {
   :global([data-home-intro]) .home .surface { transition: none; }
 }
+
+/* Treatment page heroes (heroTone). Phones: at the top of the page the header
+   sits on the hero without its band; once the page scrolls it is the usual header. */
+@media (max-width: 640px) {
+  .heroTop .surface:not(.open),
+  .heroTop .surface:not(.open) .header { background: transparent; }
+}
+/* Light hero backgrounds: ink text, logo and rule. Wider screens keep it while
+   the header scrolls away with the page; phones only at the top. */
+@media (min-width: 641px) {
+  .heroLight .surface:not(.open) { color: #2a211c; }
+  .heroLight .surface:not(.open) .header { border-bottom-color: rgb(42 33 28 / 22%); }
+  .heroLight .surface:not(.open) .nav button:disabled { opacity: .42; }
+  .heroLight .surface:not(.open) .brand img { opacity: 0; }
+  .heroLight .surface:not(.open) [data-logo-tint] { display: block; }
+}
+@media (max-width: 640px) {
+  .heroLight.heroTop .surface:not(.open) { color: #2a211c; }
+  .heroLight.heroTop .surface:not(.open) .header { border-bottom-color: rgb(42 33 28 / 22%); }
+  .heroLight.heroTop .surface:not(.open) .brand img { opacity: 0; }
+  .heroLight.heroTop .surface:not(.open) [data-logo-tint] { display: block; }
+}

@@ -14,6 +14,8 @@ type BrandMarkProps = {
   plain?: boolean;
   footer?: boolean;
   onLightBackground?: boolean;
+  // A solid-colour copy of the logo, hidden until a parent shows [data-logo-tint].
+  tint?: string;
 };
 
 export function BrandMonogram({ className }: { className?: string }) {
@@ -28,7 +30,7 @@ export function BrandMonogram({ className }: { className?: string }) {
   );
 }
 
-export function BrandMark({ image, name, compact = false, plain = false, footer = false, onLightBackground = false }: BrandMarkProps) {
+export function BrandMark({ image, name, compact = false, plain = false, footer = false, onLightBackground = false, tint }: BrandMarkProps) {
   const desktop = desktopTransform(image);
   const mobile = mobileTransform(image);
   const placement = getImagePlacementMeta("common.header.logo", image.label);
@@ -54,6 +56,8 @@ export function BrandMark({ image, name, compact = false, plain = false, footer 
     >
       <Image className={styles.image} src={source} alt={image.alt || name} fill sizes={footer ? "128px" : "150px"}
         data-official-logo={source === officialLogo ? "" : undefined} unoptimized />
+      {tint ? <span className={styles.tint} data-logo-tint="" aria-hidden="true"
+        style={{ backgroundColor: tint, WebkitMaskImage: `url(${configuredLogo})`, maskImage: `url(${configuredLogo})` }} /> : null}
     </span>
   );
 }

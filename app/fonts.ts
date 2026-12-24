@@ -22,6 +22,15 @@ export const montserrat = Montserrat({
   display: "swap",
 });
 
+// Montserrat 500 for the treatment hero label only. A separate family, so text
+// elsewhere that asks for weight 500 keeps rendering as it does today.
+export const montserratMedium = Montserrat({
+  weight: "500",
+  subsets: ["latin"],
+  preload: false,
+  display: "swap",
+});
+
 export const nanumPenScript = Nanum_Pen_Script({
   variable: "--font-nanum-pen-script",
   weight: "400",
