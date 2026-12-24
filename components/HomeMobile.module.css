@@ -497,7 +497,7 @@
 .directorButtons {
   display: grid;
   margin-top: 22px;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 8px;
 }
 

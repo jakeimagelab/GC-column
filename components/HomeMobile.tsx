@@ -276,7 +276,7 @@ export function HomeMobile({
         <div className={`${styles.horizontalRow} ${styles.principleTrack}`} aria-label="진료 철학" data-doctor-late>
           {principles.map((principle) => <article className={styles.principleCard} key={principle.num}><small>{principle.num}</small><b>{principle.title}</b><p>{lines(principle.desc)}</p></article>)}
         </div>
-        <div className={styles.directorButtons} data-doctor-late><Link className={styles.primaryButton} href="/doctor/lee-ho">원장 프로필</Link><Link className={styles.outlineButton} href="/column">원장 칼럼 →</Link></div>
+        <div className={styles.directorButtons} data-doctor-late><Link className={styles.primaryButton} href="/doctor/lee-ho">원장 프로필</Link></div>
       </section>
 
       <EquipmentSwipe id="mobile-equipment" items={equipmentItems} content={content} columnTreatments={columnTreatments} />
