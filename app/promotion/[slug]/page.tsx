@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { PromotionArtwork, PromotionCard } from "@/components/PromotionCard";
 import { SITE_URL } from "@/content/site";
 import { getImage, getText } from "@/content/site-content-types";
-import { getTreatment, isTreatmentPageVisible } from "@/content/treatments";
+import { getTreatment, isTreatmentPageVisible, treatmentPageHref } from "@/content/treatments";
 import { adminSession } from "@/lib/adminColumnStore";
 import { isAdminPreview } from "@/lib/adminPreview";
 import { getColumnBySlug } from "@/lib/columnsRepo";
@@ -129,10 +129,14 @@ export default async function PromotionDetailPage({ params, searchParams }: Prop
     {treatment || column ? <section className={`${styles.wrap} ${styles.related}`}>
       <div><span className={styles.eyebrow}>Related</span><h2>이벤트 시술,<br />먼저 알아보기</h2></div>
       <div>
-        {treatment ? <Link className={styles.relatedLink} href={treatment.detailPath}>
-          <span className={styles.treatmentImage} style={{ backgroundImage: `url(${JSON.stringify(treatment.slug === "onda" ? "/uploads/promotion/glory-equipment-onda-body.png" : getImage(content, `treatments.${treatment.slug}.thumbnail`).src ?? "")})` }} aria-hidden="true" />
-          <span><span className={styles.eyebrow}>Treatment</span><b>{treatment.name} 시술 자세히 보기</b></span><span aria-hidden="true">→</span>
-        </Link> : null}
+        {treatment ? (() => {
+          const href = treatmentPageHref(treatment.slug);
+          const itemContent = <>
+            <span className={styles.treatmentImage} style={{ backgroundImage: `url(${JSON.stringify(treatment.slug === "onda" ? "/uploads/promotion/glory-equipment-onda-body.png" : getImage(content, `treatments.${treatment.slug}.thumbnail`).src ?? "")})` }} aria-hidden="true" />
+            <span><span className={styles.eyebrow}>Treatment</span><b>{treatment.name} 시술 자세히 보기</b></span><span aria-hidden="true">→</span>
+          </>;
+          return href ? <Link className={styles.relatedLink} href={href}>{itemContent}</Link> : <div className={styles.relatedLink}>{itemContent}</div>;
+        })() : null}
         {column ? <Link className={styles.relatedLink} href={`/column/${column.slug}`}>
           <span className={styles.relatedColumn} aria-hidden="true">COLUMN</span>
           <span><span className={styles.eyebrow}>Director&apos;s Column</span><b>{column.title}</b></span><span aria-hidden="true">→</span>

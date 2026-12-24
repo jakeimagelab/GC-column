@@ -10,13 +10,14 @@ import {
   getCategory,
   getTreatment,
   getTreatmentCategoryPath,
-  isTreatmentPageVisible,
+  isTreatmentPageOpen,
   treatments as treatmentSummaries,
 } from "@/content/treatments";
 import { getTreatmentDetail } from "@/content/treatments/index";
 import { getPublicTreatmentFaqs, getTreatmentReviewDate, getTreatmentShortAnswer, isTreatmentTextPublic } from "@/content/treatments/public";
 import type { TreatmentDetail } from "@/content/treatments/types";
 import { readPublicSiteContent } from "@/lib/contentStore";
+import { hasLivePromotions } from "@/lib/promotionsRepo";
 import { graph } from "@/lib/seo";
 import { buildPublicMetadata } from "@/lib/seoSettings";
 
@@ -52,13 +53,14 @@ async function relatedColumnsFor(treatment: TreatmentDetail) {
 
 export function generateStaticParams() {
   return treatmentSummaries
-    .filter((treatment) => isTreatmentPageVisible(treatment.slug))
+    // Only open treatment pages exist; any other address answers 404.
+    .filter((treatment) => isTreatmentPageOpen(treatment.slug))
     .map((treatment) => ({ category: treatment.categorySlug, slug: treatment.slug }));
 }
 
 export async function generateMetadata({ params }: TreatmentPageProps): Promise<Metadata> {
   const { category, slug } = await params;
-  if (!isTreatmentPageVisible(slug)) return {};
+  if (!isTreatmentPageOpen(slug)) return {};
   const treatment = getTreatmentDetail(category, slug);
   const content = await readPublicSiteContent();
 
@@ -84,10 +86,10 @@ export async function generateMetadata({ params }: TreatmentPageProps): Promise<
 
 export default async function TreatmentPage({ params }: TreatmentPageProps) {
   const { category, slug } = await params;
-  if (!isTreatmentPageVisible(slug)) notFound();
+  if (!isTreatmentPageOpen(slug)) notFound();
 
   const detail = getTreatmentDetail(category, slug);
-  const content = await readPublicSiteContent();
+  const [content, promotionOpen] = await Promise.all([readPublicSiteContent(), hasLivePromotions()]);
   if (!detail) {
     const summary = getTreatment(slug);
     if (!summary || summary.categorySlug !== category) notFound();
@@ -98,7 +100,7 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
           categoryName={getCategory(summary.categorySlug)?.name ?? summary.categorySlug}
           content={content}
         />
-        <FloatingQuickMenu content={content} />
+        <FloatingQuickMenu content={content} promotionOpen={promotionOpen} />
       </div>
     );
   }
@@ -196,8 +198,8 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
   return (
     <div className="pageFrame">
       <JsonLd value={structured} />
-      <TreatmentDetailTemplate treatment={treatment} content={content} relatedColumns={relatedColumns} />
-      <FloatingQuickMenu content={content} />
+      <TreatmentDetailTemplate treatment={treatment} content={content} relatedColumns={relatedColumns} promotionOpen={promotionOpen} />
+      <FloatingQuickMenu content={content} promotionOpen={promotionOpen} />
     </div>
   );
 }

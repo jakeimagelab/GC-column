@@ -1,12 +1,13 @@
 import type { TreatmentDetail } from "./types";
-import { isTreatmentPageVisible } from "../treatments";
+import { isTreatmentPageOpen } from "../treatments";
 import { ondaTreatment } from "./onda";
 import { thermageFlxTreatment } from "./thermage-flx";
 
 export const treatmentDetails: TreatmentDetail[] = [thermageFlxTreatment, ondaTreatment];
 
+// Treatment pages open to visitors (llms.txt lists only addresses that answer).
 export function getPublicTreatmentDetails() {
-  return treatmentDetails.filter((treatment) => isTreatmentPageVisible(treatment.slug));
+  return treatmentDetails.filter((treatment) => isTreatmentPageOpen(treatment.slug));
 }
 
 export function getTreatmentDetail(category: string, slug: string) {

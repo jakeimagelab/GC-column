@@ -3,9 +3,8 @@ import { ClinicOpenStatus } from "./ClinicOpenStatus";
 import { getText, textEditProps, type SiteContent } from "@/content/site-content-types";
 import styles from "./FloatingQuickMenu.module.css";
 
-type FloatingQuickMenuProps = { compact?: boolean; content: SiteContent; hideMobile?: boolean; homeIntro?: boolean; article?: boolean };
-
-const PROMOTION_ENABLED = true;
+// promotionOpen: at least one event is live; otherwise "프로모션" shows as plain text.
+type FloatingQuickMenuProps = { compact?: boolean; content: SiteContent; hideMobile?: boolean; homeIntro?: boolean; article?: boolean; promotionOpen?: boolean };
 
 const socialItems = [
   {
@@ -25,7 +24,7 @@ const socialItems = [
   },
 ] as const;
 
-export function FloatingQuickMenu({ content, compact = false, hideMobile = false, homeIntro = false, article = false }: FloatingQuickMenuProps) {
+export function FloatingQuickMenu({ content, compact = false, hideMobile = false, homeIntro = false, article = false, promotionOpen = false }: FloatingQuickMenuProps) {
   const phone = getText(content, "common.clinic.phone").replace(/[^0-9+]/g, "");
   const phoneHref = phone ? `tel:${phone}` : "";
   const kakaoUrl = getText(content, "common.quick.kakaoUrl").trim();
@@ -48,7 +47,7 @@ export function FloatingQuickMenu({ content, compact = false, hideMobile = false
         {phoneHref ? <a href={phoneHref} data-contact-type="phone">전화</a> : null}
         {kakaoUrl ? <a href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao">카톡상담</a> : null}
         <Link href="/#location" {...textEditProps("common.quick.location")}>{getText(content, "common.quick.location")}</Link>
-        {PROMOTION_ENABLED ? <Link href="/promotion" className={styles.promotion}>프로모션</Link> : null}
+        {promotionOpen ? <Link href="/promotion" className={styles.promotion}>프로모션</Link> : <span className={styles.disabled}>프로모션</span>}
         <Link href={compact ? "/" : "/column"} {...textEditProps(lastLabel)}>{getText(content, lastLabel)}</Link>
         {social.length ? (
           <div className={styles.social}>

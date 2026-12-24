@@ -6,7 +6,7 @@ import type { SiteContent } from "@/content/site-content-types";
 import type { RelatedColumn } from "@/lib/column-display";
 import { getImage, getText, textEditProps } from "@/content/site-content-types";
 import { SITE_URL } from "@/content/site";
-import { getCategory, treatmentShortNames } from "@/content/treatments";
+import { getCategory, treatmentPageHref, treatmentShortNames } from "@/content/treatments";
 import type { Treatment } from "@/content/types";
 import { getColumnCardCover } from "@/lib/column-cover";
 import { columnShareImage } from "@/lib/seo";
@@ -123,7 +123,13 @@ export function ColumnEnding({ column, content, relatedColumns, relatedTreatment
             <div>
               <span {...textEditProps("column.detail.related.eyebrow")}>{getText(content, "column.detail.related.eyebrow")}</span>
               <h2 {...textEditProps("column.detail.related.title")}>{getText(content, "column.detail.related.title")}</h2>
-              <div className={styles.relatedChips}>{relatedTreatments.map((treatment) => <Link href={treatment.detailPath} key={treatment.slug} style={relatedChipStyle(treatment)}>{treatmentShortNames[treatment.slug] ?? treatment.name}</Link>)}</div>
+              <div className={styles.relatedChips}>{relatedTreatments.map((treatment) => {
+                const href = treatmentPageHref(treatment.slug);
+                const label = treatmentShortNames[treatment.slug] ?? treatment.name;
+                return href
+                  ? <Link href={href} key={treatment.slug} style={relatedChipStyle(treatment)}>{label}</Link>
+                  : <span key={treatment.slug} style={relatedChipStyle(treatment)}>{label}</span>;
+              })}</div>
             </div>
             <div className={styles.relatedConsult}>
               <p {...textEditProps("column.detail.related.consult")}><span>{relatedConsultLead}</span>{relatedConsultRest ? <>{" "}<span>{relatedConsultRest}</span></> : null}</p>

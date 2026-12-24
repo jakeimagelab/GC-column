@@ -5,6 +5,7 @@ import { ColumnHeader } from "@/components/ColumnHeader";
 import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
 import { FooterPolicyLinks } from "@/components/FooterPolicyLinks";
 import { getImage, getText, type SiteContent } from "@/content/site-content-types";
+import { getActivePromotions } from "@/lib/promotionsRepo";
 import { getClinicAddress } from "@/lib/site-info";
 import styles from "./promotion.module.css";
 
@@ -15,13 +16,14 @@ export function PromotionBooking({ url, className = "" }: { url: string; classNa
     data-contact-type="reservation"><span aria-hidden="true">N</span>네이버 예약하기</a>;
 }
 
-export function PromotionFrame({ content, children, sticky, lightOnScroll = false }: { content: SiteContent; children: ReactNode; sticky?: ReactNode; lightOnScroll?: boolean }) {
+export async function PromotionFrame({ content, children, sticky, lightOnScroll = false }: { content: SiteContent; children: ReactNode; sticky?: ReactNode; lightOnScroll?: boolean }) {
+  const promotionOpen = (await getActivePromotions()).length > 0;
   const bookingUrl = getText(content, "common.quick.reserveUrl").trim();
   const social = [["youtube", "유튜브"], ["instagram", "인스타그램"], ["blog", "블로그"]]
     .map(([key, title]) => ({ title, url: getText(content, `clinic.sameAs.${key}`).trim() }))
     .filter(({ url }) => url);
   return <div className={`pageFrame ${styles.page} ${sticky ? styles.withSticky : ""}`}>
-    <ColumnHeader content={content} page="promotion" bookingUrl={bookingUrl} lightOnScroll={lightOnScroll} />
+    <ColumnHeader content={content} page="promotion" bookingUrl={bookingUrl} lightOnScroll={lightOnScroll} promotionOpen={promotionOpen} />
     <main>{children}</main>
     <footer className={styles.footer}>
       <div>
@@ -36,6 +38,6 @@ export function PromotionFrame({ content, children, sticky, lightOnScroll = fals
       </nav>
     </footer>
     {sticky}
-    <FloatingQuickMenu content={content} hideMobile={Boolean(sticky)} />
+    <FloatingQuickMenu content={content} hideMobile={Boolean(sticky)} promotionOpen={promotionOpen} />
   </div>;
 }

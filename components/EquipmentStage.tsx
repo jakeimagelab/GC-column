@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, type CSSProperties } from "react";
 import { getText, type EquipmentContentItem, type SiteContent } from "@/content/site-content-types";
-import { getTreatment, isTreatmentPageVisible } from "@/content/treatments";
+import { getTreatment, treatmentPageHref } from "@/content/treatments";
 import { getTreatmentDetail } from "@/content/treatments/index";
 import { renderRichText } from "./EditableRichText";
 import styles from "./EquipmentStage.module.css";
@@ -42,14 +42,16 @@ export function backgroundWord(item: EquipmentContentItem) {
   return item.id.split("-")[0].toUpperCase();
 }
 
-export function equipmentLinks(item: EquipmentContentItem) {
+// "시술 안내 보기" only for open treatment pages; "관련 칼럼 읽기" only while at
+// least one published column covers the treatment (columnTreatments).
+export function equipmentLinks(item: EquipmentContentItem, columnTreatments: readonly string[] = []) {
   const treatment = getTreatment(item.id);
-  const detailPath = treatment && isTreatmentPageVisible(treatment.slug) && getTreatmentDetail(treatment.categorySlug, treatment.slug) ? treatment.detailPath : "";
-  const relatedPath = treatment ? `/column?treatment=${encodeURIComponent(treatment.slug)}#column-search-anchor` : "";
+  const detailPath = treatment && getTreatmentDetail(treatment.categorySlug, treatment.slug) ? treatmentPageHref(treatment.slug) ?? "" : "";
+  const relatedPath = treatment && columnTreatments.includes(treatment.slug) ? `/column?treatment=${encodeURIComponent(treatment.slug)}#column-search-anchor` : "";
   return { detailPath, relatedPath };
 }
 
-export function EquipmentStage({ items, content }: { items: EquipmentContentItem[]; content: SiteContent }) {
+export function EquipmentStage({ items, content, columnTreatments = [] }: { items: EquipmentContentItem[]; content: SiteContent; columnTreatments?: readonly string[] }) {
   const ordered = useMemo(() => orderEquipmentForDesktop(items), [items]);
   const count = ordered.length;
   const maskPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -177,7 +179,7 @@ export function EquipmentStage({ items, content }: { items: EquipmentContentItem
         </div>
 
         {ordered.map((item) => {
-          const { detailPath, relatedPath } = equipmentLinks(item);
+          const { detailPath, relatedPath } = equipmentLinks(item, columnTreatments);
           return (
             <div className={styles.text} data-eq-text key={item.id}>
               <h3>{item.name}</h3>

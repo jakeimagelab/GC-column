@@ -30,6 +30,7 @@ import { OutlineWord } from "@/components/motion/OutlineWord";
 import { SignatureMotion } from "@/components/motion/SignatureMotion";
 import { getPublishedColumns } from "@/lib/columnsRepo";
 import { getActiveHomePopups } from "@/lib/popupsRepo";
+import { getActivePromotions } from "@/lib/promotionsRepo";
 import { getEquipmentItems, getHeroSlides, getImage, getText, getVisionPrinciples, textEditProps } from "@/content/site-content-types";
 import { editorialSlug } from "@/lib/column-display";
 import { columnExcerpts, SITE_URL } from "@/content/site";
@@ -61,7 +62,11 @@ function primaryHours(value: string) {
 }
 
 export default async function HomePage() {
-  const [content, columns, popups, { geo }] = await Promise.all([readPublicSiteContent(), getPublishedColumns(), getActiveHomePopups(), getSiteSettings()]);
+  const [content, columns, popups, { geo }, promotions] = await Promise.all([readPublicSiteContent(), getPublishedColumns(), getActiveHomePopups(), getSiteSettings(), getActivePromotions()]);
+  const promotionOpen = promotions.length > 0;
+  // Links to column lists only show while a published column is there to read.
+  const columnTreatments = [...new Set(columns.flatMap((column) => column.treatmentSlugs))];
+  const columnCategories = [...new Set(columns.map((column) => column.categorySlug))];
   const searchColumns: HomeSearchColumn[] = columns.map((column) => ({
     slug: column.slug,
     category: getCategory(column.categorySlug)?.name ?? "",
@@ -121,7 +126,7 @@ export default async function HomePage() {
 
   return (<>
     <main className={`pageFrame ${styles.page} ${homeIntroFont.variable}`} data-home-navigation-scope data-home-intro suppressHydrationWarning>
-      <ColumnHeader content={content} variant="overlay" page="home" mobileClinicNavigation />
+      <ColumnHeader content={content} variant="overlay" page="home" mobileClinicNavigation promotionOpen={promotionOpen} />
       <HomeInternalLinkGate />
       <div className={styles.introWrap}>
         <section className={styles.introScene} id="home-hero" aria-labelledby="home-intro-title">
@@ -141,6 +146,8 @@ export default async function HomePage() {
         weekdayHours={weekdayHours}
         saturdayHours={saturdayHours}
         customHours={customHours}
+        columnTreatments={columnTreatments}
+        columnCategories={columnCategories}
       />
 
       <div className={styles.desktopHome}>
@@ -177,7 +184,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <EquipmentCarousel items={equipment} content={content} />
+      <EquipmentCarousel items={equipment} content={content} columnTreatments={columnTreatments} />
 
       <section className={styles.latestSection} id="latest-column" data-scroll-world-scene>
         <OutlineWord className={styles.columnOutline} text="COLUMN" fill="#fff" scrollWorldLayer="counter" />
@@ -221,7 +228,7 @@ export default async function HomePage() {
 
       <footer className={styles.footer} data-scroll-world-scene data-scroll-world-strength="soft"><div data-scroll-world-layer="copy"><BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} footer /><p><EditableRichText id="home.footer.businessInfo" value={getText(content, "home.footer.businessInfo")} /></p><FooterPolicyLinks content={content} /><p {...textEditProps("home.footer.notice")}>{getText(content, "home.footer.notice")}</p></div><nav aria-label="푸터 메뉴" data-scroll-world-layer="counter"><div><Link href="/column">원장 칼럼</Link>{instagramUrl ? <a href={instagramUrl} target="_blank" rel="noopener noreferrer">인스타그램</a> : null}{youtubeUrl ? <a href={youtubeUrl} target="_blank" rel="noopener noreferrer">유튜브</a> : null}{blogUrl ? <a href={blogUrl} target="_blank" rel="noopener noreferrer">블로그</a> : null}</div><div><a href="/rss.xml">RSS</a><a href="/sitemap.xml">사이트맵</a></div></nav></footer>
 
-      <FloatingQuickMenu content={content} homeIntro />
+      <FloatingQuickMenu content={content} homeIntro promotionOpen={promotionOpen} />
       </div>
 
       <JsonLd value={pageGraph} />

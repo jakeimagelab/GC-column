@@ -15,7 +15,7 @@ import styles from "./EquipmentSwipe.module.css";
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
 
-export function EquipmentSwipe({ items, content, id }: { items: EquipmentContentItem[]; content: SiteContent; id?: string }) {
+export function EquipmentSwipe({ items, content, id, columnTreatments = [] }: { items: EquipmentContentItem[]; content: SiteContent; id?: string; columnTreatments?: readonly string[] }) {
   const ordered = useMemo(() => orderEquipmentForDesktop(items), [items]);
   const count = ordered.length;
   const maskPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -116,7 +116,7 @@ export function EquipmentSwipe({ items, content, id }: { items: EquipmentContent
         {ordered.map((item, index) => {
           const word = backgroundWord(item);
           const maskId = `${maskPrefix}-${item.id}`;
-          const { detailPath, relatedPath } = equipmentLinks(item);
+          const { detailPath, relatedPath } = equipmentLinks(item, columnTreatments);
           return (
             <article className={styles.slide} data-eq-slide aria-label={`${index + 1} / ${count}`} key={item.id}>
               <div className={styles.figure}>

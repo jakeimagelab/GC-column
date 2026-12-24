@@ -367,7 +367,7 @@
 .relatedInner > div > span { color: #75665A; }
 .relatedBand h2 { margin: 10px 0 18px; font: 400 28px/1.45 var(--webzine-serif); letter-spacing: -.02em; }
 .relatedChips { display: flex; flex-wrap: wrap; gap: 9px; }
-.relatedChips a { padding: 8px 17px; border: 1px solid var(--chip-bg, #CFC1B0); border-radius: 999px; background: var(--chip-bg, #fff); color: var(--chip-ink, #2A211C); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.relatedChips>:is(a,span) { padding: 8px 17px; border: 1px solid var(--chip-bg, #CFC1B0); border-radius: 999px; background: var(--chip-bg, #fff); color: var(--chip-ink, #2A211C); font-size: 14px; font-weight: 500; white-space: nowrap; }
 .relatedConsult p { margin: 0 0 14px; color: #43372E; font-size: 15px; line-height: 1.6; text-align: right; }
 .relatedConsult p > span { display: block; white-space: nowrap; }
 .relatedActions { display: flex; justify-content: flex-end; gap: 9px; }
@@ -415,7 +415,7 @@
   .relatedInner { padding-block: 48px 52px; }
   .relatedBand h2 { font-size: 25px; }
   .relatedChips { gap: 7px; }
-  .relatedChips a { font-size: 13.5px; }
+  .relatedChips>:is(a,span) { font-size: 13.5px; }
   .relatedConsult p { font-size: 15.5px; }
 }
 

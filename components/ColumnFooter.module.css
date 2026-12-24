@@ -2,6 +2,7 @@
 .footer>div { display:flex; flex-direction:column; gap:2px; }
 .footer p { margin:0; }
 .brand { display:flex; align-items:center; gap:10px; }
+.brandLink { display:inline-flex; color:inherit; text-decoration:none; }
 .brand [data-official-logo] { filter:brightness(.37) saturate(.85); }
 .footer small { margin-top:2px; }
 .footer nav { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:18px; color:#3a3028; font-size:12px; text-decoration:underline; text-underline-offset:3px; }

@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { containsPlaceholder } from "@/content/columns";
 import { getPublishedColumns } from "@/lib/columnsRepo";
 import { getText } from "@/content/site-content-types";
-import { categories, getCategory, getTreatment, isTreatmentPageVisible, treatments } from "@/content/treatments";
+import { categories, getCategory, getTreatment, isTreatmentPageVisible, treatmentPageHref, treatments } from "@/content/treatments";
 import { readPublicSiteContent } from "@/lib/contentStore";
 import { collectionNodes, graph } from "@/lib/seo";
 import { buildPublicMetadata } from "@/lib/seoSettings";
@@ -24,9 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const category = categories.find((item) => item.slug === slug);
   if (!category) return {};
-  const content = await readPublicSiteContent();
+  const [content, published] = await Promise.all([readPublicSiteContent(), getPublishedColumns()]);
   const description = getText(content, `column.category.${category.slug}.intro`);
-  return buildPublicMetadata(content, { title: `${category.name} 칼럼 | 언주역 글로리의원`, description, pathname: `/column/category/${category.slug}` });
+  // No published column in this category yet: keep the page out of search results.
+  const noIndex = !published.some((column) => column.categorySlug === category.slug);
+  return buildPublicMetadata(content, { title: `${category.name} 칼럼 | 언주역 글로리의원`, description, pathname: `/column/category/${category.slug}`, noIndex });
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
@@ -52,7 +54,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         {relatedTreatments.length ? <section data-scroll-world-scene data-scroll-world-strength="subtle">
           <h2 data-scroll-world-layer="copy">관련 시술</h2>
           <div className={styles.treatments} data-scroll-world-layer="depth">
-            {relatedTreatments.map((treatment) => <Link href={treatment.detailPath} key={treatment.slug}><b>{treatment.name} 시술 안내</b><span>{treatment.desc}</span></Link>)}
+            {relatedTreatments.map((treatment) => {
+              const href = treatmentPageHref(treatment.slug);
+              const itemContent = <><b>{treatment.name} 시술 안내</b><span>{treatment.desc}</span></>;
+              return href ? <Link href={href} key={treatment.slug}>{itemContent}</Link> : <div key={treatment.slug}>{itemContent}</div>;
+            })}
           </div>
         </section> : null}
         {faqs.length ? <section data-scroll-world-scene data-scroll-world-strength="soft"><h2 data-scroll-world-layer="copy">자주 묻는 질문</h2><div className={styles.faqList} data-scroll-world-layer="depth">{faqs.map((faq, index) => <article id={`faq-${index + 1}`} key={`${faq.q}-${index}`}><h3>{faq.q}</h3><p>{faq.a}</p></article>)}</div></section> : null}

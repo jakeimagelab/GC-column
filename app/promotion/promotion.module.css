@@ -57,7 +57,7 @@
 .related { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px; padding-block: 96px; }
 .related h2, .otherEvents h2 { margin-top: 12px; font-size: 30px; line-height: 1.35; }
 .relatedLink { display: grid; grid-template-columns: 120px minmax(0, 1fr) 20px; gap: 20px; align-items: center; padding-block: 18px; border-bottom: 1px solid #ddd7ce; }
-.relatedLink:hover { background: #f6f2ec; }
+a.relatedLink:hover { background: #f6f2ec; }
 .relatedLink b { display: block; margin-top: 4px; font-weight: 500; }
 .treatmentImage, .relatedColumn { height: 80px; }
 .treatmentImage { background: #e2edd9 center / auto 90% no-repeat; }

@@ -3,7 +3,7 @@ import type { Column } from "@/content/types";
 import type { ReaderQuestion } from "@/content/question-types";
 import type { SiteContent } from "@/content/site-content-types";
 import { getText } from "@/content/site-content-types";
-import { getTreatment } from "@/content/treatments";
+import { getTreatment, treatmentPageHref } from "@/content/treatments";
 import { categories } from "@/content/treatments";
 import { SITE_URL } from "@/content/site";
 import { localizedAlternates } from "./i18n";
@@ -227,9 +227,11 @@ export function articleGraph(content: SiteContent, column: Column, categoryName:
   const categoryUrl = `${SITE_URL}/column/category/${column.categorySlug}`;
   const procedures = column.treatmentSlugs.flatMap((slug) => {
     const treatment = getTreatment(slug);
+    // Closed treatment pages answer 404, so their address is not used as an id.
+    const href = treatmentPageHref(slug);
     return treatment && publicText(treatment.name) ? [{
       "@type": "MedicalProcedure",
-      "@id": `${SITE_URL}${treatment.detailPath}#procedure`,
+      "@id": href ? `${SITE_URL}${href}#procedure` : `${url}#procedure-${treatment.slug}`,
       name: treatment.name,
     }] : [];
   });

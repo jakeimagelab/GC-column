@@ -80,6 +80,8 @@ export function ColumnMasthead(props: ColumnMastheadProps) {
       logo.style.opacity = String(logoOpacity);
       w1.style.opacity = w2.style.opacity = String(1 - logoOpacity);
       top.toggleAttribute("data-on", p >= 1);
+      // Docked: the faded title words sit over the logo, so let clicks reach the logo link.
+      w1.style.pointerEvents = w2.style.pointerEvents = p >= 1 ? "none" : "";
       fades.forEach((node) => { node.style.opacity = reduced ? "1" : String(clamp(1 - p / .4)); });
 
       // Search: hangs on the dark/light boundary, then shrinks into the top bar.
@@ -148,7 +150,13 @@ export function ColumnMasthead(props: ColumnMastheadProps) {
   return (
     <>
       <header className={styles.top} data-masthead-top>
-        <Link href="/column" className={styles.logo} data-masthead-logo aria-hidden="true" tabIndex={-1}>
+        <Link href="/column" className={styles.logo} data-masthead-logo aria-hidden="true" tabIndex={-1} onClick={(event) => {
+          // This is the column main page: back to the top instead of reloading it.
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+          window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+        }}>
           {titleTop}&apos;s <i>{titleBottom}</i>
         </Link>
         <nav className={styles.nav} aria-label="칼럼 메뉴" data-masthead-nav>

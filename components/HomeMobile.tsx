@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { getConcernItems, getEquipmentItems, getImage, getText, getTypingExamples, getVisionPrinciples, type SiteContent } from "@/content/site-content-types";
+import { siteAvailability } from "@/content/siteAvailability";
 import { EquipmentSwipe } from "./EquipmentSwipe";
 import { BrandMark } from "./BrandMark";
 import { renderRichText } from "./EditableRichText";
@@ -43,13 +44,16 @@ type HomeMobileProps = {
   weekdayHours: string;
   saturdayHours: string;
   customHours?: string;
+  // Treatments and categories with at least one published column.
+  columnTreatments?: readonly string[];
+  columnCategories?: readonly string[];
 };
 
 const categoryCards = [
-  { name: "리프팅", count: "9", description: "써마지FLX · 울쎄라피프라임 · 온다 외", href: "/column/category/lifting" },
-  { name: "색소·모공", count: "5", description: "큐어젯 · 레블라이트SI · 셀렉IPL 외", href: "/column/category/pigment" },
-  { name: "주사시술", count: "4", description: "줄기세포주사 · 보톡스 · 필러 외", href: "/column/category/injection" },
-  { name: "스페셜필러", count: "4", description: "목주름 · 손등 · 눈위·눈밑 · 귓볼", href: "/column/category/filler" },
+  { name: "리프팅", count: "9", description: "써마지FLX · 울쎄라피프라임 · 온다 외", category: "lifting", href: "/column/category/lifting" },
+  { name: "색소·모공", count: "5", description: "큐어젯 · 레블라이트SI · 셀렉IPL 외", category: "pigment", href: "/column/category/pigment" },
+  { name: "주사시술", count: "4", description: "줄기세포주사 · 보톡스 · 필러 외", category: "injection", href: "/column/category/injection" },
+  { name: "스페셜필러", count: "4", description: "목주름 · 손등 · 눈위·눈밑 · 귓볼", category: "filler", href: "/column/category/filler" },
 ];
 
 function lines(value: string) {
@@ -69,6 +73,8 @@ export function HomeMobile({
   weekdayHours,
   saturdayHours,
   customHours,
+  columnTreatments = [],
+  columnCategories = [],
 }: HomeMobileProps) {
   const router = useRouter();
   const questionInputRef = useRef<HTMLInputElement>(null);
@@ -220,15 +226,23 @@ export function HomeMobile({
         <span className={styles.eyebrow}>Find by concern</span>
         <h2 className={styles.sectionTitle}>고민으로 <b>찾기</b></h2>
         <div className={`${styles.horizontalRow} ${styles.concernRow}`}>
-          {concernItems.map((item) => <Link className={styles.pill} href={item.link} key={item.num}>{item.name}</Link>)}
+          {concernItems.map((item) => siteAvailability.concernPages
+            ? <Link className={styles.pill} href={item.link} key={item.num}>{item.name}</Link>
+            : <span className={styles.pill} key={item.num}>{item.name}</span>)}
         </div>
         <div className={styles.treatmentHeading}><span className={styles.eyebrow}>Find by treatment</span><h2 className={styles.sectionTitle}>시술로 <b>찾기</b></h2></div>
         <div className={styles.categoryGrid}>
-          {categoryCards.map((card) => <Link href={card.href} className={styles.categoryCard} key={card.name}>
-            <span className={styles.categoryTitle}><b>{card.name}</b><i>{card.count}</i></span>
-            <span className={styles.categoryDescription}>{card.description}</span>
-            <span className={styles.categoryArrow}>→</span>
-          </Link>)}
+          {categoryCards.map((card) => {
+            const cardContent = <>
+              <span className={styles.categoryTitle}><b>{card.name}</b><i>{card.count}</i></span>
+              <span className={styles.categoryDescription}>{card.description}</span>
+              <span className={styles.categoryArrow}>→</span>
+            </>;
+            // A category without a published column has nothing to open yet.
+            return columnCategories.includes(card.category)
+              ? <Link href={card.href} className={styles.categoryCard} key={card.name}>{cardContent}</Link>
+              : <div className={`${styles.categoryCard} ${styles.categoryCardDisabled}`} key={card.name}>{cardContent}</div>;
+          })}
         </div>
       </section>
 
@@ -265,7 +279,7 @@ export function HomeMobile({
         <div className={styles.directorButtons}><Link className={styles.primaryButton} href="/doctor/lee-ho">원장 프로필</Link><Link className={styles.outlineButton} href="/column">원장 칼럼 →</Link></div>
       </section>
 
-      <EquipmentSwipe id="mobile-equipment" items={equipmentItems} content={content} />
+      <EquipmentSwipe id="mobile-equipment" items={equipmentItems} content={content} columnTreatments={columnTreatments} />
 
       <section className={`${styles.section} ${styles.facility}`} id="mobile-facility">
         <div className={styles.sectionHeading}>
@@ -300,7 +314,12 @@ export function HomeMobile({
       </section>
 
       <footer className={styles.footer}>
-        <BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} footer />
+        <Link href="/" className={styles.footerBrand} onClick={(event) => {
+          // Already on the homepage: back to the top, as the header logo does.
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+        }}><BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} footer /></Link>
         <p>서울 강남구 봉은사로 207, KJ빌딩 3층 · 대표원장 이호 · {phone}</p>
         <FooterPolicyLinks content={content} includePatientRights={false}>
           <Link href="/column">원장 칼럼</Link>

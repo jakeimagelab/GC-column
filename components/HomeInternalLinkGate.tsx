@@ -20,6 +20,10 @@ function shouldDisable(anchor: HTMLAnchorElement) {
   if (url.origin !== window.location.origin) return false;
   if (url.pathname === "/consultation" || url.pathname.startsWith("/treatments/") || url.pathname === "/doctor/lee-ho") return false;
   if (url.pathname === "/column" || url.pathname.startsWith("/column/")) return false;
+  // The promotion menus are links only while an event is live, so they may open.
+  if (url.pathname === "/promotion" || url.pathname.startsWith("/promotion/")) return false;
+  // Logo links to the homepage: their own click handler scrolls back to the top.
+  if (url.pathname === "/" && !url.search) return false;
   if (url.pathname === window.location.pathname && url.hash) return false;
   return true;
 }

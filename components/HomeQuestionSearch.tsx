@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { siteAvailability } from "@/content/siteAvailability";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { COLUMN_TRANSITION_ENABLED, isVisualEditingMode } from "@/lib/motion";
@@ -187,16 +188,18 @@ export function HomeQuestionSearch({ columns, content }: HomeQuestionSearchProps
         <div className={styles.concernGrid}>
           {concernItems.map((item) => {
             const prefix = `home.concern.items.${item.num}`;
-            return (
-              <Link href={item.link} key={item.num} data-motion-item {...attributeEditProps(`${prefix}.link`, "href")}>
-                {item.image ? <ImageSlot className={styles.concernBackground} label="" alt="" image={item.image} editId={`${prefix}.image`} sizes="(max-width: 1024px) 30vw, 17vw" /> : null}
-                <span className={styles.concernText}>
-                  <small {...textEditProps(`${prefix}.num`)}>{item.num}</small>
-                  <b {...textEditProps(`${prefix}.name`)}>{item.name}</b>
-                  <span {...textEditProps(`${prefix}.desc`)}>{item.desc}</span>
-                </span>
-              </Link>
-            );
+            const itemContent = <>
+              {item.image ? <ImageSlot className={styles.concernBackground} label="" alt="" image={item.image} editId={`${prefix}.image`} sizes="(max-width: 1024px) 30vw, 17vw" /> : null}
+              <span className={styles.concernText}>
+                <small {...textEditProps(`${prefix}.num`)}>{item.num}</small>
+                <b {...textEditProps(`${prefix}.name`)}>{item.name}</b>
+                <span {...textEditProps(`${prefix}.desc`)}>{item.desc}</span>
+              </span>
+            </>;
+            // Concern pages are not open yet (content/siteAvailability.ts): same item, no link.
+            return siteAvailability.concernPages
+              ? <Link className={styles.concernItem} href={item.link} key={item.num} data-motion-item {...attributeEditProps(`${prefix}.link`, "href")}>{itemContent}</Link>
+              : <div className={styles.concernItem} key={item.num} data-motion-item>{itemContent}</div>;
           })}
         </div>
       </MotionGroup>

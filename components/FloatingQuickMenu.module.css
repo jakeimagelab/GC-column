@@ -12,7 +12,7 @@
   text-align: center;
 }
 
-.menu > a {
+.menu > a, .menu > .disabled {
   display: block;
   padding: 12px 0;
   border-bottom: 1px solid #eee8e1;
@@ -41,6 +41,8 @@
 }
 .reservationStatus::before { width: 9.9px; height: 9.9px; background: #fff; }
 .menu > .promotion { color: #8c5a3c; font-weight: 700; }
+/* Same as the dimmed header items (색소·모공): text only, no link. */
+.menu > .disabled { opacity: .6; cursor: default; }
 
 .social {
   display: flex;

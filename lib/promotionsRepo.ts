@@ -98,6 +98,23 @@ export const getActivePromotions = cache(async () => {
   }
 });
 
+// Whether any event is live, for the "프로모션" menus. Pages rendered per
+// request pass getActivePromotions().length instead; statically rendered pages
+// use this and follow their own revalidation.
+export const hasLivePromotions = cache(async () => {
+  const preview = isAdminPreview();
+  if (!preview && !getSupabaseConfig()) return false;
+  try {
+    const client = preview ? null : createSupabasePublicClient();
+    const rows = preview ? await previewPromotions() : client ? await readRows(client) : [];
+    const now = Date.now();
+    return rows.some((row) => row.thumb_image && promotionStatus(row, now) === "live");
+  } catch (error) {
+    console.error("Public promotions read failed", (error as Error).cause ?? error);
+    return false;
+  }
+});
+
 // Callers of these two helpers have checked the current user's admin membership.
 export const getAdminPromotions = cache(async () => {
   return isAdminPreview() ? previewPromotions() : readRows(createSupabaseAdminClient());

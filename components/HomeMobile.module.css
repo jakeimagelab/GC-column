@@ -237,6 +237,8 @@
   gap: 8px;
 }
 
+/* Same as the dimmed header items (색소·모공): no link until a column is published. */
+.categoryCardDisabled { opacity: .6; cursor: default; }
 .categoryCard {
   display: grid;
   padding: 16px;
@@ -583,6 +585,7 @@
 .footer p + p { margin-top: 0; }
 .footer .notice { margin-top: 6px; color: #9e968c; }
 .footer a { color: inherit; text-decoration: none; }
+.footerBrand { display: inline-block; }
 .footer p > a { display: inline-block; }
 .footer p > a + a { margin-inline-start: .65em; }
 

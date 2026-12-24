@@ -18,7 +18,7 @@ import type { ColumnRow } from "@/lib/adminColumnStore";
 import type { SiteContent } from "@/content/site-content-types";
 import { getConcernItems, getText } from "@/content/site-content-types";
 import type { RelatedColumn } from "@/lib/column-display";
-import { categories, getCategory, getTreatment, treatments } from "@/content/treatments";
+import { categories, getCategory, getTreatment, isTreatmentPageOpen, treatments } from "@/content/treatments";
 import { SITE_URL } from "@/content/site";
 import { concernKeys } from "@/lib/column-filters";
 import { columnTrustChips, doctorExperienceYears } from "@/lib/clinicProfile";
@@ -596,7 +596,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   const unavailable = phase === "saving" || phase === "conflict" || imageBusy || !editor;
   const statusText = phase === "saved" ? `저장됨 · ${new Intl.DateTimeFormat("ko-KR", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(savedAt))}` : phase === "saving" ? "저장 중…" : phase === "conflict" ? "저장 충돌 · 새로고침 필요" : phase === "error" ? "저장 실패" : "저장 전";
   const figureNode = figureEdit !== null && editor ? editor.state.doc.nodeAt(figureEdit) : null;
-  const linkSuggestions = selected ? [...treatments.filter(t => selected.includes(t.name) || selected.includes(t.menuName ?? t.name)).map(t => ({ label: t.name, href: t.detailPath })), ...relatedColumns.map(c => ({ label: c.title, href: `/column/${c.slug}` }))] : [];
+  const linkSuggestions = selected ? [...treatments.filter(t => isTreatmentPageOpen(t.slug) && (selected.includes(t.name) || selected.includes(t.menuName ?? t.name))).map(t => ({ label: t.name, href: t.detailPath })), ...relatedColumns.map(c => ({ label: c.title, href: `/column/${c.slug}` }))] : [];
   const articleStyle = columnArticleStyle(column);
 
   const emphasisItems: [string, ReactNode, string?][] = [["highlight", <span className="key" key="h">형광펜</span>, "⌘⇧H"], ["bold", <b key="b">굵게</b>, "⌘B"], ["quote", "“따옴표”"], ["accent", <span className={styles.accentSample} key="a">강조색 글자</span>], ["underline", <u key="u">밑줄</u>], ["lead", <span className={styles.leadSample} key="l">명조로 크게</span>]];

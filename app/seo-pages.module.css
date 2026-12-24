@@ -22,7 +22,7 @@
 .clinic p { margin: 4px 0; color: #cfc8bf; }
 .buttons { display: flex; gap: 10px; }
 .treatments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.treatments a { padding: 18px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 5px; }
+.treatments>:is(a,div) { padding: 18px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 5px; }
 .treatments span { color: var(--muted); font-size: 13px; }
 .faqList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .faqList article { padding: 20px; background: var(--paper); }

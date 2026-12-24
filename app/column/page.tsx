@@ -18,7 +18,7 @@ import { MotionGroup } from "@/components/motion/MotionGroup";
 import { getPublishedColumns } from "@/lib/columnsRepo";
 import { columnExcerpts, columnTreatmentSearchNames } from "@/content/site";
 import { getConcernItems, getImage, getText, textEditProps } from "@/content/site-content-types";
-import { getCategory, getTreatment, isTreatmentPageVisible } from "@/content/treatments";
+import { getCategory, getTreatment, isTreatmentPageVisible, treatmentPageHref } from "@/content/treatments";
 import { readPublicSiteContent } from "@/lib/contentStore";
 import { collectionNodes, formatDateKo, graph } from "@/lib/seo";
 import { buildPublicMetadata } from "@/lib/seoSettings";
@@ -141,7 +141,8 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
                   <span {...textEditProps("column.feature.treatments")}>{getText(content, "column.feature.treatments")}</span>
                   {feature.treatmentSlugs.flatMap((slug) => {
                     const treatment = getTreatment(slug);
-                    return treatment ? [<Link href={treatment.detailPath} key={slug}>{treatment.name} →</Link>] : [];
+                    const href = treatmentPageHref(slug);
+                    return treatment ? [href ? <Link href={href} key={slug}>{treatment.name} →</Link> : <div key={slug}>{treatment.name} →</div>] : [];
                   })}
                 </div>
               </article>
@@ -209,10 +210,16 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
               if (!treatment || !isTreatmentPageVisible(slug)) return [];
               const thumbnail = getImage(content, `treatments.${slug}.thumbnail`);
               const hasLocalThumbnail = thumbnail.src?.startsWith("/uploads/");
-              return [<Link href={treatment.detailPath} key={slug} data-motion-item style={{ "--treatment-color": treatment.brandColor ?? "#8c7b6b" } as CSSProperties}>
+              const href = treatmentPageHref(slug);
+              const itemStyle = { "--treatment-color": treatment.brandColor ?? "#8c7b6b" } as CSSProperties;
+              const itemContent = <>
                 <span className={styles.treatmentVisual}>{hasLocalThumbnail ? <ImageSlot label="" alt={thumbnail.alt} image={thumbnail} sizes="150px" unoptimized priority /> : null}</span>
                 <b>{treatment.name} →</b><span>{treatment.desc}</span>
-              </Link>];
+              </>;
+              // Closed treatment pages keep their place and name, without a link.
+              return [href
+                ? <Link href={href} key={slug} data-motion-item style={itemStyle}>{itemContent}</Link>
+                : <div key={slug} data-motion-item style={itemStyle}>{itemContent}</div>];
             })}
           </MotionGroup>
         </section>

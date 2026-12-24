@@ -137,6 +137,21 @@ export function isTreatmentPageVisible(slug: string) {
   return !hiddenTreatmentPageSlugs.has(slug);
 }
 
+// Treatment pages open to visitors. Every other treatment keeps its name on
+// the site but links nowhere, and its address answers 404. Add a slug here to
+// open its page again.
+export const openTreatmentPageSlugs = new Set(["thermage-flx"]);
+
+export function isTreatmentPageOpen(slug: string) {
+  return isTreatmentPageVisible(slug) && openTreatmentPageSlugs.has(slug);
+}
+
+// The page address for links, or undefined while the page is closed.
+export function treatmentPageHref(slug: string) {
+  const treatment = getTreatment(slug);
+  return treatment && isTreatmentPageOpen(slug) ? treatment.detailPath : undefined;
+}
+
 export function getCategory(slug: Category["slug"]) {
   return categories.find((category) => category.slug === slug);
 }

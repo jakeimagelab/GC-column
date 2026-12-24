@@ -3,17 +3,15 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type UIEvent } from "react";
 import { getText, type EquipmentContentItem, type SiteContent } from "@/content/site-content-types";
-import { getTreatment, isTreatmentPageVisible } from "@/content/treatments";
-import { getTreatmentDetail } from "@/content/treatments/index";
 import { isVisualEditingMode } from "@/lib/motion";
 import { EditableRichText, renderRichText } from "./EditableRichText";
-import { EquipmentStage } from "./EquipmentStage";
+import { EquipmentStage, equipmentLinks } from "./EquipmentStage";
 import { EquipmentSwipe } from "./EquipmentSwipe";
 import { ImageSlot } from "./ImageSlot";
 import { useDesktopMotion } from "./motion/useDesktopMotion";
 import styles from "./EquipmentCarousel.module.css";
 
-type EquipmentCarouselProps = { items: EquipmentContentItem[]; content: SiteContent };
+type EquipmentCarouselProps = { items: EquipmentContentItem[]; content: SiteContent; columnTreatments?: readonly string[] };
 type EquipmentAction = "add" | "delete" | "moveBefore" | "moveAfter";
 
 type EquipmentCardProps = {
@@ -23,6 +21,7 @@ type EquipmentCardProps = {
   itemCount: number;
   duplicate?: boolean;
   revealDelay?: number;
+  columnTreatments?: readonly string[];
 };
 
 function getCarouselScroll(viewport: HTMLDivElement, track: HTMLDivElement, itemCount = 0) {
@@ -38,11 +37,9 @@ function wrapIndex(index: number, count: number) {
   return count ? ((index % count) + count) % count : 0;
 }
 
-function EquipmentCard({ item, editMode = false, onEdit, itemCount, duplicate = false, revealDelay = 0 }: EquipmentCardProps) {
+function EquipmentCard({ item, editMode = false, onEdit, itemCount, duplicate = false, revealDelay = 0, columnTreatments = [] }: EquipmentCardProps) {
   const editPrefix = `home.equipment.items.${item.id}`;
-  const treatment = getTreatment(item.id);
-  const detailPath = treatment && isTreatmentPageVisible(treatment.slug) && getTreatmentDetail(treatment.categorySlug, treatment.slug) ? treatment.detailPath : "";
-  const relatedPath = treatment ? `/column?treatment=${encodeURIComponent(treatment.slug)}#column-search-anchor` : "";
+  const { detailPath, relatedPath } = equipmentLinks(item, columnTreatments);
   const cardContent = <>
     <div className={styles.imageWrap}>
       <ImageSlot className={styles.equipmentSlot} label="" alt="" editId={duplicate ? undefined : `${editPrefix}.image`} image={item.image} />
@@ -78,7 +75,7 @@ function EquipmentCard({ item, editMode = false, onEdit, itemCount, duplicate = 
   );
 }
 
-export function EquipmentCarousel({ items, content }: EquipmentCarouselProps) {
+export function EquipmentCarousel({ items, content, columnTreatments = [] }: EquipmentCarouselProps) {
   const [editMode, setEditMode] = useState(false);
   const canRotate = items.length > 5;
   const sectionRef = useRef<HTMLElement>(null);
@@ -332,8 +329,8 @@ export function EquipmentCarousel({ items, content }: EquipmentCarouselProps) {
   return (
     <div id="equipment">
     {/* PC (1024px+) uses the pinned scroll stage, narrower widths the sideways swipe; the editor keeps this carousel on every width. */}
-    {editMode ? null : <EquipmentStage items={items} content={content} />}
-    {editMode ? null : <EquipmentSwipe items={items} content={content} />}
+    {editMode ? null : <EquipmentStage items={items} content={content} columnTreatments={columnTreatments} />}
+    {editMode ? null : <EquipmentSwipe items={items} content={content} columnTreatments={columnTreatments} />}
     <section
       ref={sectionRef}
       data-scroll-world-scene
@@ -373,12 +370,12 @@ export function EquipmentCarousel({ items, content }: EquipmentCarouselProps) {
           >
             {renderedItems.map((item, renderedIndex) => {
               const editableCopy = !canRotate || (renderedIndex >= items.length && renderedIndex < items.length * 2);
-              return <EquipmentCard item={item} editMode={editableCopy} onEdit={editEquipment} itemCount={items.length} key={`${renderedIndex}-${item.id}`} />;
+              return <EquipmentCard item={item} editMode={editableCopy} onEdit={editEquipment} itemCount={items.length} columnTreatments={columnTreatments} key={`${renderedIndex}-${item.id}`} />;
             })}
           </div>
         ) : (
           <div ref={trackRef} className={`${styles.track} ${styles.manualTrack}`}>
-            {renderedItems.map((item, index) => <EquipmentCard item={item} itemCount={items.length}
+            {renderedItems.map((item, index) => <EquipmentCard item={item} itemCount={items.length} columnTreatments={columnTreatments}
               duplicate={canRotate && (index < items.length || index >= items.length * 2)}
               revealDelay={Math.min(wrapIndex(index, items.length), 5) * .12} key={`${index}-${item.id}`} />)}
           </div>

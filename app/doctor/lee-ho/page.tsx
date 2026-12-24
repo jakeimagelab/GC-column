@@ -10,6 +10,7 @@ import { getPublishedColumns } from "@/lib/columnsRepo";
 import { getImage, getText } from "@/content/site-content-types";
 import { SITE_URL } from "@/content/site";
 import { readPublicSiteContent } from "@/lib/contentStore";
+import { hasLivePromotions } from "@/lib/promotionsRepo";
 import { graph } from "@/lib/seo";
 import { buildPublicMetadata } from "@/lib/seoSettings";
 import { getClinicAddress, splitLines } from "@/lib/site-info";
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DoctorProfilePage() {
-  const content = await readPublicSiteContent();
+  const [content, promotionOpen] = await Promise.all([readPublicSiteContent(), hasLivePromotions()]);
   const phone = getText(content, "common.clinic.phone");
   const phoneHref = `tel:${phone.replace(/[^0-9+]/g, "")}`;
   const columns = (await getPublishedColumns()).filter((column) => column.author.includes(getText(content, "doctor.name")));
@@ -42,7 +43,7 @@ export default async function DoctorProfilePage() {
 
   return (
     <main className="pageFrame">
-      <ColumnHeader content={content} lightOnScroll />
+      <ColumnHeader content={content} lightOnScroll promotionOpen={promotionOpen} />
       <JsonLd value={pageGraph} />
       <div className={styles.content}>
         <section className={styles.profile} data-scroll-world-scene data-scroll-world-strength="subtle">
@@ -70,7 +71,7 @@ export default async function DoctorProfilePage() {
         </section>
       </div>
       <ColumnFooter content={content} />
-      <FloatingQuickMenu content={content} compact />
+      <FloatingQuickMenu content={content} compact promotionOpen={promotionOpen} />
     </main>
   );
 }

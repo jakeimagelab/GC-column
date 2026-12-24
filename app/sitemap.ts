@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPublishedColumns } from "@/lib/columnsRepo";
 import { getActivePromotions } from "@/lib/promotionsRepo";
-import { categories, isTreatmentPageVisible } from "@/content/treatments";
+import { categories, isTreatmentPageOpen } from "@/content/treatments";
 import { treatmentDetails } from "@/content/treatments/index";
 import { SITE_URL } from "@/content/site";
 import { getSiteSettings } from "@/lib/siteSettings";
@@ -19,14 +19,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${SITE_URL}/promotion/${slug}`, lastModified: updated_at, changeFrequency: "weekly" as const, priority: 0.7,
     })),
     { url: `${SITE_URL}/doctor/lee-ho`, changeFrequency: "monthly", priority: 0.8, images: [`${SITE_URL}/opengraph-image`] },
-    ...treatmentDetails.filter((treatment) => isTreatmentPageVisible(treatment.slug)).map((treatment) => ({
+    ...treatmentDetails.filter((treatment) => isTreatmentPageOpen(treatment.slug)).map((treatment) => ({
       url: `${SITE_URL}/treatments/${treatment.category}/${treatment.slug}`,
       lastModified: treatment.updatedAt,
       changeFrequency: "monthly" as const,
       priority: 0.8,
       images: treatment.hero.image.src ? [`${SITE_URL}${treatment.hero.image.src}`] : undefined,
     })),
-    ...categories.map((category) => ({ url: `${SITE_URL}/column/category/${category.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
+    // Category pages without a published column are noindex: leave them out.
+    ...categories.filter((category) => columns.some((column) => column.categorySlug === category.slug))
+      .map((category) => ({ url: `${SITE_URL}/column/category/${category.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...columns.map((column) => {
       const image = column.listImage || column.heroImage || column.photo.src;
       return {
