@@ -100,7 +100,7 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
         areas: ["얼굴", "바디"],
         desc: "넓은 면적을 고르게 시술하는 기본 팁입니다.",
         productImage: "/uploads/treatments/thermage-flx/tip-total-4.png",
-        handpieceImage: "/uploads/treatments/thermage-flx/handpiece-tip-total.png",
+        handpieceImage: "/uploads/treatments/thermage-flx/handpiece-illust-tip-total.png",
         glow: "#E05BC8",
       },
       {
@@ -109,7 +109,7 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
         areas: ["눈꺼풀", "눈가"],
         desc: "눈가처럼 좁고 얇은 부위를 위한 작은 팁입니다.",
         productImage: "/uploads/treatments/thermage-flx/tip-eye.png",
-        handpieceImage: "/uploads/treatments/thermage-flx/handpiece-tip-eye.png",
+        handpieceImage: "/uploads/treatments/thermage-flx/handpiece-illust-tip-eye.png",
         glow: "#62C24A",
       },
     ],

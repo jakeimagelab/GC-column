@@ -131,7 +131,7 @@ export const megaMenuTreatmentOrder: Record<Category["slug"], string[]> = {
   filler: ["neck-wrinkle-filler", "hand-filler", "eye-area-filler", "earlobe-filler"],
 };
 
-const hiddenTreatmentPageSlugs = new Set(["rejuran", "lituo"]);
+const hiddenTreatmentPageSlugs = new Set(["rejuran", "lituo", "inmode"]);
 
 export function isTreatmentPageVisible(slug: string) {
   return !hiddenTreatmentPageSlugs.has(slug);

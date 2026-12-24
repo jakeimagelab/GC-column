@@ -9,7 +9,7 @@ import { ImageSlot } from "./ImageSlot";
 import { useHeaderScrolled } from "./useHeaderScrolled";
 import { getConcernItems, getImage, getText, textEditProps, type SiteContent } from "@/content/site-content-types";
 import { siteAvailability } from "@/content/siteAvailability";
-import { categories, getTreatmentCategoryPath, megaMenuTreatmentOrder, treatmentPageHref, treatments } from "@/content/treatments";
+import { categories, getTreatmentCategoryPath, isTreatmentPageVisible, megaMenuTreatmentOrder, treatmentPageHref, treatments } from "@/content/treatments";
 import styles from "./ColumnHeader.module.css";
 
 // promotionOpen: at least one event is live; otherwise "프로모션" shows as plain text.
@@ -21,7 +21,7 @@ const menuGroups = categories.map((category) => ({
   enabled: category.slug === "lifting",
   items: megaMenuTreatmentOrder[category.slug].flatMap((slug) => {
     const item = treatments.find((treatment) => treatment.slug === slug);
-    if (!item || /\[[^\]]+\]/.test(item.name)) return [];
+    if (!item || !isTreatmentPageVisible(slug) || /\[[^\]]+\]/.test(item.name)) return [];
     return [{ ...item, href: treatmentPageHref(item.slug), menuLabel: item.menuName ?? item.name, menuDesc: item.desc.replace(/\s*\[[^\]]+\]\s*/g, " ").trim() }];
   }),
 }));

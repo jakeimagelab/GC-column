@@ -530,7 +530,7 @@
 .tipHandpiece {
   position: relative;
   height: min(80svh, 720px);
-  aspect-ratio: 170 / 920;
+  aspect-ratio: 303 / 1512;
 }
 .tipHandpiece img.tipHandpieceImage {
   opacity: 0;
