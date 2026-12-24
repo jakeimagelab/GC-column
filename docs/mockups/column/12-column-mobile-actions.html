@@ -1,0 +1,58 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>칼럼 모바일 · 목차 바 → 버튼 전환 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap"><style>
+*{box-sizing:border-box;margin:0}body{background:#F6F1EA;font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;color:#2A211C;word-break:keep-all;line-height:1.6}
+.l{display:block;white-space:nowrap}.w{width:1040px;margin:0 auto}.mj,h2,h3{font-family:'Nanum Myeongjo',serif;font-weight:400;letter-spacing:-.02em}
+.en{font-family:Montserrat,sans-serif;font-size:11px;letter-spacing:.28em;color:#75665A;display:block}
+.lk{font-size:14px;border-bottom:1px solid currentColor;padding-bottom:2px;white-space:nowrap}
+.who{display:grid;grid-template-columns:1fr 300px;gap:64px;border-top:1px solid #2A211C;border-bottom:1px solid #DDD5CB;padding:44px 0 46px;margin-top:90px}
+.au{display:flex;gap:26px}.au img{width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:50% 16%;flex:none}
+.au h2{font-size:27px;line-height:1.4;margin-top:6px}.nm{display:flex;justify-content:space-between;align-items:flex-end}.au .tx{flex:1}
+.g{font-size:16px;line-height:1.8;margin-top:16px}.c{font-size:13.5px;line-height:1.85;color:#75665A;margin-top:14px}
+.q{border-left:1px solid #DDD5CB;margin-left:-32px;padding-left:32px;display:flex;flex-direction:column}
+.q h3{font-size:25px;line-height:1.5}.q p{font-size:15px;color:#5C4F45;margin-top:12px}.q .bt{margin-top:auto}
+.bt{display:flex;align-items:center;justify-content:center;height:52px;background:#B4553A;color:#fff;font-weight:700;font-size:15.5px;border-radius:9px}
+.nx{padding:84px 0 40px}.nx .hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px}.nx h2{font-size:30px;margin-top:8px}
+.cd{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.cd img{width:100%;height:222px;object-fit:cover;display:block}.cd small{font-size:13px;color:#A2482F;display:block;margin-top:16px}.cd b{font-family:'Nanum Myeongjo',serif;font-weight:400;font-size:20px;line-height:1.5;display:block;margin-top:5px}.cd i{font-style:normal;font-size:13px;color:#75665A;display:block;margin-top:8px}
+.sh{padding:0 0 76px;font-size:14px;color:#5C4F45}
+.bd{background:#2A211C;color:#fff}.bd .w{display:flex;justify-content:space-between;align-items:flex-end;padding:60px 0}.bd .en{color:#C9BBAE}.bd h2{font-size:28px;margin:10px 0 18px}.ch{display:flex;gap:9px}.ch span{border:1px solid #7A6C62;border-radius:999px;padding:8px 17px;font-size:14px;white-space:nowrap}
+.cs p{font-size:15px;color:#DCD0C5;text-align:right;margin-bottom:14px}.cs div{display:flex;gap:9px;justify-content:flex-end}.cs div span{height:46px;padding:0 20px;display:flex;align-items:center;border:1px solid #7A6C62;border-radius:9px;font-size:14.5px;white-space:nowrap}.cs .k{background:#FEE500;color:#2A211C;border-color:#FEE500;font-weight:700}
+.pc{display:none!important}.mo{display:block!important}.w{width:auto;margin:0 22px}
+.who{display:block;padding:32px 0 34px;margin-top:56px}.au{display:block}.au .r{display:flex;gap:16px;align-items:center}.au img{width:72px;height:72px}.au h2{font-size:24px;margin-top:3px}.g{font-size:15.5px;margin-top:20px}
+.q{border-left:0;margin:32px 0 0;padding:30px 0 0;border-top:1px solid #DDD5CB}.q h3{font-size:24px}.q .bt{margin-top:22px}
+.nx{padding:60px 0 32px}.nx .hd{display:block;margin-bottom:22px}.nx h2{font-size:26px}
+.cd{display:block}.cd>div{display:grid;grid-template-columns:112px 1fr;gap:16px;padding:18px 0;border-top:1px solid #DDD5CB}.cd img{height:112px;object-position:72% 50%}.cd small{margin-top:0}.cd b{font-size:17.5px}.cd i{margin-top:5px}
+.mi{display:inline!important}.sh{padding:0 0 56px;display:flex;justify-content:space-between}.bd .w{display:block;padding:48px 0 52px}.bd h2{font-size:25px}.ch{gap:7px}.ch span{padding:7px 12px;font-size:13.5px}.cs{margin-top:36px}.cs p{text-align:left;font-size:15.5px}.cs div{display:grid;grid-template-columns:1fr 1fr}.cs div span{justify-content:center;height:50px;padding:0}
+/* 시술 섹션: 연한 베이지 */
+.bd{background:#EAE0D4;color:#2A211C}.bd .en{color:#75665A}.ch{flex-wrap:wrap}.ch span{background:var(--c);border-color:var(--c);font-weight:500;padding:8px 17px}.cs p{color:#43372E}.cs{border-top:1px solid #D3C5B5;padding-top:28px;margin-top:32px}.cs p{margin-bottom:12px}.tel{display:flex;align-items:baseline;gap:12px;color:#2A211C;text-decoration:none;font-size:25px;font-weight:500;letter-spacing:-.01em;line-height:1.5;white-space:nowrap}.tel small{font-size:14px;font-weight:400;color:#75665A;letter-spacing:0}
+.who{border-bottom:0}.nx{border-top:1px solid #DDD5CB}
+/* 위쪽 바: 읽는 동안 목차, 본문이 끝나면 같은 자리에서 버튼 */
+.top{position:sticky;top:0;z-index:9;height:64px;background:#F6F1EA;border-bottom:1px solid #DDD5CB;overflow:hidden}
+.pg{position:absolute;left:0;top:0;height:2px;width:100%;background:#B4553A;transform:scaleX(0);transform-origin:0 0;z-index:2}
+.top>div{position:absolute;inset:0;padding:0 18px;display:flex;align-items:center;transition:transform .32s cubic-bezier(.2,.7,.3,1),opacity .22s,visibility .32s}
+.toc{justify-content:space-between;font-size:14.5px;gap:16px}.toc b{font-weight:700;white-space:nowrap}.toc span{color:#5C4F45;white-space:nowrap}
+.act{gap:8px;justify-content:center;opacity:0;visibility:hidden;transform:translateY(100%)}.act button{position:relative;flex:0 0 calc((100% - 16px)/3*.85);height:37.4px;border-radius:8px;border:1px solid #CFC1B0;background:#fff;color:#2A211C;font:700 12.5px 'Noto Sans KR','Noto Sans CJK KR',sans-serif;white-space:nowrap;cursor:pointer}.act button:after{content:'';position:absolute;inset:-4px -3px}.act .qq{background:#B4553A;border-color:#B4553A;color:#fff}.act .kk{background:#FEE500;border-color:#FEE500;color:#191919}
+.end .toc{opacity:0;visibility:hidden;transform:translateY(-100%)}.end .act{opacity:1;visibility:visible;transform:none}.end .pg{opacity:0}
+.up{position:fixed;z-index:9;right:18px;bottom:22px;width:44px;height:44px;border-radius:50%;border:1px solid #D3C5B5;background:#fff;color:#2A211C;font-size:17px;box-shadow:0 4px 14px rgba(42,33,28,.14);cursor:pointer}
+.sk{margin:0 0 26px}.sk i{display:block;height:11px;border-radius:3px;background:#E6DDD2;margin-bottom:14px}.ft{padding:34px 22px 110px;font-size:13px;color:#75665A;background:#FBF9F6}
+@media(min-width:641px){html{background:#DAD0C5}body{width:390px;margin:0 auto}.up{right:calc(50% - 177px)}}
+@media(max-width:380px){.cd>div{grid-template-columns:96px 1fr;gap:14px}.cd img{height:96px}.cd b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.top>div{transition:none}}
+</style></head><body>
+<div class="top" id="top"><i class="pg" id="pg"></i><div class="toc"><b>01 세르프는 어떤 장비인가요?</b><span>목차 ⌄</span></div><div class="act"><button>공유</button><button class="qq">질문하기</button><button class="kk">카카오톡</button></div></div>
+<div class="w" id="read" style="padding-top:40px"><span class="en" style="margin-bottom:26px">칼럼 본문</span><p class="sk"><i style="width:100%"></i><i style="width:96%"></i><i style="width:99%"></i><i style="width:62%"></i></p><p class="sk"><i style="width:98%"></i><i style="width:100%"></i><i style="width:71%"></i></p><p class="sk"><i style="width:100%"></i><i style="width:95%"></i><i style="width:98%"></i><i style="width:100%"></i><i style="width:44%"></i></p><p class="sk"><i style="width:97%"></i><i style="width:100%"></i><i style="width:66%"></i></p><p class="sk"><i style="width:100%"></i><i style="width:98%"></i><i style="width:100%"></i><i style="width:53%"></i></p></div>
+
+<div class="w who"><div class="au"><div class="r"><img src="img/doctor.jpg" alt=""><div class="mo"><span class="en">WRITTEN BY</span><h2>대표원장 이호</h2></div></div><div class="tx"><div class="nm pc" style="display:flex"><div><span class="en">WRITTEN BY</span><h2>대표원장 이호</h2></div><span class="lk">원장 프로필 →</span></div>
+<p class="g pc"><span class="l">언주역 피부과 글로리의원</span><span class="l">대표원장이 직접 책임지고 1:1 상담과 시술을 진행합니다.</span></p><p class="g mo"><span class="l">언주역 피부과 글로리의원</span><span class="l">대표원장이 직접 책임지고</span><span class="l">1:1 상담과 시술을 진행합니다.</span></p>
+<p class="c pc"><span class="l">피부미용진료 13년 경력 · 한양대학교 의과대학 졸업</span><span class="l">前 리쥬미의원 원장 · 前 바오밥성형외과 원장 · 前 에이스의원 원장</span></p><p class="c mo"><span class="l">피부미용진료 13년 경력</span><span class="l">한양대학교 의과대학 졸업</span><span class="l">前 리쥬미의원 원장 · 前 바오밥성형외과 원장</span><span class="l">前 에이스의원 원장</span></p><div class="mo" style="margin-top:18px"><span class="lk">원장 프로필 →</span></div></div></div>
+</div>
+<div class="w nx"><div class="hd"><div><span class="en">READ NEXT</span><h2>함께 읽으면 좋은 글</h2></div><span class="lk pc">칼럼 전체 보기 →</span></div>
+<div class="cd"><div><img src="img/next-1.jpg" alt=""><div><small>리프팅</small><b><span class="l">울쎄라 써마지,</span><span class="l">어떤 시술이 내게 잘 맞을까?</span></b><i>7분 읽기</i></div></div><div><img src="img/next-2.jpg" alt=""><div><small>리프팅</small><b><span class="l">리프팅 시술 후 냉찜질에</span><span class="l">대해서 궁금한 점</span></b><i>7분 읽기</i></div></div><div><img src="img/next-3.jpg" alt=""><div><small>리프팅</small><b><span class="l">울쎄라 300샷과 400샷,</span><span class="l">효과 차이?</span></b><i>5분 읽기</i></div></div></div></div>
+<div class="w sh"><span class="lk">공유·저장</span><span class="lk mo mi">칼럼 전체 보기 →</span></div>
+<div class="bd"><div class="w"><div><span class="en">RELATED TREATMENTS</span><h2>이 글에서 다룬 시술</h2><div class="ch"><span style="--c:#F4ABA2">세르프</span><span style="--c:#4B2D73;color:#fff">써마지</span><span style="--c:#F2C12E">울쎄라</span><!-- 칼럼에 온다가 있으면: <span style="--c:#A9D3A0">온다</span> --></div></div><div class="cs"><p><span class="l">나에게 맞는 조합은</span><span class="l">대표원장이 직접 상담합니다</span></p><a class="tel" href="tel:0269587525"><small>전화 상담</small>02-6958-7525</a></div></div></div>
+<div class="ft">글로리의원 원장 칼럼</div><button class="up" id="up" aria-label="맨 위로">↑</button>
+<script>
+const $=i=>document.getElementById(i),who=document.querySelector('.who');
+function draw(){const y=scrollY,end=who.getBoundingClientRect().top<innerHeight*.55;$('top').classList.toggle('end',end);
+$('pg').style.transform=`scaleX(${Math.min(1,y/Math.max(1,who.offsetTop-innerHeight*.55))})`}
+addEventListener('scroll',draw,{passive:true});addEventListener('resize',draw);$('up').onclick=()=>scrollTo({top:0,behavior:'smooth'});draw();
+</script></body></html>
