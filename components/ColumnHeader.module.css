@@ -254,3 +254,10 @@
   .heroLight.heroTop .surface:not(.open) .brand img { opacity: 0; }
   .heroLight.heroTop .surface:not(.open) [data-logo-tint] { display: block; }
 }
+
+/* Mobile menu: equipment thumbnail beside each treatment name. */
+.mobileMenu section>div>.mobileTreatmentItem { flex-direction:row; align-items:center; gap:12px; }
+.mobileItemVisual { width:48px; height:48px; flex:none; border-radius:8px; overflow:hidden; display:block; background:#f4ecdd; }
+.mobileItemVisual img { width:100%; height:100%; padding:4px; display:block; object-fit:contain; }
+.mobileItemVisual .itemFallback { font-size:17px; }
+.mobileItemCopy { min-width:0; display:flex; flex-direction:column; gap:4px; }

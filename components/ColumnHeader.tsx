@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -248,10 +249,18 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
             const expanded = mobileCategory === group.slug;
             return group.items.length ? <section key={group.slug}><button type="button" aria-expanded={expanded} onClick={() => setMobileCategory(expanded ? null : group.slug)}><span>{group.name}</span><span>{expanded ? "−" : "+"}</span></button>{expanded ? <div>{group.items.map((item) => {
               const menuNameId = `treatments.${item.slug}.menuName`;
-              const itemContent = <><b {...textEditProps(menuNameId)}>{getText(content, menuNameId)}</b>{item.menuDesc ? <small>{item.menuDesc}</small> : null}</>;
+              const menuLabel = getText(content, menuNameId);
+              // Same equipment thumbnail as the desktop menu (not an edit slot: the desktop one is).
+              const image = getImage(content, `treatments.${item.slug}.thumbnail`);
+              const itemContent = <>
+                <span className={styles.mobileItemVisual} aria-hidden="true">
+                  {image.src?.startsWith("/uploads/") ? <Image src={image.src} alt="" width={48} height={48} unoptimized /> : <span className={styles.itemFallback}>{menuLabel.charAt(0)}</span>}
+                </span>
+                <span className={styles.mobileItemCopy}><b {...textEditProps(menuNameId)}>{menuLabel}</b>{item.menuDesc ? <small>{item.menuDesc}</small> : null}</span>
+              </>;
               return item.href
-                ? <Link href={item.href} key={item.slug} onClick={() => { setMobileOpen(false); setMobileCategory(null); }}>{itemContent}</Link>
-                : <div key={item.slug}>{itemContent}</div>;
+                ? <Link className={styles.mobileTreatmentItem} href={item.href} key={item.slug} onClick={() => { setMobileOpen(false); setMobileCategory(null); }}>{itemContent}</Link>
+                : <div className={styles.mobileTreatmentItem} key={item.slug}>{itemContent}</div>;
             })}</div> : null}</section> : <Link className={styles.mobileCategoryLink} key={group.slug} href={`/column/category/${group.slug}`} onClick={() => setMobileOpen(false)}>{group.name}</Link>;
           })}
           {promotionOpen
