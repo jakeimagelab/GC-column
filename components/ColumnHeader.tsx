@@ -44,7 +44,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   const isColumnMain = page === "main";
   // The logo always leads to the homepage; on the homepage itself it scrolls back to the top.
   const onHomepage = usePathname() === "/";
-  const concernsOpen = siteAvailability.concernPages;
+  const concernLinks = siteAvailability.concernPages;
   const scrolled = useHeaderScrolled(isHome ? "(min-width: 0px)" : undefined);
   const lightScrolled = lightOnScroll && scrolled;
   const concerns = getConcernItems(content);
@@ -126,9 +126,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
           </Link>
 
           <nav className={styles.nav} aria-label="주 메뉴" data-home-intro-nav={isHome ? "" : undefined}>
-            {concernsOpen
-              ? <button type="button" className={styles.hasMenu} onMouseEnter={() => showPanel("concerns")} onFocus={() => showPanel("concerns")} onClick={() => togglePanel("concerns")} aria-expanded={panel === "concerns"}>피부 고민 <i aria-hidden="true" /></button>
-              : <button type="button" disabled>피부 고민</button>}
+            <button type="button" className={styles.hasMenu} onMouseEnter={() => showPanel("concerns")} onFocus={() => showPanel("concerns")} onClick={() => togglePanel("concerns")} aria-expanded={panel === "concerns"}>피부 고민 <i aria-hidden="true" /></button>
             {menuGroups.map((group) => !group.enabled ? (
               <button key={group.slug} type="button" disabled>{group.name}</button>
             ) : group.items.length ? (
@@ -164,7 +162,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
           {panel === "concerns" ? (
             <div className={`${styles.concernPanel} ${concernPhotos.length ? styles.concernPanelWithPreview : ""}`}>
               <div className={styles.concernGrid}>
-                {concerns.map((concern) => (
+                {concerns.map((concern) => concernLinks ? (
                   <Link
                     href={concern.link}
                     key={concern.num}
@@ -177,6 +175,12 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
                     <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>
                     <i aria-hidden="true">→</i>
                   </Link>
+                ) : (
+                  // Concern pages are not open yet: hovering still previews the photo, no link or arrow.
+                  <div key={concern.num} data-active={activeConcern?.num === concern.num} onMouseEnter={() => setActiveConcernNumber(concern.num)}>
+                    <span className={styles.concernNumber}>{concern.num}</span>
+                    <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>
+                  </div>
                 ))}
               </div>
               {concernPhotos.length ? (
@@ -222,13 +226,14 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
 
         <div className={`${styles.mobileMenu} ${mobileOpen ? styles.mobileMenuVisible : ""}`} aria-hidden={!mobileOpen}>
           <section>
-            {concernsOpen
-              ? <button type="button" aria-expanded={mobileCategory === "concerns"} onClick={() => setMobileCategory(mobileCategory === "concerns" ? null : "concerns")}><span>피부 고민</span><span>{mobileCategory === "concerns" ? "−" : "+"}</span></button>
-              : <button type="button" disabled>피부 고민</button>}
-            {concernsOpen && mobileCategory === "concerns" ? <div className={styles.mobileConcernGrid}>
-              {concerns.map((concern) => <Link href={concern.link} key={concern.num} onClick={() => setMobileOpen(false)}>
-                <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>
-              </Link>)}
+            <button type="button" aria-expanded={mobileCategory === "concerns"} onClick={() => setMobileCategory(mobileCategory === "concerns" ? null : "concerns")}><span>피부 고민</span><span>{mobileCategory === "concerns" ? "−" : "+"}</span></button>
+            {mobileCategory === "concerns" ? <div className={styles.mobileConcernGrid}>
+              {concerns.map((concern) => {
+                const concernCopy = <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>;
+                return concernLinks
+                  ? <Link href={concern.link} key={concern.num} onClick={() => setMobileOpen(false)}>{concernCopy}</Link>
+                  : <div key={concern.num}>{concernCopy}</div>;
+              })}
             </div> : null}
           </section>
           {menuGroups.map((group) => {
