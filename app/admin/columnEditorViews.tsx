@@ -21,7 +21,9 @@ import { LayerDiagram } from "@/components/LayerDiagram";
 import { sizedColumnFigure } from "@/lib/columnWebzine";
 import { resolveCompareMix } from "@/lib/columnCompareMix";
 import { ColumnCompareMix } from "@/components/ColumnCompareMix";
-import { CompareBodyText } from "@/components/motion/HighlightedText";
+import { ColumnSentenceText, CompareBodyText } from "@/components/motion/HighlightedText";
+import { ColumnTable } from "@/components/ColumnTable";
+import { withoutReviewMarkers } from "@/lib/columnTextLayout";
 import { typographyCss } from "@/lib/columnTypography";
 import page from "@/app/column/[slug]/page.module.css";
 import faqStyles from "@/components/FaqList.module.css";
@@ -132,7 +134,7 @@ export class HeroView extends ColumnView {
     this.img = el("img", "", { alt: "" });
     Object.assign(this.img.style, { position: "absolute", inset: "0", width: "100%", height: "100%" });
     figure.append(this.img);
-    const button = chrome(el("button", ui.coverButton, { type: "button" }));
+    const button = chrome(el("button", ui.coverButton, { type: "button", "data-editor-aid": "" }));
     button.textContent = "배경 사진 바꾸기";
     button.addEventListener("click", () => this.context?.actions.changeCover());
     const inner = el("div", page.articleCoverInner);
@@ -219,7 +221,7 @@ export class AnswerView extends ColumnView {
       if (!this.video.isConnected) this.row.append(this.video);
       this.videoIsland.render(<>
         <ColumnVideoHero src={video.src} poster={video.poster} title={video.title} transcript={video.transcript} duration={video.duration} kicker={`DOCTOR'S ANSWER${video.duration ? ` · ${video.duration}` : ""}`} />
-        <button type="button" className={ui.mediaButton} onClick={() => context.actions.changeVideo()}>영상 바꾸기</button>
+        <button type="button" className={ui.mediaButton} data-editor-aid="" onClick={() => context.actions.changeVideo()}>영상 바꾸기</button>
       </>);
     } else if (this.video.isConnected) this.video.remove();
   }
@@ -265,6 +267,8 @@ export class SectionView extends ColumnView {
 /* Section number, English label and heading. */
 export class SectionHeaderView extends ColumnView {
   private input: HTMLInputElement;
+  private labelText: HTMLElement;
+  private editing = false;
   constructor(props: ViewProps) {
     super(props);
     this.dom = el("div", ui.sectionHead, { "data-editor-section-head": "" });
@@ -278,7 +282,13 @@ export class SectionHeaderView extends ColumnView {
       const { state, view } = this.props.editor;
       view.dispatch(state.tr.setNodeMarkup(pos, undefined, { ...this.node.attrs, en: this.input.value }));
     });
-    label.append(this.input);
+    // The label reads as on the page; clicking it turns it into the field.
+    this.labelText = el("span", ui.editableView, { role: "button", tabindex: "0", "aria-label": "영문 섹션 라벨 수정" });
+    const edit = () => { this.editing = true; this.refresh(); this.input.focus(); };
+    this.labelText.addEventListener("click", edit);
+    this.labelText.addEventListener("focus", edit);
+    this.input.addEventListener("blur", () => { this.editing = false; this.refresh(); });
+    label.append(this.labelText, this.input);
     marker.append(number, label);
     this.contentDOM = el("h2");
     this.dom.append(marker, this.contentDOM);
@@ -287,6 +297,11 @@ export class SectionHeaderView extends ColumnView {
   refresh() {
     if (document.activeElement !== this.input) this.input.value = this.node.attrs.en ?? "";
     this.input.size = Math.max(4, (this.input.value || this.input.placeholder).length + 1);
+    const showField = this.editing || !this.input.value.trim();
+    this.input.hidden = !showField;
+    this.input.toggleAttribute("data-editor-aid", !this.input.value.trim());
+    this.labelText.hidden = showField;
+    this.labelText.textContent = this.input.value;
     markEmpty(this.contentDOM!, this.node, "소제목을 입력하세요.");
     this.contentDOM!.setAttribute("style", styleText(this.node.attrs.typography));
   }
@@ -301,15 +316,24 @@ function Field({ value, onChange, placeholder, multiline = false, className = ""
     area.style.height = "auto";
     area.style.height = `${area.scrollHeight}px`;
   }, [value]);
-  return <textarea ref={ref} rows={1} className={`${ui.inlineField} ${className}`} aria-label={label ?? placeholder} value={value} placeholder={placeholder} autoFocus={autoFocus} onBlur={onBlur}
+  return <textarea ref={ref} rows={1} className={`${ui.inlineField} ${className}`} aria-label={label ?? placeholder} value={value} placeholder={placeholder} autoFocus={autoFocus} onBlur={onBlur} data-editor-aid={value.trim() ? undefined : ""}
     onKeyDown={(event) => { if (!multiline && event.key === "Enter") event.preventDefault(); }}
     onChange={(event) => onChange(multiline ? event.target.value : event.target.value.replace(/\n/g, " "))} />;
+}
+
+// Text inside figures, tables and cards: drawn exactly as the page draws it
+// (same element, same line breaks) and turned into a text field in the same
+// spot when clicked or focused.
+function EditableText({ value, onChange, placeholder, view, empty, multiline = false, label, className = "" }: { value: string; onChange: (value: string) => void; placeholder: string; view?: ReactNode; empty?: ReactNode; multiline?: boolean; label?: string; className?: string }) {
+  const [editing, setEditing] = useState(false);
+  if (editing || (!value.trim() && empty === undefined)) return <Field className={className} value={value} placeholder={placeholder} label={label} multiline={multiline} autoFocus={editing} onBlur={() => setEditing(false)} onChange={onChange} />;
+  return <span className={ui.editableView} data-editor-stop role="button" tabIndex={0} aria-label={label ?? placeholder} onFocus={() => setEditing(true)} onClick={() => setEditing(true)}>{value.trim() ? view ?? value : empty}</span>;
 }
 
 type AtomData = Record<string, unknown>;
 type AtomProps = { data: AtomData; update: (data: AtomData) => void; context: ColumnPageContext; number: number; first: boolean; pos: number; selected: boolean };
 
-function FigureIsland({ data, update, context, number, pos }: AtomProps) {
+function FigureIsland({ data, update, context, number, pos, selected }: AtomProps) {
   const figure = sizedColumnFigure(data as unknown as ColumnFigureImage);
   if ((data as { kind?: string }).kind === "layers") {
     return <><LayerDiagram caption={`그림 ${number}. ${String(data.caption ?? "")}`} />
@@ -325,11 +349,11 @@ function FigureIsland({ data, update, context, number, pos }: AtomProps) {
         <img src={figure.src} alt={figure.alt || figure.caption} width={figure.width || 1200} height={figure.height || 900} draggable={false} />
       </div>
       {pins.map((pin, index) => <span aria-hidden="true" className={page.figurePin} key={index} style={{ left: `${pin.x}%`, top: `${pin.y}%` }}>{index + 1}</span>)}
-      <button type="button" className={ui.mediaButton} onClick={() => context.actions.editFigure(pos)}>크기·핀·대체텍스트</button>
+      <button type="button" className={ui.mediaButton} data-editor-aid="" onClick={() => context.actions.editFigure(pos)}>크기·핀·대체텍스트</button>
     </div>
     <figcaption>
-      <span className={ui.captionLine}><b>그림 {number}.</b> <Field value={figure.caption} placeholder="캡션을 입력하세요." label="그림 캡션" onChange={(caption) => update({ ...data, caption, alt: !data.alt || data.alt === data.caption ? caption : data.alt })} />{figure.aiGenerated ? " · AI 생성 이미지" : ""}</span>
-      <small className={ui.sourceLine}>자료: <Field value={figure.source ?? ""} placeholder="출처 입력" label="그림 출처" onChange={(source) => update({ ...data, source })} /></small>
+      <span><b>그림 {number}.</b> <EditableText value={figure.caption} placeholder="캡션을 입력하세요." label="그림 캡션" onChange={(caption) => update({ ...data, caption, alt: !data.alt || data.alt === data.caption ? caption : data.alt })} />{figure.aiGenerated ? " · AI 생성 이미지" : ""}</span>
+      {figure.source?.trim() || selected ? <small className={figure.source?.trim() ? undefined : ui.sourceLine}>자료: <EditableText value={figure.source ?? ""} placeholder="출처 입력" label="그림 출처" onChange={(source) => update({ ...data, source })} /></small> : null}
     </figcaption>
     {pins.length ? <ol className={page.figureLegend}>{pins.map((pin, index) => <li key={index}><b>{index + 1}</b><span>{pin.label}</span></li>)}</ol> : null}
   </figure>;
@@ -337,21 +361,12 @@ function FigureIsland({ data, update, context, number, pos }: AtomProps) {
 
 function TableIsland({ data, update, context, selected }: AtomProps) {
   const table = data as unknown as { caption?: string; head: string[]; rows: string[][] };
-  const primary = context.primaryTreatmentName ?? "__";
   const setHead = (index: number, value: string) => update({ ...data, head: table.head.map((cell, i) => i === index ? value : cell) });
   const setCell = (row: number, column: number, value: string) => update({ ...data, rows: table.rows.map((cells, r) => r === row ? table.head.map((_, c) => c === column ? value : cells[c] ?? "") : cells) });
+  const caption = table.caption?.trim() || selected ? <EditableText value={table.caption ?? ""} placeholder="표 설명을 입력하세요." onChange={(value) => update({ ...data, caption: value })} /> : null;
   return <>
-    <span className={page.tableHint}>{context.tableHint}</span>
-    <div className={page.tableScroll}>
-      <table>
-        <caption><Field value={table.caption ?? ""} placeholder="표 설명을 입력하세요." onChange={(caption) => update({ ...data, caption })} /></caption>
-        <thead><tr>{table.head.map((cell, index) => <th className={cell.includes(primary) ? page.primaryCell : ""} key={index} scope="col"><Field value={cell} placeholder="제목" onChange={(value) => setHead(index, value)} /></th>)}</tr></thead>
-        <tbody>{table.rows.map((row, rowIndex) => <tr key={rowIndex}>{table.head.map((_, index) => {
-          const cell = <Field value={row[index] ?? ""} placeholder="—" multiline onChange={(value) => setCell(rowIndex, index, value)} />;
-          return index === 0 ? <th key={index} scope="row">{cell}</th> : <td className={table.head[index]?.includes(primary) ? page.primaryCell : ""} key={index}>{cell}</td>;
-        })}</tr>)}</tbody>
-      </table>
-    </div>
+    <ColumnTable table={table} primary={context.primaryTreatmentName ?? "__"} hint={context.tableHint} caption={caption}
+      editField={({ row, column, value, head }) => <EditableText value={value} placeholder={head ? "제목" : "—"} empty="—" multiline={!head} onChange={(next) => head ? setHead(column, next) : setCell(row, column, next)} />} />
     {selected ? <div className={ui.tableTools}>
       <button type="button" onClick={() => update({ ...data, rows: [...table.rows, table.head.map(() => "")] })}>+ 행 추가</button>
       <button type="button" onClick={() => update({ ...data, head: [...table.head, ""], rows: table.rows.map((row) => [...row, ""]) })}>+ 열 추가</button>
@@ -359,24 +374,22 @@ function TableIsland({ data, update, context, selected }: AtomProps) {
   </>;
 }
 
-function CardFields({ record, onChange }: { record: { eyebrow: string; title: string; body: string }; onChange: (next: { eyebrow: string; title: string; body: string }) => void }) {
+function CalloutIsland({ data, update, context }: AtomProps) {
+  const card = data as unknown as { eyebrow: string; title: string; body: string };
   return <>
-    <span><Field value={record.eyebrow} placeholder="LABEL" onChange={(eyebrow) => onChange({ ...record, eyebrow })} /></span>
-    <h3><Field value={record.title} placeholder="제목을 입력하세요." multiline onChange={(title) => onChange({ ...record, title })} /></h3>
-    <p><Field value={record.body} placeholder="내용을 입력하세요." multiline onChange={(body) => onChange({ ...record, body })} /></p>
+    <span><EditableText value={card.eyebrow} placeholder="LABEL" onChange={(eyebrow) => update({ ...card, eyebrow })} /></span>
+    <h3><EditableText value={card.title} placeholder="제목을 입력하세요." multiline onChange={(title) => update({ ...card, title })} /></h3>
+    <p><EditableText value={card.body} placeholder="내용을 입력하세요." multiline onChange={(body) => update({ ...card, body })}
+      view={<ColumnSentenceText value={withoutReviewMarkers(card.body)} lineBlocks={false} reader boldKeys={context.keys} />} /></p>
   </>;
-}
-
-function CalloutIsland({ data, update }: AtomProps) {
-  return <CardFields record={data as unknown as { eyebrow: string; title: string; body: string }} onChange={(next) => update(next)} />;
 }
 
 // Compare card text: shown with the public page's line breaks, and turned
 // into the text field in the same spot when clicked or focused.
-function CompareBodyField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+function CompareBodyField({ value, onChange, keys }: { value: string; onChange: (value: string) => void; keys: string[] }) {
   const [editing, setEditing] = useState(false);
   if (editing || !value.trim()) return <Field className={ui.compareBodyField} value={value} placeholder="내용을 입력하세요." multiline autoFocus={editing} onBlur={() => setEditing(false)} onChange={onChange} />;
-  return <span className={ui.compareBodyView} data-editor-stop role="button" tabIndex={0} aria-label="비교 내용 수정" onFocus={() => setEditing(true)} onClick={() => setEditing(true)}><CompareBodyText value={value} showReview reader /></span>;
+  return <span className={ui.compareBodyView} data-editor-stop role="button" tabIndex={0} aria-label="비교 내용 수정" onFocus={() => setEditing(true)} onClick={() => setEditing(true)}><CompareBodyText value={withoutReviewMarkers(value)} reader boldKeys={keys} /></span>;
 }
 
 function TwoCardsIsland({ data, update, context }: AtomProps) {
@@ -385,10 +398,10 @@ function TwoCardsIsland({ data, update, context }: AtomProps) {
   return <>{items.map((item, index) => {
     const change = (next: { eyebrow: string; title: string; body: string }) => update({ ...data, items: items.map((value, i) => i === index ? next : value) });
     return <article key={index}>
-      <span><Field value={item.eyebrow} placeholder="LABEL" onChange={(eyebrow) => change({ ...item, eyebrow })} /></span>
-      <h3><Field value={item.title} placeholder="제목을 입력하세요." multiline onChange={(title) => change({ ...item, title })} /></h3>
+      <span><EditableText value={item.eyebrow} placeholder="LABEL" onChange={(eyebrow) => change({ ...item, eyebrow })} /></span>
+      <h3><EditableText value={item.title} placeholder="제목을 입력하세요." multiline onChange={(title) => change({ ...item, title })} /></h3>
       <ColumnCompareMix mix={resolveCompareMix(item.body, context.content)} />
-      <p><CompareBodyField value={item.body} onChange={(body) => change({ ...item, body })} /></p>
+      <p><CompareBodyField value={item.body} keys={context.keys} onChange={(body) => change({ ...item, body })} /></p>
     </article>;
   })}</>;
 }
@@ -501,7 +514,7 @@ export function refreshOrdering(editor: Editor) {
     if (node.type.name !== "columnSection") return;
     no++;
     const header = node.firstChild;
-    headings.push({ id: String(node.attrs.meta?.id ?? ""), label: `${String(no).padStart(2, "0")} ${(header?.textContent ?? "").replace(/\n/g, " ")}` });
+    headings.push({ id: String(node.attrs.meta?.id ?? ""), label: `${String(no).padStart(2, "0")} ${(header ? header.textBetween(0, header.content.size, "", "\n") : "").replace(/\n/g, " ")}` });
   });
   root.querySelectorAll<HTMLElement>("[data-editor-section-no]").forEach((span, index) => { span.textContent = String(index + 1).padStart(2, "0"); });
   root.querySelectorAll<HTMLElement>("[data-editor-contents]").forEach((nav) => {

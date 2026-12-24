@@ -6,13 +6,13 @@ import Highlight from "@tiptap/extension-highlight";
 import Underline from "@tiptap/extension-underline";
 import Link from "@tiptap/extension-link";
 import { Fragment, type Node as PMNode } from "@tiptap/pm/model";
-import { NodeSelection, TextSelection, Plugin, PluginKey } from "@tiptap/pm/state";
+import { NodeSelection, TextSelection, Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { paragraphBreakSuggestions, safeHref } from "@/lib/columnEditorDoc";
-import { columnSentences } from "@/lib/columnWebzine";
 import { findAdRuleWarnings } from "@/lib/adRules";
 import page from "@/app/column/[slug]/page.module.css";
 import { AnswerView, AtomView, HeroView, SectionHeaderView, SectionView, SummaryView, pageStore, styleText } from "./columnEditorViews";
+import { layoutDecorations } from "./columnEditorLayout";
 import styles from "./columnEditorV2.module.css";
 
 export const BLOCK_TYPES = new Set(["paragraph", "lead", "pullQuote", "heading", "sectionHeader", "columnTitle", "shortAnswerTitle", "summaryPoint", "answerNote", "columnSection", "shortAnswerBox", "summaryBox", "columnFigure", "comparisonTable", "twoCards", "calloutCard", "columnFaq", "columnDivider", "blockquote", "bulletList", "orderedList"]);
@@ -116,12 +116,31 @@ export function ignoreParagraphBreak(editor: Editor, text: string, index: number
   editor.view.dispatch(editor.state.tr.setMeta(paragraphSuggestionKey, `${text}:${index}`).setMeta("addToHistory", false));
 }
 export type SplitRequest = { pos: number; text: string; index: number; rect: DOMRect };
+// Where a paragraph could be split in two (between two sentences): `at` is
+// where the marker goes, before the space between the sentences.
+export function paragraphSplitSuggestions(state: EditorState) {
+  const out: { pos: number; at: number; text: string; index: number }[] = [];
+  const ignored = paragraphSuggestionKey.getState(state);
+  state.doc.descendants((node, pos) => {
+    if (!node.isTextblock) return;
+    if (node.type.name !== "paragraph" || state.doc.resolve(pos).parent.type.name !== "columnSection") return false;
+    const text = node.textBetween(0, node.content.size, "", "\n");
+    for (const index of paragraphBreakSuggestions(text)) {
+      if (index <= 0 || index >= node.content.size || ignored?.has(`${text}:${index}`)) continue;
+      const at = index > 1 && /\s/.test(text[index - 1]) ? index - 1 : index;
+      out.push({ pos: pos + 1 + index, at: pos + 1 + at, text, index });
+    }
+    return false;
+  });
+  return out;
+}
 export const flashKey = new PluginKey<{ from: number; to: number } | null>("columnFlash");
 export function flashRange(editor: Editor, from: number, to: number) {
   editor.view.dispatch(editor.state.tr.setMeta(flashKey, { from, to }).setMeta("addToHistory", false));
   setTimeout(() => { if (!editor.isDestroyed) editor.view.dispatch(editor.state.tr.setMeta(flashKey, null).setMeta("addToHistory", false)); }, 2400);
 }
 
+const AD_HIGHLIGHT = "column-ad-warning";
 const placeholders: Record<string, string> = {
   paragraph: "새 문단을 쓰거나 + 를 눌러 카드 추가", shortAnswerTitle: "짧은 답 제목을 입력하세요.", summaryPoint: "핵심 요약을 입력하세요.",
   answerNote: "보충 설명 입력 (선택)", lead: "도입 문장을 입력하세요.", pullQuote: "인용문을 입력하세요.", heading: "소제목을 입력하세요.",
@@ -151,6 +170,34 @@ const ColumnSafety = Extension.create({
             ? Decoration.node(flash.from, flash.to, { class: styles.flashBlock })
             : Decoration.inline(flash.from, flash.to, { class: styles.flash })]);
         },
+      },
+    }), new Plugin({
+      key: new PluginKey("columnAdWarnings"),
+      // Medical-ad wording gets a wavy underline drawn by the browser over
+      // the text (CSS Custom Highlight API), so the text itself is not split
+      // into extra spans and keeps the public page's line breaks.
+      view: (view) => {
+        const paint = () => {
+          if (typeof CSS === "undefined" || !("highlights" in CSS) || typeof window.Highlight === "undefined") return;
+          const ranges: Range[] = [];
+          view.state.doc.descendants((node, pos) => {
+            if (!node.isTextblock) return true;
+            const text = node.textBetween(0, node.content.size, "", "\n");
+            for (const warning of findAdRuleWarnings(text)) {
+              if (warning.index + warning.match.length > node.content.size) continue;
+              try {
+                const from = view.domAtPos(pos + 1 + warning.index), to = view.domAtPos(pos + 1 + warning.index + warning.match.length);
+                const range = document.createRange();
+                range.setStart(from.node, from.offset); range.setEnd(to.node, to.offset);
+                ranges.push(range);
+              } catch { /* position not drawn yet */ }
+            }
+            return false;
+          });
+          CSS.highlights.set(AD_HIGHLIGHT, new window.Highlight(...ranges));
+        };
+        paint();
+        return { update: paint, destroy: () => { if (typeof CSS !== "undefined" && "highlights" in CSS) CSS.highlights.delete(AD_HIGHLIGHT); } };
       },
     }), new Plugin<Set<string>>({
       key: paragraphSuggestionKey,
@@ -183,50 +230,14 @@ const ColumnSafety = Extension.create({
           return false;
         },
         decorations(state) {
-          const decorations: Decoration[] = [];
           const context = pageStore(editor).context;
+          const decorations: Decoration[] = layoutDecorations(state, { keys: context?.keys ?? [], verdictNames: context?.verdictNames ?? [], eyebrow: context?.column.shortAnswer?.eyebrow });
           const $cursor = state.selection.$from;
           state.doc.descendants((node, pos) => {
-            if (node.type.name === "shortAnswerBox") {
-              const eyebrow = String(node.attrs.eyebrow || context?.column.shortAnswer?.eyebrow || "핵심 답변");
-              decorations.push(Decoration.widget(pos + 1, () => { const span = document.createElement("span"); span.contentEditable = "false"; span.textContent = eyebrow; return span; }, { side: -1, key: `eyebrow:${eyebrow}`, ignoreSelection: true }));
-              const keys = context?.keys ?? [];
-              let notePos = pos + node.nodeSize - 1, last: { node: PMNode; pos: number } | undefined;
-              node.forEach((child, offset) => {
-                if (child.type.name === "answerNote") notePos = pos + 1 + offset;
-                if (child.type.name === "paragraph" && child.textContent.trim()) last = { node: child, pos: pos + 1 + offset };
-              });
-              if (keys.length) decorations.push(Decoration.widget(notePos, () => {
-                const list = document.createElement("ul"); list.className = page.keySentences; list.contentEditable = "false";
-                keys.forEach((sentence, index) => { const item = document.createElement("li"); const inner = document.createElement(index ? "strong" : "span"); if (!index) inner.className = "key"; inner.textContent = sentence; item.append(inner); list.append(item); });
-                return list;
-              }, { side: -1, key: `keys:${keys.join("|")}`, ignoreSelection: true }));
-              if (last && !last.node.textContent.split(/(?<=[.!?。])\s+/).some((sentence) => keys.includes(sentence.trim()))) {
-                decorations.push(Decoration.node(last.pos, last.pos + last.node.nodeSize, { class: page.verdict }));
-                const text = last.node.textContent;
-                for (const name of [...new Set(context?.verdictNames ?? [])]) {
-                  let index = text.indexOf(name);
-                  while (index >= 0) { decorations.push(Decoration.inline(last.pos + 1 + index, last.pos + 1 + index + name.length, { nodeName: "em" })); index = text.indexOf(name, index + name.length); }
-                }
-              }
-            }
-            if (node.type.name === "columnSection" || node.type.name === "shortAnswerBox") sentenceHighlights(node, pos, context?.keys ?? [], decorations);
             if (!node.isTextblock) return;
-            const text = node.textBetween(0, node.content.size, "", "\n");
             const placeholder = placeholders[node.type.name];
             if (placeholder && !node.content.size && (node.type.name !== "paragraph" || ($cursor.parent === node && state.selection.empty))) {
               decorations.push(Decoration.node(pos, pos + node.nodeSize, { "data-editor-empty": "", "data-placeholder": placeholder }));
-            }
-            for (const warning of findAdRuleWarnings(text)) if (warning.index + warning.match.length <= node.content.size) decorations.push(Decoration.inline(pos + 1 + warning.index, pos + 1 + warning.index + warning.match.length, { class: styles.adWarning }));
-            if (node.type.name === "paragraph" && state.doc.resolve(pos).parent.type.name === "columnSection") for (const index of paragraphBreakSuggestions(text)) {
-              if (paragraphSuggestionKey.getState(state)?.has(`${text}:${index}`)) continue;
-              if (index > 0 && index < node.content.size) decorations.push(Decoration.widget(pos + 1 + index, () => {
-                const dot = document.createElement("button");
-                dot.type = "button"; dot.className = styles.splitDot; dot.contentEditable = "false"; dot.setAttribute("aria-label", "여기서 문단을 나눌까요?");
-                dot.onmousedown = (event) => event.preventDefault();
-                dot.onclick = () => editor.view.dom.dispatchEvent(new CustomEvent<SplitRequest>("column-editor-split", { bubbles: true, detail: { pos: pos + 1 + index, text, index, rect: dot.getBoundingClientRect() } }));
-                return dot;
-              }, { side: -1, key: `split:${pos}:${index}:${text}`, stopEvent: (event) => event.type === "mousedown" || event.type === "click" }));
             }
           });
           return DecorationSet.create(state.doc, decorations);
@@ -284,34 +295,6 @@ export function insertAfterBlock(editor: Editor, content: JSONContent, explicitP
     return editor.chain().focus().insertContentAt(editor.state.doc.content.size, newSection(content)).run();
   }
   return editor.chain().focus().insertContentAt(pos, content).run();
-}
-
-// The published page bolds highlighted (형광펜) text and draws the highlight
-// over the first sentence per section that is a key sentence or holds
-// highlighted text; other key sentences are bold. The editor shows the same.
-function sentenceHighlights(node: PMNode, pos: number, keys: string[], decorations: Decoration[]) {
-  const blocks: { text: string; marked: number[]; pos: number }[] = [];
-  node.forEach((child, offset) => {
-    if (!["paragraph", "lead", "pullQuote"].includes(child.type.name)) return;
-    const marked: number[] = [];
-    child.forEach((text, at) => { if (text.isText && text.marks.some((mark) => mark.type.name === "highlight")) for (let i = 0; i < text.nodeSize; i++) marked.push(at + i); });
-    blocks.push({ text: child.textBetween(0, child.content.size, "", "\n"), marked, pos: pos + 1 + offset });
-  });
-  const sentences = blocks.map((block) => columnSentences(block.text));
-  let chosen: { block: number; start: number; end: number; text: string } | undefined;
-  for (const [index, list] of sentences.entries()) {
-    const match = list.find(({ text }) => keys.includes(text));
-    if (match) { chosen = { block: index, ...match }; break; }
-  }
-  if (!chosen) for (const [index, list] of sentences.entries()) {
-    const match = list.find(({ start, end }) => blocks[index].marked.some((offset) => start <= offset && offset < end));
-    if (match) { chosen = { block: index, ...match }; break; }
-  }
-  if (chosen) decorations.push(Decoration.inline(blocks[chosen.block].pos + 1 + chosen.start, blocks[chosen.block].pos + 1 + chosen.end, { class: "key" }));
-  for (const [index, list] of sentences.entries()) for (const sentence of list) {
-    if (!keys.includes(sentence.text) || (chosen?.block === index && chosen.start === sentence.start)) continue;
-    decorations.push(Decoration.inline(blocks[index].pos + 1 + sentence.start, blocks[index].pos + 1 + sentence.end, { style: "font-weight:700" }));
-  }
 }
 
 // Drag a whole block by its handle (⠿): ProseMirror's own drop handling then

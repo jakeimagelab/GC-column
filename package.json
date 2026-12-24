@@ -20,7 +20,8 @@
     "line-groups:dry-run": "node --experimental-strip-types scripts/line-groups.mjs --dry-run",
     "test:line-groups": "node --experimental-strip-types --test tests/lineBreakGroups.test.mjs",
     "verify:line-breaks": "node scripts/verify-line-breaks.mjs",
-    "test:ai": "node --experimental-strip-types --test tests/aiText.test.mjs"
+    "test:ai": "node --experimental-strip-types --test tests/aiText.test.mjs",
+    "test:parity": "node tests/columnParity.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.24.0",

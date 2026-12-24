@@ -1,4 +1,4 @@
-.footer { min-height:188px; padding:42px max(48px,calc((100vw - 1180px)/2)); background:#fbfaf7; color:#766e66; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:40px; font-size:12px; line-height:1.7; }
+.footer { min-height:188px; padding:42px max(48px,calc((100cqw - 1180px)/2)); background:#fbfaf7; color:#766e66; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:40px; font-size:12px; line-height:1.7; }
 .footer>div { display:flex; flex-direction:column; gap:2px; }
 .footer p { margin:0; }
 .brand { display:flex; align-items:center; gap:10px; }
@@ -7,3 +7,4 @@
 .footer nav { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:18px; color:#3a3028; font-size:12px; text-decoration:underline; text-underline-offset:3px; }
 .footer nav>div { display:contents; }
 @media(max-width:640px){.footer{min-height:250px;padding:38px 22px 70px;grid-template-columns:1fr;gap:28px}.footer nav{justify-content:flex-start;gap:14px}}
+@container column (max-width:640px){.footer{min-height:250px;padding:38px 22px 70px;grid-template-columns:1fr;gap:28px}.footer nav{justify-content:flex-start;gap:14px}}

@@ -64,6 +64,34 @@
   .magazine .issueItem .answer > span { display: none; }
   .magazine .issueItem:nth-child(n+4) { display: none; }
 }
+/* The same inside a column page, so the editor's phone frame matches. */
+@container column (max-width: 720px) {
+  .summary { min-height: 72px; grid-template-columns: 38px minmax(0, 1fr) 34px; gap: 10px; }
+  .number { font-size: 20px; }
+  .question { font-size: 18px; }
+  .toggle { width: 32px; height: 32px; }
+  .answerWrap { padding-left:48px; padding-right:44px; }
+  .open .answerWrap { padding-bottom:24px; }
+  .magazine .summary { min-height: 90px; grid-template-columns: 54px minmax(0, 1fr) 38px; gap: 10px; }
+  .magazine .number { font-size: 30px; }
+  .magazine .question { font-size: 18px; line-height: 1.5; }
+  .magazine .toggle { width: 36px; height: 36px; }
+  .magazine .answerWrap { padding-left:64px; padding-right:42px; }
+  .magazine .open .answerWrap { padding-bottom:30px; }
+  .magazine .answer p { font-size: 15px; }
+  .magazine .firstSentence { font-weight: 700; }
+  .magazine .answerRest { font-weight: 400; }
+  .magazine .issueItem { --faq-number-width: 48px; --faq-toggle-width: 16px; --faq-gap: 10px; }
+  .magazine .issueItem .summary { min-height: 78px; padding-block: 14px; }
+  .magazine .issueItem .question { font-family: var(--font-magazine); font-size: 20.7px; font-weight: 400; line-height: 1.5; letter-spacing: -.02em; }
+  .magazine .issueItem .toggle { width: 16px; height: 16px; border: 0; font-size: 16px; transition: transform .2s ease; }
+  .magazine .issueItem.open .answerWrap { padding-bottom:30px; }
+  .magazine .issueItem .answer { gap: 12px; }
+  .magazine .issueItem .answer p { color: #f3ede6; font-size: 15px; line-height: 1.8; }
+  .magazine .issueItem .firstSentence { color: #fff; font-weight: 600; }
+  .magazine .issueItem .answer > span { display: none; }
+  .magazine .issueItem:nth-child(n+4) { display: none; }
+}
 
 .magazine.article { --faq-number-width: 72px; --faq-gap: 20px; --faq-toggle-width: 36px; }
 .magazine.article .summary { min-height: 0; padding-block: 24px; grid-template-columns: var(--faq-number-width) minmax(0, 1fr) var(--faq-toggle-width); gap: var(--faq-gap); }
@@ -77,6 +105,10 @@
 .magazine.article .firstSentence { font-weight: 400; }
 
 @media (max-width: 760px) {
+  .magazine.article { --faq-number-width: 40px; --faq-gap: 12px; }
+}
+/* The same inside a column page, so the editor's phone frame matches. */
+@container column (max-width: 760px) {
   .magazine.article { --faq-number-width: 40px; --faq-gap: 12px; }
 }
 

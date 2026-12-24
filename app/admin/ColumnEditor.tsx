@@ -1,9 +1,10 @@
 "use client";
 
 // Column editor (docs/mockups/admin/20-editor-ghost-01 ~ 10). The canvas is
-// the published column itself: the same markup and CSS, edited in place.
-// PC/모바일 only changes the width of the frame the editor runs in
-// (ColumnEditorShell), so the page's own breakpoints apply.
+// the published column itself: the same document, markup and CSS, edited in
+// place. 모바일 shows the canvas in a phone frame (390/430/768px) while the
+// tools stay as on PC; the page's width rules follow the frame's width
+// (container queries), so the frame shows exactly what a phone shows.
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type ReactNode } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
@@ -24,6 +25,7 @@ import { columnTrustChips, doctorExperienceYears } from "@/lib/clinicProfile";
 import { fillShortAnswer, numberArticleSections } from "@/lib/adminColumns";
 import { confirmedKeySentences, getColumnSentences, normalizedSentence } from "@/lib/columnWebzine";
 import { columnToEditorDoc, editorDocToColumn, safeHref, textNode } from "@/lib/columnEditorDoc";
+import { columnArticleStyle } from "@/lib/columnArticleStyle";
 import { findAdRuleWarnings } from "@/lib/adRules";
 import { uploadColumnVideoAsset } from "@/lib/adminVideoUpload";
 import type { AiImageCandidate } from "@/lib/aiColumnImages";
@@ -37,6 +39,7 @@ import { recommendKeySentences } from "./columnAiActions";
 import { ColumnImageDialog } from "./ColumnImageDialog";
 import { ColumnAiImagePanel } from "./ColumnAiImagePanel";
 import { ColumnFigureEditor } from "./ColumnFigureEditor";
+import { EditorInlineAids } from "./ColumnEditorAids";
 import { AdminDialog, ConfirmDialog, PromptDialog, dialogButton, useConfirm } from "./ui/AdminDialog";
 import styles from "./columnEditorV2.module.css";
 
@@ -181,18 +184,24 @@ function Tool({ children, onClick, active, disabled, label, className }: { child
   return <button type="button" className={className} aria-label={label} disabled={disabled} aria-pressed={active} onMouseDown={(event) => event.preventDefault()} onClick={onClick}>{children}</button>;
 }
 
-export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAvailable = false, imageAiAvailable = false }: { row: ColumnRow; initialColumn: Column; content: SiteContent; relatedColumns: RelatedColumn[]; aiAvailable?: boolean; imageAiAvailable?: boolean }) {
+const DEVICE_WIDTHS = [390, 430, 768] as const;
+const DOC_MISMATCH = "이 칼럼의 편집 문서와 원문이 서로 다릅니다(편집기 밖에서 원문이 바뀐 것으로 보입니다). 화면에 보이는 편집 문서가 실제 웹에 표시되며, 저장하면 원문도 이 문서 기준으로 다시 맞춰집니다. 내용을 확인한 뒤 저장해 주세요.";
+
+export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAvailable = false, imageAiAvailable = false, docMismatch = false }: { row: ColumnRow; initialColumn: Column; content: SiteContent; relatedColumns: RelatedColumn[]; aiAvailable?: boolean; imageAiAvailable?: boolean; docMismatch?: boolean }) {
   const [column, setColumn] = useState(() => initialColumn.editorDoc ? initialColumn : { ...initialColumn, shortAnswer: fillShortAnswer(initialColumn, { title: !initialColumn.shortAnswer?.title.trim(), body: !initialColumn.shortAnswer?.body.some(p => p.trim()) }) });
   const working = useRef(column);
   const saved = useRef(column);
   const version = useRef(row.updated_at);
   const busy = useRef(false), conflict = useRef(false);
   const [phase, setPhase] = useState<"saved" | "dirty" | "saving" | "error" | "conflict">("saved");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(docMismatch ? DOC_MISMATCH : "");
   const [savedAt, setSavedAt] = useState(row.updated_at);
   const narrow = useNarrow();
   const [inFrame, setInFrame] = useState(false);
   const [viewport, setViewport] = useState<"pc" | "mobile">("pc");
+  const [deviceWidth, setDeviceWidth] = useState<typeof DEVICE_WIDTHS[number]>(390);
+  const mobileView = viewport === "mobile" && !narrow;
+  const deviceRef = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [publishOpen, setPublishOpen] = useState(false);
   const [showPassed, setShowPassed] = useState(false);
@@ -222,20 +231,8 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   const aiTarget = useRef<number | undefined>(undefined);
   const handleHover = useRef(false);
 
-  useEffect(() => {
-    const isFramed = framed();
-    setInFrame(isFramed);
-    if (!isFramed) return;
-    const listen = (event: MessageEvent) => {
-      if (event.origin === window.location.origin && event.data?.type === "glory-editor-viewport-set") setViewport(event.data.viewport === "mobile" ? "mobile" : "pc");
-    };
-    window.addEventListener("message", listen);
-    return () => window.removeEventListener("message", listen);
-  }, []);
-  const switchViewport = (next: "pc" | "mobile") => {
-    setViewport(next);
-    window.parent.postMessage({ type: "glory-editor-viewport", viewport: next }, window.location.origin);
-  };
+  useEffect(() => { setInFrame(framed()); }, []);
+  const switchViewport = (next: "pc" | "mobile") => { setViewport(next); setHandle(null); };
 
   const editDoc = useCallback((doc: JSONContent) => {
     if (conflict.current) return;
@@ -251,7 +248,10 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   // Menu props must keep their identity: TipTap re-sends them to the plugin
   // (a transaction) whenever they change.
   const bubbleShow = useCallback(({ editor, state }: { editor: Editor; state: Editor["state"] }) => !state.selection.empty && editor.isEditable && !(state.selection instanceof NodeSelection) && !!selectionText(editor).trim(), []);
-  const bubbleOptions = useMemo(() => ({ placement: "top" as const, offset: 10, onHide: () => setEmphasisOpen(false) }), []);
+  // In the phone frame the text tools sit beside the frame, at the height of
+  // the selection, so they never cover the text being edited.
+  const bubbleOptions = useMemo(() => ({ placement: mobileView ? "right-start" as const : "top" as const, offset: 10, onHide: () => setEmphasisOpen(false) }), [mobileView]);
+
   const plusShow = useCallback(({ state }: { state: Editor["state"] }) => {
     const { $from, empty } = state.selection;
     return empty && $from.parent.type.name === "paragraph" && ($from.parent.content.size === 0 || /^\/\S{0,8}$/.test($from.parent.textContent)) && ["columnSection", "shortAnswerBox"].includes($from.node($from.depth - 1).type.name);
@@ -259,7 +259,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   const plusOptions = useMemo(() => ({ placement: "left-start" as const, offset: { mainAxis: 18, crossAxis: 0 }, onHide: () => setCards(null) }), []);
   const editor = useEditor({
     extensions: columnExtensions(), content: columnToEditorDoc(working.current), immediatelyRender: false, shouldRerenderOnTransaction: false,
-    editorProps: { attributes: { spellcheck: "false", "aria-label": "칼럼 본문 편집기" } },
+    editorProps: { attributes: { spellcheck: "false", "aria-label": "칼럼 본문 편집기", class: page.docFlow } },
     onCreate: ({ editor }) => requestAnimationFrame(() => { if (!editor.isDestroyed) refreshOrdering(editor); }),
     onUpdate: ({ editor }) => { editDoc(editor.getJSON()); refreshOrdering(editor); },
     onSelectionUpdate: () => rerender(n => n + 1),
@@ -272,6 +272,16 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
     },
   }, [row.id]);
 
+  const bubbleReference = useCallback(() => {
+    const device = deviceRef.current;
+    if (!mobileView || !device || !editor || editor.isDestroyed) return null;
+    const top = editor.view.coordsAtPos(editor.state.selection.from).top;
+    // Right of the block tools (which sit next to the frame at the block's top).
+    const rect = new DOMRect(device.getBoundingClientRect().right + 160, top, 0, 0);
+    return { getBoundingClientRect: () => rect, getClientRects: () => [rect] };
+  }, [editor, mobileView]);
+  // Menus live in the canvas, outside the phone frame (which clips its page).
+  const menuHost = useCallback(() => canvasRef.current ?? document.body, []);
   // Things the canvas shows around the text (cover, byline, video, chips).
   const actions = useRef({ changeCover: () => {}, changeVideo: () => {}, editFigure: (pos: number) => { void pos; }, requestDelete: (from: number, to: number, type: string) => { void from; void to; void type; } });
   actions.current.changeCover = () => coverInput.current?.click();
@@ -354,9 +364,14 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
     if (!node || !dom) { setHandle(null); return; }
     if (node.type.name === "columnSection") dom = dom.querySelector<HTMLElement>("[data-editor-section-head]") ?? dom;
     const box = dom.getBoundingClientRect(), frame = canvasRef.current.getBoundingClientRect();
+    if (mobileView && deviceRef.current) {
+      // Phone frame: beside the frame, never over the text.
+      setHandle({ pos, type: node.type.name, top: box.top - frame.top, left: deviceRef.current.getBoundingClientRect().right - frame.left + 14 });
+      return;
+    }
     const roomy = box.left - frame.left >= 150;
     setHandle({ pos, type: node.type.name, top: box.top - frame.top + (roomy ? 2 : -38), left: roomy ? box.left - frame.left - 142 : Math.max(8, box.right - frame.left - 132) });
-  }, [editor]);
+  }, [editor, mobileView]);
   const blockAt = useCallback((x: number, y: number) => {
     if (!editor) return null;
     const found = editor.view.posAtCoords({ left: x, top: y });
@@ -377,7 +392,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const rect = editor.view.dom.getBoundingClientRect();
-        const pos = blockAt(Math.max(event.clientX, rect.left + 8), event.clientY);
+        const pos = blockAt(Math.min(Math.max(event.clientX, rect.left + 8), rect.right - 8), event.clientY);
         if (pos === null) setHandle(null); else placeHandle(pos);
       });
     };
@@ -582,11 +597,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   const statusText = phase === "saved" ? `저장됨 · ${new Intl.DateTimeFormat("ko-KR", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(savedAt))}` : phase === "saving" ? "저장 중…" : phase === "conflict" ? "저장 충돌 · 새로고침 필요" : phase === "error" ? "저장 실패" : "저장 전";
   const figureNode = figureEdit !== null && editor ? editor.state.doc.nodeAt(figureEdit) : null;
   const linkSuggestions = selected ? [...treatments.filter(t => selected.includes(t.name) || selected.includes(t.menuName ?? t.name)).map(t => ({ label: t.name, href: t.detailPath })), ...relatedColumns.map(c => ({ label: c.title, href: `/column/${c.slug}` }))] : [];
-  const articleStyle = {
-    "--brand": column.primaryTreatment ? getTreatment(column.primaryTreatment)?.brandColor ?? "#8c7b6b" : "#8c7b6b",
-    "--brand-soft-head": column.primaryTreatment === "xerf" ? "#fce3df" : "#eee3d8",
-    "--brand-soft": column.primaryTreatment === "xerf" ? "#fdf0ee" : "#f2ede6",
-  } as React.CSSProperties;
+  const articleStyle = columnArticleStyle(column);
 
   const emphasisItems: [string, ReactNode, string?][] = [["highlight", <span className="key" key="h">형광펜</span>, "⌘⇧H"], ["bold", <b key="b">굵게</b>, "⌘B"], ["quote", "“따옴표”"], ["accent", <span className={styles.accentSample} key="a">강조색 글자</span>], ["underline", <u key="u">밑줄</u>], ["lead", <span className={styles.leadSample} key="l">명조로 크게</span>]];
   const emphasisMenu = <div className={styles.emphasisMenu} role="menu">
@@ -623,7 +634,8 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
       <span className={styles.spacer} />
       <Tool label="되돌리기" className={styles.iconButton} disabled={!editor?.can().undo()} onClick={() => editor?.chain().focus().undo().run()}>↶</Tool>
       {!narrow ? <Tool label="다시하기" className={styles.iconButton} disabled={!editor?.can().redo()} onClick={() => editor?.chain().focus().redo().run()}>↷</Tool> : null}
-      {!narrow && inFrame ? <span className={styles.segment} role="group" aria-label="화면 폭"><Tool active={viewport === "pc"} onClick={() => switchViewport("pc")}>PC</Tool><Tool active={viewport === "mobile"} onClick={() => switchViewport("mobile")}>모바일</Tool></span> : null}
+      {!narrow ? <span className={styles.segment} role="group" aria-label="화면 폭"><Tool active={viewport === "pc"} onClick={() => switchViewport("pc")}>PC</Tool><Tool active={viewport === "mobile"} onClick={() => switchViewport("mobile")}>모바일</Tool></span> : null}
+      {mobileView ? <span className={styles.segment} role="group" aria-label="휴대폰 폭">{DEVICE_WIDTHS.map((width) => <Tool key={width} active={deviceWidth === width} onClick={() => { setDeviceWidth(width); setHandle(null); }}>{width}</Tool>)}</span> : null}
       {!narrow ? <button type="button" className={styles.lineButton} disabled={unavailable} onClick={() => void openPreview()}>미리보기</button> : null}
       <Tool label="칼럼 설정" className={styles.iconButton} active={panel !== null} onClick={() => panel ? setPanel(null) : openSettings("main")}>⚙</Tool>
       <button type="button" className={styles.publish} disabled={unavailable} onClick={() => { setShowPassed(false); setPublishOpen(true); }}>발행</button>
@@ -632,14 +644,17 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
     <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={(e: ChangeEvent<HTMLInputElement>) => { setSelectedImage(e.target.files?.[0] ?? null); e.target.value = ""; }} />
     <input ref={coverInput} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={(event) => void changeCover(event)} />
 
-    <div className={styles.canvas} ref={canvasRef}>
-      <main className={`${page.page} ${columnMyeongjo.variable} ${styles.pageCanvas}`} style={articleStyle} data-column-detail-page data-column-reader="" data-editor-page>
-        <EditorContent editor={editor} />
-        <div inert className={styles.ending}>
-          <ColumnEnding column={column} content={content} relatedColumns={relatedColumns} relatedTreatments={relatedTreatments} pageUrl={`${SITE_URL}/column/${column.slug}`} />
-          <ColumnFooter content={content} legal={getText(content, "column.detail.legal")} />
-        </div>
-      </main>
+    <div className={styles.canvas} ref={canvasRef} data-viewport={mobileView ? "mobile" : "pc"}>
+      <div className={mobileView ? styles.device : styles.fullWidth} ref={deviceRef} style={mobileView ? { width: deviceWidth } : undefined} data-device-width={mobileView ? deviceWidth : undefined}>
+        <main className={`${page.page} ${columnMyeongjo.variable} ${styles.pageCanvas}`} style={articleStyle} data-column-detail-page data-column-reader="" data-editor-page>
+          <EditorContent editor={editor} />
+          <div inert className={styles.ending}>
+            <ColumnEnding column={column} content={content} relatedColumns={relatedColumns} relatedTreatments={relatedTreatments} pageUrl={`${SITE_URL}/column/${column.slug}`} />
+            <ColumnFooter content={content} legal={getText(content, "column.detail.legal")} />
+          </div>
+        </main>
+      </div>
+      <EditorInlineAids editor={editor} host={canvasRef} frame={mobileView ? deviceRef : null} />
       {handle && editor ? <div className={styles.blockHandle} style={{ top: handle.top, left: handle.left }} onMouseEnter={() => { handleHover.current = true; }} onMouseLeave={() => { handleHover.current = false; }}>
         <button type="button" draggable aria-label="끌어서 옮기기" className={styles.grip} onDragStart={startDrag} onDragEnd={() => { endBlockDrag(editor); setHandle(null); handleHover.current = false; }}>⠿</button>
         <Tool label="위로" onClick={() => { moveEditorBlock(editor, handle.pos, -1); setHandle(null); }}>↑</Tool>
@@ -648,11 +663,11 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
       </div> : null}
     </div>
 
-    {editor && !narrow ? <BubbleMenu editor={editor} pluginKey="column-selection" shouldShow={bubbleShow} options={bubbleOptions} className={styles.bubble}>
+    {editor && !narrow ? <BubbleMenu editor={editor} pluginKey="column-selection" shouldShow={bubbleShow} options={bubbleOptions} getReferencedVirtualElement={bubbleReference} appendTo={menuHost} className={`${styles.bubble} ${mobileView ? styles.bubbleSide : ""}`}>
       {bubbleButtons(false)}
       {emphasisOpen ? emphasisMenu : null}
     </BubbleMenu> : null}
-    {editor && !narrow ? <FloatingMenu editor={editor} pluginKey="column-plus" shouldShow={plusShow} options={plusOptions} className={styles.plusWrap}>
+    {editor && !narrow ? <FloatingMenu editor={editor} pluginKey="column-plus" shouldShow={plusShow} options={plusOptions} appendTo={menuHost} className={styles.plusWrap}>
       {!isSlash ? <button type="button" className={styles.plus} aria-label={cards ? "카드 닫기" : "카드 추가"} aria-expanded={!!cards} onMouseDown={(event) => event.preventDefault()} onClick={() => setCards(cards ? null : { slash: false })}>{cards ? "×" : "+"}</button> : null}
       {cards || isSlash ? cardList(false) : null}
     </FloatingMenu> : null}

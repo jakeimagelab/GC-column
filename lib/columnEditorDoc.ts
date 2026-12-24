@@ -215,12 +215,19 @@ export function editorDocToColumn(doc: ColumnEditorDoc, base: Column): Column {
   return result;
 }
 
-// The legacy source is the authority when the old editor or a data migration
-// has changed content. A stale Tiptap document cannot overwrite it.
+// The editor document is the article whenever a column has one: the public
+// page and the editor both draw it, with every mark the editor added. Saving
+// rebuilds the text fields (source) from it (app/admin/columnActions.ts), so
+// the two agree. Older columns without one are drawn from their source.
 export function columnToEditorDoc(column: Column): ColumnEditorDoc {
-  return retainedEditorDoc(column) ?? legacyDocument(column);
+  if (column.editorDoc) {
+    try { return sanitizeEditorDoc(column.editorDoc); } catch { /* invalid optional document: rebuild from source */ }
+  }
+  return legacyDocument(column);
 }
 
+// The stored document as-is when its text fields still match the column's
+// source, undefined otherwise.
 export function retainedEditorDoc(column: Column): ColumnEditorDoc | undefined {
   if (column.editorDoc) {
     try {
@@ -228,6 +235,13 @@ export function retainedEditorDoc(column: Column): ColumnEditorDoc | undefined {
       if (same(editorProjection(restored), editorProjection(column))) return clone(column.editorDoc);
     } catch { /* invalid or stale optional document: rebuild from source */ }
   }
+}
+
+// Whether a stored editor document no longer matches the column's text
+// fields (changed outside the editor). The document is still what is shown
+// and edited; the admin screen warns about it instead of dropping either.
+export function editorDocMismatch(column: Column): boolean {
+  return !!column.editorDoc && !retainedEditorDoc(column);
 }
 
 function editorProjection(column: Column) {

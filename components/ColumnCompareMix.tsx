@@ -4,6 +4,7 @@ import type { ColumnTwoCol } from "@/content/types";
 import type { SiteContent } from "@/content/site-content-types";
 import { CompareBodyText } from "@/components/motion/HighlightedText";
 import { resolveCompareMix, type CompareMix } from "@/lib/columnCompareMix";
+import { withoutReviewMarkers } from "@/lib/columnTextLayout";
 import styles from "@/app/column/[slug]/page.module.css";
 
 // Device row between a compare card's title and text: brand-colour circle,
@@ -29,8 +30,6 @@ export function ColumnCompareMix({ mix }: { mix: CompareMix | null }) {
   );
 }
 
-const REVIEW_MARKER = /\s*\[(?:원장 확인|광고 검토)\]/g;
-
 // The compare box on the public page: white card and beige card under a dark
 // top line, device row (when the text names one of the two wordings), and the
 // text in its stored lines. Review markers stay hidden off the review screen.
@@ -44,7 +43,7 @@ export function ColumnCompareCards({ items, content, showReview, keys }: {
           <span>{item.eyebrow}</span>
           <h3>{item.title}</h3>
           <ColumnCompareMix mix={resolveCompareMix(item.body, content)} />
-          <p><CompareBodyText value={showReview ? item.body : item.body.replace(REVIEW_MARKER, "").trim()} showReview={showReview} reader boldKeys={keys} /></p>
+          <p><CompareBodyText value={showReview ? item.body : withoutReviewMarkers(item.body)} showReview={showReview} reader boldKeys={keys} /></p>
         </article>
       ))}
     </div>

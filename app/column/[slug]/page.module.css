@@ -1,5 +1,9 @@
 .page {
   --editor-type-scale: 1;
+  /* Every width rule below is a container rule: on the site the page is as
+     wide as the window, in the editor's phone frame it is as wide as the
+     frame, so both use the same rules at the same width. */
+  container: column / inline-size;
   position: relative;
   min-height: 100vh;
   --cover: #2A211C;
@@ -10,7 +14,7 @@
   --section-accent: #B4553A;
   --webzine-gutter: 32px;
   --webzine-body-width: min(680px, calc(100% - 2 * var(--webzine-gutter)));
-  --webzine-wide-width: min(1040px, calc(100vw - 2 * var(--webzine-gutter)));
+  --webzine-wide-width: min(1040px, calc(100cqw - 2 * var(--webzine-gutter)));
   --webzine-serif: var(--font-column-myeongjo, var(--font-magazine));
   --section-gap: 96px;
   background: var(--paper);
@@ -18,7 +22,12 @@
   word-break: keep-all;
   overflow-wrap: break-word;
 }
-@media (max-width:640px) { .page { --editor-type-scale: .85; } }
+@container column (max-width: 640px) { .page > * { --editor-type-scale: .85; } }
+/* The site's window-width text rules (globals.css), by the page's width:
+   14px base text up to 1024px, line breaks marked .br-d from 1024px on. */
+@container column (max-width: 1024px) { :where(.page > *) { font-size: 14px; } }
+.page :global(.br-d) { display: none; }
+@container column (min-width: 1024px) { .page :global(.br-d) { display: inline; } }
 .page h1, .page h2, .page h3, .page p { text-wrap: pretty; }
 
 /* Hero: the cover photo runs edge to edge (644px on PC) under a left-to-right
@@ -76,7 +85,7 @@
 .dateLine, .dateLine time { color: rgb(255 255 255 / 72%); font-size: 12.5px; line-height: 1.6; }
 .dateSegment { white-space: nowrap; }
 
-@media (max-width: 1023px) {
+@container column (max-width: 1023px) {
   .articleCover { min-height: 500px; }
   .coverBanner::after { background: linear-gradient(180deg, rgba(30, 22, 17, .08) 0%, rgba(30, 22, 17, .3) 36%, rgba(30, 22, 17, .84) 100%); }
   .articleCoverInner { width: var(--webzine-body-width); padding-block: 88px 36px; }
@@ -92,7 +101,7 @@
 .answerVideo { min-width: 0; }
 .trustChips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
 .trustChips > span { padding: 6px 14px; border: 1px solid #CDBFAF; border-radius: 999px; background: transparent; color: #4A3F37; font-size: 13px; }
-@media (max-width: 1023px) {
+@container column (max-width: 1023px) {
   .answerLead[data-answer-layout="split"] { width: 100%; margin-inline: 0; }
   .answerLead[data-answer-layout="split"] .answerRow { display: flex; flex-direction: column; align-items: stretch; }
   .answerVideo { order: -1; }
@@ -102,6 +111,16 @@
    column (centered below 1040px; on the left line of the 1040px area from
    1040px up, see below). */
 .bodyLayout { position: relative; width: var(--webzine-body-width); margin-inline: auto; padding-block: 40px var(--section-gap); }
+/* The article as a run of blocks, each in its own reading column: the
+   editor's ProseMirror root and the page's body wrapper. */
+.docFlow > [data-editor-chunk] { padding-block: 0; }
+.docFlow > [data-editor-chunk]:first-child, .docFlow > [data-detail-hero] + [data-editor-chunk] { padding-top: 40px; }
+.docFlow > [data-editor-chunk="answer"] + [data-editor-chunk="summary"] { margin-top: 56px; }
+.docFlow > [data-editor-chunk]:not(:has(~ [data-editor-chunk])) { padding-bottom: var(--section-gap); }
+@container column (max-width: 760px) {
+  .docFlow > [data-editor-chunk]:first-child, .docFlow > [data-detail-hero] + [data-editor-chunk] { padding-top: 28px; }
+  .docFlow > [data-editor-chunk="answer"] + [data-editor-chunk="summary"] { margin-top: 44px; }
+}
 .article { min-width: 0; width: 100%; }
 .article [id], .faqBand { scroll-margin-top: 112px; }
 .shortAnswer { padding-top: 30px; border-top: 3px solid var(--cover); }
@@ -110,7 +129,7 @@
 .shortAnswer > p { margin: 0 0 22px; font-size: 17px; line-height: 1.9; }
 .shortAnswer > p:last-child { margin-bottom: 0; }
 .verdict { padding-left: 18px; border-left: 2px solid var(--section-accent); font-family: var(--webzine-serif); font-size: 21px; line-height: 1.7; }
-.verdict em { font-style: normal; font-weight: 600; color: var(--section-accent); }
+.verdict em, .verdict :global(.vn) { font-style: normal; font-weight: 600; color: var(--section-accent); }
 .shortAnswer small { display: block; margin-top: 22px; color: var(--muted); font-size: 12px; line-height: 1.7; }
 .keySentences { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 12px; }
 .keySentences li { position: relative; padding-left: 22px; font-size: 17px; line-height: 1.9; }
@@ -121,8 +140,20 @@
    plus .nb no-break groups computed at render time. */
 .page :global(.sl) { display: block; white-space: pre-line; word-break: keep-all; line-break: strict; text-wrap: pretty; }
 .page :global(.sl + .sl) { margin-top: 2px; }
-.page :global(.key) { background: linear-gradient(transparent 58%, #F7D9CC 58%); padding: 0 1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.page :global(.key) { background: linear-gradient(transparent 58%, #F7D9CC 58%); padding: 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .page :global(.nb) { white-space: nowrap; }
+/* Shared text layout (lib/columnTextLayout.ts), the same on the page and in
+   the editor: highlighted (형광펜) text reads bold and only the section's
+   chosen sentence gets the marker; other key sentences are bold; a title
+   phrase line ends after .le; .br-flat never breaks. */
+.page mark:global(.key) { padding: 0; background: none; color: inherit; font-weight: 700; }
+.page :global(.kb) { font-weight: 700; }
+.page :global(.le)::after { content: "\A"; white-space: pre; }
+.page :global(.br-flat) { display: none; }
+/* Text blocks keep their spaces, as in the editor (ProseMirror needs
+   pre-wrap); zero specificity, so a block's own white-space rule wins on
+   both sides. */
+:where(.textBlock) { white-space: pre-wrap; }
 .answerLead + .quickAnswer { margin-top: 56px; }
 .quickAnswer { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .quickCopy { min-width: 0; padding: 30px 32px; background: #fff; border: 1px solid var(--line); }
@@ -133,6 +164,9 @@
 .quickPoints li + li { margin-top: 14px; }
 .quickPoints li::before { content: counter(qp, decimal-leading-zero); position: absolute; top: 0; left: 0; color: var(--section-accent); font: 400 13px/1.9 var(--font-en); }
 .summaryContinuation { display: block; margin-top: 7px; }
+/* From the fourth point on, points continue the third one. */
+.quickPoints > li:nth-child(n+4) { margin-top: 7px; counter-increment: none; }
+.quickPoints > li:nth-child(n+4)::before { content: none; }
 
 .contentsBox { padding: 22px 32px 26px; background: #fff; border: 1px solid var(--line); }
 .contentsBox > b { display: block; margin-bottom: 14px; color: #8C7B6B; font: 500 10px var(--font-en); letter-spacing: .24em; }
@@ -155,7 +189,7 @@
 .lead { margin: 0 0 28px; font: 400 22px/1.75 var(--webzine-serif); color: #231C17; }
 .lead strong { font-weight: 400; }
 .articleSection > p, .webzineParagraph { margin: 0 0 28px; color: #3A3028; font-family: var(--font-sans); font-size: 17px; font-weight: 400; line-height: 1.9; word-break: keep-all; line-break: strict; overflow-wrap: anywhere; }
-@media (max-width: 767px) {
+@container column (max-width: 767px) {
   .articleSection > p, .webzineParagraph { margin-bottom: 24px; }
 }
 
@@ -163,10 +197,12 @@
    only a \n right after sentence-ending punctuation stays a visible break
    on every width (handled as a plain <br> with no responsive class). */
 .page :global(.br-body) { display: none; }
-@media (min-width: 768px) {
+@container column (min-width: 768px) {
   .page :global(.br-body) { display: inline; }
 }
-.articleSection > :last-child { margin-bottom: 0; }
+/* The last block the page shows (the editor also shows blocks the page
+   leaves out, marked data-web-hidden, after it). */
+.articleSection > :not([data-web-hidden]):not(:has(~ :not([data-web-hidden]))) { margin-bottom: 0; }
 /* A divider line (구분선) between paragraphs. */
 .columnDivider { width: 100%; height: 0; margin: 48px 0; border: 0; border-top: 1px solid var(--line); }
 .subheading { margin: 34px 0 22px; color: #2A211C; font: 400 28px/1.45 var(--webzine-serif); }
@@ -203,9 +239,9 @@
   .twoColMix > b.twoColMixOr { font-size: 13px; }
 }
 .pullQuote {
-  width: 100vw;
-  margin: 56px calc(50% - 50vw) 32px;
-  padding: 96px calc((100vw - min(680px, 100vw - 64px)) / 2);
+  width: 100cqw;
+  margin: 56px calc(50% - 50cqw) 32px;
+  padding: 96px calc((100cqw - min(680px, 100cqw - 64px)) / 2);
   background: var(--cover);
   color: #fff;
   font: 400 32px/1.6 var(--webzine-serif);
@@ -261,7 +297,7 @@
    and FAQ all start on the left line of the 1040px area, under the hero
    title. Text stays 680px wide; figures, tables and quotes use the full
    1040px so their right edge meets the video's. */
-@media (min-width: 1040px) {
+@container column (min-width: 1040px) {
   .bodyLayout { width: var(--webzine-wide-width); }
   .answerLead[data-answer-layout="split"] { width: 100%; margin-inline: 0; }
   .answerLead[data-answer-layout="single"], .quickAnswer, .judgement, .precautions { max-width: 680px; }
@@ -338,7 +374,7 @@
 .relatedActions a { height: 46px; padding: 0 20px; display: flex; align-items: center; justify-content: center; border: 1px solid #2A211C; border-radius: 9px; color: #2A211C; font-size: 14.5px; white-space: nowrap; }
 .telLabel { display: none; }
 .relatedActions a:first-child { border-color: #FEE500; background: #FEE500; color: #2A211C; font-weight: 700; }
-@media (max-width: 1023px) {
+@container column (max-width: 1023px) {
   .authorAsk { display: block; }
   /* Phones and tablets ask from the top bar's 질문하기 button instead
      (docs/mockups/column/12-column-mobile-actions.html). */
@@ -351,7 +387,7 @@
   .relatedActions a { width: fit-content; height: auto; display: flex; align-items: baseline; justify-content: flex-start; gap: 12px; padding: 0; border: 0; border-radius: 0; color: #2A211C; font-size: 25px; font-weight: 500; letter-spacing: -.01em; line-height: 1.5; }
   .telLabel { display: inline; color: #75665A; font-size: 14px; font-weight: 400; letter-spacing: 0; }
 }
-@media (max-width: 760px) {
+@container column (max-width: 760px) {
   .authorAsk { margin-top: 56px; padding: 32px 0 34px; }
   .authorBlock { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 16px; align-items: center; }
   .authorText, .authorNameRow { display: contents; }
@@ -393,8 +429,12 @@
 .page:not([data-column-reader]) .breadcrumb, .page:not([data-column-reader]) .dateLine, .page:not([data-column-reader]) .dateLine time { color: var(--muted); }
 .page:not([data-column-reader]) .trustChips > span { color: var(--cover); background: #fff; border-color: var(--line); }
 
-@media (max-width: 760px) {
-  .page { --webzine-gutter: 20px; }
+@container column (max-width: 760px) {
+  .page > * {
+    --webzine-gutter: 20px;
+    --webzine-body-width: min(680px, calc(100% - 40px));
+    --webzine-wide-width: min(1040px, calc(100cqw - 40px));
+  }
   .articleCover { min-height: 480px; }
   .articleCoverInner { width: 100%; padding: 80px var(--webzine-gutter) 28px; }
   .articleCover h1 { margin-top: 14px; font-size: 29px; line-height: 1.38; }
@@ -429,12 +469,12 @@
   .faqBandInner { padding-block: 48px; }
   .faqMeta { display: none; }
 }
-@media (max-width: 640px) {
+@container column (max-width: 640px) {
   .sectionMarker { gap: 9px; }
   .sectionMarker > b { letter-spacing: .12em; }
 }
 /* 320-359px: keep each short-answer title phrase on one line. */
-@media (max-width: 359px) {
+@container column (max-width: 359px) {
   .shortAnswer h2 { font-size: 25px; }
 }
 

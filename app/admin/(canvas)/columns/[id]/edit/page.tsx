@@ -8,6 +8,7 @@ import { getPublishedColumns } from "@/lib/columnsRepo";
 import { newArticleSection, newColumn } from "@/lib/adminColumns";
 import { getAdminColumn } from "@/lib/adminColumnStore";
 import { readPublicSiteContent } from "@/lib/contentStore";
+import { editorDocMismatch } from "@/lib/columnEditorDoc";
 import { aiDraftConfig } from "@/lib/aiColumnDraft";
 import { imageApiKey } from "@/lib/aiColumnImages";
 
@@ -19,7 +20,7 @@ export default async function EditColumn({ params, searchParams }: {
   searchParams: Promise<{ example?: string; frame?: string }>;
 }) {
   const [{ id }, { example, frame }] = await Promise.all([params, searchParams]);
-  // The editor itself runs in a frame so PC/모바일 can change its width.
+  // The editor runs in its own frame (its own scroll and history).
   if (frame !== "1") {
     await getAdminColumn(id);
     const query = new URLSearchParams({ frame: "1", ...(example ? { example } : {}) });
@@ -39,5 +40,5 @@ export default async function EditColumn({ params, searchParams }: {
       { kind: "image", src: "/uploads/columns/thermage-vs-ulthera/figure-1.png", alt: "", caption: "원리 그림" },
     ] };
   }
-  return <ColumnEditor row={row} initialColumn={column} content={content} relatedColumns={getRelatedColumns(column, related)} aiAvailable={Boolean(aiDraftConfig().key)} imageAiAvailable={Boolean(imageApiKey())} />;
+  return <ColumnEditor row={row} initialColumn={column} content={content} relatedColumns={getRelatedColumns(column, related)} aiAvailable={Boolean(aiDraftConfig().key)} imageAiAvailable={Boolean(imageApiKey())} docMismatch={editorDocMismatch(column)} />;
 }

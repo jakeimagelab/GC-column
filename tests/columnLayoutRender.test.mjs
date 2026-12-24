@@ -66,8 +66,11 @@ const slugs = ["xerf-vs-thermage", "ulthera-prime-shots", "ulthera-low-volume-fa
 const text = (value) => stripMotionMarkup(value ?? "").replace(/\s+/g, " ").trim();
 const elements = (node) => node.childNodes.filter((child) => child.nodeType === 1);
 
+// Line breaks read as the line breaks they are (the page draws "\n" as <br>).
+const render = (column, published) => parse(renderToStaticMarkup(createElement(ColumnArticle, { column, content, relatedColumns: getRelatedColumns(column, published) })).replace(/<br[^>]*>/g, "\n"));
+
 function assertRenderedArticle(column, published) {
-  const dom = parse(renderToStaticMarkup(createElement(ColumnArticle, { column, content, relatedColumns: getRelatedColumns(column, published) })));
+  const dom = render(column, published);
   const body = dom.querySelector("[data-article-body]");
   const headers = dom.querySelectorAll("h1");
   assert.equal(headers.length, 1);
@@ -103,7 +106,10 @@ function assertRenderedArticle(column, published) {
       const renderedRows = rendered.querySelectorAll("table tr").map((row) => elements(row).map((cell) => cell.textContent));
       assert.deepEqual(renderedRows, originalRows, `${column.slug}/${section.id}: table cell contents`);
     }
-    assert.ok(rendered.querySelectorAll(".key").length <= 2, `${section.id}: at most one highlighted sentence, split into at most two lines`);
+    // Only one sentence of a section gets the marker (span.key); other
+    // highlighted (형광펜) text reads bold (mark.key).
+    const marked = new Set(rendered.querySelectorAll("span.key").map((node) => node.closest("p, blockquote, li")));
+    assert.ok(marked.size <= 1, `${section.id}: at most one highlighted sentence`);
     assert.equal(rendered.querySelectorAll("p[data-detail-reveal], figure[data-detail-reveal], table[data-detail-reveal]").length, 0);
   }
   const shortAnswer = body.querySelector("#ans");
@@ -113,9 +119,9 @@ function assertRenderedArticle(column, published) {
   }
   const summary = body.querySelector("#summary");
   if (summary) {
-    assert.ok(elements(summary).length <= 3);
+    // One item per point; from the fourth on they continue the third (CSS).
     const sourcePoints = column.keyPoints.filter((value) => value.trim()).map(text);
-    const renderedPoints = summary.querySelectorAll("li > span").map((node) => text(node.textContent));
+    const renderedPoints = elements(summary).map((node) => text(node.textContent));
     assert.deepEqual(renderedPoints, sourcePoints);
   }
   body.querySelectorAll("figure").forEach((figure, index) => assert.ok(figure.querySelector("figcaption")?.textContent.startsWith(`그림 ${index + 1}.`), `figure ${index + 1} numbering`));
@@ -148,8 +154,9 @@ test("Saved typography appears in the reader without changing the visible text o
   const section = column.sections.find(s => s.kind !== "image" && s.body.length >= 1);
   section.bodyStyles = [{ font: "serif", size: 20, fitLine: true, align: "center" }];
   section.headingStyle = { size: 32, align: "left" };
-  const rendered = parse(renderToStaticMarkup(createElement(ColumnArticle, { column, content, relatedColumns: getRelatedColumns(column, columns) })));
-  const fit = rendered.querySelector("[data-fit-line]");
+  const rendered = render(column, columns);
+  // The block's own style, as in the editor.
+  const fit = rendered.querySelectorAll("[data-article-body] p").find((node) => /text-align:center/.test(node.getAttribute("style") ?? ""));
   assert.ok(fit);
   assert.match(fit.getAttribute("style"), /text-align:center/);
   assert.match(fit.getAttribute("style"), /20px/);

@@ -24,19 +24,28 @@
 .notice { position: sticky; top: calc(var(--admin-preview-height, 0px) + 56px); z-index: 59; display: flex; justify-content: space-between; gap: 12px; padding: 10px 24px; background: #FFF3DF; color: #805523; font-size: 13.5px; }
 .notice button { border: 0; background: none; color: inherit; font-size: 18px; line-height: 1; }
 
-/* Canvas: the public page, edited in place. */
+/* Canvas: the public page, edited in place. The block spacing, text layout
+   and width rules all come from the page's own CSS (page.module.css). */
 .canvas { position: relative; }
-.pageCanvas :global(.ProseMirror) { outline: none; }
-.pageCanvas :global(.ProseMirror) > [data-editor-chunk] { padding-block: 0; }
-.pageCanvas :global(.ProseMirror) > [data-detail-hero] + [data-editor-chunk] { padding-top: 40px; }
-.pageCanvas :global(.ProseMirror) > [data-editor-chunk="answer"] + [data-editor-chunk="summary"] { margin-top: 56px; }
-.pageCanvas :global(.ProseMirror) > [data-editor-chunk]:not(:has(~ [data-editor-chunk])) { padding-bottom: var(--section-gap); }
+/* 모바일: the page in a phone frame; the tools around it stay as on PC. */
+.canvas[data-viewport="mobile"] { padding: 28px 0 64px; background: #E9E1D7; }
+/* The bezel above and below the screen is as tall as the rounded corner,
+   so the corners never cut into the page. */
+.device { box-sizing: content-box; margin: 0 auto; padding: 32px 0; overflow: hidden; border: 8px solid #2A211C; border-radius: 40px; background: #2A211C; box-shadow: 0 24px 60px rgba(42, 33, 28, .22); }
+.fullWidth { width: 100%; }
+/* ProseMirror's white-space and ligature settings and the browser's own
+   line-break rule for editable text (after-white-space) would wrap lines
+   differently from the page: use the page's. */
+.pageCanvas :global(.ProseMirror) { outline: none; white-space: pre-wrap; line-break: inherit; overflow-wrap: inherit; -webkit-font-variant-ligatures: normal; font-variant-ligatures: normal; font-feature-settings: normal; }
 .pageCanvas :global(.ProseMirror) > [data-editor-faq] + [data-editor-faq] > div { padding-top: 0; }
 .pageCanvas :global(.ProseMirror) > [data-editor-faq]:has(+ [data-editor-faq]) > div { padding-bottom: 0; }
 .pageCanvas :global(.ProseMirror) > [data-editor-faq] + [data-editor-faq] > div > div { border-top: 0; }
-.pageCanvas :global(#summary) > li:nth-child(n+4) { margin-top: 7px; counter-increment: none; }
-.pageCanvas :global(#summary) > li:nth-child(n+4)::before { content: none; }
-.pageCanvas mark:global(.key) { padding: 0; background: none; color: inherit; font-weight: 700; }
+/* Review notes ([광고 검토] …) are left out as on the page; EditorInlineAids
+   marks them from outside the text. */
+.pageCanvas :global(.rv) { display: none; }
+/* Blocks the page leaves out: paragraphs waiting for 원장 확인. */
+.pageCanvas [data-web-hidden="review"] { position: relative; margin-top: 28px; outline: 1px dashed #e06f63; outline-offset: 5px; background: rgb(224 111 99 / 5%); }
+.pageCanvas [data-web-hidden="review"]::before { content: "웹에 표시되지 않음 · 원장 확인 필요"; position: absolute; right: 0; bottom: calc(100% + 7px); color: #c9574d; font: 500 11px/1.4 var(--font-sans); pointer-events: none; }
 .pageCanvas [data-editor-empty]::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: rgb(140 123 107 / 72%); }
 .pageCanvas [data-detail-hero] [data-editor-empty]::before { color: rgb(255 255 255 / 55%); }
 .pageCanvas [data-editor-section-head] { position: relative; }
@@ -49,6 +58,9 @@
 /* Text-like fields inside figures, tables and FAQ. */
 .inlineField { display: inline-block; width: 100%; min-width: 4em; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; line-height: inherit; text-align: inherit; resize: none; overflow: hidden; vertical-align: top; }
 .inlineField::placeholder { color: currentColor; opacity: .45; }
+/* Text before it is clicked: exactly the page's text and line breaks. */
+.editableView { cursor: text; border-radius: 2px; }
+.editableView:hover, .editableView:focus-visible { outline: 0; background: rgb(180 85 58 / 6%); box-shadow: 0 0 0 4px rgb(180 85 58 / 6%); }
 /* Compare card text before it is clicked: the public page's line breaks. */
 .compareBodyView { display: block; cursor: text; border-radius: 2px; }
 .compareBodyView:hover, .compareBodyView:focus-visible { outline: 0; background: rgb(180 85 58 / 6%); box-shadow: 0 0 0 4px rgb(180 85 58 / 6%); }
@@ -67,15 +79,22 @@
 .reviewCheck { display: inline-flex; align-items: center; gap: 6px; background: rgb(255 255 255 / 14%); border-color: rgb(255 255 255 / 40%); color: #fff; }
 .coverButton, .mediaButton { position: absolute; z-index: 3; padding: 7px 12px; border: 0; border-radius: 7px; background: rgb(255 255 255 / 92%); color: var(--ink); font: 500 12.5px/1.3 var(--font-sans); box-shadow: 0 2px 10px rgb(30 22 17 / 18%); cursor: pointer; }
 .coverButton { right: 24px; bottom: 24px; }
+/* In the phone frame the title and byline fill the bottom of the cover. */
+.device .coverButton { top: 14px; right: 14px; bottom: auto; }
 .mediaButton { top: 14px; right: 14px; }
 .inlineInput { width: auto; min-width: 6ch; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: uppercase; field-sizing: content; }
 .inlineInput::placeholder { color: currentColor; opacity: .5; }
 .sectionHead { margin: 0; }
 
-/* Medical-ad wording, paragraph-break dots and "위치로" flash. */
-.adWarning { text-decoration: underline wavy #C3443F; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.splitDot { display: inline-block; width: 9px; height: 9px; margin: 0 3px; padding: 0; vertical-align: .15em; border: 0; border-radius: 50%; background: var(--accent); opacity: .7; cursor: pointer; }
-.splitDot:hover, .splitDot:focus-visible { opacity: 1; outline: 3px solid rgb(180 85 58 / 25%); }
+/* Medical-ad wording (drawn over the text, see columnEditorExtensions) and
+   the aids drawn over the canvas (EditorInlineAids): review-note spots and
+   tags, paragraph-break dots. */
+.pageCanvas ::highlight(column-ad-warning) { text-decoration: underline wavy #C3443F; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.aidLayer { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+.reviewSpot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #e06f63; }
+.reviewTag { position: absolute; max-width: 200px; padding: 2px 8px; border: 1px dashed #e06f63; border-radius: 999px; background: #fff; color: #c9574d; font: 500 11px/1.5 var(--font-sans); white-space: nowrap; }
+.splitDot { position: absolute; width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); opacity: .7; cursor: pointer; pointer-events: auto; }
+.splitDot:hover, .splitDot:focus-visible { opacity: 1; outline: 0; box-shadow: 0 0 0 3px rgb(180 85 58 / 25%); }
 .flash { background: #FDE5B8; box-shadow: 0 0 0 3px #FDE5B8; border-radius: 2px; transition: background .4s; }
 .flashBlock { outline: 3px solid #E8A33D; outline-offset: 6px; }
 .splitPrompt { position: fixed; z-index: 70; width: 240px; padding: 14px 16px; border-radius: 12px; background: #fff; box-shadow: 0 14px 40px rgba(40, 25, 15, .16); font-size: 14px; }
@@ -96,6 +115,11 @@
 .bubble > button:hover, .bubble > button[aria-pressed="true"] { background: #4A3F37; }
 .bubbleRule { width: 1px; height: 18px; margin: 0 4px; background: #5A4E45; }
 .bubble > .bubbleAccent { color: #F2B9A3; font-weight: 700; }
+/* Beside the phone frame: the same buttons in a column. */
+.bubble.bubbleSide { flex-direction: column; align-items: stretch; }
+.bubble.bubbleSide > button { text-align: left; }
+.bubble.bubbleSide .bubbleRule { width: auto; height: 1px; margin: 4px 6px; }
+.bubble.bubbleSide .emphasisMenu { top: 0; left: calc(100% + 6px); }
 .emphasisMenu { display: flex; flex-direction: column; min-width: 220px; padding: 7px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 14px 40px rgba(40, 25, 15, .14); }
 .bubble .emphasisMenu { position: absolute; top: calc(100% + 6px); left: 36px; }
 .emphasisMenu button { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font-size: 15px; text-align: left; }
