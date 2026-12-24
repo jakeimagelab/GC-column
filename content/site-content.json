@@ -478,7 +478,7 @@
       "id": "onda",
       "image": {
         "type": "image",
-        "src": "/uploads/glory-equipment-onda.png",
+        "src": "/uploads/equipment/glory-equipment-onda.png",
         "label": "온다 장비 이미지",
         "alt": "온다 장비 누끼 사진",
         "zoom": 100,
@@ -494,7 +494,7 @@
       "id": "thermage-flx",
       "image": {
         "type": "image",
-        "src": "/uploads/glory-equipment-thermage-flx.png",
+        "src": "/uploads/equipment/glory-equipment-thermage-flx.png",
         "label": "써마지 FLX 장비 이미지",
         "alt": "써마지FLX 장비 누끼 사진",
         "zoom": 100,
@@ -510,7 +510,7 @@
       "id": "ulthera-prime",
       "image": {
         "type": "image",
-        "src": "/uploads/glory-equipment-ulthera-prime.png",
+        "src": "/uploads/equipment/glory-equipment-ulthera-prime.png",
         "label": "울쎄라피 프라임 장비 이미지",
         "alt": "울쎄라피 프라임 장비 누끼 사진",
         "zoom": 100,
@@ -526,7 +526,7 @@
       "id": "titanium",
       "image": {
         "type": "image",
-        "src": "/uploads/glory-equipment-soprano-titanium.png",
+        "src": "/uploads/equipment/glory-equipment-titanium.png",
         "label": "소프라노 티타늄 장비 이미지",
         "alt": "소프라노 티타늄 장비 누끼 사진",
         "zoom": 100,
@@ -542,7 +542,7 @@
       "id": "tuneface",
       "image": {
         "type": "image",
-        "src": "/uploads/glory-equipment-tuneface-cutout.png",
+        "src": "/uploads/equipment/glory-equipment-tuneface.png",
         "label": "튠페이스 장비 이미지",
         "alt": "튠페이스 장비 누끼 사진",
         "zoom": 100,
@@ -558,7 +558,7 @@
       "id": "xerf",
       "image": {
         "type": "image",
-        "src": "/uploads/glory-equipment-xerf.png",
+        "src": "/uploads/equipment/glory-equipment-xerf.png",
         "label": "세르프 장비 이미지",
         "alt": "세르프 장비 누끼 사진",
         "zoom": 100,
@@ -574,7 +574,7 @@
       "id": "shurink",
       "image": {
         "type": "image",
-        "src": "/uploads/glory-equipment-shurink-universe.png",
+        "src": "/uploads/equipment/glory-equipment-shurink.png",
         "label": "슈링크 장비 이미지",
         "alt": "슈링크 장비 누끼 사진",
         "zoom": 100,
@@ -590,7 +590,7 @@
       "id": "oligio",
       "image": {
         "type": "image",
-        "src": "/uploads/glory-equipment-oligio.png",
+        "src": "/uploads/equipment/glory-equipment-oligio.png",
         "label": "올리지오 장비 이미지",
         "alt": "올리지오 장비 누끼 사진",
         "zoom": 100,
