@@ -38,12 +38,13 @@ function absoluteAsset(path?: string) {
 function withSummaryAccent(treatment: TreatmentDetail) {
   const summary = getTreatment(treatment.slug);
   // A light brand colour (온다) is not used as the page's text accent; that
-  // page keeps its own accent.
-  return summary?.brandColor && !summary.brandTextColor ? { ...treatment, accent: summary.brandColor } : treatment;
+  // page keeps its own accent. A page with its own point colour (울쎄라: dark
+  // text, yellow rules) keeps its accent too.
+  return summary?.brandColor && !summary.brandTextColor && !treatment.point ? { ...treatment, accent: summary.brandColor } : treatment;
 }
 
 async function relatedColumnsFor(treatment: TreatmentDetail) {
-  if (treatment.slug === "thermage-flx") {
+  if (treatment.relatedColumnsTitle) {
     return (await getPublishedColumns())
       .filter((column) => column.treatmentSlugs.includes(treatment.slug))
       .sort((first, second) => (second.publishedAt ?? "").localeCompare(first.publishedAt ?? ""))
@@ -118,6 +119,10 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
   const treatment = withSummaryAccent(detail);
   const url = `${SITE_URL}/treatments/${treatment.category}/${treatment.slug}`;
   const relatedColumns = await relatedColumnsFor(treatment);
+  // The RELATED COLUMN card, also when that column is not in the list above.
+  const featuredColumn = treatment.relatedColumnSlug
+    ? relatedColumns.find((column) => column.slug === treatment.relatedColumnSlug) ?? (await getPublishedColumns()).find((column) => column.slug === treatment.relatedColumnSlug)
+    : undefined;
   const physician = { "@id": `${SITE_URL}/doctor/lee-ho#physician` };
   const shortAnswer = getTreatmentShortAnswer(treatment);
   const reviewedAt = getTreatmentReviewDate(treatment);
@@ -131,6 +136,8 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
       author: physician,
     },
   }));
+  // Columns linked on the page: the list under the hero and the card.
+  const relatedLinks = [...new Set([...relatedColumns, ...(featuredColumn ? [featuredColumn] : [])].map((column) => `${SITE_URL}/column/${column.slug}`))];
   const procedureId = `${url}#procedure`;
   const pageId = `${url}#webpage`;
   const faqId = `${url}#faq`;
@@ -187,7 +194,7 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": procedureId },
       image: images.map((image) => ({ "@id": image["@id"] })),
-      relatedLink: relatedColumns.length ? relatedColumns.map((column) => `${SITE_URL}/column/${column.slug}`) : undefined,
+      relatedLink: relatedLinks.length ? relatedLinks : undefined,
       mainEntity: { "@id": procedureId },
       mainEntityOfPage: url,
     },
@@ -216,7 +223,7 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
   return (
     <div className="pageFrame">
       <JsonLd value={structured} />
-      <TreatmentDetailTemplate treatment={treatment} content={content} relatedColumns={relatedColumns} promotionOpen={promotionOpen} columnCategories={columnCategories} />
+      <TreatmentDetailTemplate treatment={treatment} content={content} relatedColumns={relatedColumns} featuredColumn={featuredColumn} promotionOpen={promotionOpen} columnCategories={columnCategories} />
       <FloatingQuickMenu content={content} promotionOpen={promotionOpen} />
     </div>
   );

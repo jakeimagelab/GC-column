@@ -8,11 +8,14 @@ import type { Column } from "@/content/types";
 import { getCategory, getTreatmentCategoryPath, treatmentPageHref } from "@/content/treatments";
 import { getTreatmentHero } from "@/content/treatments/heroes";
 import { getPublicTreatmentFaqs, getTreatmentReviewDate, getTreatmentShortAnswer, isTreatmentTextPublic } from "@/content/treatments/public";
-import { isIllustratedMechanism, type ReviewableValue, type TreatmentDetail, type TreatmentFaq } from "@/content/treatments/types";
+import { isIllustratedMechanism, isScreenMechanism, type ReviewableValue, type TreatmentDetail, type TreatmentFaq } from "@/content/treatments/types";
 import { TreatmentCompareFigures } from "./TreatmentCompareFigures";
+import { TreatmentDepthTips } from "./TreatmentDepthTips";
 import { TreatmentFooter } from "./TreatmentFooter";
 import { TreatmentHero } from "./TreatmentHero";
 import { TreatmentReveal } from "./TreatmentReveal";
+import { TreatmentScreenScroll } from "./TreatmentScreenScroll";
+import { TreatmentShotsScroll } from "./TreatmentShotsScroll";
 import { TreatmentStepsScroll } from "./TreatmentStepsScroll";
 import { TreatmentSuitsList } from "./TreatmentSuitsList";
 import { TreatmentTipScroll } from "./TreatmentTipScroll";
@@ -35,14 +38,14 @@ function Lines({ text }: { text: string }) {
   ));
 }
 
-function GlanceLines({ text }: { text: string }) {
+function GlanceLines({ text, strong = "진피층" }: { text: string; strong?: string }) {
   return cleanReviewText(text).split("\n").map((line, index, lines) => {
-    const parts = line.split("진피층");
+    const parts = line.split(strong);
     return (
       <Fragment key={`${line}-${index}`}>
         {parts.map((part, partIndex) => (
           <Fragment key={`${part}-${partIndex}`}>
-            {part}{partIndex < parts.length - 1 ? <strong>진피층</strong> : null}
+            {part}{partIndex < parts.length - 1 ? <strong>{strong}</strong> : null}
           </Fragment>
         ))}
         {index < lines.length - 1 ? <br /> : null}
@@ -82,10 +85,29 @@ function SectionHeading({ eyebrow, title, description }: { eyebrow: string; titl
 }
 
 // A line break in an answer is kept on wide screens only (mockup: <br class="pc">).
-function FaqAnswer({ text }: { text: string }) {
-  return text.split("\n").map((line, index, lines) => (
+// With `mobileLineEnds`, phones also break after each of those phrases; a
+// "\n" right after one breaks on every screen. The text is in the page once.
+function FaqAnswer({ text, mobileLineEnds }: { text: string; mobileLineEnds?: string[] }) {
+  if (!mobileLineEnds?.length) return text.split("\n").map((line, index, lines) => (
     <Fragment key={`${line}-${index}`}>{line}{index < lines.length - 1 ? <><br className={story.pc} /> </> : null}</Fragment>
   ));
+  const ends = new Set<number>();
+  for (const phrase of mobileLineEnds) {
+    for (let at = text.indexOf(phrase); at >= 0; at = text.indexOf(phrase, at + 1)) ends.add(at + phrase.length);
+  }
+  const parts: ReactNode[] = [];
+  let start = 0;
+  for (let at = 0; at < text.length; at += 1) {
+    const char = text[at];
+    const phoneEnd = ends.has(at);
+    if (char !== "\n" && !(phoneEnd && char === " ")) continue;
+    parts.push(text.slice(start, at));
+    if (char === "\n") parts.push(phoneEnd ? <br key={at} /> : <Fragment key={at}><br className={story.pc} /> </Fragment>);
+    else parts.push(<Fragment key={at}><br className={story.mb} /> </Fragment>);
+    start = at + 1;
+  }
+  parts.push(text.slice(start));
+  return parts;
 }
 
 function VisibleFaqs({ faqs }: { faqs: TreatmentFaq[] }) {
@@ -98,7 +120,7 @@ function VisibleFaqs({ faqs }: { faqs: TreatmentFaq[] }) {
             <b>{faq.q}</b>
             <i aria-hidden="true" />
           </summary>
-          <p><FaqAnswer text={showReview ? cleanReviewText(faq.a) : faq.a} />{faq.needsReview ? <ReviewMark /> : null}</p>
+          <p><FaqAnswer text={showReview ? cleanReviewText(faq.a) : faq.a} mobileLineEnds={faq.mobileLineEnds} />{faq.needsReview ? <ReviewMark /> : null}</p>
         </details>
       ))}
     </div>
@@ -107,6 +129,19 @@ function VisibleFaqs({ faqs }: { faqs: TreatmentFaq[] }) {
 
 // Column titles break at their comma: always in the related-column card
 // (mockup), and in the nearby list only when the line is too short.
+// 은/는 after a name: by the last Hangul syllable's final consonant; a name
+// ending in Latin letters (써마지FLX) keeps 는.
+function topicJosa(name: string) {
+  const code = name.charCodeAt(name.length - 1) - 0xac00;
+  return code >= 0 && code < 11172 && code % 28 ? "은" : "는";
+}
+
+// Title text with "\n": the first line plain, the rest bold (mockup h2).
+function SplitTitle({ text }: { text: string }) {
+  const [first, ...rest] = text.split("\n");
+  return <>{first}{rest.map((line) => <Fragment key={line}><br /><b>{line}</b></Fragment>)}</>;
+}
+
 function splitTitle(title: string) {
   const at = title.indexOf(", ");
   return at < 0 ? [title] : [title.slice(0, at + 1), title.slice(at + 2)];
@@ -152,7 +187,7 @@ function InjectionSections({ treatment }: { treatment: Extract<TreatmentDetail, 
   );
 }
 
-export function TreatmentDetailTemplate({ treatment, content, relatedColumns, promotionOpen = false, columnCategories }: { treatment: TreatmentDetail; content: SiteContent; relatedColumns: RelatedTreatmentColumn[]; promotionOpen?: boolean; columnCategories?: readonly string[] }) {
+export function TreatmentDetailTemplate({ treatment, content, relatedColumns, featuredColumn, promotionOpen = false, columnCategories }: { treatment: TreatmentDetail; content: SiteContent; relatedColumns: RelatedTreatmentColumn[]; featuredColumn?: RelatedTreatmentColumn; promotionOpen?: boolean; columnCategories?: readonly string[] }) {
   const categoryName = getCategory(treatment.category)?.name ?? treatment.category;
   const categoryPath = getTreatmentCategoryPath(treatment.category);
   const kakaoUrl = "https://pf.kakao.com/_xkRRPG";
@@ -165,15 +200,16 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
   const visibleResult = treatment.painResult && (showReview || !treatment.painResult.result.needsReview);
   const showPainResult = visiblePain || visibleResult;
   const showCare = treatment.care && (showReview || !treatment.care.needsReview) && (treatment.care.before.length || treatment.care.after.length);
-  const thermage = treatment.slug === "thermage-flx";
+  const storyLayout = treatment.layout === "story";
   const shortAnswer = getTreatmentShortAnswer(treatment);
   const reviewedAt = getTreatmentReviewDate(treatment);
   const visibleFaqs = showReview ? treatment.faq : getPublicTreatmentFaqs(treatment.faq);
-  const relatedColumn = treatment.relatedColumnSlug ? relatedColumns.find((column) => column.slug === treatment.relatedColumnSlug) : relatedColumns[0];
+  const relatedColumn = treatment.relatedColumnSlug ? featuredColumn ?? relatedColumns.find((column) => column.slug === treatment.relatedColumnSlug) : relatedColumns[0];
   const theme = {
     "--tx-accent": treatment.accent,
     "--tx-accent-soft": treatment.accentSoft,
     "--tx-accent-light": treatment.accentLight,
+    ...(treatment.point ? { "--tx-point": treatment.point } : {}),
   } as CSSProperties;
   const heroVisual = getTreatmentHero(treatment.slug);
   const heroChips = treatment.hero.chips.filter((chip) => showReview || !chip.needsReview);
@@ -189,10 +225,14 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
   const tipNote = handpieceTips?.note && (showReview || !handpieceTips.noteNeedsReview)
     ? <>{cleanReviewText(handpieceTips.note)}{handpieceTips.noteNeedsReview ? <ReviewMark dark /> : null}</>
     : null;
-  const showDeviceDark = Boolean(handpieceTips || genuine.length);
+  // With the shots section, the genuine items sit under it instead.
+  const shots = device?.shots;
+  const showDeviceDark = Boolean(handpieceTips || (genuine.length && !shots));
+  const genuineLabel = (item: { label?: string }, index: number) => item.label ?? ["GENUINE", "ONE TIP", "CERTIFICATE"][index] ?? `CHECK ${index + 1}`;
+  const mechanismTitle = <>{treatment.name}{topicJosa(treatment.name)}<br /><b>어떻게 작용하나요?</b></>;
 
   return (
-    <main className={styles.page} style={theme}>
+    <main className={`${styles.page} ${treatment.point ? story.pointTheme : ""}`} style={theme}>
       <ColumnHeader content={content} variant="overlay" page="home" lightOnScroll promotionOpen={promotionOpen} heroTone={heroVisual?.tone} columnCategories={columnCategories} />
       <div className={styles.heroFrame}>
         {heroVisual ? <TreatmentHero visual={heroVisual} categoryName={categoryName} categoryPath={categoryPath} kakaoUrl={kakaoUrl} chips={heroChips} reviewer={reviewedAt ? { name: `${treatment.doctor.title} ${treatment.doctor.name}`, date: reviewedAt } : undefined} /> : null}
@@ -203,9 +243,9 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
         <p><Lines text={shortAnswer.answer} /></p>
       </section> : null}
 
-      {thermage && relatedColumns.length ? <section className={`${story.story} ${story.col}`} aria-labelledby="thermage-columns">
+      {treatment.relatedColumnsTitle && relatedColumns.length ? <section className={`${story.story} ${story.col}`} aria-labelledby="related-columns">
         <div className={story.wrap}>
-          <h2 id="thermage-columns">써마지 관련 원장 칼럼</h2>
+          <h2 id="related-columns">{treatment.relatedColumnsTitle}</h2>
           <ul>{relatedColumns.map((column) => <li key={column.slug}><Link href={`/column/${column.slug}`}><span>{splitTitle(column.title).map((part, index) => <Fragment key={part}>{index ? " " : null}<span>{part}</span></Fragment>)}</span><i aria-hidden="true">→</i></Link></li>)}</ul>
         </div>
       </section> : null}
@@ -214,11 +254,11 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
         <div className={story.wrap}>
           <div>
             <p className={story.label}>AT A GLANCE</p>
-            <h2 className={story.title} id="glance-title">{treatment.name},<br /><b>{thermage ? "어떤 시술인가요?" : "한눈에 보기"}</b></h2>
+            <h2 className={story.title} id="glance-title">{treatment.name},<br /><b>{storyLayout ? "어떤 시술인가요?" : "한눈에 보기"}</b></h2>
           </div>
           <div className={showGlanceVideo ? styles.glanceBodyWithVideo : undefined}>
             <div>
-              <p className={story.q}><GlanceLines text={treatment.glance.lead} /></p>
+              <p className={story.q}><GlanceLines text={treatment.glance.lead} strong={treatment.glance.strong} /></p>
               {visibleGlanceItems.length ? <dl className={styles.glanceItems}>{visibleGlanceItems.map((item) => <div key={item.label}><dt>{item.label}</dt><dd><ReviewValue item={item} /></dd></div>)}</dl> : null}
             </div>
             {showGlanceVideo && treatment.glance.video ? <div className={`${styles.videoCard} ${treatment.glance.video.src ? "" : styles.videoPlaceholder}`} aria-label={treatment.glance.video.label}>
@@ -241,11 +281,13 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
         </section>
       </TreatmentReveal> : null}
 
-      {device && mechanism && isIllustratedMechanism(mechanism) ? (
-        <TreatmentStepsScroll title={<>{treatment.name}는<br /><b>어떻게 작용하나요?</b></>} steps={mechanism.steps} handpiece={mechanism.handpiece} />
+      {device && mechanism && isScreenMechanism(mechanism) ? (
+        <TreatmentScreenScroll title={mechanismTitle} steps={mechanism.steps} screen={mechanism.screen} />
+      ) : device && mechanism && isIllustratedMechanism(mechanism) ? (
+        <TreatmentStepsScroll title={mechanismTitle} steps={mechanism.steps} handpiece={mechanism.handpiece} />
       ) : device && mechanism ? <TreatmentReveal className={styles.section}>
         <section className={styles.sectionRow} aria-labelledby="mechanism-title">
-          <SectionHeading eyebrow="HOW IT WORKS" title={<>{treatment.name}는<br /><b>어떻게 작용하나요?</b></>} description={mechanism.lead} />
+          <SectionHeading eyebrow="HOW IT WORKS" title={mechanismTitle} description={mechanism.lead} />
           <div className={styles.mechanismContent} id="mechanism-title">
             <TreatmentReveal mode="line" className={styles.mechanismLine}><span /></TreatmentReveal>
             <ol className={styles.mechanismSteps}>{mechanism.steps.map((step, index) => typeof step === "string" ? <li key={step}><span>{String(index + 1).padStart(2, "0")}</span><p><Lines text={step} /></p>{mechanism.needsReview ? <ReviewMark /> : null}</li> : null)}</ol>
@@ -315,10 +357,37 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
 
       {treatment.kind === "injection" ? <InjectionSections treatment={treatment} /> : null}
 
+      {device?.depthTips ? <TreatmentDepthTips tips={device.depthTips} /> : null}
+
+      {device && shots ? (
+        <TreatmentShotsScroll shots={shots} title={<SplitTitle text={shots.title} />}>
+          <div className={`${story.wrap} ${story.gw}`}>
+            {genuine.length ? <ul className={story.gn}>{genuine.map(({ item, index }) => <li key={item.title}><small>{genuineLabel(item, index)}</small><h3>{item.title}</h3><p><Lines text={item.desc} />{item.needsReview ? <ReviewMark /> : null}</p></li>)}</ul> : null}
+            <p className={story.cr}>{shots.noteMobileLineEnd && shots.note.includes(`${shots.noteMobileLineEnd} `)
+              ? <>{shots.note.slice(0, shots.note.indexOf(shots.noteMobileLineEnd) + shots.noteMobileLineEnd.length)}<br className={story.mb} /> {shots.note.slice(shots.note.indexOf(shots.noteMobileLineEnd) + shots.noteMobileLineEnd.length + 1)}</>
+              : shots.note}</p>
+          </div>
+        </TreatmentShotsScroll>
+      ) : null}
+
+      {device?.hollow ? <section className={`${story.story} ${story.hol}`} aria-labelledby="hollow-title">
+        <div className={story.wrap}>
+          <div>
+            <p className={story.label}>BEFORE YOU DECIDE</p>
+            <h2 className={story.title} id="hollow-title"><SplitTitle text={device.hollow.title} /></h2>
+          </div>
+          <div>
+            <Image className={story.holImage} src={device.hollow.image.src} alt={device.hollow.image.alt} width={1448} height={1086} sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1180px) calc(100vw - 80px), 840px" />
+            <ol>{device.hollow.items.map((item, index) => <li key={item.title}><small>{String(index + 1).padStart(2, "0")}</small><h3>{item.title}</h3><p><Lines text={item.desc} /></p></li>)}</ol>
+            {device.hollow.link ? <Link className={story.more} href={device.hollow.link.href}>{device.hollow.link.label}</Link> : null}
+          </div>
+        </div>
+      </section> : null}
+
       {device && handpieceTips?.zoom ? (
         <TreatmentTipZoom title={<>하나의 핸드피스,<br /><b>부위에 맞춘 정품 팁</b></>} intro={handpieceTips.intro} zoom={handpieceTips.zoom}>
           {genuine.length || handpieceTips.imageCredit || tipNote ? <div className={`${story.wrap} ${story.gw}`}>
-            {genuine.length ? <ul className={story.gn}>{genuine.map(({ item, index }) => <li key={item.title}><small>{["GENUINE", "ONE TIP", "CERTIFICATE"][index] ?? `CHECK ${index + 1}`}</small><h3>{item.title}</h3><p><Lines text={item.desc} />{item.needsReview ? <ReviewMark /> : null}</p></li>)}</ul> : null}
+            {genuine.length ? <ul className={story.gn}>{genuine.map(({ item, index }) => <li key={item.title}><small>{genuineLabel(item, index)}</small><h3>{item.title}</h3><p><Lines text={item.desc} />{item.needsReview ? <ReviewMark /> : null}</p></li>)}</ul> : null}
             {handpieceTips.imageCredit || tipNote ? <p className={story.cr}>{tipNote}{tipNote && handpieceTips.imageCredit ? " · " : null}{handpieceTips.imageCredit}</p> : null}
           </div> : null}
         </TreatmentTipZoom>
@@ -344,7 +413,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
             </TreatmentReveal>)}</div>
           </div> : null}
           {!scrollTips?.length && tipNote ? <p className={styles.deviceNote}>{tipNote}</p> : null}
-          {genuine.length ? <div className={styles.genuineGrid}>{genuine.map(({ item, index }) => <article key={item.title}><small>{["GENUINE", "ONE TIP", "CERTIFICATE"][index] ?? `CHECK ${index + 1}`}</small><h3>{item.title}</h3><p>{cleanReviewText(item.desc)}</p>{item.needsReview ? <ReviewMark dark /> : null}</article>)}</div> : null}
+          {genuine.length ? <div className={styles.genuineGrid}>{genuine.map(({ item, index }) => <article key={item.title}><small>{genuineLabel(item, index)}</small><h3>{item.title}</h3><p>{cleanReviewText(item.desc)}</p>{item.needsReview ? <ReviewMark dark /> : null}</article>)}</div> : null}
         </div>
       </section> : null}
 
@@ -363,7 +432,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
 
       {showPainResult && treatment.painResult ? <TreatmentReveal className={`${styles.section} ${styles.softSection}`}>
         <section className={styles.sectionRow} aria-labelledby="pain-title">
-          <SectionHeading eyebrow="PAIN · RESULT" title={thermage ? <>통증과 효과는<br /><b>어떤가요?</b></> : <>가장 많이<br /><b>묻는 두 가지</b></>} />
+          <SectionHeading eyebrow="PAIN · RESULT" title={storyLayout ? <>통증과 효과는<br /><b>어떤가요?</b></> : <>가장 많이<br /><b>묻는 두 가지</b></>} />
           <div className={styles.painGrid} id="pain-title">
             {visiblePain ? <article><h3><Lines text={treatment.painResult.pain.label} /></h3><p><ReviewValue item={treatment.painResult.pain} /></p></article> : null}
             {visibleResult ? <article><h3><Lines text={treatment.painResult.result.label} /></h3><p><ReviewValue item={treatment.painResult.result} /></p></article> : null}
@@ -371,7 +440,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
         </section>
       </TreatmentReveal> : null}
 
-      <section className={`${story.story} ${story.pm}`} aria-labelledby="promise-title">
+      <section className={`${story.story} ${story.pm}`} style={{ "--pm-overlay": treatment.promise.overlay, "--pm-mpos": treatment.promise.mobilePosition } as CSSProperties} aria-labelledby="promise-title">
         {treatment.promise.backgroundImage ? (
           <div className={story.pmPhoto}>
             <Image src={treatment.promise.backgroundImage} alt={treatment.promise.backgroundAlt ?? ""} fill sizes="100vw" loading="lazy" />
@@ -399,7 +468,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
         <div className={story.wrap}>
           <div>
             <p className={story.label}>FAQ</p>
-            <h2 className={story.title} id="faq-title">{treatment.name},<br /><b>{thermage ? "무엇을 자주 묻나요?" : "자주 묻는 질문"}</b></h2>
+            <h2 className={story.title} id="faq-title">{treatment.name},<br /><b>{storyLayout ? "무엇을 자주 묻나요?" : "자주 묻는 질문"}</b></h2>
           </div>
           <VisibleFaqs faqs={visibleFaqs} />
         </div>
@@ -408,7 +477,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
       {(relatedColumn || treatment.relatedConcerns.length) ? <section className={`${story.story} ${story.rl}`} aria-label="관련 칼럼 · 관련 고민">
         <div className={story.wrap}>
           {relatedColumn ? <Link className={story.rc} href={`/column/${relatedColumn.slug}`}>
-            <span className={story.rcImage}><Image src="/uploads/glory-column-editorial-campaign-01.png" alt="글로리의원 원장 칼럼 대표 이미지" fill sizes="(max-width: 760px) calc(100vw - 40px), 250px" /></span>
+            <span className={story.rcImage}><Image src={treatment.relatedColumnImage ?? "/uploads/glory-column-editorial-campaign-01.png"} alt="글로리의원 원장 칼럼 대표 이미지" fill sizes="(max-width: 760px) calc(100vw - 40px), 250px" /></span>
             <span><small>RELATED COLUMN</small><b>{splitTitle(relatedColumn.title).map((part, index) => <Fragment key={part}>{index ? <br /> : null}{part}</Fragment>)}</b><i>칼럼 읽기 →</i></span>
           </Link> : <span />}
           {treatment.relatedConcerns.length ? <div className={story.rn}><small>RELATED CONCERN</small>{treatment.relatedConcerns.map((item) => <Link href={item.href} key={item.label}>{item.label} →</Link>)}</div> : null}

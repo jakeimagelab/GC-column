@@ -31,6 +31,14 @@ export const montserratMedium = Montserrat({
   display: "swap",
 });
 
+// Montserrat 600 for the depth number drawn on the 울쎄라 tips only.
+export const montserratSemibold = Montserrat({
+  weight: "600",
+  subsets: ["latin"],
+  preload: false,
+  display: "swap",
+});
+
 export const nanumPenScript = Nanum_Pen_Script({
   variable: "--font-nanum-pen-script",
   weight: "400",

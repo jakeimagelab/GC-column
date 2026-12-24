@@ -9,6 +9,7 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
   name: "써마지FLX",
   nameEn: "Thermage FLX",
   kind: "device",
+  layout: "story",
   accent: "#4B2D73",
   accentSoft: "#F3EFF8",
   accentLight: "#C9B6E4",
@@ -268,6 +269,7 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
     { q: "울쎄라피프라임과 함께 받아도 되나요?", a: "[원장 확인]", needsReview: true },
     { q: "시술 후 바로 일상생활이 가능한가요?", a: "[원장 확인]", needsReview: true },
   ],
+  relatedColumnsTitle: "써마지 관련 원장 칼럼",
   relatedColumnSlug: "xerf-vs-thermage",
   relatedConcerns: [
     { label: "처짐·탄력", href: "/column/category/lifting?concern=sagging" },

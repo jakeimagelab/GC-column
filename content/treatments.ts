@@ -144,7 +144,7 @@ export const openTreatmentPageSlugs = new Set(["thermage-flx", "ulthera-prime", 
 // Open pages that show only the hero (header, hero, footer) for now. They stay
 // out of search: noindex, and not in the sitemap, llms.txt or llms-full.txt.
 // Remove a slug here to show its full page once content/treatments/<slug>.ts exists.
-export const heroOnlyTreatmentSlugs = new Set(["ulthera-prime", "xerf", "titanium", "onda", "oligio", "tuneface", "shurink"]);
+export const heroOnlyTreatmentSlugs = new Set(["xerf", "titanium", "onda", "oligio", "tuneface", "shurink"]);
 
 export function isTreatmentPageOpen(slug: string) {
   return isTreatmentPageVisible(slug) && openTreatmentPageSlugs.has(slug);
