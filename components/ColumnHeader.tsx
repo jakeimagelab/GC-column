@@ -13,14 +13,17 @@ import { categories, getTreatmentCategoryPath, isTreatmentPageVisible, megaMenuT
 import styles from "./ColumnHeader.module.css";
 
 // promotionOpen: at least one event is live; otherwise "프로모션" shows as plain text.
+// columnCategories: categories with at least one published column; a menu
+// panel links to its category's columns only when there is one.
 // heroTone: treatment page heroes. "light" draws the header in dark ink over a light
 // background; on phones the header drops its band while the page is at the top.
-type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail" | "promotion"; content: SiteContent; mobileClinicNavigation?: boolean; bookingUrl?: string; lightOnScroll?: boolean; promotionOpen?: boolean; heroTone?: "light" | "dark" };
+type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail" | "promotion"; content: SiteContent; mobileClinicNavigation?: boolean; bookingUrl?: string; lightOnScroll?: boolean; promotionOpen?: boolean; heroTone?: "light" | "dark"; columnCategories?: readonly string[] };
 type Panel = "concerns" | (typeof categories)[number]["slug"] | null;
 
 const menuGroups = categories.map((category) => ({
   ...category,
-  enabled: category.slug === "lifting",
+  // Open menus. Pigment shows names and thumbnails only (no pages yet).
+  enabled: category.slug === "lifting" || category.slug === "pigment",
   items: megaMenuTreatmentOrder[category.slug].flatMap((slug) => {
     const item = treatments.find((treatment) => treatment.slug === slug);
     if (!item || !isTreatmentPageVisible(slug) || /\[[^\]]+\]/.test(item.name)) return [];
@@ -34,7 +37,7 @@ function Flag({ locale }: { locale: "us" | "cn" | "jp" }) {
   return <svg viewBox="0 0 28 18" aria-hidden="true"><rect width="28" height="18" fill="#fff"/><circle cx="14" cy="9" r="5" fill="#bc002d"/></svg>;
 }
 
-export function ColumnHeader({ content, variant = "taupe", page = "detail", mobileClinicNavigation = false, bookingUrl, lightOnScroll = false, promotionOpen = false, heroTone }: ColumnHeaderProps) {
+export function ColumnHeader({ content, variant = "taupe", page = "detail", mobileClinicNavigation = false, bookingUrl, lightOnScroll = false, promotionOpen = false, heroTone, columnCategories = [] }: ColumnHeaderProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [panelPinned, setPanelPinned] = useState(false);
@@ -203,11 +206,11 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
               <header>
                 <b>{selectedGroup.name}</b>
                 <div className={styles.panelHeaderLinks}>
-                  <Link href={getTreatmentCategoryPath(selectedGroup.slug)} onClick={closePanel}>{selectedGroup.name} 칼럼 전체 보기 →</Link>
+                  {columnCategories.includes(selectedGroup.slug) ? <Link href={getTreatmentCategoryPath(selectedGroup.slug)} onClick={closePanel}>{selectedGroup.name} 칼럼 전체 보기 →</Link> : null}
                   <span>{selectedGroup.nameEn}</span>
                 </div>
               </header>
-              <div className={styles.treatmentGrid}>
+              <div className={`${styles.treatmentGrid} ${selectedGroup.items.length === 5 ? styles.treatmentGridFive : ""}`}>
                 {selectedGroup.items.map((item) => {
                   const image = getImage(content, `treatments.${item.slug}.thumbnail`);
                   const hasLocalImage = image.src?.startsWith("/uploads/");

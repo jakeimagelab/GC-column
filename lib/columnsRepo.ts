@@ -53,6 +53,11 @@ export async function getPublishedColumns(): Promise<Column[]> {
   return config ? readPublishedColumns(config.url) : getFilePublishedColumns();
 }
 
+// Categories with at least one published column (header menus link only to these).
+export async function getColumnCategorySlugs(): Promise<string[]> {
+  return [...new Set((await getPublishedColumns()).map((column) => column.categorySlug))];
+}
+
 export async function getColumnBySlug(slug: string): Promise<Column | undefined> {
   if (!getSupabaseConfig()) return getFileVisibleColumn(slug);
   return (await getPublishedColumns()).find((column) => column.slug === slug);

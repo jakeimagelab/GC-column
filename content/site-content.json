@@ -2061,7 +2061,7 @@
   },
   "treatments.curejet.thumbnail": {
     "type": "image",
-    "src": null,
+    "src": "/uploads/glory-equipment-curejet.webp",
     "label": "큐어젯 썸네일",
     "alt": "큐어젯",
     "zoom": 100,
@@ -2070,7 +2070,7 @@
   },
   "treatments.revlite-si.thumbnail": {
     "type": "image",
-    "src": null,
+    "src": "/uploads/glory-equipment-revlite-si.webp",
     "label": "레블라이트 SI 썸네일",
     "alt": "레블라이트 SI",
     "zoom": 100,
@@ -2079,7 +2079,7 @@
   },
   "treatments.selec-ipl.thumbnail": {
     "type": "image",
-    "src": null,
+    "src": "/uploads/glory-equipment-selec-ipl.webp",
     "label": "셀렉 IPL 썸네일",
     "alt": "셀렉 IPL",
     "zoom": 100,
@@ -2088,7 +2088,7 @@
   },
   "treatments.secret-rf.thumbnail": {
     "type": "image",
-    "src": null,
+    "src": "/uploads/glory-equipment-secret-rf.webp",
     "label": "시크릿 RF 썸네일",
     "alt": "시크릿 RF",
     "zoom": 100,
@@ -2097,7 +2097,7 @@
   },
   "treatments.agnes.thumbnail": {
     "type": "image",
-    "src": null,
+    "src": "/uploads/glory-equipment-agnes.webp",
     "label": "아그네스 썸네일",
     "alt": "아그네스",
     "zoom": 100,

@@ -133,7 +133,7 @@ function InjectionSections({ treatment }: { treatment: Extract<TreatmentDetail, 
   );
 }
 
-export function TreatmentDetailTemplate({ treatment, content, relatedColumns, promotionOpen = false }: { treatment: TreatmentDetail; content: SiteContent; relatedColumns: RelatedTreatmentColumn[]; promotionOpen?: boolean }) {
+export function TreatmentDetailTemplate({ treatment, content, relatedColumns, promotionOpen = false, columnCategories }: { treatment: TreatmentDetail; content: SiteContent; relatedColumns: RelatedTreatmentColumn[]; promotionOpen?: boolean; columnCategories?: readonly string[] }) {
   const categoryName = getCategory(treatment.category)?.name ?? treatment.category;
   const categoryPath = getTreatmentCategoryPath(treatment.category);
   const kakaoUrl = "https://pf.kakao.com/_xkRRPG";
@@ -174,7 +174,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, pr
 
   return (
     <main className={styles.page} style={theme}>
-      <ColumnHeader content={content} variant="overlay" page="home" lightOnScroll promotionOpen={promotionOpen} heroTone={heroVisual?.tone} />
+      <ColumnHeader content={content} variant="overlay" page="home" lightOnScroll promotionOpen={promotionOpen} heroTone={heroVisual?.tone} columnCategories={columnCategories} />
       <div className={styles.heroFrame}>
         {heroVisual ? <TreatmentHero visual={heroVisual} categoryName={categoryName} categoryPath={categoryPath} kakaoUrl={kakaoUrl} chips={heroChips} reviewer={reviewedAt ? { name: `${treatment.doctor.title} ${treatment.doctor.name}`, date: reviewedAt } : undefined} /> : null}
       </div>

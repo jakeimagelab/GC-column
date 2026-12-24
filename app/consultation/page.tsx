@@ -6,6 +6,7 @@ import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
 import { getText } from "@/content/site-content-types";
 import { readConsultationGuide } from "@/lib/consultationStore";
 import { readSiteContent } from "@/lib/contentStore";
+import { getColumnCategorySlugs } from "@/lib/columnsRepo";
 import { hasLivePromotions } from "@/lib/promotionsRepo";
 import { buildPublicMetadata } from "@/lib/seoSettings";
 import styles from "./page.module.css";
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ConsultationPage() {
-  const [content, guide, promotionOpen] = await Promise.all([readSiteContent(), readConsultationGuide(), hasLivePromotions()]);
+  const [content, guide, promotionOpen, columnCategories] = await Promise.all([readSiteContent(), readConsultationGuide(), hasLivePromotions(), getColumnCategorySlugs()]);
 
   const publicTreatments = guide.status === "published"
     ? guide.treatments.filter((treatment) => Boolean(treatment.doctorApprovedAt))
@@ -29,7 +30,7 @@ export default async function ConsultationPage() {
 
   return (
     <main className="pageFrame">
-      <ColumnHeader content={content} page="detail" lightOnScroll promotionOpen={promotionOpen} />
+      <ColumnHeader content={content} page="detail" lightOnScroll promotionOpen={promotionOpen} columnCategories={columnCategories} />
       <section className={styles.hero}>
         <span>PRE-VISIT GUIDE</span>
         <h1>{getText(content, "consultation.hero.title")}</h1>

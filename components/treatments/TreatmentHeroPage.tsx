@@ -10,10 +10,10 @@ import styles from "./TreatmentDetailTemplate.module.css";
 
 // Treatment pages without body sections yet: header, hero and footer only
 // (heroOnlyTreatmentSlugs in content/treatments.ts).
-export function TreatmentHeroPage({ treatment, visual, content, promotionOpen = false }: { treatment: Treatment; visual: TreatmentHeroVisual; content: SiteContent; promotionOpen?: boolean }) {
+export function TreatmentHeroPage({ treatment, visual, content, promotionOpen = false, columnCategories }: { treatment: Treatment; visual: TreatmentHeroVisual; content: SiteContent; promotionOpen?: boolean; columnCategories?: readonly string[] }) {
   return (
     <main className={styles.page}>
-      <ColumnHeader content={content} variant="overlay" page="home" lightOnScroll promotionOpen={promotionOpen} heroTone={visual.tone} />
+      <ColumnHeader content={content} variant="overlay" page="home" lightOnScroll promotionOpen={promotionOpen} heroTone={visual.tone} columnCategories={columnCategories} />
       <TreatmentHero
         visual={visual}
         categoryName={getCategory(treatment.categorySlug)?.name ?? treatment.categorySlug}

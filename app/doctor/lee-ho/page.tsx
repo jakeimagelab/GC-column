@@ -78,7 +78,7 @@ export default async function DoctorProfilePage() {
     // The homepage header and quick menu, in their settled (post-intro) state.
     <main className={`pageFrame ${styles.page}`} data-home-intro data-home-navigation-scope>
       <DoctorFlipProfile />
-      <div className={styles.headerSlot}><ColumnHeader content={content} page="home" promotionOpen={promotionOpen} /></div>
+      <div className={styles.headerSlot}><ColumnHeader content={content} page="home" promotionOpen={promotionOpen} columnCategories={[...new Set(published.map((column) => column.categorySlug))]} /></div>
       <JsonLd value={pageGraph} />
 
       <div className={styles.sp} data-doctor-flip-root>

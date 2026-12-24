@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { TreatmentDetailTemplate } from "@/components/treatments/TreatmentDetailTemplate";
 import { TreatmentHeroPage } from "@/components/treatments/TreatmentHeroPage";
 import { TreatmentPreviewPage } from "@/components/treatments/TreatmentPreviewPage";
-import { getPublishedColumns } from "@/lib/columnsRepo";
+import { getColumnCategorySlugs, getPublishedColumns } from "@/lib/columnsRepo";
 import { SITE_URL } from "@/content/site";
 import {
   getCategory,
@@ -92,14 +92,14 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
   if (!isTreatmentPageOpen(slug)) notFound();
 
   const detail = hasTreatmentBodyPage(slug) ? getTreatmentDetail(category, slug) : undefined;
-  const [content, promotionOpen] = await Promise.all([readPublicSiteContent(), hasLivePromotions()]);
+  const [content, promotionOpen, columnCategories] = await Promise.all([readPublicSiteContent(), hasLivePromotions(), getColumnCategorySlugs()]);
   if (!detail) {
     const summary = getTreatment(slug);
     if (!summary || summary.categorySlug !== category) notFound();
     const heroVisual = getTreatmentHero(slug);
     if (heroVisual) return (
       <div className="pageFrame">
-        <TreatmentHeroPage treatment={summary} visual={heroVisual} content={content} promotionOpen={promotionOpen} />
+        <TreatmentHeroPage treatment={summary} visual={heroVisual} content={content} promotionOpen={promotionOpen} columnCategories={columnCategories} />
         <FloatingQuickMenu content={content} promotionOpen={promotionOpen} />
       </div>
     );
@@ -208,7 +208,7 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
   return (
     <div className="pageFrame">
       <JsonLd value={structured} />
-      <TreatmentDetailTemplate treatment={treatment} content={content} relatedColumns={relatedColumns} promotionOpen={promotionOpen} />
+      <TreatmentDetailTemplate treatment={treatment} content={content} relatedColumns={relatedColumns} promotionOpen={promotionOpen} columnCategories={columnCategories} />
       <FloatingQuickMenu content={content} promotionOpen={promotionOpen} />
     </div>
   );

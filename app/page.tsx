@@ -127,7 +127,7 @@ export default async function HomePage() {
 
   return (<>
     <main className={`pageFrame ${styles.page} ${homeIntroFont.variable}`} data-home-navigation-scope data-home-intro suppressHydrationWarning>
-      <ColumnHeader content={content} variant="overlay" page="home" mobileClinicNavigation promotionOpen={promotionOpen} />
+      <ColumnHeader content={content} variant="overlay" page="home" mobileClinicNavigation promotionOpen={promotionOpen} columnCategories={columnCategories} />
       <HomeInternalLinkGate />
       <div className={styles.introWrap}>
         <section className={styles.introScene} id="home-hero" aria-labelledby="home-intro-title">
