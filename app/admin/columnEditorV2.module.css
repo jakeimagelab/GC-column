@@ -49,6 +49,10 @@
 /* Text-like fields inside figures, tables and FAQ. */
 .inlineField { display: inline-block; width: 100%; min-width: 4em; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; line-height: inherit; text-align: inherit; resize: none; overflow: hidden; vertical-align: top; }
 .inlineField::placeholder { color: currentColor; opacity: .45; }
+/* Compare card text before it is clicked: the public page's line breaks. */
+.compareBodyView { display: block; cursor: text; border-radius: 2px; }
+.compareBodyView:hover, .compareBodyView:focus-visible { outline: 0; background: rgb(180 85 58 / 6%); box-shadow: 0 0 0 4px rgb(180 85 58 / 6%); }
+.inlineField.compareBodyField:focus-visible { outline: 0; } /* same soft focus as the other fields */
 .inlineField:focus { background: rgb(180 85 58 / 6%); box-shadow: 0 0 0 4px rgb(180 85 58 / 6%); }
 .captionLine { display: flex; flex: 1; align-items: baseline; gap: 4px; min-width: 0; }
 .captionLine b { flex: none; }

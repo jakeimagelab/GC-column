@@ -6,7 +6,7 @@ import type { SiteContent } from "@/content/site-content-types";
 import type { RelatedColumn } from "@/lib/column-display";
 import { getImage, getText, textEditProps } from "@/content/site-content-types";
 import { SITE_URL } from "@/content/site";
-import { getCategory } from "@/content/treatments";
+import { getCategory, treatmentShortNames } from "@/content/treatments";
 import type { Treatment } from "@/content/types";
 import { getColumnCardCover } from "@/lib/column-cover";
 import { columnShareImage } from "@/lib/seo";
@@ -17,9 +17,7 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { TitleLines } from "./TitleLines";
 import styles from "./page.module.css";
 
-// "이 글에서 다룬 시술" only: short names on brand-coloured chips. Other
-// screens keep the full names (써마지 FLX, 울쎄라 프라임).
-const RELATED_CHIP_NAMES: Record<string, string> = { xerf: "세르프", "thermage-flx": "써마지", "ulthera-prime": "울쎄라", onda: "온다" };
+// "이 글에서 다룬 시술": short names on brand-coloured chips.
 const RELATED_CHIP_LIGHT_TEXT = new Set(["thermage-flx"]);
 
 function relatedChipStyle(treatment: Treatment) {
@@ -125,7 +123,7 @@ export function ColumnEnding({ column, content, relatedColumns, relatedTreatment
             <div>
               <span {...textEditProps("column.detail.related.eyebrow")}>{getText(content, "column.detail.related.eyebrow")}</span>
               <h2 {...textEditProps("column.detail.related.title")}>{getText(content, "column.detail.related.title")}</h2>
-              <div className={styles.relatedChips}>{relatedTreatments.map((treatment) => <Link href={treatment.detailPath} key={treatment.slug} style={relatedChipStyle(treatment)}>{RELATED_CHIP_NAMES[treatment.slug] ?? treatment.name}</Link>)}</div>
+              <div className={styles.relatedChips}>{relatedTreatments.map((treatment) => <Link href={treatment.detailPath} key={treatment.slug} style={relatedChipStyle(treatment)}>{treatmentShortNames[treatment.slug] ?? treatment.name}</Link>)}</div>
             </div>
             <div className={styles.relatedConsult}>
               <p {...textEditProps("column.detail.related.consult")}><span>{relatedConsultLead}</span>{relatedConsultRest ? <>{" "}<span>{relatedConsultRest}</span></> : null}</p>

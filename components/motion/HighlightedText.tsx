@@ -5,7 +5,7 @@ import { ColumnTextStyle } from "@/components/ColumnTextStyle";
 import type { ColumnTextStyle as Typography } from "@/content/types";
 import styles from "./HighlightedText.module.css";
 import { splitColumnLines } from "@/lib/columnWebzine";
-import { computeLineGroups } from "@/lib/lineBreakGroups";
+import { computeLineGroups, computeMeaningSegments } from "@/lib/lineBreakGroups";
 
 const INLINE_TOKEN = /(==[^=\n]+==|\*\*[^*\n]+\*\*|\[(?:광고 검토|원장 확인)\])/g;
 
@@ -180,4 +180,23 @@ export function HighlightedParagraph({ value, lead, showReview = false, desktopB
       </ColumnTextStyle>
     </p>
   );
+}
+
+// Compare box text (docs/mockups/column/13-column-compare-box.html): every
+// stored line stays its own line. Side by side, a line wraps only between
+// meaning units when it does not fit (a unit longer than the whole width
+// wraps inside); stacked on phones, each unit takes its own line.
+export function CompareBodyText({ value, showReview = false, boldKeys = [], reader = false }: {
+  value: string; showReview?: boolean; boldKeys?: string[]; reader?: boolean;
+}) {
+  return <>{value.split("\n").map((line, index) => (
+    <span className={styles.compareLine} key={index}>
+      {line.trim() ? computeMeaningSegments(line).map((segment, segmentIndex) => (
+        <Fragment key={segmentIndex}>
+          {segmentIndex ? " " : null}
+          <span className={styles.compareSegment}><ColumnSentenceText value={segment} showReview={showReview} boldKeys={boldKeys} reader={reader} lineBlocks={false} /></span>
+        </Fragment>
+      )) : "\u00a0"}
+    </span>
+  ))}</>;
 }

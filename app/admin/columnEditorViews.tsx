@@ -7,7 +7,7 @@
 // public page puts the text), and small React islands draw the parts around
 // it (cover photo, byline, video, figures, tables, FAQ).
 
-import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
@@ -19,6 +19,9 @@ import { ImageSlot } from "@/components/ImageSlot";
 import { ColumnVideoHero } from "@/components/ColumnVideoHero";
 import { LayerDiagram } from "@/components/LayerDiagram";
 import { sizedColumnFigure } from "@/lib/columnWebzine";
+import { resolveCompareMix } from "@/lib/columnCompareMix";
+import { ColumnCompareMix } from "@/components/ColumnCompareMix";
+import { CompareBodyText } from "@/components/motion/HighlightedText";
 import { typographyCss } from "@/lib/columnTypography";
 import page from "@/app/column/[slug]/page.module.css";
 import faqStyles from "@/components/FaqList.module.css";
@@ -290,7 +293,7 @@ export class SectionHeaderView extends ColumnView {
 }
 
 /* Auto-growing field that looks like the text it edits. */
-function Field({ value, onChange, placeholder, multiline = false, className = "", label }: { value: string; onChange: (value: string) => void; placeholder: string; multiline?: boolean; className?: string; label?: string }) {
+function Field({ value, onChange, placeholder, multiline = false, className = "", label, autoFocus = false, onBlur }: { value: string; onChange: (value: string) => void; placeholder: string; multiline?: boolean; className?: string; label?: string; autoFocus?: boolean; onBlur?: () => void }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
     const area = ref.current;
@@ -298,7 +301,7 @@ function Field({ value, onChange, placeholder, multiline = false, className = ""
     area.style.height = "auto";
     area.style.height = `${area.scrollHeight}px`;
   }, [value]);
-  return <textarea ref={ref} rows={1} className={`${ui.inlineField} ${className}`} aria-label={label ?? placeholder} value={value} placeholder={placeholder}
+  return <textarea ref={ref} rows={1} className={`${ui.inlineField} ${className}`} aria-label={label ?? placeholder} value={value} placeholder={placeholder} autoFocus={autoFocus} onBlur={onBlur}
     onKeyDown={(event) => { if (!multiline && event.key === "Enter") event.preventDefault(); }}
     onChange={(event) => onChange(multiline ? event.target.value : event.target.value.replace(/\n/g, " "))} />;
 }
@@ -368,9 +371,26 @@ function CalloutIsland({ data, update }: AtomProps) {
   return <CardFields record={data as unknown as { eyebrow: string; title: string; body: string }} onChange={(next) => update(next)} />;
 }
 
-function TwoCardsIsland({ data, update }: AtomProps) {
+// Compare card text: shown with the public page's line breaks, and turned
+// into the text field in the same spot when clicked or focused.
+function CompareBodyField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  if (editing || !value.trim()) return <Field className={ui.compareBodyField} value={value} placeholder="내용을 입력하세요." multiline autoFocus={editing} onBlur={() => setEditing(false)} onChange={onChange} />;
+  return <span className={ui.compareBodyView} data-editor-stop role="button" tabIndex={0} aria-label="비교 내용 수정" onFocus={() => setEditing(true)} onClick={() => setEditing(true)}><CompareBodyText value={value} showReview reader /></span>;
+}
+
+function TwoCardsIsland({ data, update, context }: AtomProps) {
   const items = (data.items as { eyebrow: string; title: string; body: string }[]) ?? [];
-  return <>{items.map((item, index) => <article key={index}><CardFields record={item} onChange={(next) => update({ ...data, items: items.map((value, i) => i === index ? next : value) })} /></article>)}</>;
+  // Same card as the public page: the device row follows the text being typed.
+  return <>{items.map((item, index) => {
+    const change = (next: { eyebrow: string; title: string; body: string }) => update({ ...data, items: items.map((value, i) => i === index ? next : value) });
+    return <article key={index}>
+      <span><Field value={item.eyebrow} placeholder="LABEL" onChange={(eyebrow) => change({ ...item, eyebrow })} /></span>
+      <h3><Field value={item.title} placeholder="제목을 입력하세요." multiline onChange={(title) => change({ ...item, title })} /></h3>
+      <ColumnCompareMix mix={resolveCompareMix(item.body, context.content)} />
+      <p><CompareBodyField value={item.body} onChange={(body) => change({ ...item, body })} /></p>
+    </article>;
+  })}</>;
 }
 
 function FaqIsland({ data, update, context, number, first }: AtomProps) {

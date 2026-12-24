@@ -15,7 +15,8 @@ registerHooks({ resolve(specifier, context, next) {
   return next(specifier, context);
 } });
 
-const { computeClauseBreaks, computeLineGroups } = await import("../lib/lineBreakGroups.ts");
+const { computeClauseBreaks, computeLineGroups, computeMeaningSegments } = await import("../lib/lineBreakGroups.ts");
+const { compareMixSlugs } = await import("../lib/columnCompareMix.ts");
 const { columns } = await import("../content/columns.ts");
 
 test("computeClauseBreaks rejoins to the exact original sentence", () => {
@@ -105,4 +106,28 @@ test("every paragraph in the local column fixtures round-trips byte-identically 
       }
     }
   }
+});
+
+test("compare box lines split only into meaning units", () => {
+  assert.deepEqual(computeMeaningSegments("울쎄라+써마지, 또는 울쎄라+세르프처럼"), ["울쎄라+써마지, 또는", "울쎄라+세르프처럼"]);
+  assert.deepEqual(computeMeaningSegments("탄력을 맡는 고주파 시술을 함께 하는 편이"), ["탄력을 맡는", "고주파 시술을 함께 하는 편이"]);
+  assert.deepEqual(computeMeaningSegments("훨씬 만족도가 좋습니다."), ["훨씬 만족도가 좋습니다."]);
+  assert.deepEqual(computeMeaningSegments("울쎄라 단독으로도 만족감이 높을 수 있습니다."), ["울쎄라 단독으로도", "만족감이 높을 수 있습니다."]);
+  // the review marker never becomes a unit of its own
+  assert.deepEqual(computeMeaningSegments("훨씬 만족도가 좋습니다. [광고 검토]"), ["훨씬 만족도가 좋습니다. [광고 검토]"]);
+  // bold and highlight marks stay whole inside a unit
+  assert.deepEqual(computeMeaningSegments("탄력을 맡는 **고주파 시술을 함께** 하는 편이"), ["탄력을 맡는", "**고주파 시술을 함께** 하는 편이"]);
+  for (const line of ["탄력을 맡는 고주파 시술을 함께 하는 편이", "울쎄라+써마지, 또는 울쎄라+세르프처럼"]) {
+    assert.equal(computeMeaningSegments(line).join(" "), line);
+  }
+});
+
+test("compare box devices come only from 'A 단독' and 'A+B(, 또는 A+C)' wording", () => {
+  assert.deepEqual(compareMixSlugs("울쎄라 단독으로도 만족감이 높을 수 있습니다.")?.slugs, ["ulthera-prime"]);
+  assert.deepEqual(compareMixSlugs("울쎄라+써마지, 또는 울쎄라+세르프처럼\n탄력을 맡는 고주파 시술을 함께 하는 편이")?.slugs, ["ulthera-prime", "thermage-flx", "xerf"]);
+  assert.deepEqual(compareMixSlugs("**울쎄라 + 써마지** 조합")?.slugs, ["ulthera-prime", "thermage-flx"]);
+  assert.equal(compareMixSlugs("세르프와 써마지는 원리가 다릅니다."), null);
+  assert.equal(compareMixSlugs("울쎄라+써마지+세르프"), null);
+  assert.equal(compareMixSlugs("울쎄라 단독보다 울쎄라+써마지가 낫습니다."), null);
+  assert.equal(compareMixSlugs("울쎄라+써마지 그리고 세르프+온다"), null);
 });

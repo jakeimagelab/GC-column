@@ -171,13 +171,37 @@
 .columnDivider { width: 100%; height: 0; margin: 48px 0; border: 0; border-top: 1px solid var(--line); }
 .subheading { margin: 34px 0 22px; color: #2A211C; font: 400 28px/1.45 var(--webzine-serif); }
 .callout { margin-top: 40px; padding: 28px 30px; border-left: 3px solid var(--section-accent); background: #fff; }
-.callout > span, .twoCol article > span { color: #8C7B6B; font: 400 10px var(--font-en); letter-spacing: .2em; text-transform: uppercase; }
-.callout h3, .twoCol h3 { margin: 12px 0 18px; font: 400 24px/1.55 var(--webzine-serif); white-space: pre-line; }
-.callout p, .twoCol p { margin: 0; font-size: 17px; line-height: 1.9; white-space: pre-line; }
-.twoCol { margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #fff; border: 1px solid var(--line); }
-.twoCol article { padding: 26px; }
-.twoCol article + article { border-left: 1px solid var(--line); background: var(--cover); color: #fff; }
-.twoCol article + article > span { color: rgba(255, 255, 255, .55); }
+.callout > span { color: #8C7B6B; font: 400 10px var(--font-en); letter-spacing: .2em; text-transform: uppercase; }
+.callout h3 { margin: 12px 0 18px; font: 400 24px/1.55 var(--webzine-serif); white-space: pre-line; }
+.callout p { margin: 0; font-size: 17px; line-height: 1.9; white-space: pre-line; }
+/* Compare box (docs/mockups/column/13-column-compare-box.html): white and
+   beige cards under a dark line, 1040px wide on PC, stacked at 760px. */
+.twoCol { width: var(--webzine-wide-width); margin: 40px calc((100% - var(--webzine-wide-width)) / 2) 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 2px solid #2A211C; color: #2A211C; }
+.twoCol article { container-type: inline-size; min-width: 0; padding: 44px 48px 48px; background: #fff; }
+.twoCol article + article { background: #EAE0D4; }
+.twoCol article > span { display: block; color: #75665A; font: 500 12px var(--font-en); letter-spacing: .2em; text-transform: uppercase; }
+.twoCol article > span textarea { text-transform: inherit; } /* editor field shows the label as the page does */
+.twoCol h3 { margin: 12px 0 0; font: 400 32px/1.4 var(--webzine-serif); letter-spacing: -.02em; white-space: pre-line; }
+.twoCol p { margin: 28px 0 0; padding-top: 26px; border-top: 1px solid #DDD5CB; font-size: 17px; font-weight: 400; line-height: 1.85; }
+.twoCol article + article p { border-color: #CFC1B0; }
+.twoCol p strong { font-weight: 700; }
+.twoColMix { --mix-size: 96px; display: grid; justify-content: start; align-items: center; gap: 12px 14px; margin: 32px 0 34px; }
+.twoColMix + p { margin-top: 0; }
+.twoColMixDevice { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--device-color); }
+.twoColMixDevice img { position: absolute; left: 50%; bottom: 8.3%; width: auto; height: 108.3%; transform: translateX(-50%); filter: drop-shadow(0 5px 6px rgba(42, 33, 28, .22)); }
+.twoColMixName { font-size: 15px; font-weight: 700; line-height: 1.5; text-align: center; white-space: nowrap; }
+.twoColMix > b { color: #75665A; font: 400 26px/1 var(--font-en); }
+.twoColMix > b.twoColMixOr { font-family: inherit; font-size: 14px; }
+/* Narrow side-by-side cards (tablets): the phone sizes, so the circles stay
+   the same size in both cards and the titles keep to one line. */
+@container (max-width: 380px) {
+  .twoCol h3 { font-size: 26px; }
+  .twoColMix { --mix-size: 70px; gap: 10px 7px; margin: 26px 0 28px; }
+  .twoColMixDevice img { bottom: 8.6%; height: 111%; }
+  .twoColMixName { font-size: 14px; }
+  .twoColMix > b { font-size: 22px; }
+  .twoColMix > b.twoColMixOr { font-size: 13px; }
+}
 .pullQuote {
   width: 100vw;
   margin: 56px calc(50% - 50vw) 32px;
@@ -242,7 +266,7 @@
   .answerLead[data-answer-layout="split"] { width: 100%; margin-inline: 0; }
   .answerLead[data-answer-layout="single"], .quickAnswer, .judgement, .precautions { max-width: 680px; }
   .articleSection > * { max-width: 680px; }
-  .articleSection > :is(.inlineFigure, .tableViewport, .figureMotion, .webzineFigure, .pullQuote) { max-width: none; }
+  .articleSection > :is(.inlineFigure, .tableViewport, .figureMotion, .webzineFigure, .pullQuote, .twoCol) { max-width: none; }
   .webzineFigure.smallFigure { margin-inline: 0; }
   .pullQuote { width: 100%; margin: 56px 0 32px; padding: 80px 72px; }
   .faqBand .faqBandInner { width: var(--webzine-wide-width); }
@@ -386,9 +410,16 @@
   .sectionMarker > span { font-size: 40px; }
   .lead { font-size: 19px; line-height: 1.65; }
   .quickCopy, .contentsBox { padding: 22px 18px; }
-  .callout, .twoCol article { padding: 24px 20px; }
-  .twoCol { grid-template-columns: 1fr; }
-  .twoCol article + article { border-left: 0; border-top: 1px solid var(--line); }
+  .callout { padding: 24px 20px; }
+  .twoCol { grid-template-columns: minmax(0, 1fr); }
+  .twoCol article { padding: 34px 24px 36px; }
+  .twoCol h3 { font-size: 26px; }
+  .twoCol p { margin-top: 24px; padding-top: 22px; font-size: 16px; }
+  .twoColMix { --mix-size: 70px; gap: 10px 7px; margin: 26px 0 28px; }
+  .twoColMixDevice img { bottom: 8.6%; height: 111%; }
+  .twoColMixName { font-size: 14px; }
+  .twoColMix > b { font-size: 22px; }
+  .twoColMix > b.twoColMixOr { font-size: 13px; }
   .webzineFigure figcaption { flex-direction: column; gap: 5px; }
   .webzineFigure figcaption small { max-width: 100%; text-align: left; }
   .figureLegend { grid-template-columns: 1fr; }

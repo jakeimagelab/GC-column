@@ -96,6 +96,10 @@ export const treatments: Treatment[] = treatmentData.map((treatment) => ({
   detailPath: `/treatments/${treatment.categorySlug}/${treatment.slug}`,
 }));
 
+// Short names for compact labels (related treatments, compare box devices).
+// Other screens keep the full names (써마지 FLX, 울쎄라 프라임).
+export const treatmentShortNames: Record<string, string> = { xerf: "세르프", "thermage-flx": "써마지", "ulthera-prime": "울쎄라", onda: "온다" };
+
 export const readyTreatmentSlugs = new Set(["thermage-flx", "onda"]);
 
 export const homeEquipmentOrder = [

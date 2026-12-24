@@ -6,11 +6,17 @@ import { renderRichText } from "./EditableRichText";
 import styles from "./SpaceStage.module.css";
 
 // PC (1024px+) clinic space stage: docs/mockups/home/11-home-space-scroll.html.
-// Outside to inside: the next photo rises from below and covers the current one.
+// Outside to inside: the next photo waits small (42%) to the right of the large
+// one, bottoms aligned. Scrolling grows it into the large spot over the current
+// photo while the one after it slides in from off screen to the small spot.
 
 const ROOMS = ["exterior", "lounge", "laser", "consult", "powder", "treatment"] as const;
 // Extra scroll spent panning down the tall exterior photo before the next photo.
 const PAN = 1.6;
+// Size of the waiting photo, and its gaps (beside the large photo / off screen).
+const SMALL = .42;
+const SMALL_GAP = 44;
+const ENTER_GAP = 90;
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -35,6 +41,7 @@ export function SpaceStage({ content }: { content: SiteContent }) {
     const photos = Array.from(section.querySelectorAll<HTMLElement>("[data-space-photo]"));
     const names = Array.from(section.querySelectorAll<HTMLElement>("[data-space-name]"));
     const number = section.querySelector<HTMLElement>("[data-space-number]");
+    const frameBox = section.querySelector<HTMLElement>("[data-space-frame]");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
 
@@ -48,17 +55,20 @@ export function SpaceStage({ content }: { content: SiteContent }) {
       const f = clamp(p - PAN - .5, 0, count - 1);
       const k = Math.floor(f);
       const g = still.matches ? Math.round(f) : k + smooth(clamp((f - k - .2) / .6));
+      const width = frameBox?.clientWidth ?? 0;
+      const height = frameBox?.clientHeight ?? 0;
       photos.forEach((photo, i) => {
-        const o = i ? clamp(g - i + 1) : 1;
-        const away = clamp(g - i);
-        photo.style.clipPath = `inset(${(1 - o) * 100}% 0 0 0)`;
-        photo.style.visibility = o > 0 && away < 1 ? "visible" : "hidden";
+        // t: 0 = small spot on the right, 1 = large spot.
+        // u: 0 = off screen to the right, 1 = arrived at the small spot.
+        const t = i ? clamp(g - i + 1) : 1;
+        const u = i ? smooth(clamp(g - i + 2)) : 1;
+        const scale = SMALL + (1 - SMALL) * t;
+        const x = (1 - t) * (width + SMALL_GAP) + (1 - u) * (width * SMALL + ENTER_GAP);
+        const y = (1 - t) * height * (1 - SMALL);
+        photo.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+        photo.style.visibility = g - i < 1 && u > 0 ? "visible" : "hidden";
         const image = photo.firstElementChild as HTMLElement | null;
-        if (image) {
-          const frameHeight = photo.clientHeight;
-          const travel = i ? 0 : pan * Math.max(0, image.offsetHeight - frameHeight);
-          image.style.transform = `translateY(${((1 - o) * .22 - away * .05) * frameHeight - travel}px)`;
-        }
+        if (image && !i) image.style.transform = `translateY(${-pan * Math.max(0, image.offsetHeight - height)}px)`;
       });
       names.forEach((name, i) => {
         const a = Math.abs(i - g);
@@ -91,7 +101,7 @@ export function SpaceStage({ content }: { content: SiteContent }) {
   return (
     <section ref={sectionRef} className={styles.section} aria-label={getText(content, "home.gallery.title").replaceAll("**", "").replace(/\s*\n\s*/g, " ")} style={{ "--space-count": count + PAN } as CSSProperties}>
       <div className={styles.stage}>
-        <div className={styles.photo}>
+        <div className={styles.photo} data-space-frame>
           {rooms.map(({ room, image, name }, index) => (
             <div data-space-photo style={{ zIndex: index }} key={room}>
               {image.src ? (

@@ -6,6 +6,8 @@ import { ColumnTextStyle } from "@/components/ColumnTextStyle";
 import { LayerDiagram } from "@/components/LayerDiagram";
 import { HighlightedParagraph, ColumnSentenceText } from "@/components/motion/HighlightedText";
 import { inlineToSource, safeHref } from "@/lib/columnEditorDoc";
+import { ColumnCompareCards } from "@/components/ColumnCompareMix";
+import type { SiteContent } from "@/content/site-content-types";
 import styles from "./page.module.css";
 
 export function hasRichMarks(node?: JSONContent): boolean {
@@ -34,7 +36,7 @@ export function EditedInline({ node }: { node: JSONContent }) {
   })}</>;
 }
 
-export function EditedSectionBlocks({ blocks, section, keys, highlight, figureNumber, showReview }: { blocks: JSONContent[]; section: ColumnArticleSection; keys: string[]; highlight: (index: number) => string[]; figureNumber: (node: JSONContent) => number; showReview: boolean }) {
+export function EditedSectionBlocks({ blocks, section, keys, highlight, figureNumber, showReview, content }: { blocks: JSONContent[]; section: ColumnArticleSection; keys: string[]; highlight: (index: number) => string[]; figureNumber: (node: JSONContent) => number; showReview: boolean; content: SiteContent }) {
   let index = -1;
   const render = (node: JSONContent, key: number): ReactNode => {
     const raw = inlineToSource(node);
@@ -57,7 +59,7 @@ export function EditedSectionBlocks({ blocks, section, keys, highlight, figureNu
     }
     if (node.type === "twoCards") {
       const cards = data as NonNullable<ColumnArticleSection["twoCol"]>;
-      return <div key={key} className={styles.twoCol}>{cards.items.map((card, i) => <article key={i}><span>{card.eyebrow}</span><h3>{card.title}</h3><p><ColumnSentenceText value={card.body} showReview={showReview} reader boldKeys={keys}/></p></article>)}</div>;
+      return <ColumnCompareCards key={key} items={cards.items} content={content} showReview={showReview} keys={keys} />;
     }
     if (node.type === "bulletList" || node.type === "orderedList") {
       const Tag = node.type === "bulletList" ? "ul" : "ol";

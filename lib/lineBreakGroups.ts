@@ -172,3 +172,51 @@ export function computeLineGroups(text: string): NbGroup[] {
     glued: group.end > group.start,
   }));
 }
+
+// Meaning units (의미 단위) of one stored line, for blocks whose stored line
+// breaks are kept as written (the column compare box). The line stays whole
+// when it fits; otherwise it wraps only between these units. A unit ends
+// after a comma (a following 또는/혹은/그리고/및 stays with it), after a
+// sentence end, or after an 어절 ending a phrase (topic/adnominal 는·은,
+// 도, or a connective ending). Every unit has at least 5 letters, and the
+// last unit is never a lone short word, so no line holds a stray word or two.
+const SEGMENT_CONJUNCTIONS = new Set(["또는", "혹은", "그리고", "및"]);
+const SEGMENT_ENDINGS = [...CLAUSE_ENDINGS, "는", "은", "도"];
+const MIN_SEGMENT_LETTERS = 5;
+
+function letters(text: string): number {
+  return text.replace(/\[(?:광고\s*검토|원장\s*확인)\]/g, "").replace(/\s|\*\*|==/g, "").length;
+}
+
+export function computeMeaningSegments(line: string): string[] {
+  const words = line.trim().split(/\s+/).filter(Boolean);
+  if (words.length < 2) return words.length ? [words.join(" ")] : [];
+  const offsets: number[] = [];
+  let offset = 0;
+  for (const word of words) { offset += word.length; offsets.push(offset); offset += 1; }
+  const joined = words.join(" ");
+  const bare = (word: string) => word.replace(/(?:\*\*|==)+$/, "").replace(/[,.!?]+$/, "");
+  const canCut = (index: number) => !openSpanParity(joined, offsets[index]) && !insideBracket(joined, offsets[index]);
+  const isCandidate = (index: number) => {
+    const word = words[index].replace(/(?:\*\*|==)+$/, "");
+    const next = words[index + 1] ? bare(words[index + 1]) : "";
+    if (/,$/.test(word)) return !SEGMENT_CONJUNCTIONS.has(next);
+    if (/[.!?]$/.test(word)) return true;
+    if (SEGMENT_CONJUNCTIONS.has(bare(word)) && index > 0 && /,(?:\*\*|==)*$/.test(words[index - 1])) return true;
+    return SEGMENT_ENDINGS.some((suffix) => bare(word).endsWith(suffix));
+  };
+
+  const segments: string[] = [];
+  let start = 0;
+  for (let i = 0; i < words.length - 1; i++) {
+    if (!isCandidate(i) || !canCut(i)) continue;
+    const segment = words.slice(start, i + 1).join(" ");
+    const rest = words.slice(i + 1);
+    const restLetters = letters(rest.join(""));
+    if (letters(segment) < MIN_SEGMENT_LETTERS || restLetters < MIN_SEGMENT_LETTERS || (rest.length < 2 && restLetters < 6)) continue;
+    segments.push(segment);
+    start = i + 1;
+  }
+  segments.push(words.slice(start).join(" "));
+  return segments;
+}

@@ -34,3 +34,11 @@
   white-space: nowrap;
 }
 
+
+.compareLine { display: block; }
+.compareSegment { display: inline-block; max-width: 100%; vertical-align: top; }
+/* Stacked cards (760px and below) give each meaning unit its own line, as in
+   docs/mockups/column/13-column-compare-box.html. */
+@media (max-width: 760px) {
+  .compareSegment { display: block; }
+}

@@ -25,6 +25,8 @@ import { getCategory, getTreatment } from "@/content/treatments";
 import { getColumnCover } from "@/lib/column-cover";
 import { articleGraph } from "@/lib/seo";
 import { ColumnFigure } from "@/components/ColumnFigure";
+import { ColumnCompareCards, ColumnCompareMix } from "@/components/ColumnCompareMix";
+import { resolveCompareMix } from "@/lib/columnCompareMix";
 import { doctorExperienceYears, columnTrustChips } from "@/lib/clinicProfile";
 import { confirmedKeySentences, isColumnParagraph, isColumnQuote, columnQuoteText, resolveInlineFigure, normalizedSentence, firstSectionHighlight } from "@/lib/columnWebzine";
 import { columnMyeongjo } from "@/app/fonts";
@@ -332,7 +334,7 @@ export function ColumnArticle({
                     {section.en ? <b>{section.en}</b> : null}
                   </div>
                   <h2>{editor ? editor.field(`sections.${sectionIndex}.heading`, section.heading, "소제목을 입력하세요.", "plain") : <ColumnTextStyle typography={section.headingStyle}>{richHeader && hasAnyMarks(richHeader) ? <EditedInline node={richHeader}/> : section.heading}</ColumnTextStyle>}</h2>
-                  {editedBlocks ? <EditedSectionBlocks blocks={editedBlocks} section={section} keys={keys} highlight={highlightedKeys} figureNumber={node => docFigures.get(node) ?? 1} showReview={showReview}/> : <>
+                  {editedBlocks ? <EditedSectionBlocks blocks={editedBlocks} section={section} keys={keys} highlight={highlightedKeys} figureNumber={node => docFigures.get(node) ?? 1} showReview={showReview} content={content}/> : <>
                   {editor && section.lead !== undefined ? <p><strong>{editor.field(`sections.${sectionIndex}.lead`, section.lead, "도입 문장을 입력하세요.")}</strong></p> : null}
                   {!editor && lead ? <HighlightedParagraph value="" lead={lead} showReview={showReview} sentenceLines reader boldKeys={keys} typography={section.leadStyle} keySentences={highlightedKeys(0)} className={styles.lead} /> : null}
                   {editor?.insertionBar(sectionIndex, 0)}
@@ -408,17 +410,18 @@ export function ColumnArticle({
                     </aside>
                   ) : null}
 
-                  {section.twoCol ? (
+                  {section.twoCol ? (editor ? (
                     <div className={styles.twoCol}>
                       {section.twoCol.items.map((item, index) => (
-                        <article key={editor ? index : item.eyebrow}>
-                          <span>{editor ? editor.field(`${fieldPath}.twoCol.items.${index}.eyebrow`, item.eyebrow, "비교 항목 라벨을 입력하세요.", "plain") : item.eyebrow}</span>
-                          <h3>{editor ? editor.field(`${fieldPath}.twoCol.items.${index}.title`, item.title, "비교 항목 제목을 입력하세요.", "plain") : item.title}</h3>
-                          <p>{editor ? editor.field(`${fieldPath}.twoCol.items.${index}.body`, item.body, "비교 내용을 입력하세요.") : <ColumnSentenceText value={visibleReviewText(item.body, showReview)} showReview={showReview} lineBlocks={false} reader boldKeys={keys} />}</p>
+                        <article key={index}>
+                          <span>{editor.field(`${fieldPath}.twoCol.items.${index}.eyebrow`, item.eyebrow, "비교 항목 라벨을 입력하세요.", "plain")}</span>
+                          <h3>{editor.field(`${fieldPath}.twoCol.items.${index}.title`, item.title, "비교 항목 제목을 입력하세요.", "plain")}</h3>
+                          <ColumnCompareMix mix={resolveCompareMix(item.body, content)} />
+                          <p>{editor.field(`${fieldPath}.twoCol.items.${index}.body`, item.body, "비교 내용을 입력하세요.")}</p>
                         </article>
                       ))}
                     </div>
-                  ) : null}</>}
+                  ) : <ColumnCompareCards items={section.twoCol.items} content={content} showReview={showReview} keys={keys} />) : null}</>}
                 </section>
               );
             })}
