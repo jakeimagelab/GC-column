@@ -1837,10 +1837,6 @@
     "type": "text",
     "value": "튠페이스"
   },
-  "treatments.inmode.menuName": {
-    "type": "text",
-    "value": "인모드"
-  },
   "treatments.shurink.menuName": {
     "type": "text",
     "value": "슈링크유니버스"
@@ -1969,15 +1965,6 @@
     "src": "/uploads/glory-equipment-xerf.png",
     "label": "세르프 썸네일",
     "alt": "세르프",
-    "zoom": 100,
-    "focusX": 50,
-    "focusY": 50
-  },
-  "treatments.inmode.thumbnail": {
-    "type": "image",
-    "src": "/uploads/glory-equipment-inmode.webp",
-    "label": "인모드 썸네일",
-    "alt": "인모드",
     "zoom": 100,
     "focusX": 50,
     "focusY": 50

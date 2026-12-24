@@ -81,7 +81,6 @@
 .itemVisual { width:70px; height:70px; border-radius:8px; overflow:hidden; display:block; background:#f4ecdd; }
 .itemImage { width:70px!important; height:70px!important; border-radius:8px; background:inherit; }
 .itemImage img { object-fit:contain; padding:5px; }
-.inmodeImage img { mix-blend-mode:multiply; }
 .itemFallback { width:100%; height:100%; display:grid; place-items:center; color:#a8998b; font-family:var(--font-magazine); font-size:21px; }
 .treatmentGrid>:is(a,div)>span { min-width:0; display:flex; flex-direction:column; gap:5px; }
 .treatmentGrid b { font-size:15px; }

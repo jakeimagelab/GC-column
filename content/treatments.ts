@@ -73,7 +73,6 @@ const treatmentData: Omit<Treatment, "detailPath">[] = [
     desc: "고주파 + 더 깊은 층 모드",
     equipmentType: "고주파에 더 깊은 층\n모드를 더한 리프팅",
   },
-  { slug: "inmode", name: "인모드", categorySlug: "lifting", desc: "" },
   { slug: "curejet", name: "큐어젯", categorySlug: "pigment", desc: "" },
   { slug: "revlite-si", name: "레블라이트 SI", menuName: "레블라이트SI", categorySlug: "pigment", desc: "" },
   { slug: "selec-ipl", name: "셀렉 IPL", menuName: "셀렉IPL", categorySlug: "pigment", desc: "" },
@@ -125,13 +124,13 @@ export const mainTreatmentOrder = [
 ];
 
 export const megaMenuTreatmentOrder: Record<Category["slug"], string[]> = {
-  lifting: ["thermage-flx", "ulthera-prime", "titanium", "onda", "xerf", "tuneface", "inmode", "shurink", "oligio"],
+  lifting: ["thermage-flx", "ulthera-prime", "titanium", "onda", "xerf", "tuneface", "shurink", "oligio"],
   pigment: ["curejet", "revlite-si", "selec-ipl", "secret-rf", "agnes"],
   injection: ["stem-cell", "botox", "filler", "custom-skin-booster"],
   filler: ["neck-wrinkle-filler", "hand-filler", "eye-area-filler", "earlobe-filler"],
 };
 
-const hiddenTreatmentPageSlugs = new Set(["rejuran", "lituo", "inmode"]);
+const hiddenTreatmentPageSlugs = new Set(["rejuran", "lituo"]);
 
 export function isTreatmentPageVisible(slug: string) {
   return !hiddenTreatmentPageSlugs.has(slug);

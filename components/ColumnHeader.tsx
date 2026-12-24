@@ -211,7 +211,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
                   const menuLabel = getText(content, menuNameId);
                   const itemContent = <>
                     <span className={styles.itemVisual}>
-                      {hasLocalImage ? <ImageSlot className={`${styles.itemImage} ${item.slug === "inmode" ? styles.inmodeImage : ""}`} label="" alt={image.alt} image={image} editId={`treatments.${item.slug}.thumbnail`} sizes="70px" unoptimized /> : <span className={styles.itemFallback} aria-hidden="true">{menuLabel.charAt(0)}</span>}
+                      {hasLocalImage ? <ImageSlot className={styles.itemImage} label="" alt={image.alt} image={image} editId={`treatments.${item.slug}.thumbnail`} sizes="70px" unoptimized /> : <span className={styles.itemFallback} aria-hidden="true">{menuLabel.charAt(0)}</span>}
                     </span>
                     <span><b {...textEditProps(menuNameId)}>{menuLabel}</b>{item.menuDesc ? <small>{item.menuDesc}</small> : null}</span>
                   </>;

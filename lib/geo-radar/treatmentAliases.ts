@@ -10,7 +10,6 @@ const aliases: Record<string, string[]> = {
   shurink: ["슈링크", "슈링크유니버스", "shurink"],
   tuneface: ["튠페이스", "tuneface"],
   oligio: ["올리지오", "올리지오X", "oligio"],
-  inmode: ["인모드", "인모드FX", "인모드포마", "inmode"],
   curejet: ["큐어젯", "큐어제트", "curejet"],
   "revlite-si": ["레블라이트", "레블라이트SI", "revlite"],
   "selec-ipl": ["셀렉IPL", "셀렉", "selecipl"],
