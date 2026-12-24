@@ -127,15 +127,23 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
     name: faq.q,
     acceptedAnswer: {
       "@type": "Answer",
-      text: faq.a,
+      text: plainText(faq.a),
       author: physician,
     },
   }));
   const procedureId = `${url}#procedure`;
   const pageId = `${url}#webpage`;
   const faqId = `${url}#faq`;
-  const compareImage = treatment.kind === "device" ? treatment.compare?.illustration : undefined;
-  const images = [treatment.hero.image, treatment.directorPhoto, compareImage].flatMap((image, index) =>
+  // The compare figures on the page, captioned with the text shown under them.
+  const compare = treatment.kind === "device" ? treatment.compare : undefined;
+  const compareRows = compare?.rows.filter((row) => !row.needsReview && row.values.every(isTreatmentTextPublic)) ?? [];
+  const compareImages = compare?.figures?.length && compareRows.length
+    ? compare.figures.map((figure, index) => ({
+      src: figure.fx,
+      alt: [compare.columns[index + 1], ...compareRows.map((row) => `${row.label} ${row.values[index]}`)].join(" · "),
+    }))
+    : [compare?.illustration];
+  const images = [treatment.hero.image, treatment.directorPhoto, ...compareImages].flatMap((image, index) =>
     image?.src ? [{
       "@type": "ImageObject",
       "@id": `${url}#image-${index + 1}`,
