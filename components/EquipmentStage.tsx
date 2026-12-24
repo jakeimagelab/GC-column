@@ -24,6 +24,13 @@ const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, v
 const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
+// Magnetic stop between machines: wait this long after the last scroll movement,
+// then the stage settles on a spring (about 4% overshoot, settled in ~0.45s).
+const SNAP_IDLE_MS = 90;
+const SPRING_FREQUENCY = 13;
+const SPRING_STIFFNESS = SPRING_FREQUENCY * SPRING_FREQUENCY;
+const SPRING_DAMPING = 2 * .72 * SPRING_FREQUENCY;
+
 export function orderEquipmentForDesktop(items: EquipmentContentItem[]) {
   const rank = (id: string) => {
     const index = DESKTOP_ORDER.indexOf(id);
@@ -69,17 +76,28 @@ export function EquipmentStage({ items, content, columnTreatments = [] }: { item
     const number = section.querySelector<HTMLElement>("[data-eq-number]");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
+    // Shown position follows the scroll position on a spring, so a machine
+    // overshoots the middle a little and settles there.
+    let shown = Number.NaN;
+    let velocity = 0;
+    let lastTime = 0;
+    let settled = true;
 
-    const draw = () => {
-      frame = 0;
-      const vw = window.innerWidth;
+    const metrics = () => {
       const vh = window.innerHeight;
       const step = Math.max(1, (section.offsetHeight - vh) / count);
-      const p = -section.getBoundingClientRect().top / step;
-      const f = clamp(p - .5, 0, count - 1);
+      const top = section.getBoundingClientRect().top;
+      return { vh, step, top };
+    };
+    // Scroll position → machine position. One machine rests in the middle for a
+    // moment, then the next one slides in.
+    const goalAt = (top: number, step: number) => {
+      const f = clamp(-top / step - .5, 0, count - 1);
       const k = Math.floor(f);
-      // One machine rests in the middle for a moment, then the next one slides in.
-      const g = still.matches ? Math.round(f) : k + smooth(clamp((f - k - .24) / .52));
+      return still.matches ? Math.round(f) : k + smooth(clamp((f - k - .24) / .52));
+    };
+
+    const render = (g: number, vw: number, vh: number) => {
       const gap = vw * .31;
       if (shadow) shadow.style.opacity = String(clamp(1 - Math.abs(g - Math.round(g)) * 6));
       ordered.forEach((_, i) => {
@@ -122,21 +140,139 @@ export function EquipmentStage({ items, content, columnTreatments = [] }: { item
         const c = Math.floor(g);
         bar.style.transform = `scaleX(${lerp(edge(c), edge(Math.min(c + 1, count - 1)), g - c)})`;
       }
-      if (number) number.textContent = String(Math.round(g) + 1).padStart(2, "0");
-    };
-    const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(draw);
+      if (number) number.textContent = String(clamp(Math.round(g), 0, count - 1) + 1).padStart(2, "0");
     };
 
-    draw();
-    window.addEventListener("scroll", schedule, { passive: true });
+    const draw = (now: number) => {
+      frame = 0;
+      const { vh, step, top } = metrics();
+      const goal = goalAt(top, step);
+      const onScreen = section.offsetHeight > 0 && top < vh && top + section.offsetHeight > 0;
+      if (still.matches || !onScreen || Number.isNaN(shown)) {
+        shown = goal;
+        velocity = 0;
+      } else {
+        const dt = clamp((now - lastTime) / 1000, 0, .05);
+        const substeps = Math.max(1, Math.ceil(dt / .004));
+        const h = dt / substeps;
+        for (let s = 0; s < substeps; s += 1) {
+          velocity += (SPRING_STIFFNESS * (goal - shown) - SPRING_DAMPING * velocity) * h;
+          shown += velocity * h;
+        }
+        if (Math.abs(goal - shown) < .0005 && Math.abs(velocity) < .005) {
+          shown = goal;
+          velocity = 0;
+        }
+      }
+      lastTime = now;
+      render(shown, window.innerWidth, vh);
+      settled = shown === goal;
+      if (!settled) frame = window.requestAnimationFrame(draw);
+    };
+    const schedule = () => {
+      if (frame) return;
+      if (settled) lastTime = performance.now();
+      frame = window.requestAnimationFrame(draw);
+    };
+
+    // Magnetic stop: when a scroll gesture ends between two machines, the page
+    // moves on to the next machine in the scroll direction, so a small scroll
+    // is enough to bring one to the middle. Entering and leaving the section
+    // scroll freely.
+    let idleTimer = 0;
+    let gestureFrom: number | null = null;
+    let lastY = window.scrollY;
+    let ownY: number | null = null;
+    let holding = false;
+
+    const snap = () => {
+      idleTimer = 0;
+      if (holding || gestureFrom === null) return;
+      const from = gestureFrom;
+      gestureFrom = null;
+      if (still.matches || section.offsetHeight === 0) return;
+      const { step, top } = metrics();
+      const sectionTop = top + window.scrollY;
+      const span = count - 1;
+      const at = (y: number) => (y - sectionTop) / step - .5;
+      // The machine resting in the middle at a position, or null mid-slide.
+      const restOf = (x: number) => {
+        if (x <= 0) return 0;
+        if (x >= span) return span;
+        const part = x - Math.floor(x);
+        return part <= .24 ? Math.floor(x) : part >= .76 ? Math.ceil(x) : null;
+      };
+      const end = at(window.scrollY);
+      if (end <= -.5 || end >= span + .5) return;
+      const start = at(from);
+      const moved = end - start;
+      const startRest = start >= -.5 && start <= span + .5 ? restOf(start) : null;
+      let index: number;
+      if (startRest !== null && Math.abs(moved) >= .06) {
+        // The gesture began on a machine: a small move is enough to go on to the next one.
+        index = moved > 0 ? Math.max(startRest + 1, Math.ceil(end)) : Math.min(startRest - 1, Math.floor(end));
+      } else {
+        // A tiny nudge, or arriving from outside: the first and last machines
+        // already rest in the middle; elsewhere keep the resting machine or
+        // follow the direction mid-slide.
+        if (end <= 0 || end >= span) return;
+        index = restOf(end) ?? (moved < 0 ? Math.floor(end) : Math.ceil(end));
+      }
+      // Past the first or last machine: leave the section freely.
+      if (index < 0 || index > span) return;
+      const y = Math.round(sectionTop + (index + .5) * step);
+      if (Math.abs(y - window.scrollY) < 1) return;
+      ownY = y;
+      lastY = y;
+      window.scrollTo({ top: y, behavior: "instant" });
+    };
+    const armSnap = () => {
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(snap, SNAP_IDLE_MS);
+    };
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (ownY !== null && Math.abs(y - ownY) < 1) {
+        ownY = null;
+        lastY = y;
+        schedule();
+        return;
+      }
+      ownY = null;
+      if (gestureFrom === null) gestureFrom = lastY;
+      lastY = y;
+      schedule();
+      armSnap();
+    };
+    const hold = () => { holding = true; };
+    const release = () => {
+      if (!holding) return;
+      holding = false;
+      if (gestureFrom !== null) armSnap();
+    };
+
+    draw(performance.now());
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("touchstart", hold, { passive: true });
+    window.addEventListener("touchend", release, { passive: true });
+    window.addEventListener("touchcancel", release, { passive: true });
+    window.addEventListener("mousedown", hold, { passive: true });
+    window.addEventListener("mouseup", release, { passive: true });
     window.addEventListener("resize", schedule);
     still.addEventListener("change", schedule);
     document.fonts?.ready.then(schedule);
     return () => {
-      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchstart", hold);
+      window.removeEventListener("touchend", release);
+      window.removeEventListener("touchcancel", release);
+      window.removeEventListener("mousedown", hold);
+      window.removeEventListener("mouseup", release);
       window.removeEventListener("resize", schedule);
       still.removeEventListener("change", schedule);
+      window.clearTimeout(idleTimer);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [count, ordered]);
