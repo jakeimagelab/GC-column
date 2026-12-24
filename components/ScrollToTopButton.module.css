@@ -71,6 +71,15 @@
   :global(body:has([data-mobile-bottom-bar])) .button { bottom: calc(72px + env(safe-area-inset-bottom)); }
 }
 
+/* Column article on phones and tablets: a small white circle
+   (docs/mockups/column/12-column-mobile-actions.html). */
+@media (max-width: 1023px) {
+  :global(body:has([data-column-reader])) .button { right: 18px; bottom: calc(22px + env(safe-area-inset-bottom)); width: 44px; height: 44px; padding: 0; border: 1px solid #D3C5B5; border-radius: 50%; background: #fff; color: #2A211C; box-shadow: 0 4px 14px rgba(42, 33, 28, .14); }
+  :global(body:has([data-column-reader])) .button::before, :global(body:has([data-column-reader])) .button span { display: none; }
+  :global(body:has([data-column-reader])) .button svg { width: 18px; height: 18px; stroke-width: 1.8; }
+  :global(body:has([data-column-reader])) .button:hover { background: #fff; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .button { transition-duration: .01ms; }
   .button svg { transition: none; }

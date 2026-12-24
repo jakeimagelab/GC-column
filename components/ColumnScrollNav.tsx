@@ -8,6 +8,17 @@ import styles from "./ColumnScrollNav.module.css";
 
 export type TocItem = { id: string; label: string };
 
+const kakaoHref = "https://pf.kakao.com/_xkRRPG";
+
+// Same as the old bottom bar's share button: open the share options at the
+// end of the article and scroll to them.
+function openShare() {
+  const element = document.getElementById("share-actions");
+  if (!element) return;
+  if (element instanceof HTMLDetailsElement) element.open = true;
+  element.scrollIntoView({ block: "start" });
+}
+
 type ColumnScrollNavProps = {
   tocItems: TocItem[];
   sectionIds: string[];
@@ -20,6 +31,10 @@ export function ColumnScrollNav({ tocItems, sectionIds, askLabel, logoTop, logoB
   const [activeId, setActiveId] = useState(tocItems[0]?.id ?? "");
   const [open, setOpen] = useState(false);
   const [pastHero, setPastHero] = useState(false);
+  // Phones and tablets (docs/mockups/column/12-column-mobile-actions.html):
+  // once the author block passes the middle of the screen the bar swaps the
+  // table of contents for three action buttons, and swaps back above it.
+  const [ending, setEnding] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
 
   // The nav stays fully hidden while the hero is still on screen - it should
@@ -39,6 +54,9 @@ export function ColumnScrollNav({ tocItems, sectionIds, askLabel, logoTop, logoB
       return element ? [element] : [];
     });
     const article = document.querySelector<HTMLElement>("[data-article-body]");
+    const author = document.querySelector<HTMLElement>("[data-column-block='author']");
+    const narrow = window.matchMedia("(max-width: 1023px)");
+    let lastEnding = false;
     let frame = 0;
     let needsMeasure = true;
     let positions: Array<{ id: string; top: number }> = [];
@@ -64,6 +82,12 @@ export function ColumnScrollNav({ tocItems, sectionIds, askLabel, logoTop, logoB
         current = position.id;
       }
       if (current) setActiveId((previous) => previous === current ? previous : current);
+      const nextEnding = Boolean(narrow.matches && author && author.getBoundingClientRect().top < window.innerHeight * .5);
+      if (nextEnding !== lastEnding) {
+        lastEnding = nextEnding;
+        setEnding(nextEnding);
+        if (nextEnding) setOpen(false);
+      }
       if (progressRef.current) {
         const progress = Math.max(0, Math.min(1, (window.scrollY - articleStart) / (articleEnd - articleStart)));
         if (Math.abs(progress - lastProgress) >= .001) {
@@ -80,10 +104,12 @@ export function ColumnScrollNav({ tocItems, sectionIds, askLabel, logoTop, logoB
     update();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", scheduleMeasure);
+    narrow.addEventListener("change", schedule);
     return () => {
       resizeObserver.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", scheduleMeasure);
+      narrow.removeEventListener("change", schedule);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [tocItems]);
@@ -101,9 +127,10 @@ export function ColumnScrollNav({ tocItems, sectionIds, askLabel, logoTop, logoB
   const panelItems = tocItems.filter((item) => item.id !== "ans");
 
   return (
-    <div className={`${styles.nav}${pastHero ? "" : ` ${styles.navHidden}`}`} data-column-block="toc">
+    <div className={`${styles.nav}${pastHero ? "" : ` ${styles.navHidden}`}${ending ? ` ${styles.navEnding}` : ""}`} data-column-block="toc">
       <span className={styles.progressTrack} aria-hidden="true"><i ref={progressRef} /></span>
-      <div className={styles.row}>
+      <div className={`${styles.stage}${open ? ` ${styles.stageOpen}` : ""}`}>
+      <div className={styles.row} inert={ending}>
         <Link href="/column" className={styles.logo}>{logoTop}&apos;s <i>{logoBottom}</i></Link>
         <span className={styles.divider} aria-hidden="true" />
         <div className={styles.now}>
@@ -133,6 +160,12 @@ export function ColumnScrollNav({ tocItems, sectionIds, askLabel, logoTop, logoB
           ) : null}
         </div>
         <HomeQuestionTrigger className={styles.askButton} editId="home.latest.ctaButton" label={askLabel} dialogId="column-question-dialog" />
+      </div>
+      <div className={styles.actions} inert={!ending}>
+        <button type="button" onClick={openShare}>공유</button>
+        <button type="button" className={styles.actionAsk} aria-haspopup="dialog" aria-controls="column-question-dialog" onClick={() => window.dispatchEvent(new Event("glory:open-home-question"))}>질문하기</button>
+        <a className={styles.actionKakao} href={kakaoHref} target="_blank" rel="noopener noreferrer">카카오톡</a>
+      </div>
       </div>
     </div>
   );

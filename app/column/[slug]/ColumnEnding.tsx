@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Column } from "@/content/types";
@@ -16,6 +16,16 @@ import { QuestionForm } from "@/components/QuestionForm";
 import { ShareButtons } from "@/components/ShareButtons";
 import { TitleLines } from "./TitleLines";
 import styles from "./page.module.css";
+
+// "이 글에서 다룬 시술" only: short names on brand-coloured chips. Other
+// screens keep the full names (써마지 FLX, 울쎄라 프라임).
+const RELATED_CHIP_NAMES: Record<string, string> = { xerf: "세르프", "thermage-flx": "써마지", "ulthera-prime": "울쎄라", onda: "온다" };
+const RELATED_CHIP_LIGHT_TEXT = new Set(["thermage-flx"]);
+
+function relatedChipStyle(treatment: Treatment) {
+  if (!treatment.brandColor) return undefined;
+  return { "--chip-bg": treatment.brandColor, ...(RELATED_CHIP_LIGHT_TEXT.has(treatment.slug) ? { "--chip-ink": "#fff" } : {}) } as CSSProperties;
+}
 
 // The column ending (docs/mockups/column/11-column-ending.html), shared by
 // the public page and the editor, which shows it read-only.
@@ -115,11 +125,11 @@ export function ColumnEnding({ column, content, relatedColumns, relatedTreatment
             <div>
               <span {...textEditProps("column.detail.related.eyebrow")}>{getText(content, "column.detail.related.eyebrow")}</span>
               <h2 {...textEditProps("column.detail.related.title")}>{getText(content, "column.detail.related.title")}</h2>
-              <div className={styles.relatedChips}>{relatedTreatments.map((treatment) => <Link href={treatment.detailPath} key={treatment.slug}>{treatment.name}</Link>)}</div>
+              <div className={styles.relatedChips}>{relatedTreatments.map((treatment) => <Link href={treatment.detailPath} key={treatment.slug} style={relatedChipStyle(treatment)}>{RELATED_CHIP_NAMES[treatment.slug] ?? treatment.name}</Link>)}</div>
             </div>
             <div className={styles.relatedConsult}>
               <p {...textEditProps("column.detail.related.consult")}><span>{relatedConsultLead}</span>{relatedConsultRest ? <>{" "}<span>{relatedConsultRest}</span></> : null}</p>
-              <div className={styles.relatedActions}><a href={"https://pf.kakao.com/_xkRRPG"} target="_blank" rel="noopener noreferrer">{getText(content, "column.consult.kakao")}</a><a href="tel:0269587525">02-6958-7525</a></div>
+              <div className={styles.relatedActions}><a href={"https://pf.kakao.com/_xkRRPG"} target="_blank" rel="noopener noreferrer">{getText(content, "column.consult.kakao")}</a><a href="tel:0269587525"><small className={styles.telLabel}>전화 상담</small>02-6958-7525</a></div>
             </div>
           </div>
         </section>

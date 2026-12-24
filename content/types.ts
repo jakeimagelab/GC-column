@@ -12,6 +12,8 @@ export type Treatment = {
   desc: string;
   equipmentType?: string;
   brandColor?: string;
+  /** A darker shade for text when brandColor is too light to read (온다). */
+  brandTextColor?: string;
   detailPath: `/treatments/${Category["slug"]}/${string}`;
 };
 

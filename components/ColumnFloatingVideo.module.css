@@ -23,7 +23,8 @@
 .close:hover { color: #fff; }
 
 @media (max-width: 1023px) {
-  .mini { right: 12px; bottom: 68px; width: 220px; padding: 8px; gap: 8px; }
+  /* Sits above the round TOP button (bottom 22px + 44px). */
+  .mini { right: 12px; bottom: 76px; width: 220px; padding: 8px; gap: 8px; }
   .pv { width: 40px; height: 70px; }
   .kicker { display: none; }
   .body b { font-size: 12.5px; }

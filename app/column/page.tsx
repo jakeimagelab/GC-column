@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { byPublication, concernKeys, filterColumns } from "@/lib/column-filters";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EditableRichText } from "@/components/EditableRichText";
 import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnMasthead } from "@/components/ColumnMasthead";
 import { columnMyeongjo } from "@/app/fonts";
@@ -115,7 +116,7 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
             </div>
             <div className={styles.featureShade} aria-hidden="true" />
             <div className={styles.featureTitle} data-column-reveal="feature-title">
-              <h2 id="feature-heading" {...textEditProps("column.feature.title")}>{getText(content, "column.feature.title")}</h2>
+              <h2 id="feature-heading"><EditableRichText id="column.feature.title" value={getText(content, "column.feature.title")} /></h2>
             </div>
           </div>
           <div

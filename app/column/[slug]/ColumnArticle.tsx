@@ -9,7 +9,6 @@ import { notFound } from "next/navigation";
 import { ColumnFloatingVideo } from "@/components/ColumnFloatingVideo";
 import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnHomeLink } from "@/components/ColumnHomeLink";
-import { ColumnMobileBar } from "@/components/ColumnMobileBar";
 import { ColumnScrollNav, type TocItem } from "@/components/ColumnScrollNav";
 import { ColumnVideoHero } from "@/components/ColumnVideoHero";
 import { DevEditorMount } from "@/components/DevEditorMount";
@@ -147,8 +146,8 @@ export function ColumnArticle({
   const structured = mode === "public" ? articleGraph(content, column, category.name, readerQuestions) : undefined;
   const articleStyle = {
     "--brand": primaryTreatment?.brandColor ?? "#8c7b6b",
-    "--brand-strong": column.primaryTreatment === "xerf" ? "#e2897e" : primaryTreatment?.brandColor ?? "#8c7b6b",
-    "--brand-label": column.primaryTreatment === "xerf" ? "#c8665c" : primaryTreatment?.brandColor ?? "#8c7b6b",
+    "--brand-strong": column.primaryTreatment === "xerf" ? "#e2897e" : primaryTreatment?.brandTextColor ?? primaryTreatment?.brandColor ?? "#8c7b6b",
+    "--brand-label": column.primaryTreatment === "xerf" ? "#c8665c" : primaryTreatment?.brandTextColor ?? primaryTreatment?.brandColor ?? "#8c7b6b",
     "--brand-soft-head": column.primaryTreatment === "xerf" ? "#fce3df" : "#eee3d8",
     "--brand-soft": column.primaryTreatment === "xerf" ? "#fdf0ee" : "#f2ede6",
     "--brand-highlight": column.primaryTreatment === "xerf" ? "#fbd5cf" : "#eee3d8",
@@ -224,7 +223,6 @@ export function ColumnArticle({
       {editor ? null : <ColumnHomeLink content={content} />}
       {editor ? null : <ColumnDetailMotion />}
       {editor || !column.video?.src ? null : <ColumnFloatingVideo poster={column.video.poster} duration={column.video.duration} />}
-      {editor ? null : <ColumnMobileBar kakaoHref="https://pf.kakao.com/_xkRRPG" />}
       {structured ? <JsonLd value={structured} /> : null}
       {/* Hero: the cover photo fills the full width behind the title block. */}
       <header className={styles.articleCover} data-detail-hero>

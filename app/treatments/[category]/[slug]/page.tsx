@@ -34,7 +34,9 @@ function absoluteAsset(path?: string) {
 
 function withSummaryAccent(treatment: TreatmentDetail) {
   const summary = getTreatment(treatment.slug);
-  return summary?.brandColor ? { ...treatment, accent: summary.brandColor } : treatment;
+  // A light brand colour (온다) is not used as the page's text accent; that
+  // page keeps its own accent.
+  return summary?.brandColor && !summary.brandTextColor ? { ...treatment, accent: summary.brandColor } : treatment;
 }
 
 async function relatedColumnsFor(treatment: TreatmentDetail) {

@@ -14,7 +14,8 @@
 .featureShade { position:absolute; inset:0; background:linear-gradient(90deg,rgb(28 22 18 / 62%),rgb(28 22 18 / 12%) 58%,transparent); pointer-events:none; }
 .featureTitle { position:absolute; left:max(72px,calc((100vw - 1180px)/2)); bottom:68px; color:#fff; display:flex; flex-direction:column; align-items:flex-start; }
 .featureTitle>span { font-family:var(--font-en); font-size:88px; font-weight:300; line-height:1; }
-.featureTitle h2 { max-width:430px; margin:8px 0 0; font-family:var(--font-magazine); font-size:84px; font-weight:400; letter-spacing:-.04em; line-height:1.08; white-space:pre-line; }
+.featureTitle h2 { max-width:none; margin:8px 0 0; font-family:var(--font-magazine); font-size:53px; font-weight:400; letter-spacing:-.035em; line-height:1.34; white-space:nowrap; }
+.featureTitle h2 strong { color:#F5A27F; font-weight:inherit; }
 .featureCard { position:absolute; z-index:2; right:max(72px,calc((100vw - 1180px)/2)); bottom:72px; width:520px; }
 .featureCardMotion { width:100%; }
 .featureCard article { padding:34px 38px 30px; background:#fff; box-shadow:0 26px 60px rgb(31 24 19 / 18%); }
@@ -183,7 +184,7 @@
 .featureImageParallax { inset: 0; }
 .featureTitle { bottom: 44px; }
 .featureTitle>span { font-size: clamp(36px, 5vw, 64px); }
-.featureTitle h2 { font-size: clamp(36px, 5vw, 60px); }
+.featureTitle h2 { font-size: clamp(36px, 5vw, 53px); }
 .featureCard { bottom: 40px; }
 .featureCard article { box-shadow: 0 8px 24px rgb(31 24 19 / 10%); }
 .questionsInner { padding-block: var(--section-space); }
@@ -198,8 +199,9 @@
 @media (max-width: 640px) {
 
   .feature { padding: 0 0 42px; }
-  .featureTitle { bottom: 38px; }
-  .featureTitle h2 { font-size: 36px; }
+  /* Three lines now: keep the mockup's 24px gap above the card. */
+  .featureTitle { bottom: 44px; }
+  .featureTitle h2 { max-width: none; font-size: 31px; line-height: 1.4; }
   .featureCard { margin-bottom: 0; }
   .featureTreatments a { flex: 0 1 auto; }
 }
@@ -212,7 +214,8 @@
 .featureImage { position:absolute!important; inset:0; width:100%!important; height:100%!important; border-radius:0!important; }
 .featureTitle { position:absolute; left:max(72px,calc((100vw - 1180px)/2)); bottom:68px; color:#fff; display:flex; flex-direction:column; align-items:flex-start; }
 .featureTitle>span { font-family:var(--font-en); font-size:88px; font-weight:300; line-height:1; }
-.featureTitle h2 { max-width:430px; margin:8px 0 0; font-family:var(--font-magazine); font-size:84px; font-weight:400; letter-spacing:-.04em; line-height:1.08; white-space:pre-line; }
+.featureTitle h2 { max-width:none; margin:8px 0 0; font-family:var(--font-magazine); font-size:53px; font-weight:400; letter-spacing:-.035em; line-height:1.34; white-space:nowrap; }
+.featureTitle h2 strong { color:#F5A27F; font-weight:inherit; }
 .featureCard { position:absolute; z-index:2; right:max(72px,calc((100vw - 1180px)/2)); bottom:72px; width:520px; }
 .featureCard article { padding:34px 38px 30px; background:#fff; box-shadow:0 26px 60px rgb(31 24 19 / 18%); }
 .featureTreatments { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }

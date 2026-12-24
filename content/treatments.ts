@@ -36,6 +36,8 @@ const treatmentData: Omit<Treatment, "detailPath">[] = [
   },
   {
     slug: "onda",
+    brandColor: "#A9D3A0",
+    brandTextColor: "#4F8A47",
     name: "온다",
     categorySlug: "lifting",
     desc: "극초단파 에너지를 지방층에 전달",

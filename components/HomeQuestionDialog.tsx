@@ -33,15 +33,23 @@ export function HomeQuestionDialog({ content, columnSlug = null }: { content: Si
       restore = undefined;
     };
 
+    // On phones and tablets the column page hides its inline question box,
+    // so a link to #ask-doctor opens this dialog instead.
+    const openFromHash = () => {
+      if (columnSlug && window.location.hash === "#ask-doctor" && window.matchMedia("(max-width: 1023px)").matches) open();
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
     window.addEventListener("glory:open-home-question", open);
     dialog.addEventListener("close", close);
     return () => {
+      window.removeEventListener("hashchange", openFromHash);
       window.removeEventListener("glory:open-home-question", open);
       dialog.removeEventListener("close", close);
       if (dialog.open) dialog.close();
       close();
     };
-  }, []);
+  }, [columnSlug]);
 
   return (
     <dialog
