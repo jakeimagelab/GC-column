@@ -116,6 +116,9 @@
   :global([data-home-navigation-scope]) .home .mobileMenuVisible { max-height: calc(100svh - 60px); }
 }
 
+.mobileHome { width: 44px; height: 44px; display: grid; place-items: center; color: inherit; }
+.mobileHome svg { width: 23px; height: 23px; }
+
 .nav [aria-current="page"], .mobileMenu [aria-current="page"] { text-underline-offset: .35em; text-decoration: underline; }
 .promotion .surface:not(.open) { background: #3a342e; }
 .promotionAction { display: flex; justify-content: flex-end; }
@@ -214,6 +217,10 @@
   :global([data-home-intro]) .home .locales { gap: 8px; }
   :global([data-home-intro]) .home .megaMenu { top: 84px; }
   :global([data-home-intro]) .home .megaMenuVisible { visibility: var(--home-intro-logo-visibility); }
+}
+/* With the extra homepage entry the centred menu would reach the logo here. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  :global([data-home-intro]) .home .navWithHome { left: auto; right: clamp(24px, 4.444vw, 64px); transform: none; }
 }
 
 @media (max-width: 760px) {

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Bars3Icon, MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { Bars3Icon, HomeIcon, MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { BrandMark } from "./BrandMark";
 import { ImageSlot } from "./ImageSlot";
 import { useHeaderScrolled } from "./useHeaderScrolled";
@@ -16,9 +16,11 @@ import styles from "./ColumnHeader.module.css";
 // promotionOpen: at least one event is live; otherwise "프로모션" shows as plain text.
 // columnCategories: categories with at least one published column; a menu
 // panel links to its category's columns only when there is one.
+// homeLink: also show the way back to the homepage (a menu entry, and an icon on
+// phones) where the last menu entry is "원장 칼럼".
 // heroTone: treatment page heroes. "light" draws the header in dark ink over a light
 // background; on phones the header drops its band while the page is at the top.
-type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail" | "promotion"; content: SiteContent; mobileClinicNavigation?: boolean; bookingUrl?: string; lightOnScroll?: boolean; promotionOpen?: boolean; heroTone?: "light" | "dark"; columnCategories?: readonly string[] };
+type ColumnHeaderProps = { variant?: "taupe" | "overlay"; page?: "home" | "main" | "detail" | "promotion"; content: SiteContent; mobileClinicNavigation?: boolean; bookingUrl?: string; lightOnScroll?: boolean; promotionOpen?: boolean; heroTone?: "light" | "dark"; columnCategories?: readonly string[]; homeLink?: boolean };
 type Panel = "concerns" | (typeof categories)[number]["slug"] | null;
 
 const menuGroups = categories.map((category) => ({
@@ -38,7 +40,7 @@ function Flag({ locale }: { locale: "us" | "cn" | "jp" }) {
   return <svg viewBox="0 0 28 18" aria-hidden="true"><rect width="28" height="18" fill="#fff"/><circle cx="14" cy="9" r="5" fill="#bc002d"/></svg>;
 }
 
-export function ColumnHeader({ content, variant = "taupe", page = "detail", mobileClinicNavigation = false, bookingUrl, lightOnScroll = false, promotionOpen = false, heroTone, columnCategories = [] }: ColumnHeaderProps) {
+export function ColumnHeader({ content, variant = "taupe", page = "detail", mobileClinicNavigation = false, bookingUrl, lightOnScroll = false, promotionOpen = false, heroTone, columnCategories = [], homeLink = false }: ColumnHeaderProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [panelPinned, setPanelPinned] = useState(false);
@@ -133,7 +135,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
             {!isHome && !isPromotion ? <span className={styles.badge} {...textEditProps("common.header.columnBadge")}>{getText(content, "common.header.columnBadge")}</span> : null}
           </Link>
 
-          <nav className={styles.nav} aria-label="주 메뉴" data-home-intro-nav={isHome ? "" : undefined}>
+          <nav className={`${styles.nav} ${homeLink ? styles.navWithHome : ""}`} aria-label="주 메뉴" data-home-intro-nav={isHome ? "" : undefined}>
             <button type="button" className={styles.hasMenu} onMouseEnter={() => showPanel("concerns")} onFocus={() => showPanel("concerns")} onClick={() => togglePanel("concerns")} aria-expanded={panel === "concerns"}>피부 고민 <i aria-hidden="true" /></button>
             {menuGroups.map((group) => !group.enabled ? (
               <button key={group.slug} type="button" disabled>{group.name}</button>
@@ -146,6 +148,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
               ? <Link href="/promotion" onMouseEnter={closePanel} aria-current={isPromotion ? "page" : undefined}>프로모션</Link>
               : <button type="button" disabled onMouseEnter={closePanel}>프로모션</button>}
             <Link href={lastHref} onMouseEnter={closePanel}>{lastLabel}</Link>
+            {homeLink ? <Link href="/" onMouseEnter={closePanel}>{getText(content, "common.header.homepage")}</Link> : null}
           </nav>
 
           {isPromotion ? <div className={styles.promotionAction}>
@@ -157,6 +160,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
           </div> : <div className={styles.locales} aria-hidden="true" /* keeps the menu centred while the flags are off */ />}
 
           <div className={styles.mobileActions}>
+            {homeLink ? <Link className={styles.mobileHome} href="/" aria-label={getText(content, "common.header.homepage")}><HomeIcon aria-hidden="true" /></Link> : null}
             <Link className={styles.mobileSearch} href={mobileClinicNavigation ? "#question" : "/column#search"} aria-label={mobileClinicNavigation ? "질문 검색" : "칼럼 검색"} onClick={() => setMobileOpen(false)}>
               <MagnifyingGlassIcon aria-hidden="true" />
             </Link>
@@ -267,6 +271,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
             ? <Link className={styles.mobileLastLink} href="/promotion" aria-current={isPromotion ? "page" : undefined} onClick={() => setMobileOpen(false)}>프로모션</Link>
             : <span className={`${styles.mobileLastLink} ${styles.mobileDisabled}`}>프로모션</span>}
           <Link className={styles.mobileLastLink} href={lastHref} onClick={() => setMobileOpen(false)}>{lastLabel}</Link>
+          {homeLink ? <Link className={styles.mobileLastLink} href="/" onClick={() => setMobileOpen(false)}>{getText(content, "common.header.homepage")}</Link> : null}
           {siteAvailability.localeFlags ? <div className={styles.mobileLocales} aria-label="언어 선택">
             <Link href="/?locale=en" aria-label="English"><Flag locale="us" /></Link>
             <Link href="/?locale=zh" aria-label="中文"><Flag locale="cn" /></Link>
