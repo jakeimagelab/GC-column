@@ -7,6 +7,7 @@ import { readSiteContent } from "@/lib/contentStore";
 import { getSiteSettings, readGeoProfile } from "@/lib/siteSettings";
 import { approvedSetting } from "@/lib/siteSettingsModel";
 import { stripMotionMarkup } from "@/lib/motion";
+import { sectionParagraphs } from "@/lib/sectionText";
 
 export const dynamic = "force-static";
 
@@ -20,7 +21,7 @@ function columnMarkdown(column: Column) {
       `| ${section.table.head.map(() => "---").join(" | ")} |`,
       ...section.table.rows.map((row) => `| ${row.map(stripMotionMarkup).join(" | ")} |`),
     ].join("\n") : "";
-    const publicBody = section.body.flatMap(paragraph => approvedSetting(paragraph) || []);
+    const publicBody = sectionParagraphs(section).flatMap(paragraph => approvedSetting(paragraph) || []);
     return [`## ${stripMotionMarkup(section.heading)}`, "", ...publicBody.map(stripMotionMarkup), "", table].filter(Boolean).join("\n");
   }).join("\n\n");
   const faqs = column.faqs

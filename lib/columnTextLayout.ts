@@ -9,6 +9,9 @@
 import { titleLines } from "@/lib/titleLines";
 import { computeLineGroups } from "@/lib/lineBreakGroups";
 import { columnSentences, normalizedSentence } from "@/lib/columnWebzine";
+import { isWebHidden } from "@/lib/sectionText";
+
+export { isWebHidden, withoutReviewMarkers } from "@/lib/sectionText";
 
 export type LayoutKind =
   | "hide" // review marker (with the space before it): not on the public page
@@ -30,14 +33,6 @@ export const BREAK_CLASS: Record<BreakKind, string | undefined> = { hard: undefi
 
 const REVIEW = /\s*\[(원장 확인|광고 검토)\]/g;
 const SENTENCE_END = /[.!?。！？][)\]）”’"'」』]*$/;
-
-export function withoutReviewMarkers(text: string) {
-  return text.replace(REVIEW, "").trim();
-}
-
-export function isWebHidden(text: string) {
-  return text.includes("[원장 확인]");
-}
 
 // Text blocks the public page leaves out: empty ones, and in a numbered
 // section the paragraphs still waiting for the doctor's confirmation. The

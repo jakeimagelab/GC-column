@@ -2,6 +2,7 @@ import type { Column, ColumnArticleSection } from "@/content/types";
 import { containsPlaceholder } from "@/content/columns";
 import { getTreatment } from "@/content/treatments";
 import { confirmedKeySentences, columnQuoteText } from "@/lib/columnWebzine";
+import { sectionParagraphs } from "@/lib/sectionText";
 
 export { inlineColumnImage } from "@/lib/columnWebzine";
 
@@ -86,7 +87,7 @@ export function normalizeForPublication(value: Column, date: string): Column {
   clean.status = "published";
   clean.publishedAt ??= date;
   clean.updatedAt = date;
-  const bodyLength = clean.sections.reduce((size, section) => size + (section.kind === "image" ? 0 : section.body.join(" ").length), 0);
+  const bodyLength = clean.sections.reduce((size, section) => size + (section.kind === "image" ? 0 : sectionParagraphs(section).join(" ").length), 0);
   clean.readMinutes = Math.max(1, Math.ceil(bodyLength / 500));
   return clean;
 }

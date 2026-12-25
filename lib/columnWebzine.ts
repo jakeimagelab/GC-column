@@ -2,6 +2,7 @@ import type { Column, ColumnArticleSection, ColumnFigureImage, ColumnFigureSize 
 import { formattedCharacters } from "@/lib/motion";
 import { computeClauseBreaks } from "@/lib/lineBreakGroups";
 import { cleanBodyStyles } from "@/lib/columnTypography";
+import { sectionTextState } from "@/lib/sectionText";
 
 export const inlineColumnImage = /^!\[([^\]]*)\]\(([^)]+)\)$/;
 export const isColumnQuote = (value: string) => value.startsWith("> ");
@@ -87,9 +88,10 @@ export function normalizeColumnLayout(column: Column): Column {
 
 // An imported section may start with a second heading and have no paragraphs
 // of its own. Keep the original parent heading and anchor without inventing a
-// sentence or treating all empty sections as publishable.
+// sentence or treating all empty sections as publishable. With text in its
+// lead it is an ordinary section.
 export function isColumnHeadingGroup(section: ColumnArticleSection, next?: ColumnArticleSection) {
-  return section.body.length === 0 && Boolean(next?.id.startsWith(`${section.id}-sub-`));
+  return section.body.length === 0 && sectionTextState(section) === "empty" && Boolean(next?.id.startsWith(`${section.id}-sub-`));
 }
 
 // The figure's line in a section's body. Its caption cannot hold "]", so review

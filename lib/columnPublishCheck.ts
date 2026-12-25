@@ -16,6 +16,7 @@ import { columnToEditorDoc, editorDocToColumn, inlineText, refreshSourceText } f
 import { hiddenOnWeb, isWebHidden, withoutReviewMarkers } from "@/lib/columnTextLayout";
 import { isColumnHeadingGroup } from "@/lib/columnWebzine";
 import { isPublicFaq } from "@/lib/publicColumn";
+import { sectionTextState } from "@/lib/sectionText";
 import { automaticColumnSeo } from "@/lib/seo";
 
 export type ColumnPublishIssue = {
@@ -139,8 +140,9 @@ export function columnPublishIssues(value: Column, document: JSONContent = colum
       if (section && section.kind !== "image") {
         if (!section.heading.trim()) issues.push({ level: "block", category: "본문", title: "소제목이 비어 있어요", sub: place, note: NOTE.closed, action: "jump", path: [index, header] });
         const next = articles[articles.indexOf(section) + 1];
-        if (hasBody && !isColumnHeadingGroup(section, next) && !section.body.some((line) => !isWebHidden(line))) {
-          issues.push({ level: "block", category: "본문", title: section.body.length ? "이 섹션의 문단이 모두 [원장 확인]이에요" : "이 섹션에 본문 문단이 없어요", sub: `${place} · "${flat(section.heading) || "소제목 없음"}"`, note: `${NOTE.closed}. 문단이 하나는 있어야 해요`, action: "jump", path: [index, header] });
+        const text = sectionTextState(section);
+        if (hasBody && text !== "readable" && !isColumnHeadingGroup(section, next)) {
+          issues.push({ level: "block", category: "본문", title: text === "waiting" ? "이 섹션의 문단이 모두 [원장 확인]이에요" : "이 섹션에 본문 문단이 없어요", sub: `${place} · "${flat(section.heading) || "소제목 없음"}"`, note: `${NOTE.closed}. 문단이 하나는 있어야 해요`, action: "jump", path: [index, header] });
         }
       }
       visit(node, path, place, true);

@@ -1,6 +1,7 @@
 import type { Column } from "./types";
 import { legacyColumns } from "./columns-legacy";
 import { isColumnHeadingGroup } from "@/lib/columnWebzine";
+import { isWebHidden, sectionTextState } from "@/lib/sectionText";
 
 const placeholderPhoto = {
   label: "원장 진료 사진",
@@ -328,10 +329,10 @@ export function isPublishable(column: Column) {
     if (section.kind === "image") {
       return Boolean(section.src.trim() && section.alt.trim() && section.caption.trim());
     }
-    const publicBody = section.body.filter((paragraph) => !paragraph.includes("[원장 확인]"));
+    const publicBody = section.body.filter((paragraph) => !isWebHidden(paragraph));
     const next = articleSections[articleSections.indexOf(section) + 1];
     return section.heading.trim() && (isColumnHeadingGroup(section, next) ||
-      (publicBody.length > 0 && publicBody.every((paragraph) => paragraph.trim())));
+      (sectionTextState(section) === "readable" && publicBody.every((paragraph) => paragraph.trim())));
   });
   const publicFaqs = column.faqs.filter((faq) => !faq.needsReview);
   const faqsComplete = publicFaqs.length > 0 && publicFaqs.every((faq) => faq.q.trim() && faq.a.trim());

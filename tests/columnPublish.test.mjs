@@ -19,6 +19,7 @@ const { isPublishable, columns } = await import("../content/columns.ts");
 const { columnPublishIssues, reviewMarkers } = await import("../lib/columnPublishCheck.ts");
 const { publicColumn } = await import("../lib/publicColumn.ts");
 const { normalizeForPublication } = await import("../lib/adminColumns.ts");
+const { isColumnHeadingGroup } = await import("../lib/columnWebzine.ts");
 const { columnToEditorDoc, editorDocToColumn, refreshSourceText, reconcileEditorDoc } = await import("../lib/columnEditorDoc.ts");
 
 const base = () => ({
@@ -162,4 +163,52 @@ test("published columns without notes pass through unchanged", () => {
     assert.deepEqual(JSON.parse(JSON.stringify(publicColumn(column))), JSON.parse(JSON.stringify(source)));
   }
   assert.deepEqual(reviewMarkers("보통 글[1] (괄호)"), []);
+});
+
+// A section's first paragraph is its lead: text there alone is enough.
+test("a section is read from its lead and body together", () => {
+  const two = (lead, body) => (c) => c.sections.push({ kind: "section", id: "two", no: "02", heading: "둘째", ...(lead === undefined ? {} : { lead }), body });
+  const none = "이 섹션에 본문 문단이 없어요", waiting = "이 섹션의 문단이 모두 [원장 확인]이에요";
+  const cases = [
+    ["도입 문장입니다.", [], null], ["도입 문장입니다. [광고 검토]", [], null], ["도입 문장입니다.", ["[원장 확인] 아직입니다."], null], ["", ["글입니다."], null],
+    ["[원장 확인] 아직입니다.", ["글입니다."], null], [undefined, ["글입니다."], null],
+    [undefined, [], none], ["", [], none], [" ", [""], none], ["[광고 검토]", [], none], [undefined, ["[광고 검토]"], none], ["", ["> [광고 검토]"], none],
+    ["[원장 확인] 아직입니다.", [], waiting], ["[원장 확인]", [], waiting], ["[원장 확인] 하나.", ["[원장 확인] 둘."], waiting],
+  ];
+  for (const [lead, body, title] of cases) for (const column of [make(two(lead, body)), stored(make(two(lead, body)))]) {
+    const at = JSON.stringify([lead, body]);
+    assert.deepEqual(blocks(column).map((issue) => issue.title), title ? [title] : [], at);
+    assert.equal(opens(column), !title, at);
+  }
+  // as the only section of the article
+  const only = make((c) => { c.sections = [{ kind: "section", id: "one", no: "01", heading: "하나", lead: "도입 문장입니다.", body: [] }]; });
+  assert.deepEqual(blocks(only), []);
+  assert.ok(opens(only) && isPublishable({ ...only, status: "published", publishedAt: "2026-12-25" }));
+});
+
+test("two paragraphs joined in the editor can be published", () => {
+  const column = make((c) => { c.sections[0] = { ...c.sections[0], lead: "첫 문단입니다.", body: ["둘째 문단입니다."] }; });
+  const doc = columnToEditorDoc(column);
+  const section = doc.content.find((node) => node.type === "columnSection");
+  const lead = section.content.find((node) => node.type === "lead"), next = section.content.find((node) => node.type === "paragraph");
+  lead.content = [...lead.content, { type: "text", text: " " }, ...next.content];
+  section.content = section.content.filter((node) => node !== next);
+  const joined = editorDocToColumn(doc, column);
+  assert.deepEqual([joined.sections[0].lead, joined.sections[0].body], ["첫 문단입니다. 둘째 문단입니다.", []]);
+  const saved = { ...joined, editorDoc: reconcileEditorDoc(doc, joined) };
+  assert.deepEqual(blocks(saved), []);
+  assert.ok(opens(saved));
+  assert.equal(publicColumn(saved).sections[0].lead, "첫 문단입니다. 둘째 문단입니다.");
+  assert.equal(normalizeForPublication(make((c) => { c.sections[0].lead = "가".repeat(600); c.sections[0].body = []; }), "2026-12-25").readMinutes, 2);
+});
+
+test("a section with text in its lead is not a heading group", () => {
+  const next = { kind: "section", id: "one-sub-1", no: "02", heading: "작은 제목", body: ["글입니다."] };
+  const group = (lead) => isColumnHeadingGroup({ kind: "section", id: "one", no: "01", heading: "큰 제목", lead, body: [] }, next);
+  assert.deepEqual([undefined, "", "도입입니다.", "[원장 확인] 도입입니다."].map(group), [true, true, false, false]);
+});
+
+test("the articles in the project open or stay closed as before", () => {
+  assert.deepEqual(columns.filter(isPublishable).map((column) => column.slug),
+    ["xerf-vs-thermage", "ulthera-prime-shots", "ulthera-low-volume-face", "thermage-vs-ulthera", "lifting-cold-compress"]);
 });

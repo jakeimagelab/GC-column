@@ -44,6 +44,7 @@ import { ColumnCropDialog } from "./ColumnCropDialog";
 import { ColumnFigureEditor } from "./ColumnFigureEditor";
 import { EditorInlineAids } from "./ColumnEditorAids";
 import { AdminDialog, ConfirmDialog, PromptDialog, dialogButton, useConfirm } from "./ui/AdminDialog";
+import { sectionParagraphs } from "@/lib/sectionText";
 import styles from "./columnEditorV2.module.css";
 
 type Version = { id: string; created_at: string; data: Column; kind: string };
@@ -163,7 +164,7 @@ function publishIssues(editor: Editor | null, column: Column) {
 }
 
 function paragraphsOf(column: Column) {
-  return column.sections.flatMap((section) => section.kind === "image" ? [section.caption] : [section.heading, ...section.body]).map((value) => value.trim()).filter(Boolean);
+  return column.sections.flatMap((section) => section.kind === "image" ? [section.caption] : [section.heading, ...sectionParagraphs(section)]).map((value) => value.trim()).filter(Boolean);
 }
 // Paragraph-level difference: what the old version had that is gone now
 // (green) and what was written after it (red).
