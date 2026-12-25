@@ -124,7 +124,7 @@ export const mainTreatmentOrder = [
 ];
 
 export const megaMenuTreatmentOrder: Record<Category["slug"], string[]> = {
-  lifting: ["thermage-flx", "ulthera-prime", "titanium", "onda", "xerf", "tuneface", "shurink", "oligio"],
+  lifting: ["thermage-flx", "ulthera-prime", "titanium", "xerf", "onda", "tuneface", "shurink", "oligio"],
   pigment: ["curejet", "revlite-si", "selec-ipl", "secret-rf", "agnes"],
   injection: ["stem-cell", "botox", "filler", "custom-skin-booster"],
   filler: ["neck-wrinkle-filler", "hand-filler", "eye-area-filler", "earlobe-filler"],
