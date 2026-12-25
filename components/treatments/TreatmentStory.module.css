@@ -785,3 +785,71 @@ a.oc:hover b i { transform: translateX(7px); }
   .hs, .sk .hs { height: auto; }
   .hs li { position: static; margin-bottom: 20px; opacity: 1; transform: none; }
 }
+
+
+/* ===== docs/mockups/treatments/13-xerf-page.html =====
+   The 세르프 page only: TOGETHER, and its own soft colour and phone spacing.
+   Its opening scene and tips are in TreatmentDescent.module.css. */
+
+/* TOGETHER: pinned like SHOTS while the second treatment is added. */
+.tgt { height: 270vh; }
+.tgt .r h3 { font-size: 28px; }
+.tgt .r h3 em { color: #e58c80; font-size: 28px; font-style: normal; }
+.tgt .hs p { padding-left: 0; }
+.hvSkin { background: #e9cfc6; }
+.tgi { position: absolute; inset: 0; }
+.tgi img { object-fit: cover; }
+.tgi img + img { opacity: 0; transition: opacity .9s; }
+.hvSkin[data-added] .tgi img + img { opacity: 1; }
+/* Depth ruler, laid over the picture as object-fit: cover places it. */
+.rul { position: absolute; z-index: 1; left: 28px; top: 50%; width: 100%; min-height: 100%; aspect-ratio: 1399 / 999; padding: 0; list-style: none; transform: translateY(-50%); }
+.rul li { position: absolute; left: 0; top: var(--a); height: var(--h); padding-left: 24px; display: flex; align-items: center; color: #5b3a33; font-size: 15px; font-weight: 500; line-height: 1; white-space: nowrap; text-shadow: 0 0 5px rgba(255,244,236,.95), 0 0 10px rgba(255,244,236,.7); transition: color .4s, font-size .4s cubic-bezier(.2,.7,.25,1); }
+.rul li::before, .rul li::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: rgba(74,40,32,.26); }
+.rul li::after { left: -1px; width: 5px; background: var(--st-ink); transform: scaleY(0); transform-origin: 0 0; transition: transform .8s cubic-bezier(.2,.7,.25,1); }
+.rul li:nth-child(n + 2), .hvSkin[data-added] .rul li { color: var(--st-ink); font-size: 22px; font-weight: 700; }
+.rul li:nth-child(n + 2)::after, .hvSkin[data-added] .rul li::after { transform: none; }
+
+.xerf .story { --st-soft: #f5f0ed; }
+.xerf .oth { background: #fff; }
+.xerf .hol .title { line-height: 1.4; }
+
+@media (max-width: 1180px) {
+  .tgt .title { font-size: 30px; white-space: nowrap; }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .xerf .hol .title br:first-of-type { display: none; }
+}
+
+@media (max-width: 760px) {
+  .tgt { --avail: calc(100svh - var(--tx-head) - var(--tx-bar)); height: 260vh; }
+  .tgt .title { font-size: min(7.7vw, 36px); }
+  .tgt .hp { padding: var(--tx-head) 0 var(--tx-bar); }
+  .tgt .hp .wrap { row-gap: min(20px, var(--avail) * .024); }
+  .tgt .hv { height: min(92vw, var(--avail) * .42); }
+  .tgt .r h3, .tgt .r h3 em { font-size: min(6.6vw, 30px); }
+  .rul { left: 16px; }
+  .rul li { padding-left: 15px; font-size: min(3.4vw, 15px); }
+  .rul li:nth-child(n + 2), .hvSkin[data-added] .rul li { font-size: min(4.5vw, 20px); }
+
+  /* More room where the subject changes. */
+  .xerf .cmp .wrap { padding-top: 96px; }
+  .xerf .fit .wrap { padding: 96px 0 88px; }
+  .xerf .hol .wrap { padding: 96px 0; }
+  .xerf .oth .wrap { padding: 96px 0 120px; }
+  .xerf .pr .wrap { padding: 104px 0 96px; }
+  .xerf .pm .wrap { padding: 72px 0 76px; }
+  .xerf .fq .wrap { padding: 96px 0; }
+  .xerf .fqList { margin-top: 30px; }
+  .xerf .rl .wrap { padding: 76px 0; }
+  .xerf .cb .wrap { padding: 64px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tgt .hp { position: sticky; }
+  .tgi img + img, .rul li, .rul li::after { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 760px) {
+  .tgt .hs { height: min(33vw, 142px); }
+  .tgt .hs li { position: absolute; margin: 0; opacity: 0; }
+  .tgt .hs li[data-on] { opacity: 1; }
+}

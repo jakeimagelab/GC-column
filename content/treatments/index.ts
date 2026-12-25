@@ -3,8 +3,9 @@ import { heroOnlyTreatmentSlugs, isTreatmentPageOpen } from "../treatments";
 import { ondaTreatment } from "./onda";
 import { thermageFlxTreatment } from "./thermage-flx";
 import { ultheraPrimeTreatment } from "./ulthera-prime";
+import { xerfTreatment } from "./xerf";
 
-export const treatmentDetails: TreatmentDetail[] = [thermageFlxTreatment, ultheraPrimeTreatment, ondaTreatment];
+export const treatmentDetails: TreatmentDetail[] = [thermageFlxTreatment, ultheraPrimeTreatment, xerfTreatment, ondaTreatment];
 
 // An open page that shows its full body. Open pages without one (hero-only
 // list, or no detail file yet) show the hero alone and stay out of search.

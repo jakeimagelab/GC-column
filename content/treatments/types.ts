@@ -12,6 +12,8 @@ export type TreatmentFaq = {
   // Phrases that end a line on phones (text appears once in the page). A
   // "\n" right after one of them breaks on every screen.
   mobileLineEnds?: string[];
+  // Phrase of the question that ends its first line on phones.
+  qMobileLineEnd?: string;
   needsReview?: boolean;
 };
 
@@ -104,14 +106,41 @@ export type TreatmentMechanismScreen = {
   note: string;
 };
 
+// A step of the skin-descent mechanism (docs/mockups/treatments/13-xerf-page.html).
+export type TreatmentDescentStep = {
+  // The energy mode on the label above the title.
+  tag: string;
+  title: string;
+  // Each entry is one line, as in the mockup.
+  lines: string[];
+};
+
+// A layer on the depth ruler; top and height are shares of the skin picture.
+export type TreatmentRulerLayer = { label: string; top: string; height: string };
+
+// The page's hero, AT A GLANCE and HOW IT WORKS as one pinned scene: the skin
+// cross-section rises from below to the hero's device and the energy goes
+// down through it in three steps. The skin pictures are 3012 x 799 and match.
+export type TreatmentMechanismDescent = {
+  skin: string;
+  // The energy of each step, on the same skin.
+  energy: [string, string, string];
+  label: string;
+  layers: [TreatmentRulerLayer, TreatmentRulerLayer, TreatmentRulerLayer, TreatmentRulerLayer];
+  // Phones (760px and below): touches the skin in place of the device.
+  handpiece: { src: string; alt: string; width: number; height: number };
+  note: string;
+};
+
 // Text steps (string) keep the older numbered list; illustrated steps
 // (TreatmentMechanismStep) show the handpiece figures and need `handpiece`;
-// screen steps go with `screen`.
+// screen steps go with `screen`, descent steps with `descent`.
 export type TreatmentMechanism = {
   lead?: string;
-  steps: string[] | TreatmentMechanismStep[] | TreatmentScreenStep[];
+  steps: string[] | TreatmentMechanismStep[] | TreatmentScreenStep[] | TreatmentDescentStep[];
   handpiece?: { src: string; width: number; height: number };
   screen?: TreatmentMechanismScreen;
+  descent?: TreatmentMechanismDescent;
   needsReview?: boolean;
   illustration?: {
     src?: string;
@@ -125,6 +154,10 @@ export function isIllustratedMechanism(mechanism: TreatmentMechanism): mechanism
 
 export function isScreenMechanism(mechanism: TreatmentMechanism): mechanism is TreatmentMechanism & { steps: TreatmentScreenStep[]; screen: TreatmentMechanismScreen } {
   return Boolean(mechanism.screen) && mechanism.steps.length > 0 && mechanism.steps.every((step) => typeof step !== "string");
+}
+
+export function isDescentMechanism(mechanism: TreatmentMechanism): mechanism is TreatmentMechanism & { steps: TreatmentDescentStep[]; descent: TreatmentMechanismDescent } {
+  return Boolean(mechanism.descent) && mechanism.steps.length === 3 && mechanism.steps.every((step) => typeof step !== "string" && "tag" in step);
 }
 
 // A device figure in the compare section, in the order of `columns` after
@@ -295,9 +328,56 @@ export type TreatmentShotOption = {
   dots: readonly TreatmentShotDot[];
 };
 
+// EFFECTOR · TIPS: two tips with their size drawn on. Side by side on wide
+// screens; on phones the section is pinned while the second slides in.
+export type TreatmentEffectorTips = {
+  title: string;
+  items: [TreatmentEffectorTip, TreatmentEffectorTip];
+  note: string;
+};
+
+export type TreatmentEffectorTip = {
+  code: string;
+  size: string;
+  unit: string;
+  area: string;
+  desc: string;
+  image: TreatmentImage;
+  // The small shape before the size.
+  swatch: { color: string; width: number; height: number; radius: number };
+  // Dimension lines in a 1300 x 1080 drawing over the picture, and their
+  // labels: below the width line and left of the height line.
+  lines: string;
+  width: { text: string; left: string; top: string };
+  height: { text: string; left: string; top: string };
+};
+
+// TOGETHER: pinned while the second treatment is added to the first, in the
+// picture and on the depth ruler.
+export type TreatmentTogether = {
+  title: string;
+  label: string;
+  images: [string, string];
+  // The first layer fills only once the second treatment is added.
+  layers: [TreatmentRulerLayer, TreatmentRulerLayer, TreatmentRulerLayer];
+  options: [TreatmentTogetherOption, TreatmentTogetherOption];
+  // Share of the pinned scroll after which the second treatment shows.
+  switchAt: number;
+  // Under the genuine items.
+  note: string;
+};
+
+export type TreatmentTogetherOption = { name: string; added?: boolean; lines: string[] };
+
 // BEFORE YOU DECIDE (볼패임): three checks next to one photo.
 export type TreatmentHollowCheck = {
+  // Small English label (default BEFORE YOU DECIDE).
+  eyebrow?: string;
   title: string;
+  // How many of the title's lines are light; the rest are bold (default 1).
+  lightLines?: number;
+  // Shown before 다른 시술이 맞습니다 instead of after SHOTS.
+  beforeAlternatives?: boolean;
   image: TreatmentImage;
   items: Array<{ title: string; desc: string }>;
   link?: { href: string; label: string };
@@ -336,6 +416,8 @@ type TreatmentDetailBase = {
   kind: "device" | "injection";
   // Body sections from the treatment mockups (docs/mockups/treatments).
   layout?: "story";
+  // The page's own soft colour and phone spacing, where its mockup has them.
+  variant?: "xerf";
   // Text and emphasis colour. With `point`, short rules, bars, underlines and
   // the highlighter use `point` instead, and the brand colour is not used as
   // the text colour.
@@ -372,8 +454,8 @@ type TreatmentDetailBase = {
   };
   faq: TreatmentFaq[];
   // With a title, the three latest published columns on this treatment are
-  // listed under the hero (not with mechanism.screen.withHero) and in the
-  // page's structured data.
+  // listed under the hero (not with mechanism.screen.withHero or
+  // mechanism.descent) and in the page's structured data.
   relatedColumnsTitle?: string;
   relatedColumnSlug?: string;
   relatedColumnImage?: string;
@@ -397,7 +479,9 @@ export type DeviceTreatmentDetail = TreatmentDetailBase & {
   alternatives?: TreatmentAlternatives;
   handpieceTips?: TreatmentHandpieceTips;
   depthTips?: TreatmentDepthTips;
+  effectorTips?: TreatmentEffectorTips;
   shots?: TreatmentShots;
+  together?: TreatmentTogether;
   hollow?: TreatmentHollowCheck;
   genuine?: TreatmentGenuineItem[];
 };
