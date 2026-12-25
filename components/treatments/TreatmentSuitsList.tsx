@@ -17,7 +17,7 @@ export function TreatmentSuitsList({ items }: { items: TreatmentSuits["items"] }
     <ul className={styles.fl} data-ready={ready ? "" : undefined}>
       {items.map((item, index) => (
         <li key={item.title} ref={(node) => { itemRefs.current[index] = node; }} data-go={seen[index] ? "" : undefined}>
-          <Image src={item.image.src} alt={item.image.alt} width={960} height={720} sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1180px) 360px, 360px" />
+          <Image src={item.image.src} alt={item.image.alt} width={960} height={720} sizes="(max-width: 760px) 25vw, (max-width: 1180px) 360px, 360px" />
           <div>
             <h3><Lines text={item.title} /></h3>
             <p><Lines text={item.desc} /></p>

@@ -72,6 +72,9 @@ export type TreatmentMechanismStep = {
   lines: string[];
   base: string;
   fx: string;
+  // Phones (760px and below): one picture of the same skin spot with this
+  // step's effect, used instead of base and fx.
+  mobile?: string;
   vibration?: boolean;
   layers?: TreatmentLayerLabel[];
 };

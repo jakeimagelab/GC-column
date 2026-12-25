@@ -62,6 +62,7 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
         lines: ["시술 팁을 피부에", "밀착합니다."],
         base: "/uploads/treatments/thermage-flx/steps/base-1.webp",
         fx: "/uploads/treatments/thermage-flx/steps/fx-1.webp",
+        mobile: "/uploads/treatments/thermage-flx/steps/m-1.webp",
         layers: [
           { label: "표피", top: "58.3%" },
           { label: "진피", top: "71.5%" },
@@ -73,6 +74,7 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
         lines: ["진동과 쿨링이 먼저 시작돼", "피부를 보호합니다."],
         base: "/uploads/treatments/thermage-flx/steps/base-2.webp",
         fx: "/uploads/treatments/thermage-flx/steps/fx-2.webp",
+        mobile: "/uploads/treatments/thermage-flx/steps/m-2.webp",
         vibration: true,
       },
       {
@@ -80,6 +82,7 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
         lines: ["고주파 열이 진피층 깊이", "전달되고, 진동은 계속됩니다."],
         base: "/uploads/treatments/thermage-flx/steps/base-3.webp",
         fx: "/uploads/treatments/thermage-flx/steps/fx-3.webp",
+        mobile: "/uploads/treatments/thermage-flx/steps/m-3.webp",
         vibration: true,
       },
       {
@@ -87,6 +90,7 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
         lines: ["쿨링이 이어지며", "열감의 부담을 줄여줍니다."],
         base: "/uploads/treatments/thermage-flx/steps/base-4.webp",
         fx: "/uploads/treatments/thermage-flx/steps/fx-4.webp",
+        mobile: "/uploads/treatments/thermage-flx/steps/m-4.webp",
         vibration: true,
       },
       {
@@ -94,6 +98,7 @@ export const thermageFlxTreatment: DeviceTreatmentDetail = {
         lines: ["마지막까지 쿨링으로", "피부를 보호합니다."],
         base: "/uploads/treatments/thermage-flx/steps/base-5.webp",
         fx: "/uploads/treatments/thermage-flx/steps/fx-5.webp",
+        mobile: "/uploads/treatments/thermage-flx/steps/m-5.webp",
       },
     ],
   },

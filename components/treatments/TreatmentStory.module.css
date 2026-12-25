@@ -74,6 +74,10 @@
 .t { margin: 6px 0; display: block; color: var(--st-ink); font-size: 19px; font-weight: 700; }
 .d span { display: block; color: var(--st-body); font-size: min(16px, calc(var(--pw) / 78)); line-height: 1.65; white-space: nowrap; }
 
+/* Phones only (see the 760px rules): the pinned steps' handpiece layer and
+   the compare name buttons. */
+.stx, .ct { display: none; }
+
 /* ===== COMPARE ===== */
 .cmp .wrap { padding: 110px 0 130px; border-top: 1px solid var(--st-line); }
 .cmp .title { margin: 16px 0 40px; }
@@ -277,24 +281,75 @@ a.oc:hover b i { transform: translateX(7px); }
   .d span { font-size: min(4.36vw, 19px); }
   .lay li { top: var(--mtop); left: 12px; }
 
+  /* HOW IT WORKS with a phone picture per step: one scene stays pinned while
+     steps 1 to 5 change (the space after it, 300svh, sets how long). It sits
+     between the site's fixed header and bottom bar. */
+  .howScene { --sh: min(48vw, 208px); --sceneH: calc(100vh - var(--tx-head) - var(--tx-bar)); --sceneH: calc(100svh - var(--tx-head) - var(--tx-bar)); }
+  .pin:has(.howScene) { padding: 56px 0 0; }
+  .howScene .title { margin-bottom: 34px; }
+  .howScene::after { content: ""; display: block; height: 300vh; height: 300svh; }
+  .howScene .steps { position: sticky; top: var(--tx-head); height: var(--sceneH); margin: 0 -20px; overflow: hidden; background: var(--st-soft); }
+  .howScene .step { position: absolute; inset: 0; padding: 0; overflow: hidden; opacity: 0; transition: opacity .55s; }
+  .howScene .step[data-on], .howScene .step:first-child { opacity: 1; }
+  .howScene .fig, .stx { position: absolute; left: 0; right: 0; top: 0; height: calc(100% - var(--sh)); aspect-ratio: auto; background: none; overflow: hidden; }
+  .howScene .step:first-child .fig { background: var(--st-soft); }
+  .howScene .can { position: absolute; left: 50%; right: auto; top: auto; bottom: -3%; width: max(100%, calc((var(--sceneH) - var(--sh)) * .6)); transform: translateX(-50%); aspect-ratio: 560 / 950; }
+  .howScene .step .fx, .howScene .step .hd, .howScene .step .sh, .howScene .step .vib, .howScene .step .lay { display: none; }
+  .howScene .tx { position: absolute; left: 0; right: 0; bottom: 0; height: var(--sh); padding: min(10.4vw, 44px) 20px 0; background: #fff; opacity: 1; }
+  .howScene .tx::before, .howScene .tx::after { content: ""; position: absolute; left: 20px; top: 22px; width: calc(100% - 40px); height: 3px; background: #e6deec; }
+  .howScene .tx::after { width: calc((100% - 40px) * var(--n) / 5); background: var(--tx-point, var(--tx-accent)); }
+  .howScene .n { font-size: min(3.9vw, 17px); font-weight: 400; }
+  .howScene .t { font-size: min(5.6vw, 25px); }
+  .howScene .d { margin-top: 6px; }
+  .howScene .d span { font-size: min(4.5vw, 20px); }
+  /* The one handpiece over every step: it comes down as the scene arrives and
+     shakes, with the vibration lines, in the vibrating steps only. */
+  .stx { display: block; z-index: 1; pointer-events: none; }
+  .stx .hd, .stx .sh { opacity: 0; transition: transform .8s cubic-bezier(.2,.75,.25,1), opacity .4s; }
+  .stx .hd { transform: translateY(-34%); }
+  .stx .sh { transform: scale(.55); }
+  .stx[data-in] .hd, .stx[data-in] .sh { opacity: 1; transform: none; }
+  .stx[data-bz] .hd img { animation: buzz .16s linear infinite; }
+  .stx .vib { opacity: 0; transition: opacity .4s; }
+  .stx[data-bz] .vib { opacity: 1; }
+  .stx[data-bz] .vib path { animation: pulse 1.5s ease-out calc(var(--j) * .2s) infinite; }
+  .stx .lay li { top: var(--top); left: calc(50% - 50vw); padding: 4px 12px 4px 20px; }
+
   .cmp .title { margin: 14px 0 26px; }
-  /* The highlighted device comes first on phones. */
-  .cps { display: flex; flex-direction: column; }
-  .cpi.me { order: -1; }
-  .cpi { margin-bottom: 44px; }
+  /* Swiped sideways: the skin runs on from one device to the next, the
+     neighbour shows at the edge, and only the device in view is sharp. */
+  .cmp .wrap { overflow: visible; }
+  .ct { margin: 0 0 20px; display: flex; border-bottom: 1px solid #e4dfdb; }
+  .ct button { position: relative; flex: 1 1 auto; padding: 0 0 13px; border: 0; background: none; color: #9a8f88; font-family: inherit; font-size: min(3.9vw, 17px); font-weight: 400; white-space: nowrap; cursor: pointer; }
+  .ct button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--b); transform: scaleX(0); transition: transform .35s; }
+  .ct button[aria-pressed="true"] { color: #2a211c; font-weight: 700; }
+  .ct button[aria-pressed="true"]::after { transform: none; }
+  .cps { margin: 0 -20px; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .cps::-webkit-scrollbar { display: none; }
+  .cpi { flex: 0 0 84vw; margin: 0 0 30px; scroll-snap-align: center; }
   .cpi:not(:first-child) .lay { display: block; }
   .cpi h3 { margin-top: 20px; padding: 16px 0 12px; font-size: 22px; }
+  .cpi h3, .cpi dl { opacity: .3; transition: opacity .35s; }
+  .cpi[data-cur] h3, .cpi[data-cur] dl { opacity: 1; }
   .cf .lay li { left: 8px; padding: 2px 7px; font-size: 12px; }
-  .cf .fx { transition-delay: .3s; }
-  .cpi[data-go] .fx { opacity: 1; }
+  .cf .lay { transition: opacity .3s; }
+  .cpi:not([data-cur]) .lay { opacity: 0; }
+  .cf .fx { transition: opacity .8s .1s; }
+  .cps .cpi .fx { opacity: 0; }
+  .cps .cpi[data-cur] .fx { opacity: 1; }
   .cpi dl { font-size: min(4.1vw, 18px); }
   .more { margin-top: 0; }
 
   .fit .wrap { padding: 56px 0; }
   .fh { margin-bottom: 28px; }
-  .fl li { margin-bottom: 40px; display: block; }
-  .fl h3 { margin-top: 18px; font-size: min(6.15vw, 28px); }
-  .fl p { margin-top: 8px; font-size: min(4.3vw, 19px); }
+  /* Words first, a small square picture on the right, thin lines between. */
+  .fl li { margin: 0; padding: 26px 0; display: grid; grid-template-columns: 1fr 25vw; align-items: center; gap: 0 16px; border-top: 1px solid var(--fl-line, #dcd3df); }
+  .fl li:last-child { margin: 0; border-bottom: 1px solid var(--fl-line, #dcd3df); }
+  .fl li > div { display: contents; }
+  .fl img { grid-column: 2; grid-row: 1; aspect-ratio: 1; }
+  .fl h3 { grid-column: 1; grid-row: 1; margin: 0; font-size: min(6.4vw, 29px); }
+  .fl p { grid-column: 1 / 3; margin-top: 14px; font-size: min(4.3vw, 19px); }
+  .pointTheme .fl { --fl-line: #e0dbd5; }
 
   .oth .wrap { padding: 44px 0 46px; }
   .oth .title { font-size: min(6.4vw, 30px); }
@@ -382,6 +437,10 @@ a.oc:hover b i { transform: translateX(7px); }
 @media (prefers-reduced-motion: reduce) and (max-width: 760px) {
   .tpin { padding: 0; }
   .fz { min-height: 0; }
+  /* The steps still change with scrolling; only the fades and shaking stop. */
+  .pin:has(.howScene) { padding: 56px 0 0; }
+  .howScene .step, .howScene .step *, .stx * { transition: none !important; animation: none !important; }
+  .ct button::after, .cpi h3, .cpi dl, .cf .lay { transition: none; }
 }
 
 
