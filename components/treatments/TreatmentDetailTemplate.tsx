@@ -12,7 +12,7 @@ import { isIllustratedMechanism, isScreenMechanism, type ReviewableValue, type T
 import { TreatmentCompareFigures } from "./TreatmentCompareFigures";
 import { TreatmentDepthTips } from "./TreatmentDepthTips";
 import { TreatmentFooter } from "./TreatmentFooter";
-import { TreatmentHero } from "./TreatmentHero";
+import { TreatmentHero, TreatmentSceneBackground, TreatmentSceneHero } from "./TreatmentHero";
 import { TreatmentReveal } from "./TreatmentReveal";
 import { TreatmentScreenScroll } from "./TreatmentScreenScroll";
 import { TreatmentShotsScroll } from "./TreatmentShotsScroll";
@@ -230,31 +230,58 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
   const showDeviceDark = Boolean(handpieceTips || (genuine.length && !shots));
   const genuineLabel = (item: { label?: string }, index: number) => item.label ?? ["GENUINE", "ONE TIP", "CERTIFICATE"][index] ?? `CHECK ${index + 1}`;
   const mechanismTitle = <>{treatment.name}{topicJosa(treatment.name)}<br /><b>어떻게 작용하나요?</b></>;
+  const glanceTitle = <>{treatment.name},<br /><b>{storyLayout ? "어떤 시술인가요?" : "한눈에 보기"}</b></>;
+  const heroProps = heroVisual ? {
+    visual: heroVisual,
+    categoryName,
+    categoryPath,
+    kakaoUrl,
+    chips: heroChips,
+    reviewer: reviewedAt ? { name: `${treatment.doctor.title} ${treatment.doctor.name}`, date: reviewedAt } : undefined,
+  } : undefined;
+  // The hero and AT A GLANCE open the device-screen scene (울쎄라) instead of
+  // being sections of their own.
+  const openingScreen = heroProps && mechanism && isScreenMechanism(mechanism) && mechanism.screen.withHero ? mechanism : undefined;
 
   return (
     <main className={`${styles.page} ${treatment.point ? story.pointTheme : ""}`} style={theme}>
       <ColumnHeader content={content} variant="overlay" page="home" lightOnScroll promotionOpen={promotionOpen} heroTone={heroVisual?.tone} columnCategories={columnCategories} />
-      <div className={styles.heroFrame}>
-        {heroVisual ? <TreatmentHero visual={heroVisual} categoryName={categoryName} categoryPath={categoryPath} kakaoUrl={kakaoUrl} chips={heroChips} reviewer={reviewedAt ? { name: `${treatment.doctor.title} ${treatment.doctor.name}`, date: reviewedAt } : undefined} /> : null}
-      </div>
+      {heroProps && openingScreen ? (
+        <TreatmentScreenScroll
+          title={mechanismTitle}
+          steps={openingScreen.steps}
+          screen={openingScreen.screen}
+          intro={{
+            background: <TreatmentSceneBackground visual={heroProps.visual} />,
+            hero: <TreatmentSceneHero {...heroProps} />,
+            glance: <>
+              <p className={story.label}>AT A GLANCE</p>
+              <h2 className={story.title} id="glance-title">{glanceTitle}</h2>
+              <p className={story.gq}><GlanceLines text={treatment.glance.lead} strong={treatment.glance.strong} /></p>
+            </>,
+          }}
+        />
+      ) : <div className={styles.heroFrame}>
+        {heroProps ? <TreatmentHero {...heroProps} /> : null}
+      </div>}
 
       {shortAnswer ? <section className={`${styles.sectionRow} ${styles.shortAnswer}`} aria-label="핵심 답변">
         <SectionHeading eyebrow="핵심 답변" title={shortAnswer.question} />
         <p><Lines text={shortAnswer.answer} /></p>
       </section> : null}
 
-      {treatment.relatedColumnsTitle && relatedColumns.length ? <section className={`${story.story} ${story.col}`} aria-labelledby="related-columns">
+      {!openingScreen && treatment.relatedColumnsTitle && relatedColumns.length ? <section className={`${story.story} ${story.col}`} aria-labelledby="related-columns">
         <div className={story.wrap}>
           <h2 id="related-columns">{treatment.relatedColumnsTitle}</h2>
           <ul>{relatedColumns.map((column) => <li key={column.slug}><Link href={`/column/${column.slug}`}><span>{splitTitle(column.title).map((part, index) => <Fragment key={part}>{index ? " " : null}<span>{part}</span></Fragment>)}</span><i aria-hidden="true">→</i></Link></li>)}</ul>
         </div>
       </section> : null}
 
-      <section className={`${story.story} ${story.gl}`} aria-labelledby="glance-title">
+      {openingScreen ? null : <section className={`${story.story} ${story.gl}`} aria-labelledby="glance-title">
         <div className={story.wrap}>
           <div>
             <p className={story.label}>AT A GLANCE</p>
-            <h2 className={story.title} id="glance-title">{treatment.name},<br /><b>{storyLayout ? "어떤 시술인가요?" : "한눈에 보기"}</b></h2>
+            <h2 className={story.title} id="glance-title">{glanceTitle}</h2>
           </div>
           <div className={showGlanceVideo ? styles.glanceBodyWithVideo : undefined}>
             <div>
@@ -269,7 +296,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
             </div> : null}
           </div>
         </div>
-      </section>
+      </section>}
 
       {showForYou && treatment.forYou ? <TreatmentReveal className={`${styles.section} ${styles.softSection}`}>
         <section className={styles.sectionRow} aria-labelledby="for-you-title">
@@ -281,7 +308,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
         </section>
       </TreatmentReveal> : null}
 
-      {device && mechanism && isScreenMechanism(mechanism) ? (
+      {openingScreen ? null : device && mechanism && isScreenMechanism(mechanism) ? (
         <TreatmentScreenScroll title={mechanismTitle} steps={mechanism.steps} screen={mechanism.screen} />
       ) : device && mechanism && isIllustratedMechanism(mechanism) ? (
         <TreatmentStepsScroll title={mechanismTitle} steps={mechanism.steps} handpiece={mechanism.handpiece} />
@@ -363,6 +390,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
         <TreatmentShotsScroll shots={shots} title={<SplitTitle text={shots.title} />}>
           <div className={`${story.wrap} ${story.gw}`}>
             {genuine.length ? <ul className={story.gn}>{genuine.map(({ item, index }) => <li key={item.title}><small>{genuineLabel(item, index)}</small><h3>{item.title}</h3><p><Lines text={item.desc} />{item.needsReview ? <ReviewMark /> : null}</p></li>)}</ul> : null}
+            {shots.link ? <Link className={`${story.more} ${story.shm}`} href={shots.link.href}>{shots.link.label}</Link> : null}
             <p className={story.cr}>{shots.noteMobileLineEnd && shots.note.includes(`${shots.noteMobileLineEnd} `)
               ? <>{shots.note.slice(0, shots.note.indexOf(shots.noteMobileLineEnd) + shots.noteMobileLineEnd.length)}<br className={story.mb} /> {shots.note.slice(shots.note.indexOf(shots.noteMobileLineEnd) + shots.noteMobileLineEnd.length + 1)}</>
               : shots.note}</p>

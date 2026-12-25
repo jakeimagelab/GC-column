@@ -52,6 +52,7 @@ export const ultheraPrimeTreatment: DeviceTreatmentDetail = {
   },
   mechanism: {
     screen: {
+      withHero: true,
       room: `${dir}/room.webp`,
       device: { src: `${dir}/device.webp`, width: 1024, height: 1536 },
       monitor: { x: 246, y: 128, width: 531, height: 279 },
@@ -214,6 +215,7 @@ export const ultheraPrimeTreatment: DeviceTreatmentDetail = {
     switchAt: 0.42,
     note: "얼굴의 점은 시술 부위를 나타낸 그림으로, 실제 샷의 위치나 개수와 다릅니다.",
     noteMobileLineEnd: "그림으로,",
+    link: { href: "/column/ulthera-prime-shots", label: "울쎄라 300샷과 400샷, 효과 차이? →" },
   },
   genuine: [
     { label: "SHOTS", title: "샷 수는 얼굴을 보고 정합니다", desc: "지방층의 두께와 양, 피부 두께,\n근막층이 처진 정도를 함께 봅니다." },

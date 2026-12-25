@@ -470,6 +470,7 @@ a.oc:hover b i { transform: translateX(7px); }
 /* Pinned scene shared by HOW IT WORKS (.ha) and SHOTS (.sk). */
 .hk { position: relative; height: 460vh; }
 .ha { height: 560vh; }
+.lead .ha { height: 710vh; }
 .sk { height: 270vh; }
 .hp { position: sticky; top: 0; height: 100vh; padding-bottom: var(--tx-bar); display: flex; align-items: center; }
 .hp .wrap { height: min(600px, 100vh - 130px - var(--tx-bar)); display: grid; grid-template-columns: 400px 1fr; grid-template-rows: auto 1fr; }
@@ -501,16 +502,50 @@ a.oc:hover b i { transform: translateX(7px); }
 .ha .hs { grid-column: 1; grid-row: 2; }
 .bgx { position: absolute; inset: 0; background: #dcc5ac; }
 .bgx img { object-fit: cover; object-position: 50% 82%; }
-.dev { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-/* Until the script places it, the device is left out (the room, the title
-   and the steps stay). */
-.hvDevice:not([data-ready]) .dev { visibility: hidden; }
+/* Where the scene opens, in the device picture's own pixels: --k is the size
+   of one of them on the screen, --mx the middle of the monitor (it stands at
+   71% of the width). On narrow or tall screens the device gets smaller so that
+   its visible part (90 to 916 of 1024) keeps clear of the text on the left
+   (490px at most) and of the site's quick menu (112px above 1024px). */
+.stage {
+  --rail: 24px;
+  --k: min(100vh * .8 / 1515, (71vw - max(40px, (100vw - 1240px) / 2) - 490 * min(1px, 100vw / 1024) - 24px) / 422, (29vw - var(--rail)) / 405);
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+}
+@media (min-width: 1025px) { .stage { --rail: 124px; } }
+.slot { position: absolute; left: calc(71% - var(--mx) * var(--k)); bottom: max(6%, var(--tx-bar) + 3px); width: calc(var(--pw) * var(--k)); height: calc(var(--ph) * var(--k)); }
+/* Laid out at the opening size until the script takes over; then at the
+   picture's own size, scaled to the same place. */
+.dev { position: absolute; left: 0; top: 0; width: calc(var(--pw) * var(--k)); height: calc(var(--ph) * var(--k)); transform-origin: 0 0; }
+.dev[data-ready] { --k: 1px; }
 .dev > img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; filter: sepia(.14) saturate(1.05); }
-.dev::after { content: ""; position: absolute; z-index: 0; left: 200px; right: 200px; bottom: -2px; height: 30px; border-radius: 50%; background: rgba(52,30,14,.62); filter: blur(9px); }
-.dev::before { content: ""; position: absolute; left: 150px; right: 150px; bottom: -26px; height: 92px; border-radius: 50%; background: rgba(70,44,22,.5); filter: blur(20px); }
+.dev::after { content: ""; position: absolute; z-index: 0; left: calc(200 * var(--k)); right: calc(200 * var(--k)); bottom: calc(-2 * var(--k)); height: calc(30 * var(--k)); border-radius: 50%; background: rgba(52,30,14,.62); filter: blur(calc(9 * var(--k))); transition: background-color .3s; }
+.dev::before { content: ""; position: absolute; left: calc(150 * var(--k)); right: calc(150 * var(--k)); bottom: calc(-26 * var(--k)); height: calc(92 * var(--k)); border-radius: 50%; background: rgba(70,44,22,.5); filter: blur(calc(20 * var(--k))); transition: background-color .3s; }
+.hvDevice[data-dark] .dev::before, .hvDevice[data-dark] .dev::after { background: rgba(0,0,0,.6); }
 .scr { position: absolute; z-index: 2; opacity: 0; }
 .scr img { object-fit: fill; }
+.skin { position: absolute; inset: 0; pointer-events: none; }
+.still { display: none; }
 .ovl { position: absolute; left: 0; right: 0; }
+
+/* The opening (.lead): hero and AT A GLANCE in the same place on the left. */
+.hbg { position: absolute; inset: 0; background: #1c1a1a; }
+.texts { position: absolute; z-index: 1; inset: 0 0 var(--tx-bar); width: min(100% - 80px, 1240px); margin: auto; display: grid; grid-template-rows: 100%; align-items: center; }
+.hro, .ghh { grid-area: 1 / 1; justify-self: start; }
+.hro { position: relative; z-index: 1; padding-top: 62px; }
+/* --g: smaller on low screens, so that the text ends above the site's bar. */
+.ghh { --g: min(1px, (100vh - 40px - var(--tx-bar)) / 420); padding-top: calc(44 * var(--g)); color: #fff; opacity: 0; pointer-events: none; }
+.ghh .label { color: inherit; }
+.ghh .title { margin-top: calc(24 * var(--g)); color: inherit; font-size: calc(52 * var(--g)); line-height: 1.3; letter-spacing: -.03em; }
+.gq { margin-top: calc(32 * var(--g)); font-size: calc(23 * var(--g)); font-weight: 300; line-height: 1.75; }
+.gq strong { color: var(--tx-point, inherit); font-weight: 700; }
+/* Until the script runs only the hero shows. */
+.lead .hh, .lead .hs, .lead .sg4 { opacity: 0; }
+/* The unseen steps lie over the hero: its buttons take the clicks. */
+.lead .wrap { pointer-events: none; }
+.lead .hvDevice[data-see] ~ .wrap { pointer-events: auto; }
 .bm { position: absolute; z-index: 1; top: 0; left: var(--cx); width: auto; height: 100%; aspect-ratio: 840 / 600; transform: translateX(-50%); }
 .bm .ry { fill: none; stroke: #edb41a; stroke-width: 1.5; opacity: .62; }
 .cone { fill: #ffd23f; opacity: .26; }
@@ -548,6 +583,7 @@ a.oc:hover b i { transform: translateX(7px); }
 .ha .hs p { color: var(--st-ink); }
 
 /* ===== SHOTS ===== */
+.gw .shm { width: fit-content; margin: 44px 0 0 400px; display: block; }
 .hvFace { background: #e9d3c4; }
 .hvFace img { object-fit: cover; filter: saturate(.88); }
 .fd { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -618,6 +654,7 @@ a.oc:hover b i { transform: translateX(7px); }
 
 @media (max-width: 1180px) {
   .hp .wrap { grid-template-columns: 320px 1fr; }
+  .gw .shm { margin-left: 0; }
   .hs { margin-right: 24px; }
   .hs p { padding-left: 0; font-size: 15px; }
   .r h3 { font-size: 16.5px; }
@@ -642,12 +679,22 @@ a.oc:hover b i { transform: translateX(7px); }
   .sg4 { display: grid; }
 
   /* HOW IT WORKS: the card rises from the bottom, above the site's bar. */
-  .ha .hp { --sh: min(49vw, 214px); padding: 0; }
+  .ha .hp { --sh: min(49vw, 214px); --ttop: max(9.5vh, var(--tx-head) + 24px); padding: 0; }
   .ha .wrap { position: absolute; inset: 0 20px var(--tx-bar); width: auto; height: auto; display: block; }
-  .ha .hh { position: absolute; left: 0; top: max(9.5vh, var(--tx-head) + 24px); }
+  .ha .hh { position: absolute; left: 0; top: var(--ttop); }
   .cbg { left: -20px; right: -20px; top: auto; bottom: calc(-1 * var(--tx-bar)); width: auto; height: calc(var(--sh) + var(--tx-bar)); background: #fff; }
   .ha .sg4 { position: absolute; left: 0; right: 0; bottom: calc(var(--sh) - 27px); margin: 0; }
   .ha .hs { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--sh) - 46px); }
+  /* The device ends above the site's bar and below this section's title; in
+     the opening it stands under the text instead (margin-top: auto is 0 when
+     the text leaves too little room), partly below the screen. */
+  .stage { --low: max(7svh, var(--tx-bar) + 3px); --k: max(.02px, min(100svh * .62 / 1515, 86vw / var(--pw), (100svh - var(--low) - var(--ttop) - 39px - 2.7 * min(7.7vw, 36px)) / var(--ph))); height: 100vh; height: 100svh; display: flex; flex-direction: column; }
+  .slot { position: relative; left: auto; bottom: auto; flex: none; margin: auto 0 var(--low) calc(50% - var(--mx) * var(--k)); }
+  .texts { position: relative; inset: auto; flex: none; grid-template-rows: auto; width: calc(100% - 40px); margin: 0 20px; padding-bottom: 16px; align-items: start; }
+  .hro { justify-self: stretch; padding-top: 92px; }
+  .ghh { padding-top: var(--ttop); }
+  .ghh .title { margin-top: 12px; font-size: min(7.7vw, 36px); line-height: 1.35; letter-spacing: 0; }
+  .gq { margin-top: min(5vw, 22px); font-size: min(4.9vw, 23px); line-height: 1.65; }
   .tr { transform: translateY(calc(-100% - 22px)); }
   .lb, .dp { padding: 3px 10px; font-size: min(3.4vw, 15px); }
   .nt { right: 10px; bottom: 8px; font-size: min(2.8vw, 12px); }
@@ -658,6 +705,7 @@ a.oc:hover b i { transform: translateX(7px); }
   .sk .hp { padding: var(--tx-head) 0 var(--tx-bar); }
   .hvFace { height: min(98vw, 47vh, 100svh - var(--tx-head) - var(--tx-bar) - 35px - 2.7 * min(7.7vw, 36px) - min(47vw, 200px) - 3 * min(24px, 2.6vh)); }
   .sk .hs { height: min(47vw, 200px); }
+  .gw .shm { margin-top: 30px; }
   .sk .r h3 { font-size: min(9.4vw, 42px); }
   .sk .r h3 em { font-size: min(5.2vw, 23px); }
 
@@ -684,21 +732,51 @@ a.oc:hover b i { transform: translateX(7px); }
   .pointTheme .fqList details p { white-space: nowrap; }
 }
 
+/* Phones on their side: the opening's text stays above the site's bar. */
+@media (max-width: 760px) and (max-height: 430px) {
+  .lead .hp { --ttop: calc(var(--tx-head) + 8px); }
+  .hro { padding-top: 64px; }
+  .ghh .title { font-size: 22px; }
+  .gq { margin-top: 10px; font-size: 15px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* No pinning or zoom: the skin picture with every label and point, and all
      steps; both shot options with all dots; both tips in place. */
-  .ha, .sk { height: auto; }
+  .ha, .lead .ha, .sk { height: auto; }
   .hp { position: relative; }
   .hs li, .hs li::before, .x, .r, .lb, .dp, .ln, .nt, .one, .one *, .fo, .fd circle, .tps *, .hol * { transition: none !important; animation: none !important; }
   .hs li .x { grid-template-rows: 1fr; opacity: 1; }
   .hs li .r { opacity: 1; }
   .ha .cbg { opacity: 1; }
+
+  /* The scene in order, without pinning: the hero with the device, AT A
+     GLANCE, then the skin picture with the steps on it. */
+  .ha .hp { height: auto; padding: 0; display: block; }
+  .ha .hvDevice { position: relative; height: auto; display: block; }
+  .bgx { display: none; }
+  .still { display: block; object-fit: cover; transform: scale(1.05); }
+  .stage { position: relative; height: 100vh; }
+  .lead .stage { height: auto; }
+  .lead .slot { top: calc(100vh - max(6vh, var(--tx-bar) + 3px) - var(--ph) * var(--k)); bottom: auto; }
+  .texts { position: relative; inset: auto; display: block; }
+  .hro { min-height: calc(100vh - var(--tx-bar)); display: flex; align-items: center; }
+  .ghh { padding: 60px 0 120px; opacity: 1; }
+  .lead .hh, .lead .hs { opacity: 1; }
+  .skin { position: relative; height: 100vh; overflow: hidden; }
+  .ha .wrap { position: absolute; left: 0; right: 0; bottom: calc(50vh + var(--tx-bar) / 2); transform: translateY(50%); }
 }
 @media (prefers-reduced-motion: reduce) and (max-width: 760px) {
   .ha .hp, .sk .hp { height: auto; padding: 56px 0 0; display: flex; flex-direction: column; }
-  .ha .wrap { display: contents; }
-  .ha .hh { position: static; order: 0; width: calc(100% - 40px); margin: 0 auto 24px; }
-  .ha .hvDevice { position: relative; order: 1; height: min(98vw, 60vh); }
+  .ha .hp { padding: 0; align-items: stretch; }
+  .ha .wrap, .ha .hvDevice { display: contents; }
+  .stage { order: -1; }
+  .texts { display: contents; }
+  .hro, .ghh { position: relative; min-height: 0; margin: 0 20px; display: block; }
+  .ghh { order: 1; padding: 20px 0 56px; }
+  .lead .slot { top: auto; margin: 16px 0 calc(40 * var(--k)) calc(50% - var(--mx) * var(--k)); }
+  .ha .hh { position: static; order: 0; width: calc(100% - 40px); margin: 56px auto 24px; }
+  .ha .skin { order: 1; height: min(98vw, 60vh); }
   .ha .cbg, .ha .sg4, .sk .sg4 { display: none; }
   .ha .hs { position: static; order: 2; width: calc(100% - 40px); height: auto; margin: 24px auto 0; }
   .sk .hp { padding: 0; }

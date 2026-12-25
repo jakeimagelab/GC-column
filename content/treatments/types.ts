@@ -89,6 +89,10 @@ export type TreatmentScreenStep = {
 // HOW IT WORKS as one pinned scene: the whole room and device, then into the
 // device's monitor until the skin picture fills the screen, then the steps.
 export type TreatmentMechanismScreen = {
+  // The page's hero and AT A GLANCE are the opening of this scene, with the
+  // same device picture, instead of sections of their own above it. The
+  // column list under the hero is left out then.
+  withHero?: boolean;
   room: string;
   device: { src: string; width: number; height: number };
   // The monitor inside the device picture, in its pixels.
@@ -279,6 +283,8 @@ export type TreatmentShots = {
   note: string;
   // Phrase that ends the note's first line on phones.
   noteMobileLineEnd?: string;
+  // Column link above the note.
+  link?: { href: string; label: string };
 };
 
 export type TreatmentShotOption = {
@@ -366,7 +372,8 @@ type TreatmentDetailBase = {
   };
   faq: TreatmentFaq[];
   // With a title, the three latest published columns on this treatment are
-  // listed under the hero.
+  // listed under the hero (not with mechanism.screen.withHero) and in the
+  // page's structured data.
   relatedColumnsTitle?: string;
   relatedColumnSlug?: string;
   relatedColumnImage?: string;

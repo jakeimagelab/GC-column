@@ -9,6 +9,13 @@
   color: var(--ink);
   word-break: keep-all;
 }
+/* The copy inside the pinned device scene (울쎄라). It also gets smaller on
+   low screens, where the scene cannot grow with its text. */
+.scene {
+  --ink: #2a211c;
+  --u: min(1px, 100vw / 1024, (100vh - 130px - var(--tx-bar, 0px)) / 360);
+  color: var(--ink);
+}
 .dark { --ink: #fff; }
 
 .background { position: absolute; inset: 0; }
@@ -59,6 +66,7 @@
 
 @media (max-width: 760px) {
   .hero { height: 780px; }
+  .scene { --u: 1px; }
   .inner { width: calc(100% - 40px); padding: 92px 0 26px; grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 18px; }
   .breadcrumb { margin-bottom: 20px; }
   .eyebrow { font-size: min(2.82vw, 13px); letter-spacing: .2em; white-space: nowrap; }
@@ -74,9 +82,18 @@
   .background img { object-position: var(--hero-bg-mobile-position, right center); }
 }
 
+/* Phones on their side: the scene's copy stays above the site's bottom bar. */
+@media (max-width: 760px) and (max-height: 430px) {
+  .scene .breadcrumb { margin-bottom: 8px; }
+  .scene .copy h1 { margin: 6px 0; font-size: 36px; }
+  .scene .lines { font-size: 15px; line-height: 1.5; }
+  .scene .actions { margin-top: 10px; }
+  .scene .actions a { height: 40px; }
+}
+
 /* Entrance motion: the copy rises in line by line, then the device. */
 @media (min-width: 1024px) {
-  .hero [data-hero-item] { opacity: 0; transform: translateY(18px); animation: heroCopyIn .72s cubic-bezier(.2, .72, .25, 1) var(--hero-delay) forwards; }
+  :is(.hero, .scene) [data-hero-item] { opacity: 0; transform: translateY(18px); animation: heroCopyIn .72s cubic-bezier(.2, .72, .25, 1) var(--hero-delay) forwards; }
   .visual img { opacity: 0; transform: translateY(28px) scale(.97); animation: heroDeviceIn 1s cubic-bezier(.2, .72, .25, 1) .5s forwards; }
 }
 
@@ -84,5 +101,5 @@
 @keyframes heroDeviceIn { to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero [data-hero-item], .visual img { opacity: 1; transform: none; animation: none; }
+  :is(.hero, .scene) [data-hero-item], .visual img { opacity: 1; transform: none; animation: none; }
 }
