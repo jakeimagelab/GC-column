@@ -83,12 +83,14 @@ export const ultheraPrimeTreatment: DeviceTreatmentDetail = {
       {
         base: "/uploads/treatments/thermage-flx/compare/base-1.webp",
         fx: "/uploads/treatments/thermage-flx/compare/fx-1.webp",
+        mobile: { base: "/uploads/treatments/thermage-flx/compare/base-2.webp", fx: "/uploads/treatments/ulthera-prime/compare/cmp-2.webp", order: 1 },
         color: "#4B2D73",
         device: { src: "/uploads/equipment/glory-equipment-thermage-flx.png", alt: "써마지FLX 장비", width: 458, height: 860 },
       },
       {
         base: "/uploads/treatments/thermage-flx/compare/base-2.webp",
         fx: "/uploads/treatments/thermage-flx/compare/fx-2.webp",
+        mobile: { base: "/uploads/treatments/thermage-flx/compare/base-1.webp", fx: "/uploads/treatments/ulthera-prime/compare/cmp-1.webp", order: 0 },
         color: "#F2C12E",
         device: { src: "/uploads/equipment/glory-equipment-ulthera-prime.png", alt: "울쎄라피 프라임 장비", width: 511, height: 860 },
       },

@@ -130,6 +130,9 @@ export type TreatmentCompareFigure = {
   fx: string;
   color: string;
   device: { src: string; alt: string; width: number; height: number };
+  // Phones (760px and below): where this device stands in the row (0 first)
+  // and the skin pictures that fit that place, so the skin runs on.
+  mobile?: { base: string; fx: string; order: number };
 };
 
 export type TreatmentCompare = {

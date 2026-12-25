@@ -33,11 +33,12 @@ function Vibration() {
   );
 }
 
-// The step picture: base and effect on desktop, the step's own picture on phones.
+// The step picture: base and effect on desktop, the step's own picture on
+// phones (twice as wide as the scene, so the skin reaches both edges).
 function StepPicture({ step }: { step: TreatmentMechanismStep }) {
   const { props: base } = getImageProps({ src: step.base, alt: "", fill: true, sizes: DESKTOP_SIZES });
   const { props: fx } = getImageProps({ src: step.fx, alt: "", fill: true, sizes: DESKTOP_SIZES });
-  const mobile = step.mobile ? getImageProps({ src: step.mobile, alt: "", fill: true, sizes: "100vw" }).props : undefined;
+  const mobile = step.mobile ? getImageProps({ src: step.mobile, alt: "", fill: true, sizes: "200vw" }).props : undefined;
   return (
     <>
       <picture>
@@ -91,7 +92,7 @@ export function TreatmentStepsScroll({ title, steps, handpiece }: {
         const progress = (head + ol.offsetHeight + hold - box.getBoundingClientRect().bottom) / hold;
         const n = progress < .14 ? 1 : Math.min(count, 1 + Math.floor((progress - .14) / .19) + 1);
         show(n);
-        mark("data-in", progress > -.12);
+        mark("data-in", progress > -.4);
         mark("data-bz", Boolean(steps[n - 1]?.vibration));
         return;
       }

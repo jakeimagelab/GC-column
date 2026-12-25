@@ -74,9 +74,9 @@
 .t { margin: 6px 0; display: block; color: var(--st-ink); font-size: 19px; font-weight: 700; }
 .d span { display: block; color: var(--st-body); font-size: min(16px, calc(var(--pw) / 78)); line-height: 1.65; white-space: nowrap; }
 
-/* Phones only (see the 760px rules): the pinned steps' handpiece layer and
-   the compare name buttons. */
-.stx, .ct { display: none; }
+/* Phones only (see the 760px rules): the pinned steps' handpiece layer, the
+   compare name buttons, edge skins and fixed layer names. */
+.stx, .ct, .cap, .mlw { display: none; }
 
 /* ===== COMPARE ===== */
 .cmp .wrap { padding: 110px 0 130px; border-top: 1px solid var(--st-line); }
@@ -89,8 +89,10 @@
 .cf .sh { left: 27%; top: 43.6%; width: 46%; height: 3.6%; transform: none; opacity: .8; }
 .cf .fx { transition: opacity 1.1s calc(.25s + var(--i) * .75s); }
 .cps[data-go] .fx { opacity: 1; }
+/* The list is written in phone order; --i is the place on wide screens. */
+.cpi { order: var(--i); }
 /* Layer names on the first figure only (wide screens). */
-.cpi:not(:first-child) .lay { display: none; }
+.cpi:not([data-first]) .lay { display: none; }
 .cpi h3 { position: relative; margin: 26px 0 0; padding: 20px 0 14px; color: var(--st-ink); font-size: 23px; font-weight: 500; text-align: center; }
 .cpi h3::before { content: ""; position: absolute; left: 50%; top: 0; width: 36px; height: 4px; margin-left: -18px; background: var(--b); }
 .me h3 { color: var(--tx-accent); font-weight: 700; }
@@ -282,21 +284,27 @@ a.oc:hover b i { transform: translateX(7px); }
   .lay li { top: var(--mtop); left: 12px; }
 
   /* HOW IT WORKS with a phone picture per step: one scene stays pinned while
-     steps 1 to 5 change (the space after it, 300svh, sets how long). It sits
-     between the site's fixed header and bottom bar. */
-  .howScene { --sh: min(48vw, 208px); --sceneH: calc(100vh - var(--tx-head) - var(--tx-bar)); --sceneH: calc(100svh - var(--tx-head) - var(--tx-bar)); }
+     steps 1 to 5 change. The mockup's 100svh is the height left between the
+     site's fixed header and bottom bar (--avail). The picture area (--F)
+     keeps to the small viewport, so it does not change size when the address
+     bar moves; the pinned box follows the large one, so nothing shows below. */
+  .howScene { --avail: calc(100svh - var(--tx-head) - var(--tx-bar)); --sh: min(43vw, 186px); --F: calc(var(--avail) - var(--sh)); }
   .pin:has(.howScene) { padding: 56px 0 0; }
   .howScene .title { margin-bottom: 34px; }
-  .howScene::after { content: ""; display: block; height: 300vh; height: 300svh; }
-  .howScene .steps { position: sticky; top: var(--tx-head); height: var(--sceneH); margin: 0 -20px; overflow: hidden; background: var(--st-soft); }
+  .howScene::after { content: ""; display: block; height: calc(var(--avail) * 3); }
+  .howScene .steps { position: sticky; top: var(--tx-head); height: calc(100vh - var(--tx-head) - var(--tx-bar)); height: calc(100lvh - var(--tx-head) - var(--tx-bar)); margin: 0 -20px; overflow: hidden; background: var(--st-soft); }
   .howScene .step { position: absolute; inset: 0; padding: 0; overflow: hidden; opacity: 0; transition: opacity .55s; }
   .howScene .step[data-on], .howScene .step:first-child { opacity: 1; }
-  .howScene .fig, .stx { position: absolute; left: 0; right: 0; top: 0; height: calc(100% - var(--sh)); aspect-ratio: auto; background: none; overflow: hidden; }
+  .howScene .fig, .stx { position: absolute; left: 0; right: 0; top: 0; height: var(--F); aspect-ratio: auto; background: none; overflow: hidden; }
   .howScene .step:first-child .fig { background: var(--st-soft); }
-  .howScene .can { position: absolute; left: 50%; right: auto; top: auto; bottom: -3%; width: max(100%, calc((var(--sceneH) - var(--sh)) * .6)); transform: translateX(-50%); aspect-ratio: 560 / 950; }
+  /* On short screens the whole scene shrinks so the handpiece body shows; the
+     phone picture is twice as wide, so the skin still reaches both edges
+     (never under 50vw, for the shortest phones). */
+  .howScene .can { position: absolute; left: 50%; right: auto; top: auto; bottom: -3%; width: max(50vw, min(max(100vw, calc(var(--F) * .6)), calc(var(--F) * .64))); transform: translateX(-50%); aspect-ratio: 560 / 950; }
+  .howScene .step .can .ba { left: -50% !important; width: 200% !important; max-width: none; height: 100%; opacity: 1; }
   .howScene .step .fx, .howScene .step .hd, .howScene .step .sh, .howScene .step .vib, .howScene .step .lay { display: none; }
-  .howScene .tx { position: absolute; left: 0; right: 0; bottom: 0; height: var(--sh); padding: min(10.4vw, 44px) 20px 0; background: #fff; opacity: 1; }
-  .howScene .tx::before, .howScene .tx::after { content: ""; position: absolute; left: 20px; top: 22px; width: calc(100% - 40px); height: 3px; background: #e6deec; }
+  .howScene .tx { position: absolute; left: 0; right: 0; top: var(--F); bottom: 0; padding: min(9.4vw, 40px) 20px 0; background: #fff; opacity: 1; }
+  .howScene .tx::before, .howScene .tx::after { content: ""; position: absolute; left: 20px; top: 18px; width: calc(100% - 40px); height: 3px; background: #e6deec; }
   .howScene .tx::after { width: calc((100% - 40px) * var(--n) / 5); background: var(--tx-point, var(--tx-accent)); }
   .howScene .n { font-size: min(3.9vw, 17px); font-weight: 400; }
   .howScene .t { font-size: min(5.6vw, 25px); }
@@ -313,43 +321,53 @@ a.oc:hover b i { transform: translateX(7px); }
   .stx .vib { opacity: 0; transition: opacity .4s; }
   .stx[data-bz] .vib { opacity: 1; }
   .stx[data-bz] .vib path { animation: pulse 1.5s ease-out calc(var(--j) * .2s) infinite; }
-  .stx .lay li { top: var(--top); left: calc(50% - 50vw); padding: 4px 12px 4px 20px; }
+  .stx .lay li { top: var(--top); left: calc(50% - 50vw); padding: 3px 10px 3px 20px; }
 
-  .cmp .title { margin: 14px 0 26px; }
-  /* Swiped sideways: the skin runs on from one device to the next, the
-     neighbour shows at the edge, and only the device in view is sharp. */
-  .cmp .wrap { overflow: visible; }
-  .ct { margin: 0 0 20px; display: flex; border-bottom: 1px solid #e4dfdb; }
+  .cmp .title { margin: 14px 0 18px; }
+  /* The scene stays pinned (between the site's header and bottom bar) while
+     scrolling down moves the devices past; the device in view is always in
+     the middle and the skin runs on without a gap. */
+  .ctk { --avail: calc(100svh - var(--tx-head) - var(--tx-bar)); height: calc(var(--avail) * 2.9); margin: 0 -20px; }
+  .cpin { --F: min(calc(var(--avail) - 52px - min(39vw, 168px)), calc(100vw / .7815)); --w: calc(var(--F) * .7815); --ph: calc(var(--F) + 52px + min(39vw, 168px)); position: sticky; top: calc(var(--tx-head) + max(0px, (var(--avail) - var(--ph)) / 2)); height: var(--ph); overflow: hidden; background: #fff; touch-action: pan-y; }
+  .ct { margin: 0 20px; height: 52px; padding-top: 15px; box-sizing: border-box; display: flex; border-bottom: 1px solid #e4dfdb; }
   .ct button { position: relative; flex: 1 1 auto; padding: 0 0 13px; border: 0; background: none; color: #9a8f88; font-family: inherit; font-size: min(3.9vw, 17px); font-weight: 400; white-space: nowrap; cursor: pointer; }
   .ct button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--b); transform: scaleX(0); transition: transform .35s; }
   .ct button[aria-pressed="true"] { color: #2a211c; font-weight: 700; }
   .ct button[aria-pressed="true"]::after { transform: none; }
-  .cps { margin: 0 -20px; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .cps::-webkit-scrollbar { display: none; }
-  .cpi { flex: 0 0 84vw; margin: 0 0 30px; scroll-snap-align: center; }
-  .cpi:not(:first-child) .lay { display: block; }
-  .cpi h3 { margin-top: 20px; padding: 16px 0 12px; font-size: 22px; }
-  .cpi h3, .cpi dl { opacity: .3; transition: opacity .35s; }
+  .ct button:focus { outline: none; }
+  .ct button:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+  .cps { --p: 0; width: calc(var(--w) * 3); margin: 0; display: flex; transform: translateX(calc(50vw - var(--w) * (var(--p) + .5))); will-change: transform; }
+  .cpi { position: relative; flex: 0 0 var(--w); min-width: 0; margin: 0; order: 0; }
+  .cpi .cf { width: calc(100% + 1px); height: var(--F); aspect-ratio: auto; }
+  .cpi .cf .lay { display: none; }
+  .cap { position: absolute; top: 0; width: calc(var(--w) + 1px); height: var(--F); display: block; object-fit: cover; transform: scaleX(-1); }
+  .capStart { right: calc(100% - 1px); }
+  .capEnd { left: calc(100% - 1px); }
+  .cpi h3, .cpi dl { opacity: 0; transition: opacity .3s; }
   .cpi[data-cur] h3, .cpi[data-cur] dl { opacity: 1; }
-  .cf .lay li { left: 8px; padding: 2px 7px; font-size: 12px; }
-  .cf .lay { transition: opacity .3s; }
-  .cpi:not([data-cur]) .lay { opacity: 0; }
-  .cf .fx { transition: opacity .8s .1s; }
+  .cmp .cpi h3 { margin-top: min(3.6vw, 15px); padding: min(3.4vw, 14px) 0 min(1.8vw, 8px); font-size: min(5.4vw, 24px); }
+  .cmp .cpi dl { font-size: min(4vw, 17.5px); }
+  /* On short screens a device's place is narrower than its words: keep each on
+     one line, centred over the edges, without widening the place (min-width). */
+  .cpi h3, .cpi dt { white-space: nowrap; }
+  .cpi h3 { margin-inline: -50vw; }
+  .cf .fx { transition: opacity .6s; }
   .cps .cpi .fx { opacity: 0; }
   .cps .cpi[data-cur] .fx { opacity: 1; }
-  .cpi dl { font-size: min(4.1vw, 18px); }
+  .mlw { position: absolute; left: 0; top: 52px; width: 0; height: var(--F); display: block; }
+  .mlw .lay li { top: var(--top); left: 0; padding: 3px 10px 3px 20px; font-size: 12px; white-space: nowrap; }
   .more { margin-top: 0; }
 
   .fit .wrap { padding: 56px 0; }
   .fh { margin-bottom: 28px; }
-  /* Words first, a small square picture on the right, thin lines between. */
-  .fl li { margin: 0; padding: 26px 0; display: grid; grid-template-columns: 1fr 25vw; align-items: center; gap: 0 16px; border-top: 1px solid var(--fl-line, #dcd3df); }
-  .fl li:last-child { margin: 0; border-bottom: 1px solid var(--fl-line, #dcd3df); }
-  .fl li > div { display: contents; }
-  .fl img { grid-column: 2; grid-row: 1; aspect-ratio: 1; }
-  .fl h3 { grid-column: 1; grid-row: 1; margin: 0; font-size: min(6.4vw, 29px); }
-  .fl p { grid-column: 1 / 3; margin-top: 14px; font-size: min(4.3vw, 19px); }
-  .pointTheme .fl { --fl-line: #e0dbd5; }
+  /* Big pictures out to the screen edge, small words, alternating sides. */
+  .fl li { margin: 0 0 min(10vw, 44px); padding-left: 14vw; display: block; }
+  .fl li:nth-child(even) { padding-left: 0; }
+  .fl li:last-child { margin-bottom: 0; }
+  .fl img { width: calc(86vw - 20px); margin: 0; aspect-ratio: 5 / 4; }
+  .fl li:nth-child(even) img { margin-left: -20px; }
+  .fl h3 { margin-top: min(4vw, 18px); font-size: min(5vw, 22px); line-height: 1.45; }
+  .fl p { margin-top: min(1.8vw, 8px); font-size: min(3.85vw, 17px); line-height: 1.65; }
 
   .oth .wrap { padding: 44px 0 46px; }
   .oth .title { font-size: min(6.4vw, 30px); }
@@ -440,7 +458,7 @@ a.oc:hover b i { transform: translateX(7px); }
   /* The steps still change with scrolling; only the fades and shaking stop. */
   .pin:has(.howScene) { padding: 56px 0 0; }
   .howScene .step, .howScene .step *, .stx * { transition: none !important; animation: none !important; }
-  .ct button::after, .cpi h3, .cpi dl, .cf .lay { transition: none; }
+  .ct button::after, .cpi h3, .cpi dl, .cf .fx { transition: none; }
 }
 
 
