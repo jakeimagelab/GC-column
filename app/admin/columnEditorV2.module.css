@@ -82,6 +82,10 @@
 /* In the phone frame the title and byline fill the bottom of the cover. */
 .device .coverButton { top: 14px; right: 14px; bottom: auto; }
 .mediaButton { top: 14px; right: 14px; }
+/* In a small picture the two buttons go one under the other. */
+.mediaButtons { position: absolute; z-index: 3; top: 14px; right: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: calc(100% - 20px); }
+@media (max-width: 640px) { [data-figure-size="small"] .mediaButtons { top: 6px; right: 6px; gap: 6px; max-width: calc(100% - 12px); } }
+.mediaButtons .mediaButton { position: static; white-space: nowrap; }
 .inlineInput { width: auto; min-width: 6ch; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: uppercase; field-sizing: content; }
 .inlineInput::placeholder { color: currentColor; opacity: .5; }
 .sectionHead { margin: 0; }
@@ -209,6 +213,8 @@ dialog.publishDialog { width: min(560px, calc(100vw - 32px)); }
 .issues span { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .issues b { font-size: 15px; font-weight: 500; }
 .issues small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.issues .issueNote { font-size: 12.5px; }
+.issues li[data-level="block"] .issueNote { color: #B4553A; }
 .issues button { flex: none; padding: 0; border: 0; background: none; color: var(--accent); font-size: 14px; white-space: nowrap; cursor: pointer; }
 .passedToggle { margin-top: 14px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .linkSuggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }

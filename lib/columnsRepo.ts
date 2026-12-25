@@ -4,13 +4,13 @@ import { unstable_cache } from "next/cache";
 import {
   columns as fileColumns,
   getPublishedColumns as getFilePublishedColumns,
-  getVisibleColumn as getFileVisibleColumn,
   isPublishable,
 } from "@/content/columns";
 import type { Column } from "@/content/types";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createSupabasePublicClient } from "@/lib/supabase/server";
 import { normalizeColumnLayout } from "@/lib/columnWebzine";
+import { publicColumn } from "@/lib/publicColumn";
 
 const PAGE_SIZE = 500;
 const fileOrder = new Map(fileColumns.map((column, index) => [column.slug, index]));
@@ -48,9 +48,13 @@ const readPublishedColumns = unstable_cache(async (projectUrl: string) => {
   );
 }, ["published-columns"], { tags: ["columns"], revalidate: 300 });
 
+// Published columns without review notes. Whether a column opens is decided on
+// the stored column (isPublishable) before the notes are removed.
 export async function getPublishedColumns(): Promise<Column[]> {
   const config = getSupabaseConfig();
-  return config ? readPublishedColumns(config.url) : getFilePublishedColumns();
+  const published = config ? await readPublishedColumns(config.url) : getFilePublishedColumns();
+  // The review screen (NEXT_PUBLIC_SHOW_REVIEW) shows the notes on purpose.
+  return process.env.NEXT_PUBLIC_SHOW_REVIEW === "true" ? published : published.map(publicColumn);
 }
 
 // Categories with at least one published column (header menus link only to these).
@@ -59,6 +63,5 @@ export async function getColumnCategorySlugs(): Promise<string[]> {
 }
 
 export async function getColumnBySlug(slug: string): Promise<Column | undefined> {
-  if (!getSupabaseConfig()) return getFileVisibleColumn(slug);
   return (await getPublishedColumns()).find((column) => column.slug === slug);
 }

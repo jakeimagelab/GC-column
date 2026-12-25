@@ -1,7 +1,8 @@
 import type { Column, ColumnArticleSection, ColumnFigureImage, ColumnTextStyle, ColumnFaq } from "@/content/types";
 import type { JSONContent } from "@tiptap/core";
 import { formattedCharacters } from "@/lib/motion";
-import { inlineColumnImage, normalizeColumnLayout } from "@/lib/columnWebzine";
+import { figureMarker, inlineColumnImage, normalizeColumnLayout } from "@/lib/columnWebzine";
+import { checkedCropDetails } from "@/lib/columnCrop";
 import { cleanTextStyle } from "@/lib/columnTypography";
 
 export type ColumnEditorDoc = JSONContent;
@@ -165,7 +166,7 @@ export function editorDocToColumn(doc: ColumnEditorDoc, base: Column): Column {
           if (a.placement === "attached" && !section.figure) { section.figure = { ...data, kind: data.kind === "layers" ? "layers" : "image" } as ColumnArticleSection["figure"]; break; }
           const raw = str(a.raw);
           const match = inlineColumnImage.exec(raw);
-          section.body.push(match && match[1] === data.caption && match[2] === data.src ? raw : `![${data.caption.replace(/[\]\r\n]/g, " ")}](${data.src})`);
+          section.body.push(match && match[1] === data.caption && match[2] === data.src ? raw : figureMarker(data));
           styles.push(styleOf(block) ?? null);
           if (a.hadMetadata || !raw || !same(data, { src: match?.[2], alt: match?.[1], caption: match?.[1] })) figures.push(data);
           break;
@@ -295,7 +296,7 @@ export function sanitizeEditorDoc(input: JSONContent): ColumnEditorDoc {
     for (const n of [figure.width, figure.height]) if (n !== undefined && (!Number.isInteger(n) || n < 1 || n > 12000)) throw new Error("invalid figure dimension");
     if (figure.pins && (!Array.isArray(figure.pins) || figure.pins.length > 20 || figure.pins.some(pin => ![pin.x, pin.y].every(n => Number.isFinite(n) && n >= 0 && n <= 100) || typeof pin.label !== "string" || pin.label.length > 300))) throw new Error("invalid figure pins");
     const { src, alt, caption, size, source, width, height, pins, aiGenerated, kind, ratio } = figure;
-    return Object.fromEntries(Object.entries({ src, alt, caption, size, source, width, height, pins, aiGenerated: aiGenerated === true || undefined, kind: kind === "image" ? kind : undefined, ratio }).filter(([, field]) => field !== undefined));
+    return Object.fromEntries(Object.entries({ src, alt, caption, size, source, width, height, pins, aiGenerated: aiGenerated === true || undefined, kind: kind === "image" ? kind : undefined, ratio, ...checkedCropDetails(figure) }).filter(([, field]) => field !== undefined));
   }
   const visit = (node: JSONContent, depth: number): JSONContent => {
     if (!node || !nodes.has(node.type ?? "") || depth > 12 || ++count > 15000) throw new Error("invalid editor document");
@@ -333,12 +334,31 @@ export function sanitizeEditorDoc(input: JSONContent): ColumnEditorDoc {
   return visit(input, 0);
 }
 
+// Each block keeps the source text it was loaded from (attrs.raw) so that
+// unedited text is saved byte for byte. Once the block was edited that copy is
+// out of date, and a note already written out ([원장 확인: …]) would live on in it
+// and keep the published page closed (containsPlaceholder reads the whole
+// document). Bring the copies in line with the text.
+export function refreshSourceText(node: JSONContent): JSONContent {
+  const a = attrs(node);
+  if (typeof a.raw === "string" && a.raw) {
+    if (node.type === "columnFigure") {
+      const match = inlineColumnImage.exec(a.raw), data = a.data as ColumnFigureImage;
+      if (match?.[1] !== data?.caption || match?.[2] !== data?.src) return { ...node, attrs: { ...a, raw: "" } };
+    } else {
+      const raw = inlineToSource(node, ["columnTitle", "sectionHeader", "shortAnswerTitle"].includes(node.type!));
+      if (raw !== a.raw) return { ...node, attrs: { ...a, raw } };
+    }
+  }
+  return node.content ? { ...node, content: node.content.map(refreshSourceText) } : node;
+}
+
 export function reconcileEditorDoc(document: ColumnEditorDoc, column: Column): ColumnEditorDoc {
   // The persisted sidecar uses the validated fields of the accepted document.
   // Its canonical source projection is retained when database normalization
   // adds derived metadata such as figure dimensions and section numbers.
   const sections = new Map(column.sections.flatMap(section => section.kind === "image" ? [] : [[section.id, section]]));
-  const next = clone(document);
+  const next = clone(refreshSourceText(document));
   next.attrs = { ...next.attrs, keySentences: column.key_sentences ?? [] };
   for (const node of children(next)) {
     if (node.type !== "columnSection") continue;

@@ -14,6 +14,9 @@ import styles from "./columnEditorV2.module.css";
 type Review = { key: string; label: string; top: number; left: number; tagTop: number; tagX: number; tagSide: "left" | "right" };
 type Dot = { key: string; top: number; left: number; request: Omit<SplitRequest, "rect"> };
 
+/** A tag with its gap; with less room beside the column it goes under its spot. */
+const TAG_ROOM = 176;
+
 export function EditorInlineAids({ editor, host, frame }: { editor: Editor | null; host: RefObject<HTMLDivElement | null>; frame: RefObject<HTMLDivElement | null> | null }) {
   const [aids, setAids] = useState<{ reviews: Review[]; dots: Dot[] }>({ reviews: [], dots: [] });
 
@@ -40,9 +43,10 @@ export function EditorInlineAids({ editor, host, frame }: { editor: Editor | nul
         const order = rows.get(row) ?? 0;
         rows.set(row, order + 1);
         const tagTop = spot.top - base.top + order * 22;
+        const beside = block.right - base.left + 14 + TAG_ROOM <= base.width;
         reviews.push(device
           ? { key: `${index}`, label: element.dataset.review ?? "", top: spot.bottom - base.top - 3, left: spot.right - base.left - 3, tagTop, tagX: base.right - device.left + 12, tagSide: "right" }
-          : { key: `${index}`, label: element.dataset.review ?? "", top: spot.bottom - base.top - 3, left: spot.right - base.left - 3, tagTop, tagX: block.right - base.left + 14, tagSide: "left" });
+          : { key: `${index}`, label: element.dataset.review ?? "", top: spot.bottom - base.top - 3, left: spot.right - base.left - 3, ...(beside ? { tagTop, tagX: block.right - base.left + 14, tagSide: "left" as const } : { tagTop: spot.bottom - base.top + 4 + order * 22, tagX: 8, tagSide: "right" as const }) });
       });
       const dots: Dot[] = [];
       for (const suggestion of paragraphSplitSuggestions(editor.state)) {

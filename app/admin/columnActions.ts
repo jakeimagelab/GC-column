@@ -4,9 +4,10 @@ import sharp from "sharp";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCategory, getTreatment } from "@/content/treatments";
-import type { Column, ColumnSection, ColumnFigureImage, ColumnFigureDetails } from "@/content/types";
+import type { Column, ColumnSection, ColumnFigureCrop, ColumnFigureImage, ColumnFigureDetails } from "@/content/types";
 import { concernKeys } from "@/lib/column-filters";
-import { assessColumn, columnDefaults, inlineColumnImage, koreanDate, newColumn, numberArticleSections } from "@/lib/adminColumns";
+import { columnDefaults, inlineColumnImage, koreanDate, newColumn, normalizeForPublication, numberArticleSections } from "@/lib/adminColumns";
+import { columnPublishIssues } from "@/lib/columnPublishCheck";
 import { createPreviewDraft, readPreviewDraft, savePreviewDraft } from "@/lib/adminPreviewDrafts";
 import { isAdminPreview } from "@/lib/adminPreview";
 import { adminSession, readAdminColumn, readNextColumnNumber } from "@/lib/adminColumnStore";
@@ -15,12 +16,14 @@ import { imageApiKey } from "@/lib/aiColumnImages";
 import { reserveTextUsage, recordTextUsage } from "@/lib/ai/usage";
 import { confirmedKeySentences, normalizeColumnLayout } from "@/lib/columnWebzine";
 import { computeClauseBreaks } from "@/lib/lineBreakGroups";
+import { MIN_CROP_SIDE, checkedCrop, checkedCropDetails } from "@/lib/columnCrop";
+import { SITE_URL } from "@/content/site";
 import { cleanTextStyle, cleanBodyStyles } from "@/lib/columnTypography";
 import { automaticColumnSeo } from "@/lib/seo";
 import { revalidatePublicColumn } from "@/lib/indexing";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseConfig } from "@/lib/supabase/config";
-import { writePreviewColumnImage } from "@/lib/adminPreviewImages";
+import { readPreviewColumnImage, writePreviewColumnImage } from "@/lib/adminPreviewImages";
 import { allowedQuestion } from "@/lib/geo-radar/keywordClassify";
 import { compactTopic } from "@/lib/geo-radar/treatmentAliases";
 import { sanitizeEditorDoc, editorDocToColumn, reconcileEditorDoc } from "@/lib/columnEditorDoc";
@@ -177,7 +180,24 @@ function dateOrNull(value?: string) {
   return value;
 }
 
-function cleanFigureDetails(figure: ColumnFigureDetails, src: string): ColumnFigureDetails {
+// The pictures a column may use: the ones already in it (with the originals of
+// cropped ones), and files uploaded to this column's own folder.
+function columnImages(id: string, columns: (Column | undefined)[]) {
+  const known = new Set(columns.flatMap((column) => column?.sections ?? []).flatMap((section) => {
+    const figures: ColumnFigureImage[] = section.kind === "image" ? [section] : [...(section.inlineFigures ?? []), ...(section.figure?.kind === "image" ? [section.figure] : [])];
+    const lines = section.kind === "image" ? [] : section.body.flatMap((line) => inlineColumnImage.exec(line)?.[2] ?? []);
+    return [...figures.flatMap((figure) => [figure.src, figure.original?.src ?? []].flat()), ...lines];
+  }));
+  const url = getSupabaseConfig()?.url;
+  const imageOrigin = url ? new URL(`/storage/v1/object/public/column-images/articles/${id}/`, url).href : "";
+  const isNew = (src: string) => Boolean(imageOrigin && src.startsWith(imageOrigin) && /^(?:ai-)?[0-9a-f-]+\.webp$/.test(src.slice(imageOrigin.length))) ||
+    (isAdminPreview() && src.startsWith(`/api/admin/column-preview/${id}/`) && /^[a-f0-9-]+\.webp$/.test(src.split("/").at(-1) ?? ""));
+  return { isNew, allows: (src: string) => known.has(src) || isNew(src) };
+}
+
+function cleanFigureDetails(figure: ColumnFigureDetails, src: string, allows: (src: string) => boolean): ColumnFigureDetails {
+  const crop = checkedCropDetails(figure);
+  if (crop.original && !allows(crop.original.src)) throw new Error("invalid original picture");
   const dimension = (value: unknown): number | undefined => {
     if (value == null) return;
     if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > 12000) throw new Error("invalid image dimension");
@@ -193,6 +213,7 @@ function cleanFigureDetails(figure: ColumnFigureDetails, src: string): ColumnFig
       if (![pin.x, pin.y].every((coordinate) => typeof coordinate === "number" && Number.isFinite(coordinate) && coordinate >= 0 && coordinate <= 100)) throw new Error("invalid pin position");
       return { x: pin.x, y: pin.y, label: text(pin.label, 300) };
     }),
+    ...crop,
   };
 }
 
@@ -205,17 +226,14 @@ function cleanWorkingCopy(input: Column, original: Column, id: string, published
   }
   const knownSections = [...(published?.sections ?? []), ...original.sections];
   const originals = new Map(knownSections.flatMap((section) => section.kind === "image" ? [] : [[section.id, section]]));
-  const imageSources = new Set(knownSections.flatMap((section) => section.kind === "image" ? [section.src] : []));
-  const inlineSources = new Set(knownSections.flatMap((section) =>
-    section.kind === "image" ? [section.src] : [...section.body.flatMap((line) => inlineColumnImage.exec(line)?.[2] ?? []), ...(section.figure?.kind === "image" ? [section.figure.src] : [])]));
+  const { isNew: validNewImage, allows: allowedImage } = columnImages(id, [published, original]);
   const url = getSupabaseConfig()?.url;
-  const imageOrigin = url ? new URL(`/storage/v1/object/public/column-images/articles/${id}/`, url).href : "";
-  const validNewImage = (src: string) => Boolean(imageOrigin && src.startsWith(imageOrigin) && /^(?:ai-)?[0-9a-f-]+\.webp$/.test(src.slice(imageOrigin.length))) ||
-    (isAdminPreview() && src.startsWith(`/api/admin/column-preview/${id}/`) && /^[a-f0-9-]+\.webp$/.test(src.split("/").at(-1) ?? ""));
   if (document) for (const block of (document.content ?? []).flatMap(node => node.type === "columnSection" ? node.content ?? [] : [node])) {
     if (block.type !== "columnFigure" || block.attrs?.data?.kind === "layers") continue;
     const src = text(block.attrs?.data?.src, 1500);
-    if (!inlineSources.has(src) && !validNewImage(src)) throw new Error("invalid document figure");
+    if (!allowedImage(src)) throw new Error("invalid document figure");
+    const { original: uncropped } = checkedCropDetails(block.attrs?.data);
+    if (uncropped && !allowedImage(uncropped.src)) throw new Error("invalid original picture");
   }
   const videoOrigin = url ? new URL(`/storage/v1/object/public/column-videos/articles/${id}/`, url).href : "";
   const isYoutubeShorts = (src: string) => /^https:\/\/(?:www\.)?(?:youtube\.com\/shorts\/|youtu\.be\/)[\w-]+/.test(src.trim());
@@ -228,7 +246,7 @@ function cleanWorkingCopy(input: Column, original: Column, id: string, published
   const sections = input.sections.map((section): ColumnSection => {
     if (section.kind === "image") {
       const src = text(section.src, 1500);
-      if (!imageSources.has(src) && !inlineSources.has(src) && !validNewImage(src)) throw new Error("invalid image");
+      if (!allowedImage(src)) throw new Error("invalid image");
       const existing = original.sections.find((item) => item.kind === "image" && item.src === src);
       const dimensions = (value: unknown): value is number =>
         typeof value === "number" && Number.isInteger(value) && value > 0 && value <= 2400;
@@ -237,7 +255,7 @@ function cleanWorkingCopy(input: Column, original: Column, id: string, published
           ? { ratio: "original" as const, width: section.width, height: section.height }
           : { ratio: section.ratio === "4/5" ? "4/5" as const : "16/9" as const };
       return { kind: "image", src, alt: text(section.alt, 500), caption: text(section.caption, 1000), ...shape,
-        ...cleanFigureDetails(section, src), width: section.width ?? shape.width, height: section.height ?? shape.height };
+        ...cleanFigureDetails(section, src, allowedImage), width: section.width ?? shape.width, height: section.height ?? shape.height };
     }
     const sectionId = text(section.id, 100);
     const previous = originals.get(sectionId);
@@ -246,18 +264,18 @@ function cleanWorkingCopy(input: Column, original: Column, id: string, published
     const body = lines(section.body);
     for (const paragraph of body) {
       const figure = inlineColumnImage.exec(paragraph.trim());
-      if (figure && !inlineSources.has(figure[2]) && !validNewImage(figure[2])) throw new Error("invalid figure");
+      if (figure && !allowedImage(figure[2])) throw new Error("invalid figure");
     }
     const bodySources = new Set(body.flatMap((paragraph) => inlineColumnImage.exec(paragraph.trim())?.[2] ?? []));
     if (section.inlineFigures && (!Array.isArray(section.inlineFigures) || section.inlineFigures.length > 120)) throw new Error("invalid figures");
     const inlineFigures = section.inlineFigures?.filter((item) => bodySources.has(item.src)).map((item): ColumnFigureImage => ({
-      src: text(item.src, 1500), alt: text(item.alt, 500), caption: text(item.caption, 1000), ...cleanFigureDetails(item, item.src),
+      src: text(item.src, 1500), alt: text(item.alt, 500), caption: text(item.caption, 1000), ...cleanFigureDetails(item, item.src, allowedImage),
     }));
     const figure = section.figure?.kind === "image" ? (() => {
       const value = section.figure;
       const src = text(value.src, 1500);
-      if (!inlineSources.has(src) && !validNewImage(src)) throw new Error("invalid figure");
-      return { kind: "image" as const, src, caption: text(value.caption, 1000), alt: text(value.alt, 500), ...cleanFigureDetails(value, src) };
+      if (!allowedImage(src)) throw new Error("invalid figure");
+      return { kind: "image" as const, src, caption: text(value.caption, 1000), alt: text(value.alt, 500), ...cleanFigureDetails(value, src, allowedImage) };
     })() : section.figure?.kind === "layers" ? { kind: "layers" as const, caption: text(section.figure.caption, 1000), needsReview: section.figure.needsReview === true || undefined } : undefined;
     const table = section.table ? {
       caption: optionalText(section.table.caption, 1000),
@@ -372,11 +390,11 @@ export async function saveColumn(id: string, version: string, input: Column, pub
 
   let data = { ...draft, status: "draft" as Column["status"] };
   if (publish) {
-    const assessment = assessColumn({ ...draft, publishedAt: row.published_at ?? undefined }, koreanDate());
-    if (draft.draftOrigin && assessment.placeholderPath) {
-      return { ok: false, message: "[원장 확인] 항목을 모두 확인하고 수정한 뒤 발행해 주세요." };
-    }
-    data = assessment.column;
+    const publishing = { ...draft, publishedAt: row.published_at ?? undefined };
+    // The same check as the publish window.
+    const blocking = columnPublishIssues(publishing).filter((issue) => issue.level === "block");
+    if (blocking.length) return { ok: false, message: `발행하지 못했습니다. ${blocking.length}개를 고쳐 주세요: ${blocking[0].title}` };
+    data = normalizeForPublication(publishing, koreanDate());
     data.metaDescription = automaticColumnSeo(data).description;
   }
   const keepPublicSnapshot = row.status === "published" && !publish;
@@ -419,5 +437,57 @@ export async function uploadColumnImage(id: string, form: FormData): Promise<{ s
     return { src: bucket.getPublicUrl(key).data.publicUrl, width: image.info.width, height: image.info.height };
   } catch {
     return { message: "이미지를 처리하지 못했습니다. 파일 형식과 크기를 확인해 주세요." };
+  }
+}
+
+type CropResult = { src: string; width: number; height: number; original: NonNullable<ColumnFigureDetails["original"]>; crop: ColumnFigureCrop; message?: undefined } | { src?: undefined; message: string };
+
+// The bytes of a picture this column uses: its own storage folder, the site's
+// files, or the local preview. Nothing else is ever fetched.
+async function readColumnImage(id: string, src: string) {
+  const preview = `/api/admin/column-preview/${id}/`;
+  if (src.startsWith(preview)) return readPreviewColumnImage(id, src.slice(preview.length));
+  const storage = getSupabaseConfig()?.url;
+  const url = new URL(src, SITE_URL);
+  const inStorage = storage && url.origin === new URL(storage).origin && url.pathname.startsWith("/storage/v1/object/public/column-images/");
+  const onSite = url.origin === new URL(SITE_URL).origin && url.pathname.startsWith("/uploads/");
+  if (!inStorage && !onSite) return null;
+  const response = await fetch(url, { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(20_000) });
+  if (!response.ok || Number(response.headers.get("content-length") ?? 0) > 40 * 1024 * 1024) return null;
+  return Buffer.from(await response.arrayBuffer());
+}
+
+// 자르기: cuts a new file out of the uncropped picture. The original file stays
+// as it is; the column changes only when the editor saves the new address.
+export async function cropColumnImage(id: string, source: string, area: ColumnFigureCrop): Promise<CropResult> {
+  const session = await adminSession();
+  if (!session && !isAdminPreview()) return { message: unauthorized.message };
+  const column = await readAdminColumn(session?.client ?? null, id);
+  if (!column) return { message: conflict.message };
+  if (typeof source !== "string" || source.length > 1500 || !columnImages(id, [column.row.data, column.workingCopy]).allows(source)) {
+    return { message: "이 칼럼에서 쓰는 사진만 자를 수 있습니다." };
+  }
+
+  try {
+    const bytes = await readColumnImage(id, source);
+    if (!bytes) return { message: "원본 사진을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." };
+    // Turned upright first, as the browser shows it.
+    const upright = sharp(bytes, { limitInputPixels: 48_000_000 }).rotate();
+    const { autoOrient: { width, height } } = await upright.metadata();
+    let crop: ColumnFigureCrop;
+    try { crop = checkedCrop(area, { width, height }); } catch { return { message: "자를 위치가 사진을 벗어났습니다. 창을 닫고 다시 열어 주세요." }; }
+    if (Math.min(crop.width, crop.height) < Math.min(MIN_CROP_SIDE, width, height)) return { message: "자른 사진이 너무 작습니다. 더 크게 잡아 주세요." };
+    const image = await upright.extract({ left: crop.x, top: crop.y, width: crop.width, height: crop.height })
+      .resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 87 }).toBuffer({ resolveWithObject: true });
+    const done = { width: image.info.width, height: image.info.height, original: { src: source, width, height }, crop };
+    if (!session) return { src: await writePreviewColumnImage(id, image.data), ...done };
+    const key = `articles/${id}/${/\/ai-[a-f0-9-]+\.webp$/.test(source) ? "ai-" : ""}${crypto.randomUUID()}.webp`;
+    const bucket = createSupabaseAdminClient().storage.from("column-images");
+    const { error } = await bucket.upload(key, image.data, { contentType: "image/webp", cacheControl: "31536000" });
+    if (error) return { message: "자른 사진을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." };
+    return { src: bucket.getPublicUrl(key).data.publicUrl, ...done };
+  } catch {
+    return { message: "사진을 자르지 못했습니다. 잠시 후 다시 시도해 주세요." };
   }
 }

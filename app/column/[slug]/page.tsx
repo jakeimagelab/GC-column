@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { columns, getPublishedColumns as getFilePublishedColumns, isPublishable } from "@/content/columns";
+import { columns, getPublishedColumns as getFilePublishedColumns } from "@/content/columns";
 import { getRelatedColumns } from "@/lib/column-display";
 import { getColumnBySlug, getPublishedColumns } from "@/lib/columnsRepo";
 import { getSupabaseConfig } from "@/lib/supabase/config";
@@ -24,7 +24,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: ColumnDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   const column = await getColumnBySlug(slug);
-  if (!column || (process.env.NODE_ENV !== "development" && !isPublishable(column))) return {};
+  if (!column) return {};
   const [content, settings] = await Promise.all([readPublicSiteContent(), getSeoSettings()]);
   const automatic = automaticColumnSeo(column, settings.titleSuffix);
   return buildMetadata(content, {
@@ -38,14 +38,14 @@ export async function generateMetadata({ params }: ColumnDetailPageProps): Promi
     publishedAt: column.publishedAt,
     updatedAt: column.updatedAt,
     authorUrl: `${SITE_URL}/doctor/lee-ho`,
-    noIndex: !isPublishable(column),
   }, settings);
 }
 
 export default async function ColumnDetailPage({ params }: ColumnDetailPageProps) {
   const { slug } = await params;
+  // Only publishable columns are returned (lib/columnsRepo.ts).
   const column = await getColumnBySlug(slug);
-  if (!column || !isPublishable(column)) notFound();
+  if (!column) notFound();
   const [content, readerQuestions, publishedColumns] = await Promise.all([
     readPublicSiteContent(),
     readPublishedQuestions(column.slug),

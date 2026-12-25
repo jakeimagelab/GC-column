@@ -44,6 +44,7 @@ export type ColumnPageContext = {
     changeCover: () => void;
     changeVideo: () => void;
     editFigure: (pos: number) => void;
+    cropFigure: (pos: number) => void;
     requestDelete: (from: number, to: number, type: string, preview?: string) => void;
   };
 };
@@ -334,11 +335,11 @@ type AtomData = Record<string, unknown>;
 type AtomProps = { data: AtomData; update: (data: AtomData) => void; context: ColumnPageContext; number: number; first: boolean; pos: number; selected: boolean };
 
 function FigureIsland({ data, update, context, number, pos, selected }: AtomProps) {
-  const figure = sizedColumnFigure(data as unknown as ColumnFigureImage);
   if ((data as { kind?: string }).kind === "layers") {
     return <><LayerDiagram caption={`그림 ${number}. ${String(data.caption ?? "")}`} />
       <p className={ui.figureCaptionEdit}><Field value={String(data.caption ?? "")} placeholder="도해 캡션을 입력하세요." onChange={(caption) => update({ ...data, caption })} /></p></>;
   }
+  const figure = sizedColumnFigure(data as unknown as ColumnFigureImage);
   const size = figure.size ?? "body";
   const pins = figure.pins ?? [];
   return <figure className={`${page.webzineFigure} ${size === "wide" ? page.wide : size === "small" ? page.smallFigure : ""}`} data-column-figure={number} data-figure-size={size}>
@@ -349,7 +350,10 @@ function FigureIsland({ data, update, context, number, pos, selected }: AtomProp
         <img src={figure.src} alt={figure.alt || figure.caption} width={figure.width || 1200} height={figure.height || 900} draggable={false} />
       </div>
       {pins.map((pin, index) => <span aria-hidden="true" className={page.figurePin} key={index} style={{ left: `${pin.x}%`, top: `${pin.y}%` }}>{index + 1}</span>)}
-      <button type="button" className={ui.mediaButton} data-editor-aid="" onClick={() => context.actions.editFigure(pos)}>크기·핀·대체텍스트</button>
+      <div className={ui.mediaButtons} data-editor-aid="">
+        <button type="button" className={ui.mediaButton} onClick={() => context.actions.cropFigure(pos)}>자르기</button>
+        <button type="button" className={ui.mediaButton} onClick={() => context.actions.editFigure(pos)}>크기·핀·대체텍스트</button>
+      </div>
     </div>
     <figcaption>
       <span><b>그림 {number}.</b> <EditableText value={figure.caption} placeholder="캡션을 입력하세요." label="그림 캡션" onChange={(caption) => update({ ...data, caption, alt: !data.alt || data.alt === data.caption ? caption : data.alt })} />{figure.aiGenerated ? " · AI 생성 이미지" : ""}</span>
@@ -499,7 +503,12 @@ export class AtomView extends ColumnView {
   }
   selectNode() { this.selected = true; this.dom.classList.add(ui.selectedBlock); this.refresh(); }
   deselectNode() { this.selected = false; this.dom.classList.remove(ui.selectedBlock); this.refresh(); }
-  stopEvent(event: Event) { return interactive(event.target); }
+  stopEvent(event: Event) {
+    // Undo and redo also work while a block's own button has the focus, as
+    // it does after its window closes.
+    if (event instanceof KeyboardEvent && (event.metaKey || event.ctrlKey) && /^[zy]$/i.test(event.key) && event.target instanceof HTMLButtonElement) return false;
+    return interactive(event.target);
+  }
   ignoreMutation() { return true; }
   destroy() { super.destroy(); this.island?.destroy(); }
 }

@@ -92,8 +92,10 @@ export function isColumnHeadingGroup(section: ColumnArticleSection, next?: Colum
   return section.body.length === 0 && Boolean(next?.id.startsWith(`${section.id}-sub-`));
 }
 
+// The figure's line in a section's body. Its caption cannot hold "]", so review
+// notes are left out here; the full caption stays in the figure's own data.
 export function figureMarker(figure: ColumnFigureImage) {
-  return `![${figure.caption.replace(/[\]\r\n]/g, " ")}](${figure.src})`;
+  return `![${figure.caption.replace(/\s*\[(?:원장 확인|광고 검토)\]/g, "").replace(/[\]\r\n]/g, " ")}](${figure.src})`;
 }
 
 type Range = { start: number; end: number };

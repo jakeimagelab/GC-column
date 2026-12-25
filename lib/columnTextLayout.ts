@@ -50,7 +50,7 @@ export function hiddenOnWeb(type: string, text: string, parent: string) {
 
 // Review markers are dropped from the public text together with the space
 // before them (or after them at the very start).
-function hiddenRanges(text: string): LayoutRange[] {
+export function hiddenRanges(text: string): LayoutRange[] {
   const ranges: LayoutRange[] = [];
   for (const match of text.matchAll(REVIEW)) {
     const from = match.index;

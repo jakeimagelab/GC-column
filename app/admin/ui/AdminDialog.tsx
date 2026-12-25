@@ -24,7 +24,7 @@ function AdminPortal({ children }: { children: ReactNode }) {
 
 // A modal built on <dialog>: the browser traps focus, Esc closes it and the
 // page behind becomes inert. Focus returns to the opener on close.
-export function AdminDialog({ title, children, actions, onClose, size, sheet = true, closeButton = false, className, initialFocus }: {
+export function AdminDialog({ title, children, actions, onClose, size, sheet = true, closeButton = false, backdropClose = true, className, initialFocus }: {
   title: ReactNode;
   children?: ReactNode;
   actions?: ReactNode;
@@ -32,6 +32,8 @@ export function AdminDialog({ title, children, actions, onClose, size, sheet = t
   size?: "wide" | "xl";
   sheet?: boolean;
   closeButton?: boolean;
+  /** False: a press outside does not close it (dragging can end there). */
+  backdropClose?: boolean;
   className?: string;
   initialFocus?: "first" | "last";
 }) {
@@ -52,7 +54,7 @@ export function AdminDialog({ title, children, actions, onClose, size, sheet = t
   }, [initialFocus]);
   return <dialog ref={ref} className={`${styles.dialog} ${className ?? ""}`} data-size={size} data-sheet={sheet ? "" : undefined} aria-labelledby={titleId}
     onCancel={(event) => { event.preventDefault(); close.current(); }}
-    onClick={(event) => { if (event.target === ref.current) close.current(); }}>
+    onClick={(event) => { if (backdropClose && event.target === ref.current) close.current(); }}>
     <span className={styles.handle} aria-hidden="true" />
     <div className={styles.head}><h2 id={titleId}>{title}</h2>{closeButton ? <button type="button" className={styles.close} aria-label="닫기" onClick={() => close.current()}>×</button> : null}</div>
     {children}

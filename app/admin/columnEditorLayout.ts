@@ -110,6 +110,7 @@ export function layoutDecorations(state: EditorState, context: LayoutContext) {
       child.descendants((inner, innerPos) => {
         if (!inner.isTextblock) return true;
         applyLayout(plainLayout(blockText(inner).text), inner, at + 1 + innerPos, out);
+        if (inner.textContent.trim()) markHidden(inner, at + 1 + innerPos, "columnSection", out);
         return false;
       });
     });

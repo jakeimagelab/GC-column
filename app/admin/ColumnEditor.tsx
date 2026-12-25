@@ -11,6 +11,7 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { BubbleMenu, FloatingMenu } from "@tiptap/react/menus";
 import type { JSONContent } from "@tiptap/core";
 import { NodeSelection } from "@tiptap/pm/state";
+import { closeHistory } from "@tiptap/pm/history";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { columnMyeongjo } from "@/app/fonts";
 import type { Column, ColumnFigureImage, ColumnImageSection } from "@/content/types";
@@ -25,6 +26,7 @@ import { columnTrustChips, doctorExperienceYears } from "@/lib/clinicProfile";
 import { fillShortAnswer, numberArticleSections } from "@/lib/adminColumns";
 import { confirmedKeySentences, getColumnSentences, normalizedSentence } from "@/lib/columnWebzine";
 import { columnToEditorDoc, editorDocToColumn, safeHref, textNode } from "@/lib/columnEditorDoc";
+import { PUBLISH_CATEGORIES, columnPublishIssues } from "@/lib/columnPublishCheck";
 import { columnArticleStyle } from "@/lib/columnArticleStyle";
 import { findAdRuleWarnings } from "@/lib/adRules";
 import { uploadColumnVideoAsset } from "@/lib/adminVideoUpload";
@@ -38,6 +40,7 @@ import { changeColumnStatus, readColumnVersions, saveColumn, uploadColumnImage }
 import { recommendKeySentences } from "./columnAiActions";
 import { ColumnImageDialog } from "./ColumnImageDialog";
 import { ColumnAiImagePanel } from "./ColumnAiImagePanel";
+import { ColumnCropDialog } from "./ColumnCropDialog";
 import { ColumnFigureEditor } from "./ColumnFigureEditor";
 import { EditorInlineAids } from "./ColumnEditorAids";
 import { AdminDialog, ConfirmDialog, PromptDialog, dialogButton, useConfirm } from "./ui/AdminDialog";
@@ -45,10 +48,9 @@ import styles from "./columnEditorV2.module.css";
 
 type Version = { id: string; created_at: string; data: Column; kind: string };
 type Panel = "main" | "keys" | "seo" | "versions";
-type Issue = { level: "block" | "warn"; title: string; sub?: string; action: "jump" | "input" | "seo"; from?: number; to?: number; field?: string; label?: string };
+type Issue = { level: "block" | "warn"; title: string; sub?: string; note?: string; action: "jump" | "input" | "seo"; from?: number; to?: number; field?: string; label?: string };
 
 const KNOWN_TREATMENT_NAMES = ["세르프", "써마지", "울쎄라"];
-const placeholderPattern = /\[(?:원장 확인(?::[^\]]*)?|광고 검토|핵심 답변[^\]]*)\]/g;
 const cardItems = [
   { key: "image", title: "이미지", sub: "업로드 · 설명 글로 AI 생성", icon: "▣" },
   { key: "reference", title: "참고 이미지 다듬기", sub: "레퍼런스 → 글로리 톤으로", mobileSub: "참고 사진을 글로리 톤으로", icon: "✦" },
@@ -99,20 +101,30 @@ function locationOf(doc: PMNode, pos: number) {
   return label;
 }
 
+// A block's place in the document (child indexes) as ProseMirror positions.
+function positionOf(doc: PMNode, path: number[], range?: [number, number]) {
+  let node = doc, start = 0;
+  for (const index of path) {
+    if (index >= node.childCount) return { from: doc.content.size, to: doc.content.size };
+    for (let i = 0; i < index; i++) start += node.child(i).nodeSize;
+    node = node.child(index);
+    start++; // into the block
+  }
+  if (range) return { from: start + range[0], to: start + range[1] };
+  if (node.isTextblock) return { from: start, to: start };
+  return { from: start - 1, to: start - 1 + node.nodeSize };
+}
+
 function publishIssues(editor: Editor | null, column: Column) {
   const issues: Issue[] = [];
   const failed = new Set<string>();
   const add = (category: string, issue: Issue) => { failed.add(category); issues.push(issue); };
   if (!editor) return { issues, passed: [] as string[] };
   const doc = editor.state.doc;
-  if (!column.title.trim()) add("제목", { level: "block", title: "제목이 비어 있어요", action: "jump", from: 1, to: 1 });
-  if (!column.shortAnswer?.title.trim() || !column.shortAnswer.body.some((value) => value.trim())) {
-    let at = 1; doc.forEach((node, offset) => { if (node.type.name === "shortAnswerBox") at = offset + 2; });
-    add("짧은 답", { level: "block", title: "짧은 답이 비어 있어요", action: "jump", from: at, to: at });
+  // What the server checks as well before it publishes (lib/columnPublishCheck.ts).
+  for (const { category, path, range, ...issue } of columnPublishIssues(column, editor.getJSON())) {
+    add(category, { ...issue, ...(path ? positionOf(doc, path, range) : {}) });
   }
-  let hasBody = false;
-  doc.forEach((node) => { if (node.type.name === "columnSection") node.forEach((child) => { if (child.type.name !== "sectionHeader" && child.textContent.trim()) hasBody = true; }); });
-  if (!hasBody) add("본문", { level: "block", title: "본문이 비어 있어요", action: "jump", from: doc.content.size - 1, to: doc.content.size - 1 });
   const adCounts = new Map<string, Issue & { count: number }>();
   const adWarning = (match: string, issue: Issue) => {
     const entry = adCounts.get(match);
@@ -121,41 +133,31 @@ function publishIssues(editor: Editor | null, column: Column) {
   doc.descendants((node, pos) => {
     if (node.isTextblock) {
       const text = node.textBetween(0, node.content.size, "", "\n");
-      for (const match of text.matchAll(placeholderPattern)) {
-        const from = pos + 1 + (match.index ?? 0);
-        add("자리 표시", { level: "block", title: `본문에 ${match[0]} 표시가 남아 있어요`, sub: `${locationOf(doc, pos)} · "${snippet(text.replace(match[0], "").trim() || text)}"`, action: "jump", from, to: from + match[0].length });
-      }
       for (const warning of findAdRuleWarnings(text)) adWarning(warning.match, { level: "warn", title: "", action: "jump", from: pos + 1 + warning.index, to: pos + 1 + warning.index + warning.match.length, sub: locationOf(doc, pos) });
       return false;
     }
     const data = node.attrs.data as Record<string, unknown> | null;
     if (!data) return true;
-    const values = JSON.stringify(data);
-    for (const match of values.matchAll(placeholderPattern)) add("자리 표시", { level: "block", title: `본문에 ${match[0]} 표시가 남아 있어요`, sub: locationOf(doc, pos), action: "jump", from: pos, to: pos + node.nodeSize });
     for (const warning of findAdRuleWarnings(Object.values(data).filter((value) => typeof value === "string").join("\n"))) adWarning(warning.match, { level: "warn", title: "", action: "jump", from: pos, to: pos + node.nodeSize, sub: locationOf(doc, pos) });
     if (node.type.name === "columnFigure" && data.kind !== "layers") {
       if (!String(data.source ?? "").trim()) add("그림 출처", { level: "warn", title: "그림 출처가 비어 있어요", sub: `${locationOf(doc, pos)} · ${snippet(String(data.caption ?? "")) || "그림"}`, action: "jump", from: pos, to: pos + node.nodeSize });
-      if (!String(data.caption ?? "").trim()) add("그림 출처", { level: "warn", title: "그림 설명이 비어 있어요", sub: locationOf(doc, pos), action: "jump", from: pos, to: pos + node.nodeSize });
-    }
-    if (node.type.name === "columnFaq" && (!String(data.q ?? "").trim() || !String(data.a ?? "").trim() || data.needsReview || data.summaryNeedsReview)) {
-      add("FAQ", { level: "warn", title: !String(data.a ?? "").trim() ? "FAQ 답변이 비어 있어요" : "FAQ 답변 원장 확인이 남아 있어요", sub: locationOf(doc, pos), action: "jump", from: pos, to: pos + node.nodeSize });
+      // Outside a section an empty caption keeps the page closed: listed above.
+      if (!String(data.caption ?? "").trim() && doc.resolve(pos).depth) add("그림 출처", { level: "warn", title: "그림 설명이 비어 있어요", sub: locationOf(doc, pos), action: "jump", from: pos, to: pos + node.nodeSize });
     }
     return false;
   });
-  if (!column.faqs.length) add("FAQ", { level: "warn", title: "FAQ가 없어요", action: "jump", from: doc.content.size, to: doc.content.size });
   const settingsFields: [string, string, string, Issue["action"]][] = [
     ["summary", "칼럼 요약", column.summary, "input"], ["judgement.recommend", "권하는 경우", column.judgement.recommend.join("\n"), "input"],
     ["judgement.notRecommend", "권하지 않는 경우", column.judgement.notRecommend.join("\n"), "input"], ["precautions", "주의사항", column.precautions.join("\n"), "input"],
     ["metaTitle", "검색 제목", column.metaTitle ?? "", "seo"], ["metaDescription", "검색 설명", column.metaDescription ?? "", "seo"],
   ];
   for (const [field, label, value, action] of settingsFields) {
-    for (const match of value.matchAll(placeholderPattern)) add("자리 표시", { level: "block", title: `${label}에 ${match[0]} 표시가 남아 있어요`, sub: "설정", action, field, label: "입력" });
     for (const warning of findAdRuleWarnings(value)) adWarning(warning.match, { level: "warn", title: "", sub: `${label} (설정)`, action, field });
   }
   for (const [match, issue] of adCounts) add("의료광고 표현", { ...issue, title: `"${match}" 표현 ${issue.count}곳 (의료광고)` });
   const reviewed = column.reviewedAt && /^\d{4}-\d{2}-\d{2}$/.test(column.reviewedAt) && !Number.isNaN(Date.parse(column.reviewedAt));
   if (!reviewed) add("감수일", { level: "warn", title: "원장 감수일이 비어 있어요", action: "input", field: "reviewedAt", label: "입력" });
-  const categories = ["제목", "짧은 답", "본문", "자리 표시", "FAQ", "감수일", "그림 출처", "의료광고 표현"];
+  const categories = [...PUBLISH_CATEGORIES, "감수일", "그림 출처", "의료광고 표현"];
   issues.sort((a, b) => (a.level === b.level ? 0 : a.level === "block" ? -1 : 1));
   return { issues, passed: categories.filter((category) => !failed.has(category)) };
 }
@@ -213,6 +215,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   const [splitPrompt, setSplitPrompt] = useState<SplitRequest | null>(null);
   const [videoOpen, setVideoOpen] = useState(false);
   const [figureEdit, setFigureEdit] = useState<number | null>(null);
+  const [figureCrop, setFigureCrop] = useState<number | null>(null);
   const [versions, setVersions] = useState<Version[] | null>(null);
   const [versionsLoading, setVersionsLoading] = useState(false);
   const [versionsMessage, setVersionsMessage] = useState("");
@@ -283,10 +286,11 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   // Menus live in the canvas, outside the phone frame (which clips its page).
   const menuHost = useCallback(() => canvasRef.current ?? document.body, []);
   // Things the canvas shows around the text (cover, byline, video, chips).
-  const actions = useRef({ changeCover: () => {}, changeVideo: () => {}, editFigure: (pos: number) => { void pos; }, requestDelete: (from: number, to: number, type: string) => { void from; void to; void type; } });
+  const actions = useRef({ changeCover: () => {}, changeVideo: () => {}, editFigure: (pos: number) => { void pos; }, cropFigure: (pos: number) => { void pos; }, requestDelete: (from: number, to: number, type: string) => { void from; void to; void type; } });
   actions.current.changeCover = () => coverInput.current?.click();
   actions.current.changeVideo = () => setVideoOpen(true);
   actions.current.editFigure = (pos) => setFigureEdit(pos);
+  actions.current.cropFigure = (pos) => setFigureCrop(pos);
   actions.current.requestDelete = (from, to, type) => { if (editor) requestBlockDelete(editor, from, to, type); };
   const keys = useMemo(() => confirmedKeySentences(column), [column]);
   const relatedTreatments = useMemo(() => column.treatmentSlugs.flatMap((slug) => { const treatment = getTreatment(slug); return treatment ? [treatment] : []; }), [column.treatmentSlugs]);
@@ -299,7 +303,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
       primaryTreatmentName: column.primaryTreatment ? getTreatment(column.primaryTreatment)?.name : undefined,
       faq: { eyebrow: getText(content, "column.detail.faq.eyebrow"), title: getText(content, "column.detail.faq.title"), meta: getText(content, "column.detail.faq.meta"), answerLabel: getText(content, "column.detail.faq.answerLabel") },
       tableHint: getText(content, "column.detail.table.scrollHint"),
-      actions: { changeCover: () => actions.current.changeCover(), changeVideo: () => actions.current.changeVideo(), editFigure: (pos) => actions.current.editFigure(pos), requestDelete: (from, to, type) => actions.current.requestDelete(from, to, type) },
+      actions: { changeCover: () => actions.current.changeCover(), changeVideo: () => actions.current.changeVideo(), editFigure: (pos) => actions.current.editFigure(pos), cropFigure: (pos) => actions.current.cropFigure(pos), requestDelete: (from, to, type) => actions.current.requestDelete(from, to, type) },
     });
   }, [editor, column, content, keys, relatedTreatments]);
   useEffect(() => {
@@ -457,6 +461,13 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
     for (let depth = $from.depth; depth > 0; depth--) if ($from.node(depth).type.name === "columnSection") return $from.after(depth);
     return undefined;
   };
+  // One undo step of its own, so 되돌리기 brings back exactly the picture before.
+  const applyCrop = (pos: number, before: ColumnFigureImage, data: ColumnFigureImage) => {
+    const node = editor?.state.doc.nodeAt(pos);
+    if (!editor || conflict.current || node?.type.name !== "columnFigure" || node.attrs.data?.src !== before.src) return "사진의 위치가 바뀌었습니다. 창을 닫고 다시 열어 주세요.";
+    editor.view.dispatch(closeHistory(editor.state.tr).setNodeMarkup(pos, undefined, { ...node.attrs, data }));
+    editor.view.dispatch(closeHistory(editor.state.tr));
+  };
   const chooseCard = (key: CardKey) => {
     if (!editor) return;
     if (isSlash) {
@@ -596,6 +607,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   const unavailable = phase === "saving" || phase === "conflict" || imageBusy || !editor;
   const statusText = phase === "saved" ? `저장됨 · ${new Intl.DateTimeFormat("ko-KR", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Seoul" }).format(new Date(savedAt))}` : phase === "saving" ? "저장 중…" : phase === "conflict" ? "저장 충돌 · 새로고침 필요" : phase === "error" ? "저장 실패" : "저장 전";
   const figureNode = figureEdit !== null && editor ? editor.state.doc.nodeAt(figureEdit) : null;
+  const cropNode = figureCrop !== null && editor ? editor.state.doc.nodeAt(figureCrop) : null;
   const linkSuggestions = selected ? [...treatments.filter(t => isTreatmentPageOpen(t.slug) && (selected.includes(t.name) || selected.includes(t.menuName ?? t.name))).map(t => ({ label: t.name, href: t.detailPath })), ...relatedColumns.map(c => ({ label: c.title, href: `/column/${c.slug}` }))] : [];
   const articleStyle = columnArticleStyle(column);
 
@@ -750,11 +762,11 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
       <button type="button" className={dialogButton("line")} onClick={() => setPublishOpen(false)}>계속 쓰기</button>
       <button type="button" className={dialogButton("pri")} disabled={!!blocking || unavailable} onClick={() => { setPublishOpen(false); void persist(true); }}>지금 발행</button>
     </>}>
-      <p className={styles.publishLead}>{blocking ? `${blocking}개만 고치면 발행할 수 있어요` : "발행할 수 있어요"}</p>
+      <p className={styles.publishLead}>{blocking ? `${blocking}개만 고치면 발행할 수 있어요` : issues.length ? `발행할 수 있어요 · 권장 ${issues.length}개` : "발행할 수 있어요"}</p>
       <ul className={styles.issues}>
         {issues.map((issue, index) => <li key={index} data-level={issue.level}>
           <i aria-hidden="true">{issue.level === "block" ? "!" : "i"}</i>
-          <span><b>{issue.level === "warn" ? `권장 · ${issue.title}` : issue.title}</b>{issue.sub ? <small>{issue.sub}</small> : null}</span>
+          <span><b>{issue.level === "warn" ? `권장 · ${issue.title}` : issue.title}</b>{issue.sub ? <small>{issue.sub}</small> : null}{issue.note ? <small className={styles.issueNote}>{issue.note}</small> : null}</span>
           <button type="button" onClick={() => jumpTo(issue)}>{issue.label ?? (issue.action === "jump" ? "위치로" : "입력")} ›</button>
         </li>)}
         {showPassed ? passed.map((item) => <li key={item} data-level="ok"><i aria-hidden="true">✓</i><span><b>{item}</b></span></li>) : null}
@@ -785,6 +797,8 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
         onMove={(direction) => { moveEditorBlock(editor, figureEdit, direction); setFigureEdit(null); }}
         onDelete={() => { setFigureEdit(null); requestBlockDelete(editor, figureEdit, figureEdit + figureNode.nodeSize, "columnFigure"); }} />
     </AdminDialog> : null}
+    {cropNode?.type.name === "columnFigure" && figureCrop !== null ? <ColumnCropDialog key={figureCrop} id={row.id} figure={cropNode.attrs.data as ColumnFigureImage}
+      onApply={(data) => applyCrop(figureCrop, cropNode.attrs.data as ColumnFigureImage, data)} onClose={() => setFigureCrop(null)} /> : null}
     {selectedImage ? <ColumnImageDialog file={selectedImage} onClose={() => setSelectedImage(null)} onInsert={details => storeImage(selectedImage, details)} /> : null}
     {ai ? <ColumnAiImagePanel id={row.id} available={aiAvailable} imageAvailable={imageAiAvailable} selectedText={ai.selected} context={ai.context} referenceMode={ai.reference} onClose={() => { aiTarget.current = undefined; setAi(null); }} onInsert={async (image: AiImageCandidate) => storeImage(new File([await (await fetch(image.dataUrl)).blob()], "ai-image.webp", { type: "image/webp" }), { source: image.source, size: "body", caption: "AI 생성 이미지" }, true)} /> : null}
     {confirmElement}

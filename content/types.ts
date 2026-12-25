@@ -50,6 +50,7 @@ export type ColumnTwoCol = {
 
 export type ColumnFigureSize = "small" | "body" | "wide";
 export type ColumnFigurePin = { x: number; y: number; label: string };
+export type ColumnFigureCrop = { x: number; y: number; width: number; height: number; ratio: "free" | "3:2" | "2:3" | "16:9" | "1:1" };
 export type ColumnFigureDetails = {
   size?: ColumnFigureSize;
   source?: string;
@@ -57,6 +58,9 @@ export type ColumnFigureDetails = {
   aiGenerated?: boolean;
   width?: number;
   height?: number;
+  /** Editing only (자르기): the uncropped picture and the part of it shown, in its pixels. Never sent to the web. */
+  original?: { src: string; width: number; height: number };
+  crop?: ColumnFigureCrop;
 };
 export type ColumnFigureImage = ColumnFigureDetails & { src: string; alt: string; caption: string };
 
