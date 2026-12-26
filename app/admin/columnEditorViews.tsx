@@ -23,6 +23,7 @@ import { resolveCompareMix } from "@/lib/columnCompareMix";
 import { ColumnCompareMix } from "@/components/ColumnCompareMix";
 import { ColumnSentenceText, CompareBodyText } from "@/components/motion/HighlightedText";
 import { ColumnTable } from "@/components/ColumnTable";
+import { getColumnCover } from "@/lib/column-cover";
 import { withoutReviewMarkers } from "@/lib/columnTextLayout";
 import { typographyCss } from "@/lib/columnTypography";
 import page from "@/app/column/[slug]/page.module.css";
@@ -156,7 +157,7 @@ export class HeroView extends ColumnView {
     this.contentDOM!.setAttribute("style", styleText(this.node.attrs.typography));
     if (!context) return;
     const { column, content, years } = context;
-    const cover = column.heroImage || column.listImage || "/uploads/glory-column-editorial-campaign-01.png";
+    const cover = getColumnCover(column);
     if (this.img.getAttribute("src") !== cover) this.img.src = cover;
     this.issue.replaceChildren(...[context.categoryEn, "·", `${column.readMinutes} MIN READ`].map((text, index) => {
       const span = el("span", "", index === 1 ? { "aria-hidden": "true" } : {});
