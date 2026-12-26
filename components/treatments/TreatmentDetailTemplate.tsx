@@ -13,9 +13,14 @@ import { TreatmentCompareFigures } from "./TreatmentCompareFigures";
 import { TreatmentDepthTips } from "./TreatmentDepthTips";
 import { TreatmentDescentScroll } from "./TreatmentDescentScroll";
 import { TreatmentEffectorTips } from "./TreatmentEffectorTips";
+import { TreatmentFaceLightArt, TreatmentFaceLightDefs } from "./TreatmentFaceLights";
+import { TreatmentFaceScroll } from "./TreatmentFaceScroll";
 import { TreatmentFooter } from "./TreatmentFooter";
 import { TreatmentHero, TreatmentSceneBackground, TreatmentSceneHero } from "./TreatmentHero";
+import { TreatmentLayersScroll } from "./TreatmentLayersScroll";
+import { TreatmentMotionCards } from "./TreatmentMotionCards";
 import { TreatmentReveal } from "./TreatmentReveal";
+import { TreatmentSceneOpening } from "./TreatmentSceneOpening";
 import { TreatmentScreenScroll } from "./TreatmentScreenScroll";
 import { TreatmentShotsScroll } from "./TreatmentShotsScroll";
 import { TreatmentStepsScroll } from "./TreatmentStepsScroll";
@@ -24,6 +29,7 @@ import { TreatmentTipScroll } from "./TreatmentTipScroll";
 import { TreatmentTipZoom } from "./TreatmentTipZoom";
 import { TreatmentTogetherScroll } from "./TreatmentTogetherScroll";
 import styles from "./TreatmentDetailTemplate.module.css";
+import scene from "./TreatmentScenes.module.css";
 import story from "./TreatmentStory.module.css";
 
 export type RelatedTreatmentColumn = Pick<Column, "slug" | "categorySlug" | "title" | "publishedAt" | "updatedAt">;
@@ -35,9 +41,11 @@ function cleanReviewText(value: string) {
   return value.replace(REVIEW_TOKEN, " ").replace(/[ \t]{2,}/g, " ").trim();
 }
 
-function Lines({ text }: { text: string }) {
+// `spaced`: a space before each break, for text whose breaks are hidden on wide
+// screens.
+function Lines({ text, spaced = false }: { text: string; spaced?: boolean }) {
   return cleanReviewText(text).split("\n").map((line, index, lines) => (
-    <Fragment key={`${line}-${index}`}>{line}{index < lines.length - 1 ? <br /> : null}</Fragment>
+    <Fragment key={`${line}-${index}`}>{line}{index < lines.length - 1 ? <>{spaced ? " " : null}<br /></> : null}</Fragment>
   ));
 }
 
@@ -239,8 +247,9 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
   const together = device?.together;
   const showDeviceDark = Boolean(handpieceTips || (genuine.length && !shots && !together));
   const genuineLabel = (item: { label?: string }, index: number) => item.label ?? ["GENUINE", "ONE TIP", "CERTIFICATE"][index] ?? `CHECK ${index + 1}`;
+  const headingName = treatment.headingName ?? treatment.name;
   const mechanismTitle = <>{treatment.name}{topicJosa(treatment.name)}<br /><b>어떻게 작용하나요?</b></>;
-  const glanceTitle = <>{treatment.name},<br /><b>{storyLayout ? "어떤 시술인가요?" : "한눈에 보기"}</b></>;
+  const glanceTitle = <>{headingName},<br /><b>{storyLayout ? "어떤 시술인가요?" : "한눈에 보기"}</b></>;
   const heroProps = heroVisual ? {
     visual: heroVisual,
     categoryName,
@@ -254,7 +263,13 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
   const openingScreen = heroProps && mechanism && isScreenMechanism(mechanism) && mechanism.screen.withHero ? mechanism : undefined;
   // The same for the skin-descent scene (세르프).
   const openingDescent = heroProps && mechanism && isDescentMechanism(mechanism) ? mechanism : undefined;
-  const hasOpening = Boolean(openingScreen || openingDescent);
+  // The shared scenes (티타늄, 온다, 올리지오, 튠페이스, 슈링크).
+  const scenes = heroProps ? device?.scenes : undefined;
+  const sceneCards = scenes ? {
+    ...scenes.cards,
+    items: scenes.cards.items.filter((item) => !item.needsReview && [item.label, item.title, ...item.lines].every(isTreatmentTextPublic)),
+  } : undefined;
+  const hasOpening = Boolean(openingScreen || openingDescent || scenes);
   const openingGlance = <>
     <p className={story.label}>AT A GLANCE</p>
     <h2 className={story.title} id="glance-title">{glanceTitle}</h2>
@@ -299,6 +314,16 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
           steps={openingDescent.steps}
           descent={openingDescent.descent}
           device={heroProps.visual.image}
+        />
+      ) : heroProps && scenes ? (
+        <TreatmentSceneOpening
+          background={<TreatmentSceneBackground visual={heroProps.visual} />}
+          hero={<TreatmentSceneHero {...heroProps} />}
+          glance={openingGlance}
+          scene={scenes.opening}
+          device={heroProps.visual.image}
+          color={heroProps.visual.backgroundColor}
+          dark={heroProps.visual.tone === "dark"}
         />
       ) : <div className={styles.heroFrame}>
         {heroProps ? <TreatmentHero {...heroProps} /> : null}
@@ -363,6 +388,21 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
           </div>
         </section>
       </TreatmentReveal> : null}
+
+      {scenes ? <TreatmentLayersScroll scene={scenes.layers} title={<SplitTitle text={scenes.layers.title} />} /> : null}
+      {sceneCards?.items.length ? <TreatmentMotionCards scene={sceneCards} title={<SplitTitle text={sceneCards.title} />} /> : null}
+      {scenes ? (
+        <TreatmentFaceScroll
+          title={<>{headingName},<br /><b>어떤 분께 맞을까요?</b></>}
+          image={scenes.face.image}
+          position={scenes.face.position}
+          reach={scenes.face.reach}
+          note={scenes.face.note}
+          items={scenes.face.items}
+          lights={scenes.face.lights.map((light, index) => <TreatmentFaceLightArt key={index} light={light} index={index} photo={scenes.face.image.src} />)}
+          defs={<TreatmentFaceLightDefs />}
+        />
+      ) : null}
 
       {device?.effectorTips ? <TreatmentEffectorTips title={<SplitTitle text={device.effectorTips.title} />} tips={device.effectorTips} /> : null}
 
@@ -485,7 +525,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
         </div>
       </section> : null}
 
-      <section className={`${story.story} ${story.pr}`} aria-labelledby="process-title">
+      <section className={`${story.story} ${story.pr}${scenes ? ` ${scene.scProcess}` : ""}`} aria-labelledby="process-title">
         <div className={story.wrap}>
           <div>
             <p className={story.label}>PROCESS</p>
@@ -508,7 +548,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
         </section>
       </TreatmentReveal> : null}
 
-      <section className={`${story.story} ${story.pm}`} style={{ "--pm-overlay": treatment.promise.overlay, "--pm-mpos": treatment.promise.mobilePosition } as CSSProperties} aria-labelledby="promise-title">
+      <section className={`${story.story} ${story.pm}${treatment.promise.layout === "photo-left" ? ` ${scene.scPromise}` : ""}`} style={{ "--pm-overlay": treatment.promise.overlay, "--pm-mpos": treatment.promise.mobilePosition } as CSSProperties} aria-labelledby="promise-title">
         {treatment.promise.backgroundImage ? (
           <div className={story.pmPhoto}>
             <Image src={treatment.promise.backgroundImage} alt={treatment.promise.backgroundAlt ?? ""} fill sizes="100vw" loading="lazy" />
@@ -518,7 +558,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
           <i className={story.qm} aria-hidden="true">“</i>
           <h2 className={story.title} id="promise-title"><PromiseQuote text={treatment.promise.quote} /></h2>
           <p className={story.sg}>{treatment.promise.signature}</p>
-          <ul>{treatment.promise.items.map((item, index) => <li key={item}><small>PROMISE {String(index + 1).padStart(2, "0")}</small><p><Lines text={item} /></p></li>)}</ul>
+          <ul>{treatment.promise.items.map((item, index) => <li key={item}><small>PROMISE {String(index + 1).padStart(2, "0")}</small><p><Lines text={item} spaced={treatment.promise.layout === "photo-left"} /></p></li>)}</ul>
         </div>
       </section>
 
@@ -532,11 +572,11 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
         </section>
       </TreatmentReveal> : null}
 
-      {visibleFaqs.length ? <section className={`${story.story} ${story.fq}`} aria-labelledby="faq-title">
+      {visibleFaqs.length ? <section className={`${story.story} ${story.fq}${scenes ? ` ${scene.scFaq}` : ""}`} aria-labelledby="faq-title">
         <div className={story.wrap}>
           <div>
             <p className={story.label}>FAQ</p>
-            <h2 className={story.title} id="faq-title">{treatment.name},<br /><b>{storyLayout ? "무엇을 자주 묻나요?" : "자주 묻는 질문"}</b></h2>
+            <h2 className={story.title} id="faq-title">{headingName},<br /><b>{storyLayout ? "무엇을 자주 묻나요?" : "자주 묻는 질문"}</b></h2>
           </div>
           <VisibleFaqs faqs={visibleFaqs} />
         </div>

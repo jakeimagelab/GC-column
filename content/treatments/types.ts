@@ -383,6 +383,96 @@ export type TreatmentHollowCheck = {
   link?: { href: string; label: string };
 };
 
+// ===== The shared scenes of 티타늄, 온다, 올리지오, 튠페이스 and 슈링크
+// (docs/mockups/treatments/14 to 18) =====
+
+// First screen: hero, AT A GLANCE (from `glance`) and IN NUMBERS change in
+// place while the background stays.
+export type TreatmentOpeningScene = {
+  numbers: {
+    values: string[];
+    unit: string;
+    title: string;
+    items: Array<{ label: string; value: string }>;
+  };
+  // 티타늄: this picture opens the scene in front of the device, and the last
+  // one takes the device's place at IN NUMBERS.
+  people?: TreatmentImage & { width: number; height: number };
+  closing?: TreatmentImage & { width: number; height: number };
+};
+
+// HOW IT WORKS: one skin picture; each step lays its heat over it and marks
+// the layers it reaches (0 표피, 1 진피층, 2 피하지방층, 3 근막층).
+export type TreatmentLayersScene = {
+  title: string;
+  label: string;
+  // Green waves going down through the skin (온다).
+  waves?: boolean;
+  steps: Array<{
+    title: string;
+    // The title is a figure ("755 nm") and is set in the English typeface.
+    figure?: boolean;
+    lines: string[];
+    image: string;
+    layers: number[];
+  }>;
+};
+
+// The drawing in a card. All but "clock" show a handpiece on the skin.
+export type TreatmentCardMotion = "shr" | "stack" | "onda-3" | "onda-7" | "cooling" | "vibration" | "clock" | "dot" | "line";
+
+export type TreatmentCardsScene = {
+  eyebrow: string;
+  title: string;
+  items: Array<{
+    label: string;
+    title: string;
+    lines: string[];
+    motion?: TreatmentCardMotion;
+    // A photo in place of a drawing. A card with neither shows its text alone.
+    image?: TreatmentImage;
+    needsReview?: boolean;
+  }>;
+  // Shown when at least one card has a drawing or a photo.
+  note: string;
+};
+
+// One ellipse of light: its centre, radii and turn in degrees.
+export type TreatmentLightEllipse = { cx: number; cy: number; rx: number; ry: number; rotate?: number };
+
+// Light laid over the face photo, in its own pixels (1448 x 1086).
+export type TreatmentFaceLight =
+  | { kind: "bands"; halo: TreatmentLightEllipse; width: [number, number]; blur: 6 | 12; bands: Array<{ from: [number, number]; to: [number, number]; delay: number; d: string }> }
+  | { kind: "line"; lines: Array<{ halo?: TreatmentLightEllipse; from: number; to: number; widths: [number, number, number, number]; d: string }> }
+  | { kind: "cool"; halo: TreatmentLightEllipse; sparks: Array<[number, number, number, number]> }
+  | { kind: "glow"; cx: number; cy: number; rotate: number; layers: Array<{ rx: number; ry: number; fill: string; opacity: number; pulse?: boolean }> }
+  | { kind: "lens"; centre: [number, number]; radius: number; zoom: number; point: [number, number] }
+  | { kind: "sweep"; rotate: [number, number, number]; rect: { x: number; y: number; width: number; height: number } }
+  | { kind: "areas"; areas: Array<{ delay: number; d: string }> }
+  | { kind: "dots"; points: Array<[number, number]> };
+
+// 어떤 분께 맞을까요?: one face photo; the light and the text change.
+export type TreatmentFaceScene = {
+  image: TreatmentImage;
+  // Which part of the photo stays in view where it is cropped (0 to 1).
+  position: { x: number; y: number };
+  // How far down the photo the light reaches (0 to 1 of its height): kept in
+  // view where a low screen makes the photo shorter than in the mockup.
+  reach: number;
+  note: string;
+  items: [TreatmentFaceItem, TreatmentFaceItem, TreatmentFaceItem];
+  lights: [TreatmentFaceLight, TreatmentFaceLight, TreatmentFaceLight];
+};
+
+export type TreatmentFaceItem = { title: string; lines: string[] };
+
+export type TreatmentScenesData = {
+  opening: TreatmentOpeningScene;
+  layers: TreatmentLayersScene;
+  cards: TreatmentCardsScene;
+  face: TreatmentFaceScene;
+};
+
 export type TreatmentProduct = {
   name: string;
   desc: string;
@@ -412,11 +502,14 @@ type TreatmentDetailBase = {
   slug: string;
   category: Category["slug"];
   name: string;
+  // The name in section titles, where it is shorter than `name` (온다).
+  headingName?: string;
   nameEn: string;
   kind: "device" | "injection";
   // Body sections from the treatment mockups (docs/mockups/treatments).
   layout?: "story";
   // The page's own soft colour and phone spacing, where its mockup has them.
+  // The pages with `scenes` share those of 세르프.
   variant?: "xerf";
   // Text and emphasis colour. With `point`, short rules, bars, underlines and
   // the highlighter use `point` instead, and the brand colour is not used as
@@ -443,6 +536,8 @@ type TreatmentDetailBase = {
     // Colour laid over the photo on wide screens, and the photo's crop on phones.
     overlay?: string;
     mobilePosition?: string;
+    // The text on the right of the photo, which keeps its brightness (티타늄).
+    layout?: "photo-left";
     quote: string;
     signature: string;
     items: [string, string, string];
@@ -484,6 +579,9 @@ export type DeviceTreatmentDetail = TreatmentDetailBase & {
   together?: TreatmentTogether;
   hollow?: TreatmentHollowCheck;
   genuine?: TreatmentGenuineItem[];
+  // The first screen, HOW IT WORKS, the cards and WHO IT SUITS in place of
+  // `mechanism`, the tips sections and `suits`.
+  scenes?: TreatmentScenesData;
 };
 
 export type InjectionTreatmentDetail = TreatmentDetailBase & {
