@@ -72,7 +72,8 @@ export function TreatmentSceneOpening({ background, hero, glance, scene, device,
         const T = B + (t1 - B) * st(.12, .3) + (t2 - t1) * st(.58, .74);
         vs.style.transform = `translateY(${Math.max(H * .44, T + 16)}px)`;
         if (md) md.style.transform = `translate(-50%,${B + 6}px)`;
-        if (tr) tr.style.transform = `translate(-50%,${t2 + 14 + (1 - d) * 40}px)`;
+        // The handpieces' cut ends stay below the pinned scene, however tall it is.
+        if (tr) tr.style.transform = `translate(-50%,${Math.max(t2 + 14, h.clientHeight - tr.offsetHeight * .96) + (1 - d) * 40}px)`;
       } else {
         vs.style.transform = md ? `translateX(${(1 - g) * Math.min(window.innerWidth * .135, 205)}px) scale(${.6 + .4 * g})` : `scale(${1 + .05 * d})`;
         if (md) md.style.transform = `translateX(${-24 * g}px)`;
@@ -89,13 +90,15 @@ export function TreatmentSceneOpening({ background, hero, glance, scene, device,
 
     go();
     const resize = new ResizeObserver(onScroll);
-    for (const el of [sg, cp, x1, x2]) resize.observe(el);
+    for (const el of [h, sg, cp, x1, x2, tr]) if (el) resize.observe(el);
+    tr?.addEventListener("load", onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     mq.addEventListener("change", onScroll);
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
+      tr?.removeEventListener("load", onScroll);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       mq.removeEventListener("change", onScroll);
