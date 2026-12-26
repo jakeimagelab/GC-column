@@ -12,7 +12,6 @@
   font-family: var(--font-sign);
   font-size: var(--pen-note-size, var(--size));
 }
-.light { fill: var(--pen-note-light, var(--pen-note)); }
 .note tspan { opacity: 0; }
 .pen { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
 

@@ -14,7 +14,7 @@ export function PenMarks({ id, marks }: { id: string; marks: PenMark[] }) {
   return marks.map((mark, index) => {
     if (mark.kind === "note") {
       return (
-        <text key={index} className={`${styles.note} ${mark.light ? styles.light : ""}`} x={mark.x} y={mark.y} style={{ "--size": `${mark.size}px` } as CSSProperties} transform={`rotate(${mark.tilt} ${mark.x} ${mark.y})`}>
+        <text key={index} className={styles.note} x={mark.x} y={mark.y} style={{ "--size": `${mark.size}px` } as CSSProperties} transform={`rotate(${mark.tilt} ${mark.x} ${mark.y})`}>
           {[...mark.text].map((letter, letterIndex) => <tspan key={letterIndex} style={time(mark.at + letterIndex * LETTER)}>{letter === " " ? "\u00a0" : letter}</tspan>)}
         </text>
       );

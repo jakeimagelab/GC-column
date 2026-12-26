@@ -6,22 +6,7 @@ export type PenMark =
   // A dashed stroke, uncovered by a wide mask line drawn along it.
   | { kind: "dash"; d: string; widths: [number, number]; mask: number; dash: string; at: number; takes: number }
   // Handwriting, one letter after another.
-  | { kind: "note"; text: string; x: number; y: number; size: number; tilt: number; at: number; light?: boolean };
-
-// On the first screen's photo (960 x 720).
-export const heroMarks: PenMark[] = [
-  { kind: "dash", d: "M296,548 C312,588 352,612 404,606 C500,594 602,540 662,470", widths: [4.6, 1.7], mask: 18.4, dash: "15.64 13.34", at: 0.5, takes: 1.3 },
-  { kind: "line", d: "M640,476 L664,466 L662,494", widths: [4.2, 1.5], at: 1.7, takes: 0.3 },
-  { kind: "line", d: "M424,398 C462,372 506,330 540,276", widths: [4.2, 1.5], at: 2, takes: 0.5 },
-  { kind: "line", d: "M518,284 L543,271 L546,300", widths: [4.2, 1.5], at: 2.4, takes: 0.25 },
-  { kind: "line", d: "M470,440 C512,408 556,366 592,308", widths: [4.2, 1.5], at: 2.55, takes: 0.5 },
-  { kind: "line", d: "M570,318 L595,303 L599,332", widths: [4.2, 1.5], at: 2.95, takes: 0.25 },
-  { kind: "line", d: "M566,166 C552,138 492,136 472,168 C456,198 484,224 524,222 C566,220 588,190 562,160 C556,154 548,150 540,148", widths: [4, 1.4], at: 3.2, takes: 0.9 },
-  { kind: "line", d: "M566,150 C584,128 590,112 590,92", widths: [3.4, 1.2], at: 4, takes: 0.3 },
-  { kind: "note", text: "표정 습관", x: 536, y: 76, size: 46, tilt: -5, at: 4.2, light: true },
-  { kind: "line", d: "M330,640 C318,634 314,624 320,612", widths: [3.4, 1.2], at: 4.8, takes: 0.3 },
-  { kind: "note", text: "턱선은 여기부터", x: 236, y: 678, size: 46, tilt: -3, at: 5 },
-];
+  | { kind: "note"; text: string; x: number; y: number; size: number; tilt: number; at: number };
 
 // On the skin section (1122 x 1360), one list per concern, 01 to 06.
 export const concernMarks: PenMark[][] = [

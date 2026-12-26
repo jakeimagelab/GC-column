@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnHeader } from "@/components/ColumnHeader";
-import { ConcernHeroPhoto } from "@/components/concerns/ConcernHeroPhoto";
+import { ConcernHero } from "@/components/concerns/ConcernHero";
 import { ConcernLayers } from "@/components/concerns/ConcernLayers";
 import { MarkedText } from "@/components/concerns/MarkedText";
 import styles from "@/components/concerns/concerns.module.css";
@@ -55,17 +55,7 @@ export default async function ConcernsPage() {
       <JsonLd value={pageGraph} />
 
       <div className={styles.body}>
-        <section className={styles.hero}>
-          <div className={styles.wrap}>
-            <div className={styles.heroText}>
-              <OutlineWord>{hero.word}</OutlineWord>
-              <div className={styles.eyebrow}>{hero.eyebrow}</div>
-              <h1><Lines lines={hero.title} /></h1>
-              <p><Lines lines={hero.lines.map((text) => ({ text }))} /></p>
-            </div>
-            <div className={styles.heroPhoto}><ConcernHeroPhoto /></div>
-          </div>
-        </section>
+        <ConcernHero word={<OutlineWord>{hero.word}</OutlineWord>} />
 
         <section className={styles.why}>
           <div className={styles.wrap}>

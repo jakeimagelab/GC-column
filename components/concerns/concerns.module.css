@@ -53,17 +53,7 @@
 .word { width: 100%; height: .8em; overflow: visible; font-weight: 800; user-select: none; pointer-events: none; }
 .wordLine { fill: none; stroke: var(--c-out); stroke-width: 2.7px; }
 
-/* ① first screen: on very tall screens it ends at 73vw, so that the photo is never
-   too narrow for the handwriting on it. */
-.hero { padding-top: var(--hh); background: var(--c-beige); }
-.hero .wrap { min-height: min(100vh - var(--hh), 73vw); display: grid; grid-template-columns: 1fr 46%; align-items: center; gap: 5vw; }
-.hero .word { margin-left: -.05em; font-size: min(8.6vw, 128px); }
-.hero .eyebrow { margin-top: 44px; }
-.hero h1 { margin-top: 14px; font-size: clamp(36px, 3.9vw, 58px); }
-.hero p { margin-top: 28px; color: var(--c-text); font-size: 17px; line-height: 1.9; }
-/* At least as high as the whole memo needs (576 x 720), also on low screens. */
-.heroPhoto::before { content: ""; display: block; padding-top: 125%; }
-.heroPhoto { position: relative; align-self: stretch; min-height: 420px; margin-right: calc((100vw - var(--wrap)) / -2); }
+/* ① first screen: ConcernHero.module.css */
 
 /* ② reasons */
 .why { padding: 150px 0 140px; }
@@ -163,14 +153,6 @@
 
 @media (max-width: 900px) {
   .eyebrow { font-size: 3vw; }
-  .hero .wrap { min-height: 0; display: flex; flex-direction: column-reverse; align-items: stretch; gap: 0; }
-  .heroPhoto::before { display: none; }
-  .heroPhoto { height: 78vw; min-height: 0; margin: 0 -6vw; }
-  .heroText { padding: 34px 0 64px; }
-  .hero .word { font-size: 15.4vw; }
-  .hero .eyebrow { margin-top: 24px; }
-  .hero h1 { margin-top: 8px; font-size: 8.1vw; }
-  .hero p { margin-top: 20px; font-size: 4vw; }
 
   .why { padding: 84px 0 76px; }
   .why h2, .startHead h2 { margin-top: 8px; font-size: 7.4vw; }
