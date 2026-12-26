@@ -84,15 +84,21 @@ li[data-on] .scStepFigure.scStepFigure { font-family: var(--font-en); font-weigh
 .scCards > div { padding: 120px 0 110px; }
 .scCards h2 { margin: 20px 0 44px; }
 .scCards ul { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 20px; }
-.scPlate { --x: 50%; --y: 100%; position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #efebe7; }
+.scPlate { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #efebe7; }
 .scCards ul[data-count="4"] .scPlate { aspect-ratio: 1; }
 .scPlate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scPlate img { object-fit: cover; }
 .scCards small { margin-top: 24px; display: block; color: #8a7a70; font: 500 12px var(--font-en); letter-spacing: .14em; }
 .scCards h3 { margin-top: 8px; color: var(--st-ink); font-size: 24px; font-weight: 700; }
 .scCards li p { margin-top: 10px; color: var(--st-body); font-size: 16.5px; line-height: 1.65; white-space: nowrap; }
-.scPlate[data-motion="shr"] [data-warm] { -webkit-mask-image: linear-gradient(90deg, transparent 12%, rgba(0,0,0,.42) 26%, rgba(0,0,0,.42) 74%, transparent 88%), radial-gradient(ellipse 25% 62% at var(--x) 60%, #000 35%, transparent); mask-image: linear-gradient(90deg, transparent 12%, rgba(0,0,0,.42) 26%, rgba(0,0,0,.42) 74%, transparent 88%), radial-gradient(ellipse 25% 62% at var(--x) 60%, #000 35%, transparent); }
-.scPlate[data-motion="stack"] [data-warm] { -webkit-mask-image: linear-gradient(#000 calc(var(--y) - 14%), transparent var(--y)); mask-image: linear-gradient(#000 calc(var(--y) - 14%), transparent var(--y)); }
+/* SHR and STACK: the heat shows through a window with a still mask. The window
+   and, the other way, the picture in it are moved in TreatmentMotionCards. */
+.scPlate[data-motion="shr"] [data-warm] { -webkit-mask-image: linear-gradient(90deg, transparent 12%, rgba(0,0,0,.42) 26%, rgba(0,0,0,.42) 74%, transparent 88%); mask-image: linear-gradient(90deg, transparent 12%, rgba(0,0,0,.42) 26%, rgba(0,0,0,.42) 74%, transparent 88%); }
+.scWindow { position: absolute; inset: 0; }
+.scWindow > div { position: relative; height: 100%; }
+.scPlate[data-motion="shr"] .scWindow { -webkit-mask-image: radial-gradient(ellipse 25% 62% at 50% 60%, #000 35%, transparent); mask-image: radial-gradient(ellipse 25% 62% at 50% 60%, #000 35%, transparent); }
+.scPlate[data-motion="stack"] .scWindow { bottom: auto; height: 110%; transform: translateY(calc(-100% / 11)); -webkit-mask-image: linear-gradient(#000 calc(100% - 100% * 14 / 110), transparent); mask-image: linear-gradient(#000 calc(100% - 100% * 14 / 110), transparent); }
+.scPlate[data-motion="stack"] .scWindow > div { height: calc(100% / 1.1); transform: translateY(10%); }
 .scFlash { opacity: 0; }
 .scTremor { opacity: calc(1 - var(--j) * .28); }
 .scPlate[data-live]:is([data-motion="onda-3"], [data-motion="onda-7"], [data-motion="cooling"]) [data-warm] { animation: scWarm 3.6s ease-in-out infinite; }

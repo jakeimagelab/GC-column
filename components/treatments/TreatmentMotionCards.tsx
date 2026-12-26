@@ -12,9 +12,29 @@ import { useOnScreen } from "./useOnScreen";
 const shared = "/uploads/treatments/shared";
 const uploads = "/uploads/treatments";
 const PLATE_SIZES = "(max-width: 760px) calc(100vw - 40px), (max-width: 1320px) 50vw, 610px";
-// How deep the heat of STACK reaches after each shot, in percent of the picture.
+// SHR: one sweep from side to side and back, as a sine in 64 straight pieces.
+const SWEEP = { duration: 2 * Math.PI / 1.25 * 1000, iterations: Infinity };
+const sweep = (reach: number): Keyframe[] => Array.from({ length: 65 }, (_, index) => ({ transform: `translateX(${reach * Math.sin(index / 64 * 2 * Math.PI)}%)` }));
+// STACK: how deep the heat reaches after each shot, in percent of the picture.
 const STACK = [44, 60, 76, 92, 108];
-const smooth = (x: number) => x * x * (3 - 2 * x);
+const SHOTS = { duration: 5400, iterations: Infinity };
+const at = (seconds: number) => seconds / 5.4;
+// A shot every .95s; its heat takes .55s to go down (the curve is x * x * (3 - 2 * x)).
+const shots = (transform: (depth: number) => string): Keyframe[] => [
+  ...[0, 1, 2, 3].flatMap((n) => [
+    { offset: at(n * .95), transform: transform(STACK[n]), easing: "cubic-bezier(.33333, 0, .66667, 1)" },
+    { offset: at(n * .95 + .55), transform: transform(STACK[n + 1]) },
+  ]),
+  { offset: 1, transform: transform(STACK[4]) },
+];
+const flashes: Keyframe[] = [
+  ...[0, 1, 2, 3].flatMap((n) => [
+    { offset: at(n * .95), opacity: 1 },
+    { offset: at(n * .95 + .4), opacity: 0 },
+    ...(n < 3 ? [{ offset: at((n + 1) * .95), opacity: 0 }] : []),
+  ]),
+  { offset: 1, opacity: 0 },
+];
 
 // The heat laid over the skin of a card.
 const HEAT: Partial<Record<TreatmentCardMotion, string>> = {
@@ -27,8 +47,8 @@ const HEAT: Partial<Record<TreatmentCardMotion, string>> = {
 
 function Drawing({ motion, id }: { motion: TreatmentCardMotion; id: string }) {
   switch (motion) {
-    case "shr": return <g data-hand><TitaniumHandpiece id={id} /></g>;
-    case "stack": return <><TitaniumHandpiece id={id} /><rect data-flash className={styles.scFlash} x="244" y="178" width="112" height="16" rx="8" fill="#FFF2C4" filter="url(#tx-hs)" /></>;
+    case "shr":
+    case "stack": return <TitaniumHandpiece id={id} />;
     case "onda-3":
     case "onda-7": return <OndaHandpiece id={id} type={motion} />;
     case "cooling": return <OligioHandpiece id={id} />;
@@ -70,43 +90,53 @@ function Drawing({ motion, id }: { motion: TreatmentCardMotion; id: string }) {
 
 function Plate({ motion }: { motion: TreatmentCardMotion }) {
   const plate = useRef<HTMLDivElement>(null);
-  const frame = useRef(0);
+  const animations = useRef<Animation[]>([]);
   const id = useId();
   const heat = HEAT[motion];
+  const windowed = motion === "shr" || motion === "stack";
 
   // SHR goes from side to side with the heat under it; STACK stays, and its
-  // heat goes deeper with every shot. The other motions are in the CSS.
+  // heat goes deeper with every shot. The heat shows through a window (a still
+  // mask) that moves over the picture while the picture inside it moves back by
+  // as much, so only transform and opacity change and nothing is painted again.
+  // The other motions are in the CSS.
   const onChange = useCallback((live: boolean) => {
     const el = plate.current;
-    cancelAnimationFrame(frame.current);
-    if (!live || !el || (motion !== "shr" && motion !== "stack")) return;
-    const hand = el.querySelector<SVGGElement>("[data-hand]");
-    const warm = el.querySelector<HTMLElement>("[data-warm]");
-    const flash = el.querySelector<SVGRectElement>("[data-flash]");
-    const run = (time: number) => {
+    if (live && el && !animations.current.length) {
+      const run = (part: string, keyframes: Keyframe[], timing: KeyframeAnimationOptions) => {
+        const target = el.querySelector(`[data-part="${part}"]`);
+        if (target) animations.current.push(target.animate(keyframes, timing));
+      };
       if (motion === "shr") {
-        const s = Math.sin(time / 1000 * 1.25);
-        el.style.setProperty("--x", `${50 + 27 * s}%`);
-        hand?.setAttribute("transform", `translate(${162 * s} 0)`);
-      } else {
-        const u = (time / 1000) % 5.4;
-        const n = Math.min(3, Math.floor(u / .95));
-        el.style.setProperty("--y", `${STACK[n] + (STACK[n + 1] - STACK[n]) * smooth(Math.min(1, (u - n * .95) / .55))}%`);
-        if (warm) warm.style.opacity = String(u > 4.7 ? 1 - (u - 4.7) / .7 : 1);
-        if (flash) flash.style.opacity = String(u < 3.9 ? Math.max(0, 1 - (u - n * .95) / .4) : 0);
+        run("hand", sweep(27), SWEEP);
+        run("window", sweep(27), SWEEP);
+        run("picture", sweep(-27), SWEEP);
+      } else if (motion === "stack") {
+        // The window is 1.1 pictures high; its lower edge is where the heat ends.
+        run("window", shots((depth) => `translateY(${(depth - 110) / 1.1}%)`), SHOTS);
+        run("picture", shots((depth) => `translateY(${110 - depth}%)`), SHOTS);
+        run("window", [{ opacity: 1 }, { offset: at(4.7), opacity: 1 }, { opacity: 0 }], SHOTS);
+        run("flash", flashes, SHOTS);
       }
-      frame.current = requestAnimationFrame(run);
-    };
-    frame.current = requestAnimationFrame(run);
+    }
+    for (const animation of animations.current) {
+      if (live) {
+        animation.play();
+        // One clock for all of them, so that window and picture never part.
+        animation.startTime = 0;
+      } else animation.pause();
+    }
   }, [motion]);
   useOnScreen(plate, onChange, .2);
 
   return (
     <div ref={plate} className={styles.scPlate} data-motion={motion}>
       {motion === "clock" ? null : <Image src={`${shared}/plate.webp`} alt="" fill sizes={PLATE_SIZES} />}
-      {heat ? <Image data-warm src={heat} alt="" fill sizes={PLATE_SIZES} /> : null}
+      {heat && motion !== "stack" ? <Image data-warm src={heat} alt="" fill sizes={PLATE_SIZES} /> : null}
+      {heat && windowed ? <div className={styles.scWindow} data-part="window"><div data-part="picture"><Image src={heat} alt="" fill sizes={PLATE_SIZES} /></div></div> : null}
       {motion === "onda-3" || motion === "onda-7" ? <TreatmentWaves shown={motion === "onda-3" ? 0 : 1} viewBox="0 0 600 400" transform="translate(300 192) scale(.46)" /> : null}
-      <svg viewBox="0 0 600 400" aria-hidden="true"><Drawing motion={motion} id={id} /></svg>
+      <svg viewBox="0 0 600 400" aria-hidden="true" data-part="hand"><Drawing motion={motion} id={id} /></svg>
+      {motion === "stack" ? <svg className={styles.scFlash} viewBox="0 0 600 400" aria-hidden="true" data-part="flash"><rect x="244" y="178" width="112" height="16" rx="8" fill="#FFF2C4" filter="url(#tx-hs)" /></svg> : null}
     </div>
   );
 }
