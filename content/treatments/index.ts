@@ -1,12 +1,15 @@
 import type { TreatmentDetail } from "./types";
 import { heroOnlyTreatmentSlugs, isTreatmentPageOpen } from "../treatments";
+import { oligioTreatment } from "./oligio";
 import { ondaTreatment } from "./onda";
+import { shurinkTreatment } from "./shurink";
 import { thermageFlxTreatment } from "./thermage-flx";
 import { titaniumTreatment } from "./titanium";
+import { tunefaceTreatment } from "./tuneface";
 import { ultheraPrimeTreatment } from "./ulthera-prime";
 import { xerfTreatment } from "./xerf";
 
-export const treatmentDetails: TreatmentDetail[] = [thermageFlxTreatment, ultheraPrimeTreatment, xerfTreatment, titaniumTreatment, ondaTreatment];
+export const treatmentDetails: TreatmentDetail[] = [thermageFlxTreatment, ultheraPrimeTreatment, xerfTreatment, titaniumTreatment, ondaTreatment, oligioTreatment, tunefaceTreatment, shurinkTreatment];
 
 // An open page that shows its full body. Open pages without one (hero-only
 // list, or no detail file yet) show the hero alone and stay out of search.

@@ -67,6 +67,7 @@ li[data-on] .scStepFigure.scStepFigure { font-family: var(--font-en); font-weigh
 .scRuler li[data-on]::after { transform: none; }
 @container (min-aspect-ratio: 165 / 100) { .scSkin[data-deep] .scRuler li:first-child { visibility: hidden; } }
 @container (min-aspect-ratio: 175 / 100) { .scSkin:not([data-deep]) .scRuler li:last-child { visibility: hidden; } }
+@container (min-aspect-ratio: 205 / 100) { .scSkin:not([data-deep]) .scRuler li:nth-child(3) { padding-top: .4em; align-items: flex-start; } }
 
 /* 온다's waves, always going down. Off screen (no data-live) they wait. */
 .scWaves { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -141,6 +142,8 @@ li[data-on] .scStepFigure.scStepFigure { font-family: var(--font-en); font-weigh
 .scFitList small { color: #8a7a70; font: 400 14px var(--font-en); letter-spacing: .1em; }
 .scFitList h3 { margin-top: 10px; color: var(--st-ink); font-size: 27px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
 .scFitList p { margin-top: 12px; color: var(--st-body); font-size: 17.5px; line-height: 1.7; white-space: nowrap; }
+/* The page's own `text-wrap` for h3 and p would allow wrapping again. */
+.scFitList.scFitList :is(h3, p) { text-wrap-mode: nowrap; }
 
 /* ===== Sections of TreatmentStory, as these mockups have them ===== */
 .scProcess.scProcess.scProcess { background: #f5f0ed; }
@@ -176,6 +179,7 @@ li[data-on] .scStepFigure.scStepFigure { font-family: var(--font-en); font-weigh
 @media (min-width: 761px) and (max-width: 1000px) {
   .scFace { left: max(42%, 384px); }
   .scFitList { width: 312px; }
+  .scFitList h3 { font-size: min(27px, 3.2vw); }
   .scPromise.scPromise.scPromise li p { font-size: min(16.5px, 1.9vw); }
 }
 @media (min-width: 761px) {

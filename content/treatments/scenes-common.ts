@@ -68,6 +68,26 @@ export const alternativeThermage: AlternativeCard = {
   device: { src: "/uploads/equipment/glory-equipment-thermage-flx.png", alt: "써마지FLX 장비", width: 458, height: 860 },
 };
 
+export const alternativeXerf: AlternativeCard = {
+  slug: "xerf",
+  name: "세르프",
+  text: "탄력과 리프팅을,\n함께 보고 싶을 때",
+  color: "#F4ABA2",
+  tone: "light",
+  background: "/uploads/treatments/hero/xerf.webp",
+  device: { src: "/uploads/equipment/glory-equipment-xerf.png", alt: "세르프 장비", width: 480, height: 860 },
+};
+
+export const alternativeOnda: AlternativeCard = {
+  slug: "onda",
+  name: "온다 리프팅",
+  text: "지방과 탄력이,\n함께 고민일 때",
+  color: "#A9D3A0",
+  tone: "light",
+  background: "/uploads/treatments/hero/onda.webp",
+  device: { src: "/uploads/equipment/glory-equipment-onda.png", alt: "온다 리프팅 장비", width: 410, height: 860 },
+};
+
 export function alternatives(...cards: AlternativeCard[]): TreatmentAlternatives {
   return {
     cards,
