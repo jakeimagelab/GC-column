@@ -143,7 +143,9 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
           </Link>
 
           <nav className={`${styles.nav} ${homeLink ? styles.navWithHome : ""}`} aria-label="주 메뉴" data-home-intro-nav={isHome ? "" : undefined}>
-            <button type="button" className={styles.hasMenu} onMouseEnter={() => showPanel("concerns")} onFocus={() => showPanel("concerns")} onClick={() => togglePanel("concerns")} aria-expanded={panel === "concerns"}>피부 고민 <i aria-hidden="true" /></button>
+            {concernLinks
+              ? <Link href="/concerns" className={styles.hasMenu} onMouseEnter={() => showPanel("concerns")} onFocus={() => showPanel("concerns")} onClick={() => openConcern("/concerns")} aria-expanded={panel === "concerns"}>피부 고민 <i aria-hidden="true" /></Link>
+              : <button type="button" className={styles.hasMenu} onMouseEnter={() => showPanel("concerns")} onFocus={() => showPanel("concerns")} onClick={() => togglePanel("concerns")} aria-expanded={panel === "concerns"}>피부 고민 <i aria-hidden="true" /></button>}
             {menuGroups.map((group) => !group.enabled ? (
               <button key={group.slug} type="button" disabled>{group.name}</button>
             ) : group.items.length ? (
