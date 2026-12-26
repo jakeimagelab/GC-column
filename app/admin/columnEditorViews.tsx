@@ -46,6 +46,7 @@ export type ColumnPageContext = {
     changeVideo: () => void;
     editFigure: (pos: number) => void;
     cropFigure: (pos: number) => void;
+    replaceFigure: (pos: number) => void;
     requestDelete: (from: number, to: number, type: string, preview?: string) => void;
   };
 };
@@ -352,6 +353,7 @@ function FigureIsland({ data, update, context, number, pos, selected }: AtomProp
       </div>
       {pins.map((pin, index) => <span aria-hidden="true" className={page.figurePin} key={index} style={{ left: `${pin.x}%`, top: `${pin.y}%` }}>{index + 1}</span>)}
       <div className={ui.mediaButtons} data-editor-aid="">
+        <button type="button" className={ui.mediaButton} onClick={() => context.actions.replaceFigure(pos)}>바꾸기</button>
         <button type="button" className={ui.mediaButton} onClick={() => context.actions.cropFigure(pos)}>자르기</button>
         <button type="button" className={ui.mediaButton} onClick={() => context.actions.editFigure(pos)}>크기·핀·대체텍스트</button>
       </div>

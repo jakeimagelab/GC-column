@@ -84,7 +84,7 @@
 /* In the phone frame the title and byline fill the bottom of the cover. */
 .device .coverButton { top: 14px; right: 14px; bottom: auto; }
 .mediaButton { top: 14px; right: 14px; }
-/* In a small picture the two buttons go one under the other. */
+/* In a small picture the buttons wrap onto further lines. */
 .mediaButtons { position: absolute; z-index: 3; top: 14px; right: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: calc(100% - 20px); }
 @media (max-width: 640px) { [data-figure-size="small"] .mediaButtons { top: 6px; right: 6px; gap: 6px; max-width: calc(100% - 12px); } }
 .mediaButtons .mediaButton { position: static; white-space: nowrap; }

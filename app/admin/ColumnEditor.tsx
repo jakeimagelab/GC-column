@@ -24,7 +24,7 @@ import { SITE_URL } from "@/content/site";
 import { concernKeys } from "@/lib/column-filters";
 import { columnTrustChips, doctorExperienceYears } from "@/lib/clinicProfile";
 import { fillShortAnswer, numberArticleSections } from "@/lib/adminColumns";
-import { confirmedKeySentences, getColumnSentences, normalizedSentence } from "@/lib/columnWebzine";
+import { confirmedKeySentences, getColumnSentences, normalizedSentence, sizedColumnFigure } from "@/lib/columnWebzine";
 import { columnToEditorDoc, editorDocToColumn, safeHref, textNode } from "@/lib/columnEditorDoc";
 import { PUBLISH_CATEGORIES, columnPublishIssues } from "@/lib/columnPublishCheck";
 import { columnArticleStyle } from "@/lib/columnArticleStyle";
@@ -230,6 +230,12 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   const [confirm, confirmElement] = useConfirm();
   const fileInput = useRef<HTMLInputElement>(null);
   const coverInput = useRef<HTMLInputElement>(null);
+  const figureInput = useRef<HTMLInputElement>(null);
+  // The figure waiting for its new picture (바꾸기), followed through edits.
+  const replaceTarget = useRef<{ pos: number; src: string } | null>(null);
+  const replacing = useRef(false);
+  // A notice about it, which autosaving must not clear.
+  const figureNotice = useRef("");
   const canvasRef = useRef<HTMLDivElement>(null);
   const imageTarget = useRef<number | undefined>(undefined);
   const aiTarget = useRef<number | undefined>(undefined);
@@ -270,6 +276,12 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
     onTransaction: ({ transaction }) => {
       if (transaction.docChanged) {
         if (imageTarget.current !== undefined) imageTarget.current = transaction.mapping.map(imageTarget.current, 1);
+        const target = replaceTarget.current;
+        if (target) {
+          // No longer one block of its own: moved or deleted.
+          const pos = transaction.mapping.map(target.pos, 1);
+          replaceTarget.current = transaction.mapping.map(target.pos + 1, -1) - pos === 1 ? { ...target, pos } : null;
+        }
         if (aiTarget.current !== undefined) aiTarget.current = transaction.mapping.map(aiTarget.current, 1);
       }
       rerender(n => n + 1);
@@ -287,11 +299,12 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
   // Menus live in the canvas, outside the phone frame (which clips its page).
   const menuHost = useCallback(() => canvasRef.current ?? document.body, []);
   // Things the canvas shows around the text (cover, byline, video, chips).
-  const actions = useRef({ changeCover: () => {}, changeVideo: () => {}, editFigure: (pos: number) => { void pos; }, cropFigure: (pos: number) => { void pos; }, requestDelete: (from: number, to: number, type: string) => { void from; void to; void type; } });
+  const actions = useRef({ changeCover: () => {}, changeVideo: () => {}, editFigure: (pos: number) => { void pos; }, cropFigure: (pos: number) => { void pos; }, replaceFigure: (pos: number) => { void pos; }, requestDelete: (from: number, to: number, type: string) => { void from; void to; void type; } });
   actions.current.changeCover = () => coverInput.current?.click();
   actions.current.changeVideo = () => setVideoOpen(true);
   actions.current.editFigure = (pos) => setFigureEdit(pos);
   actions.current.cropFigure = (pos) => setFigureCrop(pos);
+  actions.current.replaceFigure = (pos) => chooseReplacement(pos);
   actions.current.requestDelete = (from, to, type) => { if (editor) requestBlockDelete(editor, from, to, type); };
   const keys = useMemo(() => confirmedKeySentences(column), [column]);
   const relatedTreatments = useMemo(() => column.treatmentSlugs.flatMap((slug) => { const treatment = getTreatment(slug); return treatment ? [treatment] : []; }), [column.treatmentSlugs]);
@@ -304,7 +317,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
       primaryTreatmentName: column.primaryTreatment ? getTreatment(column.primaryTreatment)?.name : undefined,
       faq: { eyebrow: getText(content, "column.detail.faq.eyebrow"), title: getText(content, "column.detail.faq.title"), meta: getText(content, "column.detail.faq.meta"), answerLabel: getText(content, "column.detail.faq.answerLabel") },
       tableHint: getText(content, "column.detail.table.scrollHint"),
-      actions: { changeCover: () => actions.current.changeCover(), changeVideo: () => actions.current.changeVideo(), editFigure: (pos) => actions.current.editFigure(pos), cropFigure: (pos) => actions.current.cropFigure(pos), requestDelete: (from, to, type) => actions.current.requestDelete(from, to, type) },
+      actions: { changeCover: () => actions.current.changeCover(), changeVideo: () => actions.current.changeVideo(), editFigure: (pos) => actions.current.editFigure(pos), cropFigure: (pos) => actions.current.cropFigure(pos), replaceFigure: (pos) => actions.current.replaceFigure(pos), requestDelete: (from, to, type) => actions.current.requestDelete(from, to, type) },
     });
   }, [editor, column, content, keys, relatedTreatments]);
   useEffect(() => {
@@ -336,7 +349,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
     if (busy.current || conflict.current) return false;
     const snapshot = working.current;
     if (!publish && snapshot === saved.current) return true;
-    busy.current = true; setPhase("saving"); setMessage("");
+    busy.current = true; setPhase("saving"); setMessage((current) => current && current === figureNotice.current ? current : "");
     try {
       const result = await saveColumn(row.id, version.current, snapshot, publish);
       if (!result.ok) { conflict.current = !!result.conflict; setPhase(result.conflict ? "conflict" : "error"); setMessage(result.message); return false; }
@@ -455,6 +468,39 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
       setMessage("");
     } catch { setMessage("사진을 올리지 못했습니다."); }
     finally { setImageBusy(false); }
+  }
+  function chooseReplacement(pos: number) {
+    const node = editor?.state.doc.nodeAt(pos);
+    if (replacing.current || imageBusy || conflict.current || node?.type.name !== "columnFigure") return;
+    replaceTarget.current = { pos, src: String(node.attrs.data?.src ?? "") };
+    figureInput.current?.click();
+  }
+  // Only the picture changes: its place, size, caption, 대체텍스트 and pins stay.
+  // What belonged to the old picture (crop, source, AI mark) goes. The old file
+  // is kept for 되돌리기 and earlier versions.
+  async function replaceFigure(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !editor || replacing.current) return;
+    const tell = (text: string) => { figureNotice.current = text; setMessage(text); };
+    replacing.current = true; setImageBusy(true); tell("그림을 바꾸는 중입니다…");
+    try {
+      if (file.size > 3.5 * 1024 * 1024) { tell("그림을 바꾸지 못했습니다. 3.5MB 이하의 이미지를 선택해 주세요."); return; }
+      const form = new FormData(); form.set("image", file);
+      const result = await uploadColumnImage(row.id, form);
+      if (!result.src) { tell(`그림을 바꾸지 못했습니다. ${result.message ?? "잠시 후 다시 시도해 주세요."}`); return; }
+      const target = replaceTarget.current;
+      const node = target && !editor.isDestroyed ? editor.state.doc.nodeAt(target.pos) : null;
+      if (conflict.current || !target || node?.type.name !== "columnFigure" || node.attrs.data?.src !== target.src) { tell("올리는 동안 그림이 옮겨지거나 지워져 바꾸지 않았습니다. 다시 시도해 주세요."); return; }
+      const { original, crop, aiGenerated, source, ...kept } = node.attrs.data as ColumnFigureImage;
+      void original; void crop; void aiGenerated; void source;
+      // Some older pictures get their size from their file (sizedColumnFigure).
+      const data: ColumnFigureImage = { ...kept, size: sizedColumnFigure(node.attrs.data as ColumnFigureImage).size, src: result.src, width: result.width, height: result.height };
+      editor.view.dispatch(closeHistory(editor.state.tr).setNodeMarkup(target.pos, undefined, { ...node.attrs, data }));
+      editor.view.dispatch(closeHistory(editor.state.tr));
+      tell(`그림을 바꿨습니다. 대체텍스트와 출처를 확인해 주세요.${kept.pins?.length ? " 번호 핀 위치도 확인해 주세요." : ""}`);
+    } catch { tell("그림을 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요."); }
+    finally { replacing.current = false; replaceTarget.current = null; setImageBusy(false); }
   }
   const nearestSectionEnd = () => {
     if (!editor) return undefined;
@@ -656,6 +702,7 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
     {message ? <div className={styles.notice} role="alert"><span>{message}</span><button type="button" aria-label="닫기" onClick={() => setMessage("")}>×</button></div> : null}
     <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={(e: ChangeEvent<HTMLInputElement>) => { setSelectedImage(e.target.files?.[0] ?? null); e.target.value = ""; }} />
     <input ref={coverInput} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={(event) => void changeCover(event)} />
+    <input ref={figureInput} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={(event) => void replaceFigure(event)} />
 
     <div className={styles.canvas} ref={canvasRef} data-viewport={mobileView ? "mobile" : "pc"}>
       <div className={mobileView ? styles.device : styles.fullWidth} ref={deviceRef} style={mobileView ? { width: deviceWidth } : undefined} data-device-width={mobileView ? deviceWidth : undefined}>
