@@ -47,7 +47,7 @@ export function layoutBlock(node: JSONContent | undefined): LayoutBlock {
     if (part.marks?.some((mark) => mark.type === "highlight")) for (let i = 0; i < part.text.length; i++) marked.push(text.length + i);
     text += part.text;
   }
-  return { text, marked };
+  return { text, marked, manual: node?.attrs?.manualBreaks === true };
 }
 
 function characters(node: JSONContent, layout?: TextLayout): Char[] {

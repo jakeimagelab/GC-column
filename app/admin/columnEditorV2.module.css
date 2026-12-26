@@ -40,6 +40,8 @@
 .pageCanvas :global(.ProseMirror) > [data-editor-faq] + [data-editor-faq] > div { padding-top: 0; }
 .pageCanvas :global(.ProseMirror) > [data-editor-faq]:has(+ [data-editor-faq]) > div { padding-bottom: 0; }
 .pageCanvas :global(.ProseMirror) > [data-editor-faq] + [data-editor-faq] > div > div { border-top: 0; }
+/* An automatic title line ends in a <br> here (columnEditorLayout.ts). */
+.pageCanvas :global(.le)::after { content: none; }
 /* Review notes ([광고 검토] …) are left out as on the page; EditorInlineAids
    marks them from outside the text. */
 .pageCanvas :global(.rv) { display: none; }

@@ -308,6 +308,8 @@ export function sanitizeEditorDoc(input: JSONContent): ColumnEditorDoc {
     const safe: A = {};
     for (const key of ["raw", "en", "no", "eyebrow", "placement"] as const) if (typeof a[key] === "string") safe[key] = a[key];
     for (const key of ["hadMetadata", "hadInlineFigures", "hadBodyStyles", "hasNote"] as const) if (typeof a[key] === "boolean") safe[key] = a[key];
+    // Line breaks set by hand (lib/columnTextLayout.ts).
+    if (a.manualBreaks === true && ["columnTitle", "shortAnswerTitle", "paragraph"].includes(node.type!)) safe.manualBreaks = true;
     if (a.typography) safe.typography = cleanTextStyle(a.typography);
     if (node.type === "doc" && Array.isArray(a.keySentences)) safe.keySentences = a.keySentences.slice(0, 3).map(value => text(value, 4000));
     if (a.meta && node.type === "columnSection") {

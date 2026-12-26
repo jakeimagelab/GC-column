@@ -61,7 +61,7 @@ export function ColumnHero({ doc, context }: { doc: JSONContent; context: Column
           <div className={styles.issueLine} data-detail-entry="breadcrumb">
             <span>{context.categoryEn}</span><span aria-hidden="true">·</span><span>{`${column.readMinutes} MIN READ`}</span>
           </div>
-          <h1 {...textProps(title)}><ColumnRichText node={title} layout={titleLayout(textOf(title))} showReview={context.showReview} /></h1>
+          <h1 {...textProps(title)}><ColumnRichText node={title} layout={titleLayout(layoutBlock(title))} showReview={context.showReview} /></h1>
           <div className={styles.bylineRow} data-detail-entry="byline">
             <div className={styles.byline}>
               <ImageSlot className={styles.avatar} label="" alt={photo.alt} image={photo} sizes="52px" />

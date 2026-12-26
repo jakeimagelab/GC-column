@@ -65,7 +65,7 @@
   font-weight: 400;
   line-height: 1.36;
   letter-spacing: -.02em;
-  white-space: pre-line;
+  white-space: pre-wrap;
   text-wrap: balance;
   text-shadow: 0 1px 24px rgb(20 14 10 / 25%);
 }
@@ -125,7 +125,7 @@
 .article [id], .faqBand { scroll-margin-top: 112px; }
 .shortAnswer { padding-top: 30px; border-top: 3px solid var(--cover); }
 .shortAnswer > span { font: 400 11px var(--font-en); letter-spacing: 4px; color: #8C7B6B; text-transform: uppercase; }
-.shortAnswer h2 { margin: 10px 0 22px; font: 400 28px/1.45 var(--webzine-serif); letter-spacing: -.02em; white-space: pre-line; }
+.shortAnswer h2 { margin: 10px 0 22px; font: 400 28px/1.45 var(--webzine-serif); letter-spacing: -.02em; white-space: pre-wrap; }
 .shortAnswer > p { margin: 0 0 22px; font-size: 17px; line-height: 1.9; }
 .shortAnswer > p:last-child { margin-bottom: 0; }
 .verdict { padding-left: 18px; border-left: 2px solid var(--section-accent); font-family: var(--webzine-serif); font-size: 21px; line-height: 1.7; }
@@ -141,7 +141,7 @@
 .page :global(.sl) { display: block; white-space: pre-line; word-break: keep-all; line-break: strict; text-wrap: pretty; }
 .page :global(.sl + .sl) { margin-top: 2px; }
 .page :global(.key) { background: linear-gradient(transparent 58%, #F7D9CC 58%); padding: 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.page :global(.nb) { white-space: nowrap; }
+.page :global(.nb) { white-space: pre; }
 /* Shared text layout (lib/columnTextLayout.ts), the same on the page and in
    the editor: highlighted (형광펜) text reads bold and only the section's
    chosen sentence gets the marker; other key sentences are bold; a title
@@ -150,9 +150,11 @@
 .page :global(.kb) { font-weight: 700; }
 .page :global(.le)::after { content: "\A"; white-space: pre; }
 .page :global(.br-flat) { display: none; }
+/* Spaces at a line's end (.ts) take no room where lines are balanced. */
+.articleCover h1 :global(.ts), .shortAnswer h2 :global(.ts), .quickPoints :global(.ts), .articleSection h2 :global(.ts), .pullQuote :global(.ts) { white-space: pre-line; }
 /* Text blocks keep their spaces, as in the editor (ProseMirror needs
-   pre-wrap); zero specificity, so a block's own white-space rule wins on
-   both sides. */
+   pre-wrap): every typed space shows. Zero specificity, so a block's own
+   white-space rule wins on both sides. */
 :where(.textBlock) { white-space: pre-wrap; }
 .answerLead + .quickAnswer { margin-top: 56px; }
 .quickAnswer { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
@@ -160,7 +162,7 @@
 .quickCopy > span { display: inline-block; color: #8C7B6B; font-size: 13px; font-weight: 500; }
 .quickCopy > p { margin: 18px 0; font: 400 22px/1.75 var(--webzine-serif); }
 .quickPoints { list-style: none; padding: 0; margin: 20px 0 0; counter-reset: qp; }
-.quickPoints li { position: relative; padding-left: 34px; font-size: 17px; line-height: 1.9; white-space: pre-line; counter-increment: qp; }
+.quickPoints li { position: relative; padding-left: 34px; font-size: 17px; line-height: 1.9; white-space: pre-wrap; counter-increment: qp; }
 .quickPoints li + li { margin-top: 14px; }
 .quickPoints li::before { content: counter(qp, decimal-leading-zero); position: absolute; top: 0; left: 0; color: var(--section-accent); font: 400 13px/1.9 var(--font-en); }
 .summaryContinuation { display: block; margin-top: 7px; }
@@ -186,6 +188,7 @@
   letter-spacing: -.02em;
   white-space: pre-line;
 }
+.articleSection h2 { white-space: pre-wrap; }
 .lead { margin: 0 0 28px; font: 400 22px/1.75 var(--webzine-serif); color: #231C17; }
 .lead strong { font-weight: 400; }
 .articleSection > p, .webzineParagraph { margin: 0 0 28px; color: #3A3028; font-family: var(--font-sans); font-size: 17px; font-weight: 400; line-height: 1.9; word-break: keep-all; line-break: strict; overflow-wrap: anywhere; }
@@ -245,7 +248,7 @@
   background: var(--cover);
   color: #fff;
   font: 400 32px/1.6 var(--webzine-serif);
-  white-space: pre-line;
+  white-space: pre-wrap;
 }
 .pullQuote::before { content: "KEY POINT"; display: block; margin-bottom: 22px; font: 500 11px var(--font-en); letter-spacing: .3em; color: rgba(255, 255, 255, .55); }
 .reviewNotes { margin-top: 26px; border: 1px dashed var(--line); background: #fff; }

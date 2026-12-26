@@ -8,6 +8,9 @@
 // chunks, and every chunk after the first holds at least two 어절, so a
 // single word ("차이," etc.) is never left alone on a line at any width.
 //
+// A title whose breaks were set by hand (manual) has only its explicit line
+// breaks as line ends; its lines are chunked the same way.
+//
 // The text is never rewritten: joining every chunk's text and separator and
 // every line's separator gives back the original title exactly.
 
@@ -52,7 +55,7 @@ function wordCount(text: string) {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-function splitPhraseLines(title: string): { text: string; sep: string }[] {
+function splitPhraseLines(title: string, manual: boolean): { text: string; sep: string }[] {
   const lines: { text: string; sep: string }[] = [];
   let depth = 0;
   let start = 0;
@@ -63,7 +66,7 @@ function splitPhraseLines(title: string): { text: string; sep: string }[] {
     else if (CLOSE.test(character)) depth = Math.max(0, depth - 1);
     let cut = -1;
     if (character === "\n") cut = index;
-    else if (!depth && LINE_END.test(character)) {
+    else if (!manual && !depth && LINE_END.test(character)) {
       cut = index + 1;
       while (cut < title.length && LINE_END_TAIL.test(title[cut])) cut++;
       if (cut < title.length && !/\s/.test(title[cut])) cut = -1;
@@ -180,6 +183,6 @@ function chunkLine(text: string): TitleChunk[] {
   return chunks;
 }
 
-export function titleLines(title: string): TitleLine[] {
-  return mergeSingleWordLines(splitPhraseLines(title)).map((line) => ({ chunks: chunkLine(line.text), sep: line.sep }));
+export function titleLines(title: string, manual = false): TitleLine[] {
+  return mergeSingleWordLines(splitPhraseLines(title, manual)).map((line) => ({ chunks: chunkLine(line.text), sep: line.sep }));
 }

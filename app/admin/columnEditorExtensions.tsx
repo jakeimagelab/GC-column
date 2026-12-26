@@ -12,7 +12,8 @@ import { paragraphBreakSuggestions, safeHref } from "@/lib/columnEditorDoc";
 import { findAdRuleWarnings } from "@/lib/adRules";
 import page from "@/app/column/[slug]/page.module.css";
 import { AnswerView, AtomView, HeroView, SectionHeaderView, SectionView, SummaryView, pageStore, styleText } from "./columnEditorViews";
-import { layoutDecorations } from "./columnEditorLayout";
+import { layoutDecorations, type LayoutContext } from "./columnEditorLayout";
+import { columnManualBreaks, manualBreaksKey } from "./columnManualBreaks";
 import styles from "./columnEditorV2.module.css";
 
 export const BLOCK_TYPES = new Set(["paragraph", "lead", "pullQuote", "heading", "sectionHeader", "columnTitle", "shortAnswerTitle", "summaryPoint", "answerNote", "columnSection", "shortAnswerBox", "summaryBox", "columnFigure", "comparisonTable", "twoCards", "calloutCard", "columnFaq", "columnDivider", "blockquote", "bulletList", "orderedList"]);
@@ -53,7 +54,7 @@ export function moveEditorBlock(editor: Editor, pos: number, direction: -1 | 1) 
   if (!parent.canReplace(Math.min(index, other), Math.max(index, other) + 1, replacement)) return false;
   const tr = state.tr.replaceWith(start, end, replacement), target = direction === -1 ? start : start + sibling.nodeSize;
   tr.setSelection(node.isTextblock ? TextSelection.near(tr.doc.resolve(target + 1)) : NodeSelection.create(tr.doc, target));
-  editor.view.dispatch(tr.scrollIntoView()); return true;
+  editor.view.dispatch(tr.setMeta(manualBreaksKey, {}).scrollIntoView()); return true;
 }
 
 export function activeBlock(editor: Editor): { pos: number; node: PMNode } | null {
@@ -68,11 +69,13 @@ export function activeBlock(editor: Editor): { pos: number; node: PMNode } | nul
 }
 
 const commonAttrs = { raw: { default: "" }, typography: { default: null }, no: { default: null }, en: { default: null } };
+// Blocks whose line breaks can be set by hand (columnManualBreaks.ts).
+const manualBreakTypes = new Set(["columnTitle", "shortAnswerTitle", "paragraph"]);
 const textClasses: Record<string, string> = { lead: page.lead, pullQuote: page.pullQuote, heading: page.subheading };
 function textExtension(name: string, tag = "p") {
   return Node.create({
     name, group: "block", content: "inline*", draggable: false,
-    addAttributes: () => commonAttrs,
+    addAttributes: () => manualBreakTypes.has(name) ? { ...commonAttrs, manualBreaks: { default: false } } : commonAttrs,
     parseHTML: () => [name === "paragraph" ? { tag: "p" } : { tag: `[data-column-node="${name}"]`, priority: 60 }],
     renderHTML: ({ node }) => {
       const attrs: Record<string, string> = { "data-column-node": name };
@@ -144,6 +147,11 @@ const AD_HIGHLIGHT = "column-ad-warning";
 const placeholders: Record<string, string> = {
   paragraph: "새 문단을 쓰거나 + 를 눌러 카드 추가", shortAnswerTitle: "짧은 답 제목을 입력하세요.", summaryPoint: "핵심 요약을 입력하세요.",
   answerNote: "보충 설명 입력 (선택)", lead: "도입 문장을 입력하세요.", pullQuote: "인용문을 입력하세요.", heading: "소제목을 입력하세요.",
+};
+
+const layoutContext = (editor: Editor): LayoutContext => {
+  const context = pageStore(editor).context;
+  return { keys: context?.keys ?? [], verdictNames: context?.verdictNames ?? [], eyebrow: context?.column.shortAnswer?.eyebrow };
 };
 
 const ColumnSafety = Extension.create({
@@ -230,8 +238,7 @@ const ColumnSafety = Extension.create({
           return false;
         },
         decorations(state) {
-          const context = pageStore(editor).context;
-          const decorations: Decoration[] = layoutDecorations(state, { keys: context?.keys ?? [], verdictNames: context?.verdictNames ?? [], eyebrow: context?.column.shortAnswer?.eyebrow });
+          const decorations: Decoration[] = layoutDecorations(state, layoutContext(editor));
           const $cursor = state.selection.$from;
           state.doc.descendants((node, pos) => {
             if (!node.isTextblock) return;
@@ -259,7 +266,7 @@ export function columnExtensions() {
     Underline.configure({ HTMLAttributes: { class: page.editorUnderline } }),
     Link.configure({ openOnClick: false, autolink: false, isAllowedUri: url => !!safeHref(url) }),
     Highlight.configure({ HTMLAttributes: { class: "key" } }),
-    Accent, LeadEmphasis, ColumnSafety,
+    Accent, LeadEmphasis, ColumnSafety, columnManualBreaks(layoutContext),
     ...[["paragraph", "p"], ["columnTitle", "h1"], ["sectionHeader", "h2"], ["lead", "p"], ["pullQuote", "blockquote"], ["heading", "h3"], ["shortAnswerTitle", "h2"], ["summaryPoint", "li"], ["answerNote", "small"]].map(([name, tag]) => textExtension(name, tag)),
     ...(["columnSection", "shortAnswerBox", "summaryBox"] as const).map(groupExtension),
     ...["columnFigure", "comparisonTable", "twoCards", "calloutCard", "columnFaq", "columnDivider"].map(dataExtension),
@@ -280,7 +287,7 @@ export function splitSelectedParagraph(editor: Editor) {
   const tr = state.tr.replaceWith(pos, pos + node.nodeSize, replacement);
   const selectedStart = pos + 1 + (left.size ? left.size + 2 : 0);
   tr.setSelection(from !== to && selected.size ? TextSelection.create(tr.doc, selectedStart, selectedStart + selected.size) : TextSelection.near(tr.doc.resolve(Math.min(pos + parts[0].size + 3, tr.doc.content.size))));
-  editor.view.dispatch(tr.scrollIntoView()); return true;
+  editor.view.dispatch(tr.setMeta(manualBreaksKey, {}).scrollIntoView()); return true;
 }
 
 const newSection = (content: JSONContent) => ({ type: "columnSection", attrs: { meta: { id: `section-${crypto.randomUUID()}`, no: "01", kind: "section" } }, content: [{ type: "sectionHeader" }, content] });

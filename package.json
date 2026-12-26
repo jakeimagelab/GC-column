@@ -15,7 +15,7 @@
     "images:apply": "node scripts/images-apply.mjs",
     "test:ga4": "node --experimental-strip-types --test tests/ga4Sources.test.mjs",
     "test:geo": "node --experimental-strip-types --test tests/geoKeywords.test.mjs tests/geoMeasure.test.mjs",
-    "test:columns": "node --experimental-strip-types --test tests/columnLayout.test.mjs tests/columnLayoutRender.test.mjs tests/titleLines.test.mjs",
+    "test:columns": "node --experimental-strip-types --test tests/columnLayout.test.mjs tests/columnLayoutRender.test.mjs tests/titleLines.test.mjs tests/columnManualBreaks.test.mjs",
     "line-groups": "node --experimental-strip-types scripts/line-groups.mjs",
     "line-groups:dry-run": "node --experimental-strip-types scripts/line-groups.mjs --dry-run",
     "test:line-groups": "node --experimental-strip-types --test tests/lineBreakGroups.test.mjs",

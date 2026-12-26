@@ -19,16 +19,19 @@ export type LayoutKind =
   | "bold" // another confirmed key sentence
   | "nb" // a no-break group (white-space: nowrap)
   | "lineEnd" // a forced line break after this range (title phrase lines)
+  | "trail" // spaces at the end of a line: they take no room
   | "name"; // a treatment name in the short answer's conclusion
 export type LayoutRange = { from: number; to: number; kind: LayoutKind; label?: string };
 // What a hard line break does: always break, break only from 768px up
 // (mid-sentence), or never break (the conclusion sentence reads as one line).
 export type BreakKind = "hard" | "soft" | "flat";
 export type TextLayout = { ranges: LayoutRange[]; breaks: { at: number; kind: BreakKind }[]; verdict?: boolean };
-export type LayoutBlock = { text: string; marked: number[] };
+// manual: the editor set this block's line breaks by hand (manualBreaks), so
+// the automatic ones (title phrase lines, the one-line conclusion) are off.
+export type LayoutBlock = { text: string; marked: number[]; manual?: boolean };
 
 // Class names used by both renderers (see page.module.css).
-export const LAYOUT_CLASS: Record<LayoutKind, string> = { hide: "rv", key: "key", bold: "kb", nb: "nb", lineEnd: "le", name: "vn" };
+export const LAYOUT_CLASS: Record<LayoutKind, string> = { hide: "rv", key: "key", bold: "kb", nb: "nb", lineEnd: "le", trail: "ts", name: "vn" };
 export const BREAK_CLASS: Record<BreakKind, string | undefined> = { hard: undefined, soft: "br-body", flat: "br-flat" };
 
 const REVIEW = /\s*\[(원장 확인|광고 검토)\]/g;
@@ -86,13 +89,19 @@ function lineStarts(text: string) {
   return lines;
 }
 
+// Spaces before a line break or at the very end. They never show, so they must
+// not count when the browser balances the lines (titles, summary, headings).
+function trailingSpaces(visible: string, map: number[]) {
+  return [...visible.matchAll(/[ \t]+(?=\n|$)/g)].flatMap((match) => mapped(map, match.index, match.index + match[0].length, "trail") ?? []);
+}
+
 // Phrase lines that each start on a new line, wrapping only between their
 // no-break chunks (lib/titleLines.ts).
-export function titleLayout(text: string, key = false): TextLayout {
+export function titleLayout({ text, manual }: Pick<LayoutBlock, "text" | "manual">, key = false): TextLayout {
   const hidden = hiddenRanges(text);
   const { visible, map } = project(text, hidden);
-  const ranges: LayoutRange[] = [...hidden];
-  const lines = titleLines(visible);
+  const ranges: LayoutRange[] = [...hidden, ...trailingSpaces(visible, map)];
+  const lines = titleLines(visible, manual);
   let offset = 0;
   lines.forEach((line, index) => {
     for (const chunk of line.chunks) {
@@ -104,13 +113,25 @@ export function titleLayout(text: string, key = false): TextLayout {
     // holds a hard line break.
     if (index < lines.length - 1 && line.sep && !line.sep.includes("\n")) {
       const range = mapped(map, offset, offset + line.sep.length, "lineEnd");
-      if (range) ranges.push(range);
+      if (range) ranges.push(range, { ...range, kind: "trail" });
     }
     offset += line.sep.length;
   });
   if (key && visible.trim()) ranges.push({ from: 0, to: text.length, kind: "key" });
   return { ranges, breaks: breaksOf(text, "hard") };
 }
+
+// What a block's automatic breaks are in its text once it goes manual: a title
+// phrase line ends in a real line break, an unseen break becomes the space it
+// is shown as. Nothing moves on screen.
+export function manualBreakEdits(layout: TextLayout): { from: number; to: number; text: "\n" | " " }[] {
+  return [
+    ...layout.ranges.flatMap(({ from, to, kind }) => kind === "lineEnd" ? [{ from, to, text: "\n" as const }] : []),
+    ...layout.breaks.flatMap(({ at, kind }) => kind === "flat" ? [{ from: at, to: at + 1, text: " " as const }] : []),
+  ].sort((a, b) => a.from - b.from);
+}
+
+const bodyBreak = (previous: string): BreakKind => SENTENCE_END.test(previous) ? "hard" : "soft";
 
 function breaksOf(text: string, kind: BreakKind | ((previousLine: string) => BreakKind)) {
   const lines = lineStarts(text);
@@ -126,7 +147,7 @@ function breaksOf(text: string, kind: BreakKind | ((previousLine: string) => Bre
 export function bodyLayout(text: string, options: { highlight?: { from: number; to: number }; boldKeys?: string[]; breaks?: "soft" | "hard"; groups?: boolean } = {}): TextLayout {
   const hidden = hiddenRanges(text);
   const { visible, map } = project(text, hidden);
-  const ranges: LayoutRange[] = [...hidden];
+  const ranges: LayoutRange[] = [...hidden, ...(options.breaks === "hard" ? trailingSpaces(visible, map) : [])];
   if (options.highlight && options.highlight.to > options.highlight.from) ranges.push({ ...options.highlight, kind: "key" });
   const boldKeys = options.boldKeys ?? [];
   for (const line of lineStarts(visible)) {
@@ -145,8 +166,7 @@ export function bodyLayout(text: string, options: { highlight?: { from: number; 
       if (original && boldKeys.includes(sentence.text) && !(options.highlight && options.highlight.from <= original.from && original.to <= options.highlight.to)) ranges.push(original);
     }
   }
-  const kind = options.breaks === "hard" ? "hard" : (previous: string) => SENTENCE_END.test(previous) ? "hard" as const : "soft" as const;
-  return { ranges, breaks: breaksOf(text, kind) };
+  return { ranges, breaks: breaksOf(text, options.breaks === "hard" ? "hard" : bodyBreak) };
 }
 
 // Sentence ranges over one line of plain text (columnSentences parses
@@ -197,14 +217,15 @@ export function sectionLayouts(blocks: ({ type: string } & LayoutBlock)[], keys:
 }
 
 // The short answer: title, paragraphs (the last one is the conclusion,
-// unless it holds the highlighted sentence) and the key sentence list.
+// unless it holds the highlighted sentence: one line, until its breaks are set
+// by hand) and the key sentence list.
 export function answerLayouts(title: LayoutBlock, paragraphs: LayoutBlock[], keys: string[], verdictNames: string[]) {
   const visible = paragraphs.map((block) => block.text.replace(REVIEW, "").trim() ? block : null);
   const chosen = sectionHighlight(visible, keys);
   const titleKey = !chosen && keys.includes(normalizedSentence(title.text));
   const last = visible.reduce((found, block, index) => block ? index : found, -1);
   return {
-    title: titleLayout(title.text, titleKey),
+    title: titleLayout(title, titleKey),
     keyListHighlight: !chosen && !titleKey,
     paragraphs: paragraphs.map((block, index): TextLayout => {
       if (index === last && chosen?.block !== index) {
@@ -214,7 +235,7 @@ export function answerLayouts(title: LayoutBlock, paragraphs: LayoutBlock[], key
           const name = names.find((value) => block.text.startsWith(value, at));
           if (name) { ranges.push({ from: at, to: at + name.length, kind: "name" }); at += name.length; } else at++;
         }
-        return { ranges, breaks: breaksOf(block.text, "flat"), verdict: true };
+        return { ranges, breaks: breaksOf(block.text, block.manual ? bodyBreak : "flat"), verdict: true };
       }
       const highlight = chosen?.block === index ? { from: chosen.from, to: chosen.to } : undefined;
       return bodyLayout(block.text, { highlight, boldKeys: keys });
@@ -222,7 +243,9 @@ export function answerLayouts(title: LayoutBlock, paragraphs: LayoutBlock[], key
   };
 }
 
-// Hidden markers only (summary points, notes, headings).
+// Hidden markers and spaces at line ends only (summary points, notes, headings).
 export function plainLayout(text: string): TextLayout {
-  return { ranges: hiddenRanges(text), breaks: breaksOf(text, "hard") };
+  const hidden = hiddenRanges(text);
+  const { visible, map } = project(text, hidden);
+  return { ranges: [...hidden, ...trailingSpaces(visible, map)], breaks: breaksOf(text, "hard") };
 }
