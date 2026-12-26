@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
 import { concernsPage } from "@/content/concerns";
 import shared from "./concerns.module.css";
 import styles from "./ConcernHero.module.css";
@@ -14,6 +14,9 @@ const WIDE = "(min-width: 901px)";
 type Box = { x: number; y: number; width: number; height: number };
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const ease = (value: number) => { const t = clamp(value, 0, 1); return t * t * (3 - 2 * t); };
+
+// The photo fades in once it is ready (.photo img[data-ready]).
+const show = (event: SyntheticEvent<HTMLImageElement>) => { event.currentTarget.dataset.ready = ""; };
 
 // The first screen: one photo fills it, then moves to its place while the words
 // come in and the highlighter is drawn. Steps and timing (0 to 1 over the section)
@@ -105,7 +108,7 @@ export function ConcernHero({ word }: { word: ReactNode }) {
     <section className={styles.hero} ref={section}>
       <div className={styles.stage} ref={stage}>
         <div className={styles.photo}>
-          <Image ref={picture} src={photo.src} alt={photo.label} width={photo.width} height={photo.height} preload sizes="max(100vw, 150vh)" />
+          <Image ref={picture} src={photo.src} alt={photo.label} width={photo.width} height={photo.height} preload sizes="max(100vw, 150vh)" onLoad={show} onError={show} />
         </div>
         <div className={styles.cover} ref={cover} aria-hidden="true" />
         <div className={`${shared.wrap} ${styles.columns}`}>

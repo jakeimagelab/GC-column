@@ -74,6 +74,8 @@
   .stage { position: sticky; top: var(--hh); height: calc(100vh - var(--hh)); height: calc(100svh - var(--hh)); }
   .photo { inset: 0; height: auto; }
   .photo img, .cover, .hero [data-rise] { will-change: transform; }
+  .photo img { opacity: 0; }
+  .photo img[data-ready] { animation: appear 1.6s cubic-bezier(.4, 0, .3, 1) forwards; }
   .cover { display: block; transform: translateX(-100%); }
   .columns { height: 100%; min-height: 0; }
   .hero [data-rise] { opacity: 0; }
@@ -85,3 +87,4 @@
   /* Gives way when the words need the room. */
   .slot { height: auto; min-height: 0; flex: 0 1 var(--photo); }
 }
+@keyframes appear { to { opacity: 1; } }
