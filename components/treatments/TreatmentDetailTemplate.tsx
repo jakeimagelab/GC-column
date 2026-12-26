@@ -292,8 +292,10 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
   </section> : null;
 
   return (
-    <main className={`${styles.page} ${treatment.point ? story.pointTheme : ""}${treatment.variant ? ` ${story[treatment.variant]}` : ""}`} style={theme}>
+    <>
+      {/* Outside <main>: its overflow: clip can carry the fixed header away on iPhones. */}
       <ColumnHeader content={content} variant="overlay" page="home" lightOnScroll promotionOpen={promotionOpen} heroTone={heroVisual?.tone} columnCategories={columnCategories} />
+    <main className={`${styles.page} ${treatment.point ? story.pointTheme : ""}${treatment.variant ? ` ${story[treatment.variant]}` : ""}`} style={theme}>
       {heroProps && openingScreen ? (
         <TreatmentScreenScroll
           title={mechanismTitle}
@@ -596,5 +598,6 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
 
       <TreatmentFooter content={content} doctor={treatment.doctor} />
     </main>
+    </>
   );
 }

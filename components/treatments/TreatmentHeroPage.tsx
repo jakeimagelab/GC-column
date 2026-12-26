@@ -12,15 +12,18 @@ import styles from "./TreatmentDetailTemplate.module.css";
 // (heroOnlyTreatmentSlugs in content/treatments.ts).
 export function TreatmentHeroPage({ treatment, visual, content, promotionOpen = false, columnCategories }: { treatment: Treatment; visual: TreatmentHeroVisual; content: SiteContent; promotionOpen?: boolean; columnCategories?: readonly string[] }) {
   return (
-    <main className={styles.page}>
+    <>
+      {/* Outside <main>: its overflow: clip can carry the fixed header away on iPhones. */}
       <ColumnHeader content={content} variant="overlay" page="home" lightOnScroll promotionOpen={promotionOpen} heroTone={visual.tone} columnCategories={columnCategories} />
-      <TreatmentHero
-        visual={visual}
-        categoryName={getCategory(treatment.categorySlug)?.name ?? treatment.categorySlug}
-        categoryPath={getTreatmentCategoryPath(treatment.categorySlug)}
-        kakaoUrl="https://pf.kakao.com/_xkRRPG"
-      />
-      <TreatmentFooter content={content} doctor={doctor} />
-    </main>
+      <main className={styles.page}>
+        <TreatmentHero
+          visual={visual}
+          categoryName={getCategory(treatment.categorySlug)?.name ?? treatment.categorySlug}
+          categoryPath={getTreatmentCategoryPath(treatment.categorySlug)}
+          kakaoUrl="https://pf.kakao.com/_xkRRPG"
+        />
+        <TreatmentFooter content={content} doctor={doctor} />
+      </main>
+    </>
   );
 }
