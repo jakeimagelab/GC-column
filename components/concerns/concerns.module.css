@@ -1,0 +1,218 @@
+/* /concerns: layout, sizes, colours and line breaks follow
+   docs/mockups/concerns/01-skin-concern.html. --hh is the site header's height. */
+
+/* The homepage header and quick menu, held in their settled post-intro state
+   (as on the doctor page). */
+.page {
+  --home-intro-p: 1;
+  --home-intro-cue: 0;
+  --home-intro-logo: 1;
+  --home-intro-logo-visibility: visible;
+  --home-intro-header-pointer: auto;
+  --home-intro-menu: 1;
+  --home-intro-menu-visibility: visible;
+  --home-intro-mobile-menu: 1;
+  --home-intro-mobile-menu-visibility: visible;
+  --home-intro-side: 1;
+  --home-intro-side-visibility: visible;
+  --home-intro-search: 1;
+  --home-intro-search-visibility: visible;
+  --home-intro-search-shift: 0px;
+  --home-intro-after: 1;
+  --hh: 60px;
+  --quick: 0px;
+}
+@media (min-width: 761px) { .page { --hh: 64px; } }
+@media (min-width: 1024px) { .page { --hh: 84px; } }
+/* FloatingQuickMenu (homeIntro) is 76px wide from 1025px up. */
+@media (min-width: 1025px) { .page { --quick: 76px; } }
+.headerSlot { height: 0; }
+
+.body {
+  --c-ink: #2b2622;
+  --c-text: #544b44;
+  --c-sub: #6b625a;
+  --c-beige: #f2f0eb;
+  --c-taupe: #b5a595;
+  --c-brown: #7a6553;
+  --c-line: #ddd6cb;
+  --c-out: #cfc7ba;
+  --wrap: min(1240px, 88vw, 100vw - 2 * (var(--quick) + 16px));
+  overflow-x: clip;
+  background: #fff;
+  color: var(--c-ink);
+  line-height: 1.7;
+}
+.body :where(h1, h2, h3, p, ul, ol) { margin: 0; padding: 0; list-style: none; }
+.body :where(h1, h2) { font-weight: 300; line-height: 1.4; letter-spacing: -.02em; }
+.body :where(h1, h2) b { font-weight: 700; }
+.body :where(a):focus-visible { outline: 2px solid var(--c-brown); outline-offset: 3px; }
+.wrap { width: var(--wrap); margin: 0 auto; }
+.line { display: block; white-space: nowrap; }
+.eyebrow { color: var(--c-brown); font-family: var(--font-en); font-size: 13px; letter-spacing: .24em; line-height: 1.4; }
+.word { width: 100%; height: .8em; overflow: visible; font-weight: 800; user-select: none; pointer-events: none; }
+.wordLine { fill: none; stroke: var(--c-out); stroke-width: 2.7px; }
+
+/* ① first screen: on very tall screens it ends at 73vw, so that the photo is never
+   too narrow for the handwriting on it. */
+.hero { padding-top: var(--hh); background: var(--c-beige); }
+.hero .wrap { min-height: min(100vh - var(--hh), 73vw); display: grid; grid-template-columns: 1fr 46%; align-items: center; gap: 5vw; }
+.hero .word { margin-left: -.05em; font-size: min(8.6vw, 128px); }
+.hero .eyebrow { margin-top: 44px; }
+.hero h1 { margin-top: 14px; font-size: clamp(36px, 3.9vw, 58px); }
+.hero p { margin-top: 28px; color: var(--c-text); font-size: 17px; line-height: 1.9; }
+/* At least as high as the whole memo needs (576 x 720), also on low screens. */
+.heroPhoto::before { content: ""; display: block; padding-top: 125%; }
+.heroPhoto { position: relative; align-self: stretch; min-height: 420px; margin-right: calc((100vw - var(--wrap)) / -2); }
+
+/* ② reasons */
+.why { padding: 150px 0 140px; }
+.why h2 { margin-top: 14px; font-size: clamp(30px, 2.9vw, 42px); }
+.reasons { margin-top: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 44px; }
+.reasons h3 { padding-bottom: 16px; border-bottom: 1px solid var(--c-ink); font-size: clamp(24px, 2vw, 29px); font-weight: 300; letter-spacing: -.02em; }
+.reasons li { padding: 13px 0; border-bottom: 1px solid var(--c-line); font-size: 16px; white-space: nowrap; }
+
+/* Gold highlighter */
+.marked, .concern h3 { position: relative; isolation: isolate; }
+.marked::before, .concern h3::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -10px;
+  bottom: .04em;
+  left: -6px;
+  height: .46em;
+  border-radius: 3px 7px 5px 8px;
+  background: #ecc65a;
+  opacity: .72;
+  transform: rotate(-.5deg) scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform .7s .25s cubic-bezier(.5, 0, .3, 1);
+}
+.marked[data-marked]::before { transform: rotate(-.5deg); }
+.concern h3::before { bottom: .1em; transform: rotate(-.7deg) scaleX(0); transition: none; }
+.concern[data-current] h3::before { transform: rotate(-.7deg); transition: transform .6s .15s cubic-bezier(.5, 0, .3, 1); }
+
+/* ③ the skin section stays, the concerns scroll */
+.start { background: var(--c-beige); }
+.startHead { padding: 140px 0 60px; }
+.startHead h2 { margin-top: 14px; font-size: clamp(30px, 2.9vw, 42px); }
+.layers { display: grid; grid-template-columns: 52% 1fr; gap: 7%; }
+.figure { position: sticky; top: var(--hh); height: calc(100vh - var(--hh)); display: flex; align-items: center; }
+/* As high as the picture: the names' places are percentages of it. */
+.drawing { position: relative; width: 100%; }
+.skin { position: relative; width: calc(100% - 92px); aspect-ratio: 1122 / 1360; max-height: calc(100vh - var(--hh) - 48px); margin-left: 92px; }
+.skin img, .skin svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.skin img { object-fit: contain; object-position: left center; }
+.change { opacity: 0; transition: opacity .7s; }
+.change[data-show] { opacity: 1; transition: opacity 1.1s var(--w); }
+.veil { fill: var(--c-beige); opacity: 0; transition: opacity .55s; }
+[data-on] .veil { opacity: .58; }
+[data-on] .veil[data-active] { opacity: 0; }
+.memo {
+  --pen-dark: #b07c1a;
+  --pen-shine: #ffe7a3;
+  --pen-note: #643f02;
+  --pen-note-edge: #fdf6e4;
+  --pen-note-edge-width: 15px;
+  opacity: 0;
+  filter: drop-shadow(0 0 3px rgb(255 248 228 / 90%));
+  transition: opacity .5s .1s;
+}
+.memo[data-drawing] { opacity: 1; }
+.layerName { position: absolute; left: 0; color: var(--c-sub); font-size: 15px; white-space: nowrap; transform: translateY(-50%); transition: color .4s, font-weight .4s, opacity .4s; }
+.layerName[data-active] { color: var(--c-ink); font-weight: 700; }
+[data-on] .layerName:not([data-active]) { opacity: .45; }
+
+.concern { min-height: 88vh; padding: 40px 0; display: flex; flex-direction: column; justify-content: center; }
+.number { color: var(--c-taupe); font: 400 15px var(--font-en); }
+.concern h3 { width: fit-content; margin-top: 4px; font-size: clamp(30px, 2.9vw, 42px); font-weight: 700; line-height: 1.35; letter-spacing: -.02em; }
+.photo { width: 100%; max-width: 400px; height: auto; aspect-ratio: 16 / 9; margin: 24px 0; object-fit: cover; }
+.concern p { color: var(--c-text); font-size: 17px; line-height: 1.85; }
+.lookAt { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--c-line); font-size: 15px; }
+.lookAt b { margin-right: 14px; font-weight: 700; }
+
+/* ④ what we look at */
+.care { padding: 160px 0 150px; }
+.careGrid { display: grid; grid-template-columns: 1fr 1.05fr; align-items: start; gap: 8%; }
+.care .word { margin: 0 0 40px -.05em; font-size: min(8.4vw, 124px); }
+.care h2 { margin-top: 14px; font-size: clamp(32px, 3.3vw, 48px); }
+.careText { margin-top: 28px; color: var(--c-text); font-size: 17px; line-height: 1.9; }
+.sign { margin-top: 36px; display: flex; align-items: center; gap: 18px; color: var(--c-sub); font-size: 16px; }
+.sign b { color: var(--c-ink); font: 400 46px/1 var(--font-sign); white-space: pre; }
+.checks { border-top: 1px solid var(--c-ink); }
+.checks li { padding: 19px 0; border-bottom: 1px solid var(--c-line); display: grid; grid-template-columns: 150px 1fr; align-items: baseline; font-size: 16px; }
+.checks b { font-size: 18px; font-weight: 700; }
+.checks span { color: var(--c-text); }
+
+/* ⑤ consultation */
+.consult { padding: 100px 0; background: var(--c-beige); }
+.consult .wrap { display: flex; justify-content: space-between; align-items: flex-end; }
+.consult h2 { font-size: clamp(28px, 2.7vw, 40px); }
+.buttons { display: flex; gap: 14px; }
+.buttons a { height: 48px; padding: 0 22px; border: 1px solid var(--c-ink); display: inline-flex; align-items: center; color: var(--c-ink); font-size: 15px; font-weight: 500; white-space: nowrap; transition: background .2s, color .2s; }
+.buttons a:hover, .buttons .kakao { background: var(--c-ink); color: #fff; }
+.buttons .kakao:hover { background: #4a4039; }
+
+/* ⑥ references */
+.references { padding: 44px 0 60px; color: var(--c-sub); font-size: 13px; line-height: 1.8; }
+.references b { color: var(--c-ink); }
+.references li { margin-top: 4px; }
+.references p { margin-top: 16px; }
+.references :is(li, p) { text-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .eyebrow { font-size: 3vw; }
+  .hero .wrap { min-height: 0; display: flex; flex-direction: column-reverse; align-items: stretch; gap: 0; }
+  .heroPhoto::before { display: none; }
+  .heroPhoto { height: 78vw; min-height: 0; margin: 0 -6vw; }
+  .heroText { padding: 34px 0 64px; }
+  .hero .word { font-size: 15.4vw; }
+  .hero .eyebrow { margin-top: 24px; }
+  .hero h1 { margin-top: 8px; font-size: 8.1vw; }
+  .hero p { margin-top: 20px; font-size: 4vw; }
+
+  .why { padding: 84px 0 76px; }
+  .why h2, .startHead h2 { margin-top: 8px; font-size: 7.4vw; }
+  .reasons { margin-top: 40px; grid-template-columns: 1fr 1fr; gap: 40px 6vw; }
+  .reasons h3 { padding-bottom: 12px; font-size: 6vw; }
+  .reasons li { padding: 10px 0; font-size: 3.75vw; }
+
+  .startHead { padding: 80px 0 26px; }
+  .layers { display: block; }
+  .figure { z-index: 3; height: 46vh; margin: 0 -6vw; padding: 10px 6vw 12px; border-bottom: 1px solid var(--c-line); background: var(--c-beige); }
+  .skin { width: calc(100% - 19vw); max-height: calc(46vh - 22px); margin-left: 19vw; }
+  .memo { --pen-dark-width: 10px; --pen-shine-width: 3.4px; --pen-note-size: 98px; }
+  .layerName { font-size: 3.4vw; }
+  .concern { min-height: 62vh; padding: 36px 0; justify-content: flex-start; }
+  .concern h3 { font-size: 7.4vw; }
+  .photo { display: none; }
+  .concern p { margin-top: 12px; font-size: 4.1vw; }
+  .lookAt { font-size: 3.8vw; }
+
+  .care { padding: 88px 0 80px; }
+  .careGrid { display: block; }
+  .care .word { margin-bottom: 26px; font-size: 15.4vw; }
+  .care h2 { margin-top: 8px; font-size: 8vw; }
+  .careText { font-size: 4vw; }
+  .sign { font-size: 4vw; }
+  .sign b { font-size: 12vw; }
+  .checks { margin-top: 44px; }
+  .checks li { padding: 15px 0; grid-template-columns: 27vw 1fr; font-size: 3.8vw; }
+  .checks b { font-size: 4.2vw; }
+
+  .consult { padding: 70px 0; }
+  .consult .wrap { display: block; }
+  .consult h2 { font-size: 6.5vw; }
+  .buttons { margin-top: 28px; gap: 2.4vw; }
+  .buttons a { padding: 0 4.4vw; font-size: 3.7vw; }
+  .references { font-size: 3.1vw; }
+}
+
+/* Pen and highlighter are simply there; changes are instant. */
+@media (prefers-reduced-motion: reduce) {
+  .change.change, .veil, .memo, .layerName, .buttons a { transition: none; }
+  .marked.marked::before, .concern.concern h3::before { transition: none; }
+  .marked.marked::before { transform: rotate(-.5deg); }
+  .concern.concern h3::before { transform: rotate(-.7deg); }
+}

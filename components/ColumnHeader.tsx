@@ -51,7 +51,8 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   const isPromotion = page === "promotion";
   const isColumnMain = page === "main";
   // The logo always leads to the homepage; on the homepage itself it scrolls back to the top.
-  const onHomepage = usePathname() === "/";
+  const pathname = usePathname();
+  const onHomepage = pathname === "/";
   const concernLinks = siteAvailability.concernPages;
   const scrolled = useHeaderScrolled(isHome ? "(min-width: 0px)" : undefined);
   const lightScrolled = lightOnScroll && scrolled;
@@ -111,6 +112,12 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
   const closePanel = () => {
     setPanel(null);
     setPanelPinned(false);
+  };
+  // A concern item always leads to the top of its page, also when that page is already open.
+  const openConcern = (link: string) => {
+    closePanel();
+    setMobileOpen(false);
+    if (pathname === link) window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   return (
@@ -181,14 +188,13 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
                     data-active={activeConcern?.num === concern.num}
                     onMouseEnter={() => setActiveConcernNumber(concern.num)}
                     onFocus={() => setActiveConcernNumber(concern.num)}
-                    onClick={closePanel}
+                    onClick={() => openConcern(concern.link)}
                   >
                     <span className={styles.concernNumber}>{concern.num}</span>
                     <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>
-                    <i aria-hidden="true">→</i>
                   </Link>
                 ) : (
-                  // Concern pages are not open yet: hovering still previews the photo, no link or arrow.
+                  // Concern pages are not open yet: hovering still previews the photo, without a link.
                   <div key={concern.num} data-active={activeConcern?.num === concern.num} onMouseEnter={() => setActiveConcernNumber(concern.num)}>
                     <span className={styles.concernNumber}>{concern.num}</span>
                     <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>
@@ -243,7 +249,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
               {concerns.map((concern) => {
                 const concernCopy = <span className={styles.concernCopy}><b>{concern.name}</b><small>{concern.desc}</small></span>;
                 return concernLinks
-                  ? <Link href={concern.link} key={concern.num} onClick={() => setMobileOpen(false)}>{concernCopy}</Link>
+                  ? <Link href={concern.link} key={concern.num} onClick={() => openConcern(concern.link)}>{concernCopy}</Link>
                   : <div key={concern.num}>{concernCopy}</div>;
               })}
             </div> : null}

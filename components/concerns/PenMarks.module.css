@@ -1,0 +1,27 @@
+/* Gold pen: a dark line with a light one on it, and handwriting. The place it is
+   used in sets the colours and, on phones, the wider lines and larger letters. */
+.dark, .shine { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dark { stroke: var(--pen-dark); stroke-width: var(--pen-dark-width, var(--width)); }
+.shine { stroke: var(--pen-shine); stroke-width: var(--pen-shine-width, var(--width)); transform: translate(-.7px, -.8px); }
+.note {
+  fill: var(--pen-note);
+  stroke: var(--pen-note-edge, #f6e6bd);
+  stroke-width: var(--pen-note-edge-width, 0);
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-family: var(--font-sign);
+  font-size: var(--pen-note-size, var(--size));
+}
+.light { fill: var(--pen-note-light, var(--pen-note)); }
+.note tspan { opacity: 0; }
+.pen { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+
+[data-drawing] .pen { animation: draw var(--u) cubic-bezier(.45, .1, .4, 1) var(--d) forwards; }
+[data-drawing] .note tspan { animation: write .16s linear var(--d) forwards; }
+@keyframes draw { 0% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes write { to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pen.pen { stroke-dashoffset: 0; opacity: 1; animation: none; }
+  .note.note tspan { opacity: 1; animation: none; }
+}

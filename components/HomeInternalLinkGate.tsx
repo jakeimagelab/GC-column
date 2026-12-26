@@ -18,7 +18,7 @@ function shouldDisable(anchor: HTMLAnchorElement) {
   }
 
   if (url.origin !== window.location.origin) return false;
-  if (url.pathname === "/consultation" || url.pathname.startsWith("/treatments/") || url.pathname === "/doctor/lee-ho") return false;
+  if (url.pathname === "/consultation" || url.pathname.startsWith("/treatments/") || url.pathname === "/doctor/lee-ho" || url.pathname === "/concerns") return false;
   if (url.pathname === "/column" || url.pathname.startsWith("/column/")) return false;
   // The promotion menus are links only while an event is live, so they may open.
   if (url.pathname === "/promotion" || url.pathname.startsWith("/promotion/")) return false;

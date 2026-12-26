@@ -1,0 +1,23 @@
+/* The part of the 960 x 720 photo from --x to --x + --w fills the frame. In a
+   narrower frame the left side is cut, where there is no memo. */
+.frame { --x: 104; --w: 576; position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.picture {
+  --unit: max(100cqw / var(--w), 100cqh / 720);
+  position: absolute;
+  top: calc(50cqh - 360 * var(--unit));
+  left: calc(100cqw - (var(--x) + var(--w)) * var(--unit));
+  width: calc(960 * var(--unit));
+  height: calc(720 * var(--unit));
+}
+.picture img, .picture svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ink {
+  --pen-dark: #b98624;
+  --pen-shine: #ffe9ab;
+  --pen-note: #7a5206;
+  --pen-note-light: #f1cf7f;
+  filter: drop-shadow(0 1px 1.5px rgb(70 40 5 / 35%));
+}
+@media (max-width: 900px) {
+  .frame { --x: 30; --w: 924; }
+  .ink { --pen-dark-width: 6.5px; --pen-shine-width: 2.2px; --pen-note-size: 62px; }
+}

@@ -3,6 +3,7 @@ import { getPublishedColumns } from "@/lib/columnsRepo";
 import { getActivePromotions } from "@/lib/promotionsRepo";
 import { categories } from "@/content/treatments";
 import { hasTreatmentBodyPage, treatmentDetails } from "@/content/treatments/index";
+import { concernsPage } from "@/content/concerns";
 import { SITE_URL } from "@/content/site";
 import { getSiteSettings } from "@/lib/siteSettings";
 import { matchesBlockedPath } from "@/lib/siteSettingsModel";
@@ -19,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${SITE_URL}/promotion/${slug}`, lastModified: updated_at, changeFrequency: "weekly" as const, priority: 0.7,
     })),
     { url: `${SITE_URL}/doctor/lee-ho`, changeFrequency: "monthly", priority: 0.8, images: [`${SITE_URL}/opengraph-image`] },
+    { url: `${SITE_URL}${concernsPage.path}`, changeFrequency: "monthly", priority: 0.8, images: [`${SITE_URL}${concernsPage.hero.photo.src}`] },
     // Hero-only treatment pages are noindex: leave them out.
     ...treatmentDetails.filter((treatment) => hasTreatmentBodyPage(treatment.slug)).map((treatment) => ({
       url: `${SITE_URL}/treatments/${treatment.category}/${treatment.slug}`,

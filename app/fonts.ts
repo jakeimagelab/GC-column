@@ -39,6 +39,14 @@ export const montserratSemibold = Montserrat({
   display: "swap",
 });
 
+// Montserrat 800 for the outlined words on /concerns only.
+export const montserratExtraBold = Montserrat({
+  weight: "800",
+  subsets: ["latin"],
+  preload: false,
+  display: "swap",
+});
+
 export const nanumPenScript = Nanum_Pen_Script({
   variable: "--font-nanum-pen-script",
   weight: "400",
