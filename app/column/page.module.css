@@ -1,6 +1,6 @@
 .page { --cover:#3a3028; --questions:#6e6157; --paper:#fbfaf7; --line:#ddd7ce; --muted:#766e66; --accent:#8c7b6b; min-height:100vh; background:var(--paper); color:#3a3028; word-break:keep-all; overflow-wrap:break-word; }
 .page h1,.page h2,.page h3,.page p { text-wrap:pretty; }
-.mobileMasthead,.featureCardMeta,.mobileFeatureTitle,.mobileQuestionsHeader,.mobileQuestionStats,.treatmentVisual,.mobileArchiveTitle,.mobileConsultTitle,.mobileConsultLocation,.mobileBreak { display:none; }
+.mobileMasthead,.featureCardMeta,.mobileFeatureTitle,.mobileQuestionsHeader,.mobileQuestionStats,.treatmentVisual,.mobileArchiveTitle,.mobileBreak { display:none; }
 .desktopSpace { display:inline; }
 
 .issueBar { width:min(1180px,calc(100% - 48px)); height:60px; margin:24px auto 0; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:30px; color:#766e66; font-family:var(--font-en); font-size:10px; font-weight:500; letter-spacing:.28em; text-transform:uppercase; }
@@ -64,15 +64,8 @@
 .archiveMeta i { font-size:12px; font-style:normal; }
 .archiveList b { font-size:14px; }
 .archiveList small { font-family:var(--font-en); font-size:9px; letter-spacing:.22em; }
-.consult { min-height:142px; padding:0 max(48px,calc((100vw - 1180px)/2)); background:var(--cover); color:#fff; display:flex; justify-content:space-between; align-items:center; gap:40px; }
-.consult>div:first-child>span { color:rgb(255 255 255 / 60%); font-family:var(--font-en); font-size:10px; letter-spacing:.28em; }
-.consult h2 { margin:14px 0 0; font-size:21px; font-weight:400; }
-.consultActions { display:flex; gap:10px; }
-.consultActions a { min-width:146px; min-height:54px; padding:0 18px; border:1px solid rgb(255 255 255 / 52%); display:inline-flex; align-items:center; justify-content:center; font-weight:700; white-space:nowrap; }
-.consultActions a { color:#fff; }
-.consultActions a:first-child { background:#fff; color:var(--cover); border-color:#fff; }
 @media(max-width:900px){.featureVisual{height:600px}.featureCard{right:32px;width:min(520px,calc(100% - 64px))}.questionsHeader{grid-template-columns:1fr 300px}.questionStats{grid-template-columns:1fr 1fr}.questionStats>div:nth-child(3){grid-column:1/-1;border-top:1px solid rgb(255 255 255 / 24%);border-left:0;padding-left:0}.treatmentGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.archive{grid-template-columns:1fr;gap:28px}}
-@media(max-width:640px){.issueBar{width:calc(100% - 40px);height:52px;margin-top:18px;gap:12px;font-size:7px;letter-spacing:.18em}.feature{padding-top:20px;padding-bottom:246px}.featureMeta{width:calc(100% - 40px);min-height:50px;gap:14px;font-size:8px;letter-spacing:.18em}.featureMeta span:last-child{text-align:right}.featureVisual{height:520px}.featureImage img{object-position:54% center}.featureTitle{left:20px;bottom:250px}.featureTitle>span{font-size:48px}.featureTitle h2{max-width:260px;font-size:46px}.featureCard{right:20px;bottom:56px;width:calc(100% - 40px)}.featureCard article{padding:28px 24px 24px}.featureCard h3{font-size:21px}.questionsInner{width:calc(100% - 40px);padding:78px 0 72px}.qaDecoration{top:80px;right:-70px;font-size:210px}.questionsHeader{min-height:190px;grid-template-columns:1fr;gap:24px}.questionsHeader h2{font-size:48px}.questionsHeader>div{padding:0}.questionStats{grid-template-columns:1fr}.questionStats>div,.questionStats>div+div{min-height:128px;padding:24px 0;border-left:0;border-top:1px solid rgb(255 255 255 / 24%)}.questionStats>div:first-child{border-top:0}.questionStats>div:nth-child(3){grid-column:auto}.questionStats strong{font-size:46px}.askRow{align-items:stretch;flex-direction:column}.askRow a{justify-content:center}.treatments{width:calc(100% - 40px);padding:72px 0 68px}.treatments header{min-height:66px}.treatments h2{font-size:25px}.treatmentGrid{grid-template-columns:1fr 1fr}.treatmentGrid>:is(a,div){min-height:104px;padding:20px 12px 16px 0}.treatmentGrid>:is(a,div):nth-child(odd){border-left:0;padding-left:0}.archive{width:calc(100% - 40px);padding:34px 0 72px}.archiveList a{min-height:98px;padding:16px 0;grid-template-columns:auto 1fr;gap:8px 12px}.archiveList b{grid-column:1/-1;font-family:var(--font-magazine);font-size:17px;font-weight:400}.archiveList small{justify-self:end}.consult{min-height:238px;padding:38px 20px;align-items:flex-start;flex-direction:column;gap:28px}.consult h2{font-size:19px;line-height:1.6}.consultActions{width:100%}.consultActions a{min-width:0;flex:1;padding:0 10px;font-size:13px}}
+@media(max-width:640px){.issueBar{width:calc(100% - 40px);height:52px;margin-top:18px;gap:12px;font-size:7px;letter-spacing:.18em}.feature{padding-top:20px;padding-bottom:246px}.featureMeta{width:calc(100% - 40px);min-height:50px;gap:14px;font-size:8px;letter-spacing:.18em}.featureMeta span:last-child{text-align:right}.featureVisual{height:520px}.featureImage img{object-position:54% center}.featureTitle{left:20px;bottom:250px}.featureTitle>span{font-size:48px}.featureTitle h2{max-width:260px;font-size:46px}.featureCard{right:20px;bottom:56px;width:calc(100% - 40px)}.featureCard article{padding:28px 24px 24px}.featureCard h3{font-size:21px}.questionsInner{width:calc(100% - 40px);padding:78px 0 72px}.qaDecoration{top:80px;right:-70px;font-size:210px}.questionsHeader{min-height:190px;grid-template-columns:1fr;gap:24px}.questionsHeader h2{font-size:48px}.questionsHeader>div{padding:0}.questionStats{grid-template-columns:1fr}.questionStats>div,.questionStats>div+div{min-height:128px;padding:24px 0;border-left:0;border-top:1px solid rgb(255 255 255 / 24%)}.questionStats>div:first-child{border-top:0}.questionStats>div:nth-child(3){grid-column:auto}.questionStats strong{font-size:46px}.askRow{align-items:stretch;flex-direction:column}.askRow a{justify-content:center}.treatments{width:calc(100% - 40px);padding:72px 0 68px}.treatments header{min-height:66px}.treatments h2{font-size:25px}.treatmentGrid{grid-template-columns:1fr 1fr}.treatmentGrid>:is(a,div){min-height:104px;padding:20px 12px 16px 0}.treatmentGrid>:is(a,div):nth-child(odd){border-left:0;padding-left:0}.archive{width:calc(100% - 40px);padding:34px 0 72px}.archiveList a{min-height:98px;padding:16px 0;grid-template-columns:auto 1fr;gap:8px 12px}.archiveList b{grid-column:1/-1;font-family:var(--font-magazine);font-size:17px;font-weight:400}.archiveList small{justify-self:end}}
 @media(prefers-reduced-motion:reduce){.page *{scroll-behavior:auto!important}}
 
 /* Column entry and scroll choreography. Initial states only exist after the
@@ -163,19 +156,6 @@
   .archiveList .mobileArchiveTitle{max-width:100%;padding:0;background:transparent;color:#3a3028;display:block;font-family:var(--font-magazine);font-size:18px;line-height:1.55;text-align:left;text-wrap:balance}
   .archiveList .mobileArchiveTitle span{display:block;padding:0;background:transparent;color:inherit;font-size:inherit;text-align:left}
   .archiveList small{display:none}
-  .consult{min-height:280px;padding:48px 22px;background:#3a3028;display:block;position:relative;isolation:isolate}
-  .consult::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: url("/uploads/columns/thermage-vs-ulthera/director-treatment.jpg") center / cover no-repeat;
-    opacity: .4;
-  }
-  .consult>div:first-child>span{font-size:12px}
-  .desktopConsultTitle,.consultActions{display:none}
-  .mobileConsultTitle{display:block;margin:20px 0 18px;font-family:var(--font-magazine);font-size:25px!important;line-height:1.55!important;white-space:pre-line}
-  .mobileConsultLocation{display:block;margin:0;color:rgba(255,255,255,.68);font-size:12px}
   .mobileBreak{display:inline}
   .desktopSpace{display:none}
 }
@@ -224,8 +204,6 @@
 .questionsInner { position:relative; z-index:1; width:min(1180px,calc(100% - 260px)); margin:0 auto; padding:116px 0 104px; }
 .questionsHeader { min-height:172px; display:grid; grid-template-columns:1fr 360px; gap:70px; align-items:start; }
 .treatmentGrid>:is(a,div) { min-height:90px; padding:22px 18px 18px 0; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:8px; }
-.consultActions a { min-width:146px; min-height:54px; padding:0 18px; border:1px solid rgb(255 255 255 / 52%); display:inline-flex; align-items:center; justify-content:center; font-weight:700; white-space:nowrap; }
-.consultActions a { color:#fff; }
 @media(prefers-reduced-motion:reduce){.page *{scroll-behavior:auto!important}}
 
 .issueBar[data-column-motion-ready] i { transform:scaleX(0); transform-origin:left center; }

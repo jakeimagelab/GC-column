@@ -18,7 +18,7 @@ const adapters = {
   "next/image": `import React from ${react}; export default function Image({fill, preload, priority, unoptimized, ...props}) { return React.createElement('img', props); }`,
   "next/link": `import React from ${react}; export default function Link({prefetch, replace, scroll, children, ...props}) { return React.createElement('a', props, children); }`,
   "next/script": "export default function Script() { return null; }",
-  "next/navigation": "export function notFound() { throw new Error('not found'); }",
+  "next/navigation": "export function notFound() { throw new Error('not found'); } export function usePathname() { return '/column/sample'; }",
   "@/app/fonts": "export const columnMyeongjo = {variable: 'qa-column-myeongjo'};",
   "@/components/DevEditorMount": "export function DevEditorMount() { return null; }",
 };

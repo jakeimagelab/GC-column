@@ -17,16 +17,12 @@
 .notice small { color: #a24a26; font-size: 10px; letter-spacing: .16em; }
 .notice h2 { margin: 18px 0 0; font-family: "Noto Serif KR", serif; font-size: clamp(28px, 3vw, 40px); font-weight: 300; }
 .notice p { margin: 18px 0 0; color: #6b5e54; }
-.footer { padding: 48px max(32px, calc((100% - 1240px) / 2)); background: #2b2420; color: #fff; display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; }
-.footer b { letter-spacing: .16em; }
-.footer p { margin: 9px 0 0; color: #d7cec6; font-size: 12px; }
 
 @media (max-width: 860px) {
   .breadcrumb, .heroInner { width: min(100% - 40px, 1240px); }
   .heroInner { min-height: 0; grid-template-columns: minmax(0, 1fr); }
   .image { min-height: 430px; }
   .copy { padding: 56px 20px 70px; }
-  .footer { align-items: flex-start; flex-direction: column; }
 }
 
 @media (max-width: 520px) {

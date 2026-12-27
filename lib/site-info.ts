@@ -59,6 +59,18 @@ export function getDisplayedHours(content: SiteContent) {
   return values.join(" · ");
 }
 
+// The consultation band's short hours: Monday to Friday and Saturday when that says
+// it all (the same hours every weekday), otherwise the full hours text.
+export function getConsultHours(content: SiteContent): { weekday: string; saturday: string } | { text: string } {
+  const [weekday, ...others] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+    .map((day) => (getText(content, `clinic.hours.${day}`).split("/")[0] ?? "").trim().replaceAll("-", "–"));
+  const saturday = others.at(-1) ?? "";
+  const open = (value: string) => /\d{1,2}:\d{2}/.test(value);
+  return open(weekday) && open(saturday) && others.slice(0, -1).every((value) => value === weekday)
+    ? { weekday, saturday }
+    : { text: getDisplayedHours(content) };
+}
+
 export function absoluteAsset(src?: string | null) {
   if (!src) return undefined;
   return src.startsWith("http") || src.startsWith("data:image/") ? src : `${SITE_URL}${src.startsWith("/") ? src : `/${src}`}`;

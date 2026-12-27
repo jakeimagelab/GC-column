@@ -365,30 +365,16 @@
 .shareDisclosure[open] > summary { margin-bottom: 16px; }
 .shareRow > .moreLink { color: #5C4F45; }
 .relatedBand { background: #EAE0D4; color: #2A211C; }
-.relatedInner { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-block: 60px; }
-.relatedInner > div { min-width: 0; }
+.relatedInner { padding-block: 60px; }
 .relatedInner > div > span { color: #75665A; }
 .relatedBand h2 { margin: 10px 0 18px; font: 400 28px/1.45 var(--webzine-serif); letter-spacing: -.02em; }
 .relatedChips { display: flex; flex-wrap: wrap; gap: 9px; }
 .relatedChips>:is(a,span) { padding: 8px 17px; border: 1px solid var(--chip-bg, #CFC1B0); border-radius: 999px; background: var(--chip-bg, #fff); color: var(--chip-ink, #2A211C); font-size: 14px; font-weight: 500; white-space: nowrap; }
-.relatedConsult p { margin: 0 0 14px; color: #43372E; font-size: 15px; line-height: 1.6; text-align: right; }
-.relatedConsult p > span { display: block; white-space: nowrap; }
-.relatedActions { display: flex; justify-content: flex-end; gap: 9px; }
-.relatedActions a { height: 46px; padding: 0 20px; display: flex; align-items: center; justify-content: center; border: 1px solid #2A211C; border-radius: 9px; color: #2A211C; font-size: 14.5px; white-space: nowrap; }
-.telLabel { display: none; }
-.relatedActions a:first-child { border-color: #FEE500; background: #FEE500; color: #2A211C; font-weight: 700; }
 @container column (max-width: 1023px) {
   .authorAsk { display: block; }
   /* Phones and tablets ask from the top bar's 질문하기 button instead
      (docs/mockups/column/12-column-mobile-actions.html). */
   .askBox { display: none; }
-  .relatedInner { display: block; }
-  .relatedConsult { margin-top: 32px; padding-top: 28px; border-top: 1px solid #D3C5B5; }
-  .relatedConsult p { margin-bottom: 12px; text-align: left; }
-  .relatedActions { display: block; }
-  .relatedActions a:first-child { display: none; }
-  .relatedActions a { width: fit-content; height: auto; display: flex; align-items: baseline; justify-content: flex-start; gap: 12px; padding: 0; border: 0; border-radius: 0; color: #2A211C; font-size: 25px; font-weight: 500; letter-spacing: -.01em; line-height: 1.5; }
-  .telLabel { display: inline; color: #75665A; font-size: 14px; font-weight: 400; letter-spacing: 0; }
 }
 @container column (max-width: 760px) {
   .authorAsk { margin-top: 56px; padding: 32px 0 34px; }
@@ -419,7 +405,6 @@
   .relatedBand h2 { font-size: 25px; }
   .relatedChips { gap: 7px; }
   .relatedChips>:is(a,span) { font-size: 13.5px; }
-  .relatedConsult p { font-size: 15.5px; }
 }
 
 /* The visual editor uses the same reading column inside its canvas. */

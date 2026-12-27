@@ -1,15 +1,13 @@
 import Link from "next/link";
 import type { Treatment } from "@/content/types";
-import { FooterPolicyLinks } from "@/components/FooterPolicyLinks";
 import { ImageSlot } from "@/components/ImageSlot";
+import { SiteFooter } from "@/components/SiteFooter";
 import { getImage, getText, type SiteContent } from "@/content/site-content-types";
-import { getDisplayedHours } from "@/lib/site-info";
 import { TreatmentHeader } from "./TreatmentHeader";
 import styles from "./TreatmentPreviewPage.module.css";
 
 export function TreatmentPreviewPage({ treatment, categoryName, content }: { treatment: Treatment; categoryName: string; content: SiteContent }) {
   const phone = getText(content, "common.clinic.phone");
-  const address = getText(content, "common.clinic.address");
   const thumbnail = getImage(content, `treatments.${treatment.slug}.thumbnail`);
   const safeThumbnail = { ...thumbnail, src: thumbnail.src?.startsWith("/uploads/") ? thumbnail.src : null };
 
@@ -49,10 +47,7 @@ export function TreatmentPreviewPage({ treatment, categoryName, content }: { tre
         <p>대표원장이 직접 상담하고, 피부 상태에 맞는 선택 기준을 안내합니다.</p>
       </section>
 
-      <footer className={styles.footer}>
-        <div><b>GLORY</b><p>{address}</p><p>{getDisplayedHours(content)}</p></div>
-        <FooterPolicyLinks content={content} />
-      </footer>
+      <SiteFooter content={content} />
     </main>
   );
 }

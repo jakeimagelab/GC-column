@@ -1,10 +1,9 @@
 import { ColumnHeader } from "@/components/ColumnHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import type { SiteContent } from "@/content/site-content-types";
-import { doctor } from "@/content/site";
 import { getCategory, getTreatmentCategoryPath } from "@/content/treatments";
 import type { TreatmentHeroVisual } from "@/content/treatments/heroes";
 import type { Treatment } from "@/content/types";
-import { TreatmentFooter } from "./TreatmentFooter";
 import { TreatmentHero } from "./TreatmentHero";
 import styles from "./TreatmentDetailTemplate.module.css";
 
@@ -22,7 +21,7 @@ export function TreatmentHeroPage({ treatment, visual, content, promotionOpen = 
           categoryPath={getTreatmentCategoryPath(treatment.categorySlug)}
           kakaoUrl="https://pf.kakao.com/_xkRRPG"
         />
-        <TreatmentFooter content={content} doctor={doctor} />
+        <SiteFooter content={content} />
       </main>
     </>
   );

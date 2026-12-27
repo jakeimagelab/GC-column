@@ -8,12 +8,11 @@ import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "
 import { getConcernItems, getEquipmentItems, getImage, getText, getTypingExamples, getVisionPrinciples, type SiteContent } from "@/content/site-content-types";
 import { siteAvailability } from "@/content/siteAvailability";
 import { EquipmentSwipe } from "./EquipmentSwipe";
-import { BrandMark } from "./BrandMark";
 import { renderRichText } from "./EditableRichText";
 import { HomeMobileMap } from "./HomeMobileMap";
 import { MobileContactBar } from "./MobileContactBar";
 import { HomeQuestionTrigger } from "./HomeQuestionTrigger";
-import { FooterPolicyLinks } from "./FooterPolicyLinks";
+import { SiteFooter } from "./SiteFooter";
 import { getSuggestions, SearchAutocomplete, type SearchSuggestion } from "./SearchAutocomplete";
 import type { HomeSearchColumn } from "./HomeQuestionSearch";
 import styles from "./HomeMobile.module.css";
@@ -312,22 +311,7 @@ export function HomeMobile({
         {consultKakaoUrl ? <a className={`${styles.primaryButton} ${styles.consultButton}`} href={consultKakaoUrl} target="_blank" rel="noopener noreferrer">카카오톡으로 상담하기</a> : null}
       </section>
 
-      <footer className={styles.footer}>
-        <Link href="/" className={styles.footerBrand} onClick={(event) => {
-          // Already on the homepage: back to the top, as the header logo does.
-          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-        }}><BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} footer /></Link>
-        <p>서울 강남구 봉은사로 207, KJ빌딩 3층 · 대표원장 이호 · {phone}</p>
-        <FooterPolicyLinks content={content} includePatientRights={false}>
-          <Link href="/column">원장 칼럼</Link>
-          {getText(content, "clinic.sameAs.instagram") ? <a href={getText(content, "clinic.sameAs.instagram")} target="_blank" rel="noreferrer">인스타그램</a> : null}
-          {getText(content, "clinic.sameAs.youtube") ? <a href={getText(content, "clinic.sameAs.youtube")} target="_blank" rel="noreferrer">유튜브</a> : null}
-          {getText(content, "clinic.sameAs.blog") ? <a href={getText(content, "clinic.sameAs.blog")} target="_blank" rel="noreferrer">블로그</a> : null}
-        </FooterPolicyLinks>
-        <p className={styles.notice}>시술 결과는 개인에 따라 다를 수 있으며,<br />부작용이 발생할 수 있습니다.</p>
-      </footer>
+      <SiteFooter content={content} feeds />
 
       <MobileContactBar content={content} className={`${styles.fixedBar} ${styles.bottomBar}`} placement="phone" />
     </div>

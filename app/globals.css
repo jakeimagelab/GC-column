@@ -398,6 +398,10 @@ svg {
   .pageFrame {
     padding-bottom: calc(56px + env(safe-area-inset-bottom));
   }
+  /* That room is for the fixed bottom bar only. */
+  .pageFrame:not(:has([data-mobile-bottom-bar])) {
+    padding-bottom: 0;
+  }
 }
 
 @media (max-width: 640px) {

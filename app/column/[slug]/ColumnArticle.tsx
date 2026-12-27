@@ -5,7 +5,6 @@ import type { ReaderQuestion } from "@/content/question-types";
 import type { SiteContent } from "@/content/site-content-types";
 import { notFound } from "next/navigation";
 import { ColumnFloatingVideo } from "@/components/ColumnFloatingVideo";
-import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnHomeLink } from "@/components/ColumnHomeLink";
 import { ColumnScrollNav, type TocItem } from "@/components/ColumnScrollNav";
 import { ColumnVideoHero } from "@/components/ColumnVideoHero";
@@ -168,7 +167,6 @@ export function ColumnArticle({
 
       <ColumnEnding column={column} content={content} relatedColumns={relatedColumns} relatedTreatments={relatedTreatments} pageUrl={pageUrl} />
 
-      <ColumnFooter content={content} legal={getText(content, "column.detail.legal")} />
       <HomeQuestionDialog content={content} columnSlug={column.slug} />
       {mode === "public" ? <DevEditorMount page="column" content={content} /> : null}
     </main>

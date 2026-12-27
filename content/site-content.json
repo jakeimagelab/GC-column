@@ -115,7 +115,7 @@
         "type": "bgImage",
         "src": "/uploads/glory-home-hero-director.jpg",
         "label": "글로리의원 브랜딩 이미지",
-      "alt": "글로리의원 이호 대표원장이 고객을 진료하는 모습",
+        "alt": "글로리의원 이호 대표원장이 고객을 진료하는 모습",
         "zoom": 100,
         "focusX": 67.18033260769313,
         "focusY": 31.43334365472561
@@ -764,13 +764,9 @@
     "type": "text",
     "value": ""
   },
-  "home.consult.eyebrow": {
-    "type": "text",
-    "value": "CONSULTATION"
-  },
   "home.consult.title": {
     "type": "text",
-    "value": "상담부터 시술까지, **대표원장이 직접 진행합니다**"
+    "value": "상담부터 시술까지,\n**대표원장이 직접 진행합니다**"
   },
   "home.consult.weekdayLabel": {
     "type": "text",
@@ -791,10 +787,6 @@
   "home.transition.column": {
     "type": "text",
     "value": "Magazine"
-  },
-  "home.footer.businessInfo": {
-    "type": "text",
-    "value": "서울 강남구 봉은사로 207, KJ빌딩 3층 (논현동) · 대표원장 이호 · 02-6958-7525"
   },
   "home.footer.policy": {
     "type": "text",
@@ -912,7 +904,11 @@
     "zoom": 100,
     "focusX": 50,
     "focusY": 27,
-    "mobile": { "x": 61, "y": 50, "zoom": 100 }
+    "mobile": {
+      "x": 61,
+      "y": 50,
+      "zoom": 100
+    }
   },
   "column.concerns.eyebrow": {
     "type": "text",
@@ -990,25 +986,13 @@
     "type": "text",
     "value": "최근 발행"
   },
-  "column.consult.eyebrow": {
-    "type": "text",
-    "value": "CONSULTATION"
-  },
   "column.consult.title": {
     "type": "text",
-    "value": "대표원장이 직접 상담합니다 · 언주역 4번 출구 30m"
-  },
-  "column.consult.mobileTitle": {
-    "type": "text",
-    "value": "나에게 맞는 시술은 대표원장이 직접 상담합니다"
+    "value": "나에게 맞는 시술은\n대표원장이 직접 상담합니다"
   },
   "column.consult.kakao": {
     "type": "text",
     "value": "카카오톡 상담"
-  },
-  "column.footer.intro": {
-    "type": "text",
-    "value": "글로리의원 원장이 직접 쓰는 의학 칼럼입니다."
   },
   "column.search.label": {
     "type": "text",
@@ -2531,10 +2515,6 @@
   "column.detail.related.eyebrow": {
     "type": "text",
     "value": "RELATED TREATMENTS"
-  },
-  "column.detail.related.consult": {
-    "type": "text",
-    "value": "나에게 맞는 조합은 대표원장이 직접 상담합니다"
   },
   "column.detail.legal": {
     "type": "text",

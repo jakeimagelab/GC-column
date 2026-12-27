@@ -3,16 +3,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Nanum_Myeongjo } from "next/font/google";
 import Link from "next/link";
-import { BrandMark } from "@/components/BrandMark";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ColumnHeader } from "@/components/ColumnHeader";
+import { ConsultBand } from "@/components/ConsultBand";
 import { ClinicOpenStatus } from "@/components/ClinicOpenStatus";
 import { DevEditorMount } from "@/components/DevEditorMount";
 import { EditableRichText } from "@/components/EditableRichText";
 import { EquipmentCarousel } from "@/components/EquipmentCarousel";
 import { FacilityGallery } from "@/components/FacilityGallery";
 import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
-import { FooterPolicyLinks } from "@/components/FooterPolicyLinks";
 import { HomeAnsweredQuestions } from "@/components/HomeAnsweredQuestions";
 import { HomeQuestionSearch, type HomeSearchColumn } from "@/components/HomeQuestionSearch";
 import { HomeHero } from "@/components/HomeHero";
@@ -28,6 +27,7 @@ import { DoctorFlipHome } from "@/components/motion/DoctorFlip";
 import { DoctorReveal } from "@/components/motion/DoctorReveal";
 import { MotionGroup } from "@/components/motion/MotionGroup";
 import { OutlineWord } from "@/components/motion/OutlineWord";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SignatureMotion } from "@/components/motion/SignatureMotion";
 import { getPublishedColumns } from "@/lib/columnsRepo";
 import { getActiveHomePopups } from "@/lib/popupsRepo";
@@ -110,9 +110,6 @@ export default async function HomePage() {
   const lat = getText(content, "home.location.lat");
   const lng = getText(content, "home.location.lng");
   const { naver: naverUrl, kakao: mapKakaoUrl, google: googleUrl } = getMapUrls(content);
-  const instagramUrl = getText(content, "clinic.sameAs.instagram");
-  const youtubeUrl = getText(content, "clinic.sameAs.youtube");
-  const blogUrl = getText(content, "clinic.sameAs.blog");
   const consultKakaoUrl = "https://pf.kakao.com/_xkRRPG";
   const featuredOverride = getImage(content, "home.latest.featureImage");
   const featuredImage = featuredOverride.src
@@ -215,19 +212,9 @@ export default async function HomePage() {
         <div data-scroll-world-layer="copy"><span {...textEditProps("home.location.eyebrow")}>{getText(content, "home.location.eyebrow")}</span><h2><EditableRichText id="home.location.title" value={getText(content, "home.location.title")} /></h2><dl><div><dt {...textEditProps("home.location.addressLabel")}>{getText(content, "home.location.addressLabel")}</dt><dd>{address}</dd></div><div><dt {...textEditProps("home.location.subwayLabel")}>{getText(content, "home.location.subwayLabel")}</dt><dd {...textEditProps("home.location.subway")}>{getText(content, "home.location.subway")}</dd></div><div><dt {...textEditProps("home.location.hoursLabel")}>{getText(content, "home.location.hoursLabel")}</dt><dd>{getDisplayedHours(content)} <ClinicOpenStatus content={content} /></dd></div><div><dt {...textEditProps("home.location.parkingLabel")}>{getText(content, "home.location.parkingLabel")}</dt><dd {...textEditProps("home.location.parking")}>{getText(content, "home.location.parking")}</dd></div><div><dt {...textEditProps("home.location.phoneLabel")}>{getText(content, "home.location.phoneLabel")}</dt><dd><a href="tel:0269587525" {...textEditProps("common.clinic.phone")}>{getText(content, "common.clinic.phone")}</a></dd></div></dl><div className={styles.mapButtons}><ButtonLink href={naverUrl} editId="home.location.naverUrl" target="_blank" rel="noopener noreferrer"><span {...textEditProps("home.location.naver")}>{getText(content, "home.location.naver")}</span></ButtonLink><ButtonLink href={mapKakaoUrl} editId="home.location.kakaoUrl" target="_blank" rel="noopener noreferrer" variant="outline"><span {...textEditProps("home.location.kakao")}>{getText(content, "home.location.kakao")}</span></ButtonLink><ButtonLink href={googleUrl} editId="home.location.googleUrl" target="_blank" rel="noopener noreferrer" variant="outline"><span {...textEditProps("home.location.google")}>{getText(content, "home.location.google")}</span></ButtonLink></div></div>
       </section>
 
-      <MotionGroup as="section" className={styles.consultBand} label="상담 안내">
-        <div className={styles.consultCopy} data-motion-item>
-          <span {...textEditProps("home.consult.eyebrow")}>{getText(content, "home.consult.eyebrow")}</span>
-          <h2><EditableRichText id="home.consult.title" value={getText(content, "home.consult.title")} /></h2>
-          <p><span {...textEditProps("clinic.address.street")}>{getText(content, "clinic.address.street")}</span> · <span {...textEditProps("home.location.subway")}>{getText(content, "home.location.subway")}</span> · <span {...textEditProps("home.consult.weekdayLabel")}>{getText(content, "home.consult.weekdayLabel")}</span> {weekdayHours} · <span {...textEditProps("home.consult.saturdayLabel")}>{getText(content, "home.consult.saturdayLabel")}</span> {saturdayHours}</p>
-        </div>
-        <div className={styles.consultActions} data-motion-item>
-          {consultKakaoUrl ? <a className={styles.consultKakao} href={consultKakaoUrl} target="_blank" rel="noopener noreferrer"><span {...textEditProps("home.consult.kakao")}>{getText(content, "home.consult.kakao")}</span></a> : null}
-          <a className={styles.consultPhone} href="tel:0269587525"><span {...textEditProps("common.clinic.phone")}>{getText(content, "common.clinic.phone")}</span></a>
-        </div>
-      </MotionGroup>
+      <ConsultBand content={content} titleId="home.consult.title" reveal />
 
-      <footer className={styles.footer} data-scroll-world-scene data-scroll-world-strength="soft"><div data-scroll-world-layer="copy"><BrandMark image={getImage(content, "common.header.logo")} name={getText(content, "common.brand.name")} footer /><p><EditableRichText id="home.footer.businessInfo" value={getText(content, "home.footer.businessInfo")} /></p><FooterPolicyLinks content={content} /><p {...textEditProps("home.footer.notice")}>{getText(content, "home.footer.notice")}</p></div><nav aria-label="푸터 메뉴" data-scroll-world-layer="counter"><div><Link href="/column">원장 칼럼</Link>{instagramUrl ? <a href={instagramUrl} target="_blank" rel="noopener noreferrer">인스타그램</a> : null}{youtubeUrl ? <a href={youtubeUrl} target="_blank" rel="noopener noreferrer">유튜브</a> : null}{blogUrl ? <a href={blogUrl} target="_blank" rel="noopener noreferrer">블로그</a> : null}</div><div><a href="/rss.xml">RSS</a><a href="/sitemap.xml">사이트맵</a></div></nav></footer>
+      <SiteFooter content={content} feeds />
 
       <FloatingQuickMenu content={content} homeIntro promotionOpen={promotionOpen} />
       </div>

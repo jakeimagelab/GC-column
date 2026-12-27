@@ -10,7 +10,7 @@
   width: 100%;
   max-width: 430px;
   margin: 0 auto;
-  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  padding-bottom: calc(56px + env(safe-area-inset-bottom));
   overflow-x: clip;
   background: #fff;
   color: var(--ink);
@@ -572,22 +572,6 @@
 
 .consultPromise { margin: 44px 0 0; font-size: 17px; line-height: 1.5; text-align: center; }
 .consultButton { margin-top: 28px; }
-
-.footer {
-  padding: 28px 20px 32px;
-  background: #2b2b2b;
-  color: #cfc8bf;
-  font-size: 11px;
-  line-height: 1.8;
-}
-
-.footer p { margin: 8px 0 0; }
-.footer p + p { margin-top: 0; }
-.footer .notice { margin-top: 6px; color: #9e968c; }
-.footer a { color: inherit; text-decoration: none; }
-.footerBrand { display: inline-block; }
-.footer p > a { display: inline-block; }
-.footer p > a + a { margin-inline-start: .65em; }
 
 .bottomBar {
   z-index: 50;

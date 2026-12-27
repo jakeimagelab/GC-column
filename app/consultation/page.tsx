@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { ColumnFooter } from "@/components/ColumnFooter";
+import { SiteFooter } from "@/components/SiteFooter";
 import { ColumnHeader } from "@/components/ColumnHeader";
 import { ConsultationGuide } from "@/components/ConsultationGuide";
 import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
 import { getText } from "@/content/site-content-types";
 import { readConsultationGuide } from "@/lib/consultationStore";
-import { readSiteContent } from "@/lib/contentStore";
+import { readPublicSiteContent, readSiteContent } from "@/lib/contentStore";
 import { getColumnCategorySlugs } from "@/lib/columnsRepo";
 import { hasLivePromotions } from "@/lib/promotionsRepo";
 import { buildPublicMetadata } from "@/lib/seoSettings";
@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ConsultationPage() {
-  const [content, guide, promotionOpen, columnCategories] = await Promise.all([readSiteContent(), readConsultationGuide(), hasLivePromotions(), getColumnCategorySlugs()]);
+  const [content, guide, promotionOpen, columnCategories] = await Promise.all([readPublicSiteContent(), readConsultationGuide(), hasLivePromotions(), getColumnCategorySlugs()]);
 
   const publicTreatments = guide.status === "published"
     ? guide.treatments.filter((treatment) => Boolean(treatment.doctorApprovedAt))
@@ -38,7 +38,7 @@ export default async function ConsultationPage() {
         <p>정보 제공용이며 입력 내용은 저장하지 않습니다.</p>
       </section>
       <ConsultationGuide content={content} treatments={publicTreatments} />
-      <ColumnFooter content={content} />
+      <SiteFooter content={content} />
       <FloatingQuickMenu content={content} compact promotionOpen={promotionOpen} />
     </main>
   );

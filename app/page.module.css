@@ -139,28 +139,6 @@
 .location dd a { font-size: 20px; font-weight: 700; }
 .mapButtons { display: flex; gap: 10px; }
 
-.consultBand { padding: 67.2px var(--home-gutter); background: #b5a595; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 48px; word-break: keep-all; }
-.consultCopy { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.consultCopy > span { color: #f4efe9; font-family: var(--font-en); font-size: 12px; letter-spacing: 4px; white-space: nowrap; }
-.consultCopy h2 { margin: 0; font-size: 28px; font-weight: 300; line-height: 1.45; }
-.consultCopy h2 strong { font-weight: 700; }
-.consultCopy p { margin: 0; color: #f4efe9; font-size: 14px; line-height: 1.7; }
-.consultActions { flex: none; display: flex; align-items: center; gap: 10px; }
-.consultActions a { min-width: 148px; min-height: 50px; padding: 12px 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; white-space: nowrap; }
-.consultKakao { background: #fff; color: #3a342e; }
-.consultKakao:hover { color: #3a342e; }
-.consultPhone { border: 1px solid rgba(255,255,255,.82); color: #fff; }
-.consultPhone:hover { color: #fff; }
-
-.footer { padding: 56px var(--home-gutter); background: var(--ink); color: #cfc8bf; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; font-size: 13px; line-height: 1.9; }
-.footer > div:first-child { display: flex; flex-direction: column; gap: 10px; }
-.footer p { margin: 0; }
-.footer p:last-child { color: #9e968c; }
-.footer a { color: inherit; }
-.footer a:hover { color: #fff; }
-.footer nav { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.footer nav div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; }
-
 @media (prefers-reduced-motion: reduce) {
   .latestPhoto img, .principles article { transition: none; }
   .vision { overflow: hidden; }
@@ -181,7 +159,6 @@
 @media (max-width: 900px) {
   .principles { grid-template-columns: 1fr; }
   .latestGrid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
-  .consultBand { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 640px) {
   .header { height: 76px; padding-inline: 24px; }
@@ -220,13 +197,6 @@
   .columnOutline { font-size: clamp(58px, 16.9vw, 80px); letter-spacing: 3px; }
   .location { padding: 70px 24px; }
   .map { height: 300px; }
-  .consultBand { padding: 48px 24px; gap: 28px; }
-  .consultCopy h2 { font-size: 24px; }
-  .consultActions { width: 100%; align-items: stretch; flex-direction: column; }
-  .consultActions a { width: 100%; }
-  .footer { padding: 50px 24px 90px; grid-template-columns: 1fr; }
-  .footer nav { align-items: flex-start; }
-  .footer nav div { justify-content: flex-start; }
 }
 
 @media (max-width: 640px) and (prefers-reduced-motion: reduce) {

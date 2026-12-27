@@ -5,7 +5,8 @@ import { byPublication, concernKeys, filterColumns } from "@/lib/column-filters"
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EditableRichText } from "@/components/EditableRichText";
-import { ColumnFooter } from "@/components/ColumnFooter";
+import { ConsultBand } from "@/components/ConsultBand";
+import { SiteFooter } from "@/components/SiteFooter";
 import { ColumnMasthead } from "@/components/ColumnMasthead";
 import { columnMyeongjo } from "@/app/fonts";
 import { ColumnList } from "@/components/ColumnList";
@@ -77,12 +78,6 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
   const treatmentSlugs = [...new Set(published.flatMap((column) => column.treatmentSlugs))];
   const concernItems = getConcernItems(content);
   const concernNames = new Map<string, string>(concernKeys.map((key, index) => [key, concernItems[index]?.name ?? ""]));
-  const consultTitle = getText(content, "column.consult.title");
-  const consultLocation = consultTitle.split("·").slice(1).join("·").trim();
-  const mobileConsultTitle = getText(content, "column.consult.mobileTitle");
-  const mobileConsultBreak = mobileConsultTitle.indexOf("대표원장이");
-  const mobileConsultLead = mobileConsultBreak >= 0 ? mobileConsultTitle.slice(0, mobileConsultBreak).trim() : mobileConsultTitle;
-  const mobileConsultRest = mobileConsultBreak >= 0 ? mobileConsultTitle.slice(mobileConsultBreak).trim() : "";
   const pageGraph = graph(
     content,
     collectionNodes(
@@ -245,23 +240,9 @@ export default async function ColumnMainPage({ searchParams }: { searchParams: P
         </MotionGroup>
       </section>
 
-      <section className={styles.consult} data-column-section-motion="consult">
-        <div>
-          <span {...textEditProps("column.consult.eyebrow")}>{getText(content, "column.consult.eyebrow")}</span>
-          <h2 className={styles.desktopConsultTitle} {...textEditProps("column.consult.title")}>{consultTitle}</h2>
-          <h2 className={styles.mobileConsultTitle} {...textEditProps("column.consult.mobileTitle")}>
-            {mobileConsultLead}
-            {mobileConsultRest ? <><br />{mobileConsultRest}</> : null}
-          </h2>
-          <p className={styles.mobileConsultLocation}>{consultLocation} · 02-6958-7525</p>
-        </div>
-        <div className={styles.consultActions}>
-          <a href={"https://pf.kakao.com/_xkRRPG"} target="_blank" rel="noopener noreferrer" {...textEditProps("column.consult.kakao")}>{getText(content, "column.consult.kakao")}</a>
-          <a href="tel:0269587525">02-6958-7525</a>
-        </div>
-      </section>
+      <ConsultBand content={content} titleId="column.consult.title" serif motionClassName={styles.consult} />
 
-      <ColumnFooter content={content} />
+      <SiteFooter content={content} />
       <DevEditorMount page="column" content={content} />
       <JsonLd value={pageGraph} />
     </main>

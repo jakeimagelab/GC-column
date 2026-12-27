@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnHeader } from "@/components/ColumnHeader";
 import { ConcernHero } from "@/components/concerns/ConcernHero";
 import { ConcernLayers } from "@/components/concerns/ConcernLayers";
 import { MarkedText } from "@/components/concerns/MarkedText";
 import styles from "@/components/concerns/concerns.module.css";
+import { ConsultBand } from "@/components/ConsultBand";
 import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
 import { JsonLd } from "@/components/JsonLd";
+import { SiteFooter } from "@/components/SiteFooter";
 import { concernsPage } from "@/content/concerns";
 import { SITE_URL } from "@/content/site";
-import { getText } from "@/content/site-content-types";
 import { getColumnCategorySlugs } from "@/lib/columnsRepo";
 import { readPublicSiteContent } from "@/lib/contentStore";
 import { hasLivePromotions } from "@/lib/promotionsRepo";
@@ -44,8 +44,6 @@ function OutlineWord({ children }: { children: string }) {
 
 export default async function ConcernsPage() {
   const [content, promotionOpen, columnCategories] = await Promise.all([readPublicSiteContent(), hasLivePromotions(), getColumnCategorySlugs()]);
-  const phone = getText(content, "common.clinic.phone");
-  const kakaoUrl = getText(content, "common.quick.kakaoUrl").trim();
   const url = `${SITE_URL}${path}`;
   const pageGraph = graph(content, [{ "@type": "WebPage", "@id": `${url}#webpage`, name: title, description, url, inLanguage: "ko-KR", isPartOf: { "@id": `${SITE_URL}/#website` } }]);
 
@@ -92,16 +90,6 @@ export default async function ConcernsPage() {
           </div>
         </section>
 
-        <section className={styles.consult}>
-          <div className={styles.wrap}>
-            <h2><Lines lines={consult.title} /></h2>
-            <div className={styles.buttons}>
-              {kakaoUrl ? <a className={styles.kakao} href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao">{getText(content, "home.consult.kakao")}</a> : null}
-              <a href={`tel:${phone.replace(/[^0-9+]/g, "")}`} data-contact-type="phone">{phone}</a>
-            </div>
-          </div>
-        </section>
-
         <div className={styles.references}>
           <div className={styles.wrap}>
             <b>{references.title}</b>
@@ -111,7 +99,8 @@ export default async function ConcernsPage() {
         </div>
       </div>
 
-      <ColumnFooter content={content} />
+      <ConsultBand content={content} title={<Lines lines={consult.title} />} />
+      <SiteFooter content={content} />
       <FloatingQuickMenu content={content} compact homeIntro promotionOpen={promotionOpen} />
     </main>
   );

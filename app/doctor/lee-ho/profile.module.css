@@ -114,16 +114,6 @@ br.mo { display: none; }
 .rw h3 { font-size: 18px; font-weight: 500; line-height: 1.55; letter-spacing: -.02em; word-break: keep-all; }
 .rw small { margin-top: 6px; }
 
-.en { padding: 110px 0; background: var(--paper); }
-.en .wr { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
-.en h2 { font-size: clamp(30px, 2.9vw, 42px); }
-.en p { margin: 18px 0 0; color: var(--sub); font-size: 16px; line-height: 1.7; }
-.btns { display: flex; gap: 14px; }
-.btns a { height: 48px; padding: 0 22px; border: 1px solid var(--ink); display: inline-flex; align-items: center; color: var(--ink); font-size: 15px; font-weight: 500; white-space: nowrap; transition: background .2s, color .2s; }
-.btns a:not(.k):hover, .btns a:not(.k):focus-visible { background: var(--ink); color: #fff; }
-.btns .k { background: var(--ink); color: #fff; }
-.btns .k:hover, .btns .k:focus-visible { background: var(--dark-brown); }
-
 /* Phones and small tablets: photo, then text; lines fixed by vw sizes. */
 @media (max-width: 900px) {
   br.mo { display: inline; }
@@ -167,14 +157,8 @@ br.mo { display: none; }
   .rw { grid-template-columns: 32vw minmax(0, 1fr); gap: 4vw; }
   .rw h3 { font-size: 4.2vw; }
   .gd small { font-size: 3.3vw; }
-  .en { padding: 72px 0; }
-  .en .wr { display: block; }
-  .en h2 { font-size: 7.6vw; }
-  .en p { font-size: 4vw; }
-  .btns { margin-top: 28px; gap: 2.4vw; }
-  .btns a { padding: 0 4.4vw; font-size: 3.7vw; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tr > div > :is(a, span), .btns a { transition: none; }
+  .tr > div > :is(a, span) { transition: none; }
 }

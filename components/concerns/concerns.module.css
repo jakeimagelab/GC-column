@@ -135,14 +135,6 @@
 .checks b { font-size: 18px; font-weight: 700; }
 .checks span { color: var(--c-text); }
 
-/* ⑤ consultation */
-.consult { padding: 100px 0; background: var(--c-beige); }
-.consult .wrap { display: flex; justify-content: space-between; align-items: flex-end; }
-.consult h2 { font-size: clamp(28px, 2.7vw, 40px); }
-.buttons { display: flex; gap: 14px; }
-.buttons a { height: 48px; padding: 0 22px; border: 1px solid var(--c-ink); display: inline-flex; align-items: center; color: var(--c-ink); font-size: 15px; font-weight: 500; white-space: nowrap; transition: background .2s, color .2s; }
-.buttons a:hover, .buttons .kakao { background: var(--c-ink); color: #fff; }
-.buttons .kakao:hover { background: #4a4039; }
 
 /* ⑥ references */
 .references { padding: 44px 0 60px; color: var(--c-sub); font-size: 13px; line-height: 1.8; }
@@ -182,18 +174,12 @@
   .checks { margin-top: 44px; }
   .checks li { padding: 15px 0; grid-template-columns: 27vw 1fr; font-size: 3.8vw; }
   .checks b { font-size: 4.2vw; }
-
-  .consult { padding: 70px 0; }
-  .consult .wrap { display: block; }
-  .consult h2 { font-size: 6.5vw; }
-  .buttons { margin-top: 28px; gap: 2.4vw; }
-  .buttons a { padding: 0 4.4vw; font-size: 3.7vw; }
   .references { font-size: 3.1vw; }
 }
 
 /* Pen and highlighter are simply there; changes are instant. */
 @media (prefers-reduced-motion: reduce) {
-  .change.change, .veil, .memo, .layerName, .buttons a { transition: none; }
+  .change.change, .veil, .memo, .layerName { transition: none; }
   .marked.marked::before, .concern.concern h3::before { transition: none; }
   .marked.marked::before { transform: rotate(-.5deg); }
   .concern.concern h3::before { transform: rotate(-.7deg); }

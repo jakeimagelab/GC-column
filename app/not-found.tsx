@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ColumnFooter } from "@/components/ColumnFooter";
+import { SiteFooter } from "@/components/SiteFooter";
 import { ColumnHeader } from "@/components/ColumnHeader";
 import { JsonLd } from "@/components/JsonLd";
 import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
@@ -28,7 +28,7 @@ export default async function NotFound() {
         <div className={styles.popular} data-scroll-world-layer="depth">{popular.map((column) => <Link href={`/column/${column.slug}`} key={column.slug}>{column.title}</Link>)}</div>
         <Link href="/">홈으로 돌아가기 →</Link>
       </section>
-      <ColumnFooter content={content} />
+      <SiteFooter content={content} />
       <FloatingQuickMenu content={content} compact promotionOpen={promotionOpen} />
     </main>
   );

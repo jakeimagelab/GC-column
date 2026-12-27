@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { ColumnHeader } from "@/components/ColumnHeader";
 import type { SiteContent } from "@/content/site-content-types";
-import { getText } from "@/content/site-content-types";
 import type { Column } from "@/content/types";
 import { getCategory, getTreatmentCategoryPath, treatmentPageHref } from "@/content/treatments";
 import { getTreatmentHero } from "@/content/treatments/heroes";
@@ -15,7 +14,8 @@ import { TreatmentDescentScroll } from "./TreatmentDescentScroll";
 import { TreatmentEffectorTips } from "./TreatmentEffectorTips";
 import { TreatmentFaceLightArt, TreatmentFaceLightDefs } from "./TreatmentFaceLights";
 import { TreatmentFaceScroll } from "./TreatmentFaceScroll";
-import { TreatmentFooter } from "./TreatmentFooter";
+import { ConsultBand } from "@/components/ConsultBand";
+import { SiteFooter } from "@/components/SiteFooter";
 import { TreatmentHero, TreatmentSceneBackground, TreatmentSceneHero } from "./TreatmentHero";
 import { TreatmentLayersScroll } from "./TreatmentLayersScroll";
 import { TreatmentMotionCards } from "./TreatmentMotionCards";
@@ -208,8 +208,6 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
   const categoryName = getCategory(treatment.category)?.name ?? treatment.category;
   const categoryPath = getTreatmentCategoryPath(treatment.category);
   const kakaoUrl = "https://pf.kakao.com/_xkRRPG";
-  const phone = getText(content, "common.clinic.phone");
-  const telHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
   const visibleGlanceItems = treatment.glance.items.filter((item) => showReview || !item.needsReview);
   const showGlanceVideo = Boolean(treatment.glance.video?.src || (showReview && treatment.glance.video));
   const showForYou = treatment.forYou && (showReview || !treatment.forYou.needsReview) && (treatment.forYou.recommend.length || treatment.forYou.consultFirst.length);
@@ -594,9 +592,9 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
         </div>
       </section> : null}
 
-      <section className={`${story.story} ${story.cb}`} aria-label="상담 안내"><div className={story.wrap}><p>상담부터 시술까지,<br /><b>대표원장이 직접 진행합니다</b></p><div><a href={kakaoUrl} target="_blank" rel="noreferrer">카카오톡 상담</a><a href={telHref}>{phone}</a></div></div></section>
+      <ConsultBand content={content} titleId="home.consult.title" />
 
-      <TreatmentFooter content={content} doctor={treatment.doctor} />
+      <SiteFooter content={content} />
     </main>
     </>
   );

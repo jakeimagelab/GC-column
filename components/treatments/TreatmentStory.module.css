@@ -231,12 +231,6 @@ a.oc:hover b i { transform: translateX(7px); }
 .rn a { margin: 14px 8px 0 0; padding: 12px 20px; border: 1px solid #d9d2cc; display: inline-block; color: var(--st-ink); font-size: 14px; }
 
 /* ===== 상담 띠 ===== */
-.cb { background: #b5a595; color: #fff; }
-.cb .wrap { padding: 52px 0; display: flex; justify-content: space-between; align-items: center; }
-.cb p { font-size: 28px; font-weight: 300; line-height: 1.42; }
-.cb p b { font-weight: 700; }
-.cb a { width: 154px; height: 50px; margin-left: 8px; border: 1px solid rgba(255,255,255,.75); display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; }
-.cb a:first-child { background: #fff; color: var(--st-ink); font-weight: 500; }
 
 @media (max-width: 1180px) {
   .tw { grid-template-columns: 330px 1fr; }
@@ -427,11 +421,6 @@ a.oc:hover b i { transform: translateX(7px); }
   .rcImage { width: 100%; margin-bottom: 20px; }
   .rc b { font-size: min(5.1vw, 23px); }
   .rn { margin-top: 34px; }
-
-  .cb .wrap { padding: 44px 0; display: block; }
-  .cb p { font-size: min(6.4vw, 28px); }
-  .cb .wrap > div { margin-top: 24px; display: flex; gap: 8px; }
-  .cb a { flex: 1; margin: 0; }
 }
 
 @media (max-width: 640px) {
@@ -841,7 +830,6 @@ a.oc:hover b i { transform: translateX(7px); }
   .xerf .fq .wrap { padding: 96px 0; }
   .xerf .fqList { margin-top: 30px; }
   .xerf .rl .wrap { padding: 76px 0; }
-  .xerf .cb .wrap { padding: 64px 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

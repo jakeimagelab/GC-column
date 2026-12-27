@@ -2,11 +2,12 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ColumnFooter } from "@/components/ColumnFooter";
 import { ColumnHeader } from "@/components/ColumnHeader";
+import { ConsultBand } from "@/components/ConsultBand";
 import { FloatingQuickMenu } from "@/components/FloatingQuickMenu";
 import { ImageSlot } from "@/components/ImageSlot";
 import { JsonLd } from "@/components/JsonLd";
+import { SiteFooter } from "@/components/SiteFooter";
 import { DoctorFlipProfile } from "@/components/motion/DoctorFlip";
 import { getImage, getText, type SiteContent } from "@/content/site-content-types";
 import { SITE_URL } from "@/content/site";
@@ -20,18 +21,13 @@ import { readPublicSiteContent } from "@/lib/contentStore";
 import { hasLivePromotions } from "@/lib/promotionsRepo";
 import { graph } from "@/lib/seo";
 import { buildPublicMetadata } from "@/lib/seoSettings";
-import { getDisplayedHours, splitLines } from "@/lib/site-info";
-import { getSiteSettings } from "@/lib/siteSettings";
+import { splitLines } from "@/lib/site-info";
 import { Body, Inline, Lines, OutlineText } from "./ProfileText";
 import styles from "./profile.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await readPublicSiteContent();
   return buildPublicMetadata(content, { title: getText(content, "seo.doctor.title"), description: getText(content, "seo.doctor.description"), pathname: "/doctor/lee-ho" });
-}
-
-function primaryHours(value: string) {
-  return (value.split("/")[0] ?? value).trim().replaceAll("-", "–");
 }
 
 const compact = (value: string) => value.replace(/\s+/g, "").toLowerCase();
@@ -50,7 +46,7 @@ function readTime(content: SiteContent, column: Column) {
 }
 
 export default async function DoctorProfilePage() {
-  const [content, promotionOpen, published, { geo }] = await Promise.all([readPublicSiteContent(), hasLivePromotions(), getPublishedColumns(), getSiteSettings()]);
+  const [content, promotionOpen, published] = await Promise.all([readPublicSiteContent(), hasLivePromotions(), getPublishedColumns()]);
   const doctorName = getText(content, "doctor.name");
   const columns = published.filter((column) => column.author.includes(doctorName)).toSorted(byPublication);
   const [featured, ...others] = columns;
@@ -66,12 +62,6 @@ export default async function DoctorProfilePage() {
   const links = treatmentLinks(content);
   const yearsText = getText(content, "home.doctor.years");
   const yearsMatch = /^\*\*(\d+)\*\*\s*(.*)$/.exec(yearsText);
-  const phone = getText(content, "common.clinic.phone");
-  const phoneHref = `tel:${phone.replace(/[^0-9+]/g, "")}`;
-  const kakaoUrl = getText(content, "common.quick.kakaoUrl").trim();
-  const hours = geo.hours
-    ? getDisplayedHours(content)
-    : `${getText(content, "home.consult.weekdayLabel")} ${primaryHours(getText(content, "clinic.hours.monday"))} · ${getText(content, "home.consult.saturdayLabel")} ${primaryHours(getText(content, "clinic.hours.saturday"))}`;
   const pageGraph = graph(content, [{ "@type": "ProfilePage", "@id": `${SITE_URL}/doctor/lee-ho#profile`, name: getText(content, "seo.doctor.title"), description: getText(content, "seo.doctor.description"), url: `${SITE_URL}/doctor/lee-ho`, inLanguage: "ko-KR", mainEntity: { "@id": `${SITE_URL}/doctor/lee-ho#physician` }, isPartOf: { "@id": `${SITE_URL}/#website` } }]);
 
   return (
@@ -183,21 +173,10 @@ export default async function DoctorProfilePage() {
           </section>
         ) : null}
 
-        <section className={styles.en} aria-labelledby="doctor-consult-title">
-          <div className={styles.wr}>
-            <div>
-              <h2 id="doctor-consult-title"><Lines text={getText(content, "doctor.profile.consultTitle")} /></h2>
-              <p><span className={styles.l}>{getText(content, "home.location.subway")}</span><span className={styles.l}>{hours}</span></p>
-            </div>
-            <div className={styles.btns}>
-              {kakaoUrl ? <a className={styles.k} href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao">{getText(content, "home.consult.kakao")}</a> : null}
-              <a href={phoneHref} data-contact-type="phone">{phone}</a>
-            </div>
-          </div>
-        </section>
       </div>
 
-      <ColumnFooter content={content} />
+      <ConsultBand content={content} titleId="doctor.profile.consultTitle" />
+      <SiteFooter content={content} />
       <FloatingQuickMenu content={content} compact homeIntro promotionOpen={promotionOpen} />
     </main>
   );

@@ -11,9 +11,11 @@ import type { Treatment } from "@/content/types";
 import { getColumnCardCover } from "@/lib/column-cover";
 import { columnShareImage } from "@/lib/seo";
 import { doctorExperienceYears } from "@/lib/clinicProfile";
+import { ConsultBand } from "@/components/ConsultBand";
 import { ImageSlot } from "@/components/ImageSlot";
 import { QuestionForm } from "@/components/QuestionForm";
 import { ShareButtons } from "@/components/ShareButtons";
+import { SiteFooter } from "@/components/SiteFooter";
 import { TitleLines } from "./TitleLines";
 import styles from "./page.module.css";
 
@@ -38,13 +40,10 @@ export function ColumnEnding({ column, content, relatedColumns, relatedTreatment
   const careerFormer = careerItems.filter((item) => item.startsWith("前"));
   const careerFormerPairs = careerFormer.flatMap((item, index) => index % 2 ? [] : [careerFormer.slice(index, index + 2)]);
 
-  const relatedConsultText = getText(content, "column.detail.related.consult");
-  const relatedConsultBreak = relatedConsultText.indexOf("대표원장이");
-  const relatedConsultLead = relatedConsultBreak >= 0 ? relatedConsultText.slice(0, relatedConsultBreak).trim() : relatedConsultText;
-  const relatedConsultRest = relatedConsultBreak >= 0 ? relatedConsultText.slice(relatedConsultBreak).trim() : "";
   return <>
         {/* Ending: author + question side by side (stacked on narrow screens),
-            read next, share, then the treatments in this article + consult. */}
+            read next, share, the treatments in this article, then the
+            consultation band and the footer. */}
         <section className={`${styles.lowerWrap} ${styles.authorAsk}`} data-column-block="author">
           <div className={styles.authorBlock}>
             <ImageSlot className={styles.authorPhoto} label="" alt={getImage(content, "home.doctor.photo").alt} image={getImage(content, "home.doctor.photo")} sizes="96px" />
@@ -118,7 +117,7 @@ export function ColumnEnding({ column, content, relatedColumns, relatedTreatment
           <Link className={`${styles.moreLink} ${relatedColumns.length ? styles.narrowOnlyLink : ""}`} href="/column">칼럼 전체 보기 →</Link>
         </div>
   
-        <section className={styles.relatedBand}>
+        {relatedTreatments.length ? <section className={styles.relatedBand}>
           <div className={`${styles.lowerWrap} ${styles.relatedInner}`}>
             <div>
               <span {...textEditProps("column.detail.related.eyebrow")}>{getText(content, "column.detail.related.eyebrow")}</span>
@@ -131,12 +130,11 @@ export function ColumnEnding({ column, content, relatedColumns, relatedTreatment
                   : <span key={treatment.slug} style={relatedChipStyle(treatment)}>{label}</span>;
               })}</div>
             </div>
-            <div className={styles.relatedConsult}>
-              <p {...textEditProps("column.detail.related.consult")}><span>{relatedConsultLead}</span>{relatedConsultRest ? <>{" "}<span>{relatedConsultRest}</span></> : null}</p>
-              <div className={styles.relatedActions}><a href={"https://pf.kakao.com/_xkRRPG"} target="_blank" rel="noopener noreferrer">{getText(content, "column.consult.kakao")}</a><a href="tel:0269587525"><small className={styles.telLabel}>전화 상담</small>02-6958-7525</a></div>
-            </div>
           </div>
-        </section>
+        </section> : null}
+
+        <ConsultBand content={content} titleId="column.consult.title" serif />
+        <SiteFooter content={content} legal />
   
   </>;
 }

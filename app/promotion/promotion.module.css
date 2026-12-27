@@ -68,14 +68,6 @@ a.relatedLink:hover { background: #f6f2ec; }
 .otherEvents header a { font-size: 13px; white-space: nowrap; }
 .otherEvents .grid { gap: 32px; }
 .otherEvents .cardCopy > b { font-size: 17px; }
-.footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 56px 80px; gap: 40px; background: #2b2b2b; color: #cfc8bf; font-size: 13px; line-height: 1.9; }
-.footer a { color: inherit; }
-.footer a:hover { color: #fff; }
-.footer p { margin: 0; }
-.footer .brand { display: inline-flex; align-items: center; margin-bottom: 14px; }
-.footer nav { display: grid; gap: 8px; justify-items: end; align-content: start; }
-.footer nav div { display: flex; gap: 14px; flex-wrap: wrap; }
-.footer .footerNotice { color: #9e968c; }
 .page.withSticky { padding-bottom: 0; }
 .sticky { position: sticky; bottom: 0; z-index: 70; background: #fff; border-top: 1px solid #ddd7ce; box-shadow: 0 -8px 24px rgb(31 24 19 / 8%); padding-bottom: env(safe-area-inset-bottom); }
 .sticky .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 80px; }
@@ -91,15 +83,12 @@ a.relatedLink:hover { background: #f6f2ec; }
 @media (max-width: 900px) {
   .grid, .hero, .related { grid-template-columns: minmax(0, 1fr); }
   .related { gap: 24px; }
-  .footer { padding-inline: 32px; }
 }
 @media (max-width: 640px) {
   .intro h1 { word-break: keep-all; }
   .relatedLink { grid-template-columns: 80px minmax(0, 1fr) 16px; gap: 12px; }
   .related h2, .otherEvents h2 { font-size: 25px; }
   .buttons .booking { flex-basis: min(100%, 260px); }
-  .footer { grid-template-columns: 1fr; gap: 20px; padding-block: 36px; }
-  .footer nav { justify-items: start; }
   .sticky .wrap { padding: 8px 32px; min-height: 64px; gap: 8px; }
   .stickyDetails { gap: 2px 8px; }
   .stickyDetails b { font-size: 14px; }

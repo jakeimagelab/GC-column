@@ -32,7 +32,6 @@ import { findAdRuleWarnings } from "@/lib/adRules";
 import { uploadColumnVideoAsset } from "@/lib/adminVideoUpload";
 import type { AiImageCandidate } from "@/lib/aiColumnImages";
 import { ColumnEnding } from "@/app/column/[slug]/ColumnEnding";
-import { ColumnFooter } from "@/components/ColumnFooter";
 import page from "@/app/column/[slug]/page.module.css";
 import { MOVABLE_TYPES, activeBlock, beginBlockDrag, endBlockDrag, columnExtensions, flashRange, ignoreParagraphBreak, insertAfterBlock, moveEditorBlock, requestBlockDelete, splitSelectedParagraph, type DeleteRequest, type SplitRequest } from "./columnEditorExtensions";
 import { refreshOrdering, setColumnPageContext } from "./columnEditorViews";
@@ -710,7 +709,6 @@ export function ColumnEditor({ row, initialColumn, content, relatedColumns, aiAv
           <EditorContent editor={editor} />
           <div inert className={styles.ending}>
             <ColumnEnding column={column} content={content} relatedColumns={relatedColumns} relatedTreatments={relatedTreatments} pageUrl={`${SITE_URL}/column/${column.slug}`} />
-            <ColumnFooter content={content} legal={getText(content, "column.detail.legal")} />
           </div>
         </main>
       </div>

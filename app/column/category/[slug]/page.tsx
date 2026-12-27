@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ColumnFooter } from "@/components/ColumnFooter";
+import { ConsultBand } from "@/components/ConsultBand";
 import { ColumnHomeLink } from "@/components/ColumnHomeLink";
 import { ColumnList } from "@/components/ColumnList";
 import { JsonLd } from "@/components/JsonLd";
+import { SiteFooter } from "@/components/SiteFooter";
 import { containsPlaceholder } from "@/content/columns";
 import { getPublishedColumns } from "@/lib/columnsRepo";
 import { getText } from "@/content/site-content-types";
@@ -63,7 +64,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         </section> : null}
         {faqs.length ? <section data-scroll-world-scene data-scroll-world-strength="soft"><h2 data-scroll-world-layer="copy">자주 묻는 질문</h2><div className={styles.faqList} data-scroll-world-layer="depth">{faqs.map((faq, index) => <article id={`faq-${index + 1}`} key={`${faq.q}-${index}`}><h3>{faq.q}</h3><p>{faq.a}</p></article>)}</div></section> : null}
       </div>
-      <ColumnFooter content={content} />
+      <ConsultBand content={content} titleId="column.consult.title" serif />
+      <SiteFooter content={content} />
     </main>
   );
 }

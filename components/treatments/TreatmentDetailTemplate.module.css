@@ -265,20 +265,6 @@
 .relatedConcerns > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .relatedConcerns a { min-height: 42px; padding: 0 17px; border: 1px solid var(--tx-line); background: #fff; display: inline-flex; align-items: center; color: var(--tx-ink); font-size: 12px; white-space: nowrap; }
 
-.consultBand { background: #b5a595; color: #fff; }
-.consultBand > div { width: min(100% - 80px, 1240px); min-height: 176px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 50px; }
-.consultBand p { margin: 0; font-size: 28px; font-weight: 300; line-height: 1.45; }
-.consultBand b { font-weight: 700; }
-.consultBand > div > div { display: flex; gap: 8px; }
-.consultBand a { min-width: 150px; min-height: 50px; padding: 0 20px; border: 1px solid rgb(255 255 255 / 68%); display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; font-weight: 400; white-space: nowrap; }
-.consultBand a:first-child { background: #fff; color: #3a342e; }
-
-.footer { min-height: 220px; padding: 52px 0; background: #2b2b2b; color: #fff; }
-.footerInner { width: min(100% - 80px, 1240px); margin-inline: auto; display: grid; grid-template-columns: 1fr auto; gap: 60px; }
-.footer b { font-size: 14px; }
-.footer p { margin: 7px 0 0; color: rgb(255 255 255 / 62%); font-size: 13px; line-height: 1.9; }
-.footer a { color: #fff; font-size: 13px; }
-
 .lineList { border-top: 1px solid var(--tx-ink); }
 .lineList article { min-height: 76px; padding: 18px 0; border-bottom: 1px solid var(--tx-line); display: grid; grid-template-columns: 170px 1fr auto; align-items: center; gap: 24px; }
 .lineList b { font-size: 15px; }
@@ -305,9 +291,7 @@
   .videoCard { width: 230px; }
   .glanceLead { font-size: 22px; }
   .deviceInner,
-  .relatedInner,
-  .consultBand > div,
-  .footerInner { width: min(100% - 56px, 960px); }
+  .relatedInner { width: min(100% - 56px, 960px); }
   .handpieceLayout { grid-template-columns: 290px minmax(0, 1fr); gap: 38px; }
   .handpieceGlow { width: 290px; height: 360px; }
   .handpieceGlow img { height: 300px; }
@@ -365,10 +349,6 @@
   .relatedInner { width: min(100% - 40px, 680px); padding: 70px 0; }
   .relatedColumn { grid-template-columns: 1fr; }
   .relatedImage { width: 100%; }
-  .consultBand > div { width: min(100% - 40px, 680px); min-height: 230px; padding-block: 42px; flex-direction: column; align-items: flex-start; }
-  .consultBand > div > div { width: 100%; }
-  .consultBand a { flex: 1 1 0; min-width: 0; }
-  .footerInner { width: min(100% - 40px, 680px); grid-template-columns: 1fr; gap: 28px; }
   .lineList article { grid-template-columns: 1fr; gap: 9px; }
   .headerInner { width: min(100% - 40px, 680px); height: 72px; grid-template-columns: 1fr auto; }
   .headerNav, .headerCta { display: none; }
@@ -395,16 +375,11 @@
   .tipCard > div { height: 120px; }
   .tipCard img { height: 98px; }
   .promiseInner,
-  .relatedInner,
-  .consultBand > div,
-  .footerInner { width: calc(100% - 36px); }
+  .relatedInner { width: calc(100% - 36px); }
   .promiseInner h2 { font-size: 27px; }
   .faqList summary { grid-template-columns: 48px minmax(0, 1fr) 24px; }
   .faqList summary b { font-size: 13px; }
   .faqAnswer { padding-left: 58px; padding-right: 10px; }
-  .consultBand p { font-size: 22px; }
-  .consultBand > div > div { flex-direction: column; }
-  .consultBand a { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -448,9 +423,7 @@
   .videoCard { width: 230px; }
   .glanceLead { font-size: 22px; }
   .deviceInner,
-  .relatedInner,
-  .consultBand > div,
-  .footerInner { width: min(100% - 56px, 960px); }
+  .relatedInner { width: min(100% - 56px, 960px); }
   .handpieceLayout { grid-template-columns: 290px minmax(0, 1fr); gap: 38px; }
   .handpieceGlow { width: 290px; height: 360px; }
   .handpieceGlow img { height: 300px; }
