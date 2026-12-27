@@ -23,7 +23,7 @@
 .badge { padding:4px 10px; border:1px solid currentColor; border-radius:999px; font-size:11px; white-space:nowrap; }
 .nav { min-width:0; display:flex; align-items:center; justify-content:center; gap:clamp(20px,2.4vw,38px); }
 .nav a,.nav button { min-height:44px; padding:0; border:0; background:transparent; color:inherit; display:inline-flex; align-items:center; font-size:14px; font-weight:600; white-space:nowrap; cursor:pointer; }
-.nav button:disabled,.mobileMenu section>button:disabled,.mobileDisabled { opacity:.6; cursor:default; }
+.mobileMenu section>button:disabled,.mobileDisabled { opacity:.6; cursor:default; }
 .hasMenu { gap:7px; }
 .hasMenu i { width:6px; height:6px; border-right:1px solid currentColor; border-bottom:1px solid currentColor; transform:translateY(-2px) rotate(45deg); }
 .locales { display:flex; justify-content:flex-end; align-items:center; gap:12px; }
@@ -184,9 +184,6 @@
   visibility: var(--home-intro-menu-visibility);
   transform: translateX(calc(var(--home-intro-menu-offset, 0px) * (1 - var(--home-intro-menu))));
 }
-:global([data-home-intro]) .home .nav > button:disabled {
-  opacity: calc(.6 * var(--home-intro-menu));
-}
 :global([data-home-intro]) .home .locales {
   opacity: var(--home-intro-side);
   visibility: var(--home-intro-side-visibility);
@@ -217,9 +214,9 @@
   :global([data-home-intro]) .home .megaMenu { top: 84px; }
   :global([data-home-intro]) .home .megaMenuVisible { visibility: var(--home-intro-logo-visibility); }
 }
-/* With the extra homepage entry the centred menu would reach the logo here. */
+/* With the extra homepage entry and the other groups open, the centred menu would reach the logo here. */
 @media (min-width: 1024px) and (max-width: 1199px) {
-  :global([data-home-intro]) .home .navWithHome { left: auto; right: clamp(24px, 4.444vw, 64px); transform: none; }
+  :global([data-home-intro]) .home .navWithHome:has(> :nth-child(7)) { left: auto; right: clamp(24px, 4.444vw, 64px); transform: none; }
 }
 
 @media (max-width: 760px) {
@@ -250,7 +247,6 @@
 @media (min-width: 641px) {
   .heroLight .surface:not(.open) { color: #2a211c; }
   .heroLight .surface:not(.open) .header { border-bottom-color: rgb(42 33 28 / 22%); }
-  .heroLight .surface:not(.open) .nav button:disabled { opacity: .42; }
   .heroLight .surface:not(.open) .brand img { opacity: 0; }
   .heroLight .surface:not(.open) [data-logo-tint] { display: block; }
 }

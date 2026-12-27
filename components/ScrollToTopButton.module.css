@@ -69,6 +69,7 @@
 
 @media (max-width: 640px) {
   :global(body:has([data-mobile-bottom-bar])) .button { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  :global(body:has([data-column-page])) .button span { font-size: 12px; letter-spacing: .1em; text-indent: .1em; }
 }
 
 /* Column article on phones and tablets: a small white circle

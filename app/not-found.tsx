@@ -20,7 +20,7 @@ export default async function NotFound() {
   const pageGraph = graph(content, [{ "@type": "WebPage", "@id": `${SITE_URL}/404#webpage`, name: "페이지를 찾을 수 없습니다", url: `${SITE_URL}/404`, inLanguage: "ko-KR" }]);
   return (
     <main className="pageFrame">
-      <ColumnHeader content={content} promotionOpen={promotionOpen} columnCategories={[...new Set(published.map((column) => column.categorySlug))]} />
+      <ColumnHeader content={content} columnBadge={false} promotionOpen={promotionOpen} columnCategories={[...new Set(published.map((column) => column.categorySlug))]} />
       <JsonLd value={pageGraph} />
       <section className={styles.notFound} data-scroll-world-scene data-scroll-world-strength="soft">
         <span className={styles.eyebrow} data-scroll-world-layer="counter">404</span><h1 data-scroll-world-layer="copy">페이지를 찾을 수 없습니다</h1><p data-scroll-world-layer="copy">주소를 다시 확인하거나 원장 칼럼에서 궁금한 내용을 검색해 주세요.</p>

@@ -71,38 +71,42 @@
   .concernRail h2 { margin-bottom: 24px; font-size: 34px; }
   .concernButtons a { min-height: 92px; grid-template-columns: 28px 1fr; }
   .concernButtons i { display: none; }
-  .concernButtons small { font-size: 10px; line-height: 1.45; }
-  .editorialCard { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; }
-  .editorialCard .imageLink { min-height: 0; width: 112px; }
-  .editorialCard h3 { font-size: 18px; }
-  .editorialCard p { font-size: 12px; -webkit-line-clamp: 2; }
 }
 
 @media (max-width: 640px) {
   .concernExplorer { width: 100%; padding: 0; background: #3a3028; display: block; color: #fff; }
   .concernRail { padding: 64px 22px 56px; }
-  .eyebrow { color: rgba(255, 255, 255, .62); font-size: 9px; letter-spacing: .3em; }
+  .eyebrow { color: #d8cfc5; font-size: 12px; letter-spacing: .18em; }
   .concernRail h2 { margin: 14px 0 26px; color: #fff; font-size: 30px; }
   .concernButtons { border-top-color: rgba(255, 255, 255, .2); }
-  .concernButtons a { min-height: 73px; padding: 11px 10px; border-bottom-color: rgba(255, 255, 255, .2); color: #fff; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; }
+  .concernButtons a { min-height: 92px; padding: 14px 10px; border-bottom-color: rgba(255, 255, 255, .2); color: #fff; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; }
   .concernButtons a:nth-child(odd) { border-right-color: rgba(255, 255, 255, .2); }
-  .concernButtons a > span:first-child { color: rgba(255, 255, 255, .62); font-family: Georgia, serif; font-size: 11px; line-height: 1; }
-  .concernButtons a > span:nth-child(2) { gap: 2px; }
-  .concernButtons b { font-size: 13px; font-weight: 500; }
-  .concernButtons small { color: rgba(255, 255, 255, .62); font-size: 10px; line-height: 1.35; }
+  .concernButtons a > span:first-child { color: #d8cfc5; font-family: Georgia, serif; font-size: 12px; line-height: 1; }
+  .concernButtons a > span:nth-child(2) { gap: 5px; }
+  .concernButtons b { font-size: 16px; font-weight: 500; }
+  .concernButtons small { color: #d8cfc5; font-size: 12.5px; letter-spacing: -.03em; line-height: 1.35; white-space: nowrap; }
   .concernButtons .activeConcern { background: rgba(255, 255, 255, .08); }
   .concernResults { padding: 30px 22px 40px; background: #fbfaf7; color: #3a3028; }
-  .concernResults > header { min-height: 38px; border-top: 0; border-bottom-color: #3a3028; }
-  .concernResults > header b { font-size: 13px; }
-  .concernResults > header a { font-size: 11px; }
-  .editorialCard { min-height: 156px; padding: 18px 0; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; }
-  .editorialCard .imageLink { width: 96px; height: auto; aspect-ratio: 16 / 9; }
+  .concernResults > header { min-height: 38px; padding: 6px 0; border-top: 0; border-bottom-color: #3a3028; flex-wrap: wrap; gap: 2px 12px; }
+  .concernResults > header b { font-size: 15px; }
+  .concernResults > header a { font-size: 13px; }
+  .editorialCard { min-height: 0; padding: 18px 0; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .editorialCard .imageLink { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .editorialCard .category { color: #6e6052; font-size: 13px; }
   .editorialCard .cardCopy { min-width: 0; padding: 0; gap: 5px; }
   .category { font-size: 11px; }
-  .editorialCard h3 { font-size: 17px; line-height: 1.48; }
-  .editorialCard p { font-size: 12px; line-height: 1.45; -webkit-line-clamp: 2; }
+  .editorialCard h3 { font-size: 20px; line-height: 1.48; }
+  .editorialCard p { font-size: 14px; line-height: 1.65; -webkit-line-clamp: 3; /* the label line and two lines of text */ }
   .editorialCard p b { display: block; font-weight: 500; }
-  .editorialCard small { margin-top: 1px; font-size: 8px; }
+  .editorialCard small { margin-top: 1px; font-size: 12px; letter-spacing: .06em; }
+  /* Search results on /column; the category pages keep their own sizes. */
+  :global([data-column-page]) .card .category { font-size: 13px; }
+  :global([data-column-page]) .card small { font-size: 12px; letter-spacing: .06em; }
+}
+
+/* The one-line descriptions need 146px: tighten them, and let them wrap on the smallest phones. */
+@media (max-width: 374px) {
+  .concernButtons small { font-size: 12px; letter-spacing: -.045em; white-space: normal; text-wrap: balance; }
 }
 
 @media (prefers-reduced-motion: reduce) { .imageLink img { transition: none; } }

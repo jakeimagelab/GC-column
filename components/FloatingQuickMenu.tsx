@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ClinicOpenStatus } from "./ClinicOpenStatus";
+import { MobileContactBar } from "./MobileContactBar";
 import { getText, textEditProps, type SiteContent } from "@/content/site-content-types";
 import styles from "./FloatingQuickMenu.module.css";
 
-// promotionOpen: at least one event is live; otherwise "프로모션" shows as plain text.
+// promotionOpen: at least one event is live; otherwise "프로모션" is left out.
 type FloatingQuickMenuProps = { compact?: boolean; content: SiteContent; hideMobile?: boolean; homeIntro?: boolean; article?: boolean; promotionOpen?: boolean };
 
 const socialItems = [
@@ -47,7 +48,7 @@ export function FloatingQuickMenu({ content, compact = false, hideMobile = false
         {phoneHref ? <a href={phoneHref} data-contact-type="phone">전화</a> : null}
         {kakaoUrl ? <a href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao">카톡상담</a> : null}
         <Link href="/#location" {...textEditProps("common.quick.location")}>{getText(content, "common.quick.location")}</Link>
-        {promotionOpen ? <Link href="/promotion" className={styles.promotion}>프로모션</Link> : <span className={styles.disabled}>프로모션</span>}
+        {promotionOpen ? <Link href="/promotion" className={styles.promotion}>프로모션</Link> : null}
         <Link href={compact ? "/" : "/column"} {...textEditProps(lastLabel)}>{getText(content, lastLabel)}</Link>
         {social.length ? (
           <div className={styles.social}>
@@ -60,13 +61,7 @@ export function FloatingQuickMenu({ content, compact = false, hideMobile = false
         ) : null}
       </nav>
 
-      {!hideMobile && (phoneHref || kakaoUrl || reserveUrl) ? (
-        <nav className={`${styles.mobileBar} ${homeIntro ? styles.homeIntro : ""}`} aria-label="모바일 빠른 상담" data-mobile-bottom-bar="tablet">
-          {phoneHref ? <a href={phoneHref} data-contact-type="phone"><ClinicOpenStatus content={content} /><b {...textEditProps("common.quick.phone")}>{getText(content, "common.quick.phone")}</b></a> : null}
-          {kakaoUrl ? <a href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao"><b {...textEditProps("common.quick.kakao")}>{getText(content, "common.quick.kakao")}</b></a> : null}
-          {reserveUrl ? <a href={reserveUrl} target="_blank" rel="noopener noreferrer" data-contact-type="reservation"><b>네이버 예약</b></a> : null}
-        </nav>
-      ) : null}
+      {!hideMobile ? <MobileContactBar content={content} className={`${styles.mobileBar} ${homeIntro ? styles.homeIntro : ""}`} placement="tablet" /> : null}
     </>
   );
 }

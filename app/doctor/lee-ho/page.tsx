@@ -190,7 +190,7 @@ export default async function DoctorProfilePage() {
               <p><span className={styles.l}>{getText(content, "home.location.subway")}</span><span className={styles.l}>{hours}</span></p>
             </div>
             <div className={styles.btns}>
-              {kakaoUrl ? <a className={styles.k} href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao">{getText(content, "common.quick.kakao")}</a> : null}
+              {kakaoUrl ? <a className={styles.k} href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao">{getText(content, "home.consult.kakao")}</a> : null}
               <a href={phoneHref} data-contact-type="phone">{phone}</a>
             </div>
           </div>

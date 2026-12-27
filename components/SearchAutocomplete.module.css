@@ -5,3 +5,4 @@
 .dropdown small { color: var(--brown); font-size: 11px; }
 .dropdown span { min-width: 0; font-size: 14px; }
 .dropdown strong { color: var(--ink); font-weight: 700; }
+@media (max-width: 640px) { :global([data-column-page]) .dropdown small { font-size: 12px; } }

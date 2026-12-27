@@ -126,8 +126,12 @@
   }
   .wordAccent { transform: translate(min(74px, 20.5556vw), 216px); }
   .hero { height: 520px; }
-  .eyebrow { top: 92px; left: 22px; font-size: 9.5px; letter-spacing: .22em; }
+  .eyebrow { top: 92px; left: 22px; font-size: 12px; letter-spacing: .18em; }
   .intro { top: 344px; left: 22px; font-size: 19px; }
   .cue { display: none; }
   .anchor { bottom: 56px; }
+}
+
+@media (max-width: 374px) {
+  .eyebrow { letter-spacing: .1em; }
 }

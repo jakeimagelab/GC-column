@@ -96,7 +96,7 @@ export default async function ConcernsPage() {
           <div className={styles.wrap}>
             <h2><Lines lines={consult.title} /></h2>
             <div className={styles.buttons}>
-              {kakaoUrl ? <a className={styles.kakao} href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao">{getText(content, "common.quick.kakao")}</a> : null}
+              {kakaoUrl ? <a className={styles.kakao} href={kakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao">{getText(content, "home.consult.kakao")}</a> : null}
               <a href={`tel:${phone.replace(/[^0-9+]/g, "")}`} data-contact-type="phone">{phone}</a>
             </div>
           </div>

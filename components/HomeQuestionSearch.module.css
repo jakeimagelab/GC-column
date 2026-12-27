@@ -21,12 +21,13 @@
 .concernSection { margin-top: 10px; padding-top: 28px; border-top: 1px solid #eee8e1; word-break: keep-all; }
 .concernHeading { margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .concernHeading b { font-size: 15px; font-weight: 700; }
-.concernHeading span { color: #b5a595; font-family: var(--font-en); font-size: 11px; letter-spacing: 4px; white-space: nowrap; }
+.concernHeading span { color: #6e6052; font-family: var(--font-en); font-size: 12px; letter-spacing: 4px; white-space: nowrap; }
 .concernGrid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; }
 .concernGrid .concernItem {
   position:relative;
   isolation:isolate;
   overflow:hidden;
+  width:100%; /* the 4/3 shape must not make the card wider than its cell */
   min-width:0;
   min-height:142px;
   aspect-ratio:4/3;
@@ -56,9 +57,21 @@
   pointer-events:none;
 }
 .concernText { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:9px; color:#3a3028; }
-.concernText small { color:#9b8673; font-family:var(--font-en); font-size:11px; letter-spacing:.06em; white-space:nowrap; }
+.concernText small { color:#6e6052; font-family:var(--font-en); font-size:12px; letter-spacing:.06em; white-space:nowrap; }
 .concernText b { font-size:16px; font-weight:600; letter-spacing:-.02em; word-break:keep-all; }
 .concernText > span { max-width:14em; color:#76695d; font-size:12px; line-height:1.55; text-wrap:balance; }
+@media (min-width:1025px) {
+  .concernGrid .concernItem { height:142px; aspect-ratio:auto; padding:18px 4px; }
+  .concernText > span { max-width:100%; color:#5f5349; font-size:12.5px; letter-spacing:-.02em; }
+}
+/* Narrower desktops: keep the longest description (148px) on one line down to 1200px. */
+@media (min-width:1025px) and (max-width:1400px) {
+  .concernGrid .concernItem { padding-inline:1px; }
+  .concernText > span { letter-spacing:-.04em; }
+}
+@media (min-width:1025px) and (max-width:1279px) {
+  .concernText > span { font-size:12px; letter-spacing:-.05em; }
+}
 .concernGrid .concernItem:focus-visible { border-color:#b5a18c; outline:1px solid #a18b74; outline-offset:-1px; }
 .concernGrid .concernItem:focus-visible > .concernBackground { opacity:.6; visibility:visible; transition:opacity .28s ease; }
 @media (hover:hover) and (pointer:fine) {

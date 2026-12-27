@@ -11,6 +11,7 @@ import { EquipmentSwipe } from "./EquipmentSwipe";
 import { BrandMark } from "./BrandMark";
 import { renderRichText } from "./EditableRichText";
 import { HomeMobileMap } from "./HomeMobileMap";
+import { MobileContactBar } from "./MobileContactBar";
 import { HomeQuestionTrigger } from "./HomeQuestionTrigger";
 import { FooterPolicyLinks } from "./FooterPolicyLinks";
 import { getSuggestions, SearchAutocomplete, type SearchSuggestion } from "./SearchAutocomplete";
@@ -111,8 +112,6 @@ export function HomeMobile({
   const phone = getText(content, "common.clinic.phone");
   const phoneNumber = phone.replace(/[^0-9+]/g, "");
   const phoneHref = `tel:${phoneNumber}`;
-  const quickKakaoUrl = getText(content, "common.quick.kakaoUrl").trim();
-  const reserveUrl = getText(content, "common.quick.reserveUrl").trim();
 
   const selectSuggestion = (suggestion: SearchSuggestion) => {
     setInputFocused(false);
@@ -330,13 +329,7 @@ export function HomeMobile({
         <p className={styles.notice}>시술 결과는 개인에 따라 다를 수 있으며,<br />부작용이 발생할 수 있습니다.</p>
       </footer>
 
-      {phoneNumber || quickKakaoUrl || reserveUrl ? (
-        <nav className={`${styles.fixedBar} ${styles.bottomBar}`} aria-label="모바일 빠른 상담" data-mobile-bottom-bar="phone">
-          {phoneNumber ? <a href={phoneHref} data-contact-type="phone">전화</a> : null}
-          {quickKakaoUrl ? <a href={quickKakaoUrl} target="_blank" rel="noopener noreferrer" data-contact-type="kakao">카톡 상담</a> : null}
-          {reserveUrl ? <a className={styles.reservation} href={reserveUrl} target="_blank" rel="noopener noreferrer" data-contact-type="reservation">네이버 예약</a> : null}
-        </nav>
-      ) : null}
+      <MobileContactBar content={content} className={`${styles.fixedBar} ${styles.bottomBar}`} placement="phone" />
     </div>
   );
 }

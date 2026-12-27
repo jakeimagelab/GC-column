@@ -16,7 +16,7 @@ function ArticleCard({ column, editorial = false }: { column: Column; editorial?
   return (
     <article className={editorial ? styles.editorialCard : styles.card} data-motion-item>
       <Link href={`/column/${column.slug}`} className={styles.imageLink}>
-        <Image src={cover} alt={`${column.title} 대표 이미지`} fill sizes={editorial ? "200px" : "(max-width: 720px) 100vw, 33vw"} />
+        <Image src={cover} alt={`${column.title} 대표 이미지`} fill sizes={editorial ? "(max-width: 640px) calc(100vw - 44px), 200px" : "(max-width: 720px) 100vw, 33vw"} />
       </Link>
       <div className={styles.cardCopy}>
         <span className={styles.category}>{category?.name ?? "칼럼"} · 비교</span>
