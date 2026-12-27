@@ -17,7 +17,7 @@ import { graph } from "@/lib/seo";
 import { buildPublicMetadata } from "@/lib/seoSettings";
 import { montserratExtraBold } from "../fonts";
 
-const { path, title, description, hero, why, start, care, consult, references } = concernsPage;
+const { path, title, description, why, start, care, consult, references } = concernsPage;
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPublicMetadata(await readPublicSiteContent(), { title, description, pathname: path });
@@ -55,7 +55,7 @@ export default async function ConcernsPage() {
       <JsonLd value={pageGraph} />
 
       <div className={styles.body}>
-        <ConcernHero word={<OutlineWord>{hero.word}</OutlineWord>} />
+        <ConcernHero />
 
         <section className={styles.why}>
           <div className={styles.wrap}>

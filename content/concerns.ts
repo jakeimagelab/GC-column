@@ -25,12 +25,10 @@ export const concernsPage = {
   // Sentences of the page itself.
   description: "처짐, 색소, 모공, 주름. 겉으로는 비슷해 보여도, 시작된 곳은 저마다 다릅니다. 상담부터 시술까지, 대표원장이 직접 살핍니다.",
   hero: {
-    word: "REASON",
     eyebrow: "SKIN CONCERN",
     title: [{ text: "같은 고민이라도," }, { text: "이유는 사람마다 다릅니다", strong: true }] as Line[],
-    lines: ["처짐, 색소, 모공, 주름.", "겉으로는 비슷해 보여도,", "시작된 곳은 저마다 다릅니다."],
-    // `focus`: the doctor's face (part of the width and height), which stays in view.
-    photo: { src: photo("hero-consult"), width: 2200, height: 1467, focus: { x: .455, y: .37 }, label: "환자와 마주 앉아 상담하는 이호 대표원장" },
+    lines: ["겉으로는 비슷해 보여도,", "시작된 곳은 저마다 다릅니다."],
+    photo: { src: photo("hero-consult"), width: 2200, height: 1467, label: "환자와 마주 앉아 상담하는 이호 대표원장" },
   },
   why: {
     eyebrow: "WHY DIFFERENT",
