@@ -23,6 +23,11 @@
 .badge { padding:4px 10px; border:1px solid currentColor; border-radius:999px; font-size:11px; white-space:nowrap; }
 .nav { min-width:0; display:flex; align-items:center; justify-content:center; gap:clamp(20px,2.4vw,38px); }
 .nav a,.nav button { min-height:44px; padding:0; border:0; background:transparent; color:inherit; display:inline-flex; align-items:center; font-size:14px; font-weight:600; white-space:nowrap; cursor:pointer; }
+/* Not open yet: grey, with a note on hover (or keyboard focus). */
+.nav .updating { position:relative; color:#b3ada6; cursor:default; }
+:is(.open,.lightScrolled) .nav .updating { color:#7d7670; }
+.updatingNote { position:absolute; top:calc(100% + 2px); left:50%; padding:7px 12px; background:#b5a595; color:#2b2622; font-size:12px; font-weight:600; line-height:1.4; opacity:0; visibility:hidden; transform:translateX(-50%); transition:opacity .18s ease; pointer-events:none; }
+.updating:is(:hover,:focus-visible) .updatingNote { opacity:1; visibility:inherit; }
 .mobileMenu section>button:disabled,.mobileDisabled { opacity:.6; cursor:default; }
 .hasMenu { gap:7px; }
 .hasMenu i { width:6px; height:6px; border-right:1px solid currentColor; border-bottom:1px solid currentColor; transform:translateY(-2px) rotate(45deg); }
@@ -184,6 +189,12 @@
   visibility: var(--home-intro-menu-visibility);
   transform: translateX(calc(var(--home-intro-menu-offset, 0px) * (1 - var(--home-intro-menu))));
 }
+/* Over the intro photo the grey needs a little help; it fades out with the photo. */
+:global([data-home-intro]) .home .surface:not(.open) .nav .updating {
+  color: #c4beb7;
+  text-shadow: 0 0 8px rgba(20, 16, 13, calc(.75 * (1 - var(--home-intro-after)))), 0 1px 2px rgba(20, 16, 13, calc(.6 * (1 - var(--home-intro-after))));
+}
+:global([data-home-intro]) .home .updatingNote { text-shadow: none; }
 :global([data-home-intro]) .home .locales {
   opacity: var(--home-intro-side);
   visibility: var(--home-intro-side-visibility);
@@ -216,7 +227,7 @@
 }
 /* With the extra homepage entry and the other groups open, the centred menu would reach the logo here. */
 @media (min-width: 1024px) and (max-width: 1199px) {
-  :global([data-home-intro]) .home .navWithHome:has(> :nth-child(7)) { left: auto; right: clamp(24px, 4.444vw, 64px); transform: none; }
+  :global([data-home-intro]) .home .navWithHome:has(> :nth-child(8)) { left: auto; right: clamp(24px, 4.444vw, 64px); transform: none; }
 }
 
 @media (max-width: 760px) {
@@ -246,6 +257,7 @@
    the header scrolls away with the page; phones only at the top. */
 @media (min-width: 641px) {
   .heroLight .surface:not(.open) { color: #2a211c; }
+  .heroLight .surface:not(.open) .nav .updating { color: #7d7670; }
   .heroLight .surface:not(.open) .header { border-bottom-color: rgb(42 33 28 / 22%); }
   .heroLight .surface:not(.open) .brand img { opacity: 0; }
   .heroLight .surface:not(.open) [data-logo-tint] { display: block; }

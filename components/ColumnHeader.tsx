@@ -13,8 +13,8 @@ import { siteAvailability } from "@/content/siteAvailability";
 import { categories, getTreatmentCategoryPath, isTreatmentPageVisible, megaMenuTreatmentOrder, treatmentPageHref, treatments } from "@/content/treatments";
 import styles from "./ColumnHeader.module.css";
 
-// The desktop menu leaves out closed entries: groups that are not enabled, and
-// "프로모션" while no event is live (promotionOpen). They return on their own.
+// In the desktop menu, groups that are not enabled yet are grey and only say
+// "업데이트 중" on hover; "프로모션" is left out while no event is live (promotionOpen).
 // columnCategories: categories with at least one published column; a menu
 // panel links to its category's columns only when there is one.
 // homeLink: also show the way back to the homepage (a menu entry, and an icon on
@@ -148,7 +148,9 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
             {concernLinks
               ? <Link href="/concerns" className={styles.hasMenu} onMouseEnter={() => showPanel("concerns")} onFocus={() => showPanel("concerns")} onClick={() => openConcern("/concerns")} aria-expanded={panel === "concerns"}>피부 고민 <i aria-hidden="true" /></Link>
               : <button type="button" className={styles.hasMenu} onMouseEnter={() => showPanel("concerns")} onFocus={() => showPanel("concerns")} onClick={() => togglePanel("concerns")} aria-expanded={panel === "concerns"}>피부 고민 <i aria-hidden="true" /></button>}
-            {menuGroups.filter((group) => group.enabled).map((group) => group.items.length ? (
+            {menuGroups.map((group) => !group.enabled ? (
+              <button type="button" key={group.slug} className={styles.updating} aria-disabled="true" onMouseEnter={closePanel} onFocus={closePanel}>{group.name}<span className={styles.updatingNote}>업데이트 중</span></button>
+            ) : group.items.length ? (
               <button type="button" key={group.slug} onMouseEnter={() => showPanel(group.slug)} onFocus={() => showPanel(group.slug)} onClick={() => togglePanel(group.slug)} aria-expanded={panel === group.slug}>{group.name}</button>
             ) : (
               <Link key={group.slug} href={`/column/category/${group.slug}`} onMouseEnter={closePanel}>{group.name}</Link>
