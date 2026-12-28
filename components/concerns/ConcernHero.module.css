@@ -1,6 +1,6 @@
 /* The first screen of /concerns, as in docs/mockups/concerns/01-skin-concern.html:
    the words lie on the photo, over the patient's cream clothes. First its end
-   state; the scroll motion is added in the @media blocks at the end. --hh and
+   state; the motion is added in the @media blocks at the end. --hh and
    --wrap come from concerns.module.css.
    --words is the height from the top of SKIN CONCERN to the bottom of the stage:
    the photo is placed by it, so that no word lies on the hand or the shirt.
@@ -73,19 +73,24 @@
 }
 
 /* Phones: the face at 69% across, no zoom. The photo is as large as the words need,
-   and on low phones the words are a little smaller, for the head to stay in view. */
+   and on low phones the words are a little smaller, for the head to stay in view.
+   --full is the window's height and --safe its room below; concernHeroEntry.ts holds
+   both as they were when the page opened, so everything here depends on them alone. */
 @media (max-width: 900px) {
   .hero {
+    --full: 100vh;
+    --safe: env(safe-area-inset-bottom);
+    --bar: calc(56px + var(--safe));
     --eyebrow: 4.2vw;
     --gap-title: 6px;
-    --title: min(8.1vw, 6.16vh - 8px);
-    --title: min(8.1vw, 6.16svh - 8px);
+    --title: min(8.1vw, .0616 * var(--full) - 8px);
     --gap-text: 12px;
-    --line: min(7.2vw, 5.4vh - 6px);
-    --line: min(7.2vw, 5.4svh - 6px);
-    --pad: min(20px, 2.4vh);
+    --line: min(7.2vw, .054 * var(--full) - 6px);
+    --pad: min(20px, .024 * var(--full));
     --below: .65;
   }
+  @supports (height: 100svh) { .hero { --full: 100svh; } }
+  .columns { min-height: max(var(--full) - var(--hh), 44vw); }
   .photo img, .goal {
     --w: max(100cqw, 100cqh * var(--ratio), var(--words) / (1 - var(--below)) * var(--ratio));
     --x: calc(69cqw - .455 * var(--w));
@@ -99,9 +104,9 @@
   .columns { min-height: 72vw; }
 }
 
-/* The motion: the stage stays while the section scrolls by. The same condition as
+/* The motion on wide screens: the stage stays while the section scrolls by. The same condition as
    MOTION in ConcernHero.tsx, which moves the photo to .goal and shows the words. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (((min-width: 901px) and (min-height: 640px) and (max-aspect-ratio: 43/20)) or ((max-width: 900px) and (max-aspect-ratio: 5/6))) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 901px) and (min-height: 640px) and (max-aspect-ratio: 43/20) {
   .hero { height: 210vh; }
   .stage { position: sticky; top: var(--hh); height: calc(100vh - var(--hh)); height: calc(100svh - var(--hh)); }
   .columns { height: 100%; min-height: 0; }
@@ -111,8 +116,24 @@
   .hero [data-rise] { opacity: 0; }
   .mark { --drawn: 0; }
 }
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 900px) and (max-aspect-ratio: 5/6) {
-  .hero { height: 200vh; }
-  .photo img { --w: max(100cqw, 100cqh * var(--ratio), var(--words) / (1 - var(--below)) * var(--ratio)); --x: calc(50cqw - .455 * var(--w)); --y: 0px; }
-}
 @keyframes appear { to { opacity: 1; } }
+
+/* Phones: everything is in its place and comes in once, by time. concernHeroEntry.ts
+   sets data-photo when the photo is there and data-words when the words start: "after"
+   the photo, or "now" when it fails or is late. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 900px) {
+  .hero:not([data-photo]) .photo img { opacity: 0; }
+  .hero[data-photo="in"] .photo img { animation: photo-in 1.6s cubic-bezier(.4, 0, .3, 1) backwards; }
+  .hero:not([data-words]) [data-rise] { opacity: 0; }
+  .hero:not([data-words]) .mark { --drawn: 0; }
+  .hero[data-words="after"] { --start: .7s; --step: .12s; }
+  .hero[data-words="now"] { --start: 0s; --step: 0s; }
+  .hero:is([data-words="after"], [data-words="now"]) [data-rise] { animation: rise .7s calc(var(--start) + var(--order, 0) * var(--step)) cubic-bezier(.2, .6, .2, 1) backwards; }
+  .hero h1 [data-rise] { --order: 1; }
+  .hero h1 [data-rise] + [data-rise] { --order: 2; }
+  .hero p[data-rise] { --order: 3; }
+  .hero:is([data-words="after"], [data-words="now"]) .mark::before { animation: draw .7s calc(var(--start) + 3 * var(--step) + .7s) cubic-bezier(.5, 0, .3, 1) backwards; }
+}
+@keyframes photo-in { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes draw { from { transform: rotate(-.4deg) scaleX(0); } }
