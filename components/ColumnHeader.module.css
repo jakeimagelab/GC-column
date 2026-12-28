@@ -275,3 +275,33 @@
 .mobileItemVisual img { width:100%; height:100%; padding:4px; display:block; object-fit:contain; }
 .mobileItemVisual .itemFallback { font-size:17px; }
 .mobileItemCopy { min-width:0; display:flex; flex-direction:column; gap:4px; }
+
+/* Phones and tablets: only the shell is fixed and the surface sits still inside it.
+   A fixed surface inside a positioned shell was drawn too low by iPhone browsers.
+   No backdrop blur here either: it changed with every scroll step. */
+.spacer { display: none; }
+@media (max-width: 1023px) {
+  .shell { position: fixed; inset: 0 0 auto; }
+  .shell.taupe { background: transparent; }
+  .shell .surface,
+  .shell .surface:is(.open, .scrolled, .lightScrolled),
+  .shell.home .surface:is(.open, :not(.open)),
+  :global([data-home-intro]) .shell.home .surface:is(.open, :not(.open)) {
+    position: absolute;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* Without the blur the page would show through 70% white. */
+  .shell .surface.lightScrolled { background: #fbfaf9; }
+
+  .spacer { position: relative; z-index: 1399; display: block; width: 100%; height: 64px; background: #3a3028; pointer-events: none; }
+  .spacer.spacerPromotion { height: 72px; }
+}
+@media (max-width: 640px) {
+  .spacer { height: 56px; }
+}
+/* Treatment pages on tablets: the header still scrolls away with the page. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .shell.overlay:not(.mobileOpen) { position: absolute; }
+  :global([data-home-intro]) .shell.overlay { position: fixed; }
+}

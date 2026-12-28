@@ -122,8 +122,8 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
     if (pathname === link) window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  return (
-    <div className={`${styles.shell} ${styles[variant]} ${isHome ? styles.home : ""} ${isColumnMain ? styles.main : ""} ${isPromotion ? styles.promotion : ""} ${heroClass}`}>
+  return (<>
+    <div className={`${styles.shell} ${styles[variant]} ${isHome ? styles.home : ""} ${isColumnMain ? styles.main : ""} ${isPromotion ? styles.promotion : ""} ${heroClass} ${mobileOpen ? styles.mobileOpen : ""}`}>
       <div
         ref={surfaceRef}
         className={`${styles.surface} ${panel || mobileOpen ? styles.open : ""} ${scrolled ? styles.scrolled : ""} ${lightScrolled ? styles.lightScrolled : ""}`}
@@ -290,5 +290,7 @@ export function ColumnHeader({ content, variant = "taupe", page = "detail", mobi
         </div>
       </div>
     </div>
-  );
+    {/* Phones and tablets: the header itself is fixed, so this keeps its place in the page. */}
+    {variant === "taupe" ? <div className={`${styles.spacer} ${isPromotion ? styles.spacerPromotion : ""}`} aria-hidden="true" /> : null}
+  </>);
 }
