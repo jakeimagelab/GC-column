@@ -38,7 +38,7 @@ export function FloatingQuickMenu({ content, compact = false, hideMobile = false
 
   return (
     <>
-      <nav className={`${styles.menu} ${homeIntro ? styles.homeIntro : ""} ${article ? styles.articleMenu : ""}`} aria-label="빠른 상담 메뉴" data-column-quick-menu={article ? "" : undefined}>
+      <nav className={`${styles.menu} ${homeIntro ? styles.homeIntro : ""} ${article ? styles.articleMenu : ""} ${homeIntro || article ? "" : styles.centered}`} aria-label="빠른 상담 메뉴" data-column-quick-menu={article ? "" : undefined}>
         {reserveUrl ? (
           <a className={styles.reservation} href={reserveUrl} target="_blank" rel="noopener noreferrer" data-contact-type="reservation">
             네이버 예약

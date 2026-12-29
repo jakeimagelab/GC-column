@@ -12,6 +12,9 @@
   text-align: center;
 }
 
+/* Halfway down the screen, clear of the TOP button (its top edge is 84px from the bottom). */
+.menu.centered { top: 50%; max-height: calc(100dvh - 184px); transform: translateY(-50%); }
+
 .menu > a {
   display: block;
   padding: 12px 0;

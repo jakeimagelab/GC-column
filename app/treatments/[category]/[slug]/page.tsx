@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { TreatmentDetailTemplate } from "@/components/treatments/TreatmentDetailTemplate";
 import { TreatmentHeroPage } from "@/components/treatments/TreatmentHeroPage";
 import { TreatmentPreviewPage } from "@/components/treatments/TreatmentPreviewPage";
+import { TreatmentSwitcher } from "@/components/treatments/TreatmentSwitcher";
 import { getColumnCategorySlugs, getPublishedColumns } from "@/lib/columnsRepo";
 import { SITE_URL } from "@/content/site";
 import {
@@ -12,12 +13,15 @@ import {
   getTreatment,
   getTreatmentCategoryPath,
   isTreatmentPageOpen,
+  megaMenuTreatmentOrder,
+  treatmentPageHref,
   treatments as treatmentSummaries,
 } from "@/content/treatments";
 import { getTreatmentHero } from "@/content/treatments/heroes";
 import { getTreatmentDetail, hasTreatmentBodyPage } from "@/content/treatments/index";
 import { getPublicTreatmentFaqs, getTreatmentReviewDate, getTreatmentShortAnswer, isTreatmentTextPublic } from "@/content/treatments/public";
 import type { TreatmentDetail } from "@/content/treatments/types";
+import { getText, type SiteContent } from "@/content/site-content-types";
 import { readPublicSiteContent } from "@/lib/contentStore";
 import { hasLivePromotions } from "@/lib/promotionsRepo";
 import { graph } from "@/lib/seo";
@@ -52,6 +56,14 @@ async function relatedColumnsFor(treatment: TreatmentDetail) {
   }
   if (!treatment.relatedColumnSlug) return [];
   return (await getPublishedColumns()).filter((column) => column.slug === treatment.relatedColumnSlug);
+}
+
+// The open pages of this category, in the header menu's order and with its names.
+function switcherItems(category: TreatmentDetail["category"], content: SiteContent) {
+  return megaMenuTreatmentOrder[category].flatMap((slug) => {
+    const href = treatmentPageHref(slug);
+    return href ? [{ slug, href, label: getText(content, `treatments.${slug}.menuName`) }] : [];
+  });
 }
 
 export function generateStaticParams() {
@@ -117,6 +129,7 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
   }
 
   const treatment = withSummaryAccent(detail);
+  const otherTreatments = switcherItems(treatment.category, content);
   const url = `${SITE_URL}/treatments/${treatment.category}/${treatment.slug}`;
   const relatedColumns = await relatedColumnsFor(treatment);
   // The RELATED COLUMN card, also when that column is not in the list above.
@@ -224,6 +237,7 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
     <div className="pageFrame">
       <JsonLd value={structured} />
       <TreatmentDetailTemplate treatment={treatment} content={content} relatedColumns={relatedColumns} featuredColumn={featuredColumn} promotionOpen={promotionOpen} columnCategories={columnCategories} />
+      {otherTreatments.length > 1 ? <TreatmentSwitcher items={otherTreatments} current={treatment.slug} label={`${getCategory(treatment.category)?.name ?? treatment.category} 시술 바로가기`} /> : null}
       <FloatingQuickMenu content={content} promotionOpen={promotionOpen} />
     </div>
   );
