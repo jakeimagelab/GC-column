@@ -220,7 +220,7 @@ export function TreatmentScreenScroll({ title, steps, screen, intro }: {
 
   return (
     <div className={`${styles.story} ${intro ? styles.lead : ""}`}>
-      <div ref={track} className={`${styles.hk} ${styles.ha}`}>
+      <div ref={track} className={`${styles.hk} ${styles.ha}`} data-switcher-hide="">
         <div ref={pin} className={styles.hp}>
           <div ref={view} className={`${styles.hv} ${styles.hvDevice}`} data-dark={intro ? "" : undefined}>
             <i ref={room} className={styles.bgx}>

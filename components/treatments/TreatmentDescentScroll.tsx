@@ -187,7 +187,7 @@ export function TreatmentDescentScroll({ background, hero, glance, title, steps,
 
   return (
     <div className={`${story.story} ${styles.story}`}>
-      <div ref={track} className={styles.track}>
+      <div ref={track} className={styles.track} data-switcher-hide="">
         <div ref={pin} className={styles.pin}>
           <div ref={stage} className={styles.stage}>
             <div className={styles.background} aria-hidden="true">{background}</div>

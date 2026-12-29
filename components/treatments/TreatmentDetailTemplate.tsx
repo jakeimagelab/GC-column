@@ -18,6 +18,7 @@ import { ConsultBand } from "@/components/ConsultBand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TreatmentHero, TreatmentSceneBackground, TreatmentSceneHero } from "./TreatmentHero";
 import { TreatmentLayersScroll } from "./TreatmentLayersScroll";
+import { TreatmentMoreRow } from "./TreatmentMoreRow";
 import { TreatmentMotionCards } from "./TreatmentMotionCards";
 import { TreatmentReveal } from "./TreatmentReveal";
 import { TreatmentSceneOpening } from "./TreatmentSceneOpening";
@@ -25,6 +26,7 @@ import { TreatmentScreenScroll } from "./TreatmentScreenScroll";
 import { TreatmentShotsScroll } from "./TreatmentShotsScroll";
 import { TreatmentStepsScroll } from "./TreatmentStepsScroll";
 import { TreatmentSuitsList } from "./TreatmentSuitsList";
+import type { TreatmentSwitcherItem } from "./TreatmentSwitcher";
 import { TreatmentTipScroll } from "./TreatmentTipScroll";
 import { TreatmentTipZoom } from "./TreatmentTipZoom";
 import { TreatmentTogetherScroll } from "./TreatmentTogetherScroll";
@@ -204,8 +206,9 @@ function InjectionSections({ treatment }: { treatment: Extract<TreatmentDetail, 
   );
 }
 
-export function TreatmentDetailTemplate({ treatment, content, relatedColumns, featuredColumn, promotionOpen = false, columnCategories }: { treatment: TreatmentDetail; content: SiteContent; relatedColumns: RelatedTreatmentColumn[]; featuredColumn?: RelatedTreatmentColumn; promotionOpen?: boolean; columnCategories?: readonly string[] }) {
-  const categoryName = getCategory(treatment.category)?.name ?? treatment.category;
+export function TreatmentDetailTemplate({ treatment, content, relatedColumns, featuredColumn, promotionOpen = false, columnCategories, categoryTreatments = [] }: { treatment: TreatmentDetail; content: SiteContent; relatedColumns: RelatedTreatmentColumn[]; featuredColumn?: RelatedTreatmentColumn; promotionOpen?: boolean; columnCategories?: readonly string[]; categoryTreatments?: readonly TreatmentSwitcherItem[] }) {
+  const category = getCategory(treatment.category);
+  const categoryName = category?.name ?? treatment.category;
   const categoryPath = getTreatmentCategoryPath(treatment.category);
   const kakaoUrl = "https://pf.kakao.com/_xkRRPG";
   const visibleGlanceItems = treatment.glance.items.filter((item) => showReview || !item.needsReview);
@@ -325,7 +328,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
           color={heroProps.visual.backgroundColor}
           dark={heroProps.visual.tone === "dark"}
         />
-      ) : <div className={styles.heroFrame}>
+      ) : <div className={styles.heroFrame} data-switcher-hide="">
         {heroProps ? <TreatmentHero {...heroProps} /> : null}
       </div>}
 
@@ -548,7 +551,7 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
         </section>
       </TreatmentReveal> : null}
 
-      <section className={`${story.story} ${story.pm}${treatment.promise.layout === "photo-left" ? ` ${scene.scPromise}` : ""}`} style={{ "--pm-overlay": treatment.promise.overlay, "--pm-mpos": treatment.promise.mobilePosition } as CSSProperties} aria-labelledby="promise-title">
+      <section className={`${story.story} ${story.pm}${treatment.promise.layout === "photo-left" ? ` ${scene.scPromise}` : ""}`} style={{ "--pm-overlay": treatment.promise.overlay, "--pm-mpos": treatment.promise.mobilePosition } as CSSProperties} aria-labelledby="promise-title" data-switcher-hide="">
         {treatment.promise.backgroundImage ? (
           <div className={story.pmPhoto}>
             <Image src={treatment.promise.backgroundImage} alt={treatment.promise.backgroundAlt ?? ""} fill sizes="100vw" loading="lazy" />
@@ -592,9 +595,12 @@ export function TreatmentDetailTemplate({ treatment, content, relatedColumns, fe
         </div>
       </section> : null}
 
-      <ConsultBand content={content} titleId="home.consult.title" />
+      <TreatmentMoreRow items={categoryTreatments} current={treatment.slug} name={categoryName} nameEn={category?.nameEn ?? treatment.category} />
 
-      <SiteFooter content={content} />
+      <div data-switcher-hide="">
+        <ConsultBand content={content} titleId="home.consult.title" />
+        <SiteFooter content={content} />
+      </div>
     </main>
     </>
   );

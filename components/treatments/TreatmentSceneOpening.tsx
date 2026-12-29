@@ -108,7 +108,7 @@ export function TreatmentSceneOpening({ background, hero, glance, scene, device,
 
   return (
     <div className={`${story.story} ${styles.scOpening}${dark ? ` ${styles.scDark}` : ""}`}>
-      <div ref={track} className={styles.scOpeningTrack}>
+      <div ref={track} className={styles.scOpeningTrack} data-switcher-hide={dark ? "" : undefined}>
         <div ref={pin} className={styles.scOpeningPin} style={{ backgroundColor: color }}>
           <div className={styles.scBackground} aria-hidden="true">{background}</div>
           <div ref={stage} className={styles.scStage}>

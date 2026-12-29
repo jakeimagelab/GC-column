@@ -59,10 +59,12 @@ async function relatedColumnsFor(treatment: TreatmentDetail) {
 }
 
 // The open pages of this category, in the header menu's order and with its names.
+// Each with its own colour: the brand colour, or the point colour of its page.
 function switcherItems(category: TreatmentDetail["category"], content: SiteContent) {
   return megaMenuTreatmentOrder[category].flatMap((slug) => {
     const href = treatmentPageHref(slug);
-    return href ? [{ slug, href, label: getText(content, `treatments.${slug}.menuName`) }] : [];
+    const color = getTreatment(slug)?.brandColor ?? getTreatmentDetail(category, slug)?.point ?? "#b5a595";
+    return href ? [{ slug, href, label: getText(content, `treatments.${slug}.menuName`), color }] : [];
   });
 }
 
@@ -129,7 +131,7 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
   }
 
   const treatment = withSummaryAccent(detail);
-  const otherTreatments = switcherItems(treatment.category, content);
+  const categoryTreatments = switcherItems(treatment.category, content);
   const url = `${SITE_URL}/treatments/${treatment.category}/${treatment.slug}`;
   const relatedColumns = await relatedColumnsFor(treatment);
   // The RELATED COLUMN card, also when that column is not in the list above.
@@ -236,8 +238,8 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
   return (
     <div className="pageFrame">
       <JsonLd value={structured} />
-      <TreatmentDetailTemplate treatment={treatment} content={content} relatedColumns={relatedColumns} featuredColumn={featuredColumn} promotionOpen={promotionOpen} columnCategories={columnCategories} />
-      {otherTreatments.length > 1 ? <TreatmentSwitcher items={otherTreatments} current={treatment.slug} label={`${getCategory(treatment.category)?.name ?? treatment.category} 시술 바로가기`} /> : null}
+      <TreatmentDetailTemplate treatment={treatment} content={content} relatedColumns={relatedColumns} featuredColumn={featuredColumn} promotionOpen={promotionOpen} columnCategories={columnCategories} categoryTreatments={categoryTreatments} />
+      {categoryTreatments.length > 1 ? <TreatmentSwitcher items={categoryTreatments} current={treatment.slug} label={`${getCategory(treatment.category)?.name ?? treatment.category} 시술 바로가기`} /> : null}
       <FloatingQuickMenu content={content} promotionOpen={promotionOpen} />
     </div>
   );

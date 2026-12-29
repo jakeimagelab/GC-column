@@ -1,41 +1,61 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import styles from "./TreatmentSwitcher.module.css";
 
-export type TreatmentSwitcherItem = { slug: string; label: string; href: string };
+export type TreatmentSwitcherItem = { slug: string; label: string; href: string; color: string };
 
-// The site header's height on wide screens: the bar comes in once it has scrolled away.
-const HEADER = 72;
+// Row height with the names shown, and the space kept above and below the list.
+const ROW = 24;
+const MARGIN = 30;
 
-// Treatment pages above 640px, where the site header scrolls away with the page:
-// a bar at the top centre with the other treatments of the same category.
-// Phones keep their fixed header, so the bar is not shown there.
+// The other treatments of the same category, on the left edge of wide screens
+// (docs/mockups/treatments/19-treatment-switcher.html, .swL). It comes in after the
+// first screen and steps aside while it would lie over a [data-switcher-hide] block:
+// dark grounds and full-screen photos, where the names cannot be read.
+// Up to 1023px TreatmentMoreRow takes its place.
 export function TreatmentSwitcher({ items, current, label }: { items: readonly TreatmentSwitcherItem[]; current: string; label: string }) {
   const [visible, setVisible] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
+  const half = items.length * ROW / 2 + MARGIN;
 
   useEffect(() => {
-    const update = () => setVisible(window.scrollY > HEADER);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-
-  // Where the names do not all fit, the bar scrolls sideways: start at this page's name.
-  useEffect(() => {
-    const nav = navRef.current;
-    const active = nav?.querySelector<HTMLElement>("[aria-current]");
-    if (!visible || !nav || !active) return;
-    nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
-  }, [visible, current]);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const height = window.innerHeight;
+      const top = height / 2 - half;
+      const bottom = height / 2 + half;
+      const covered = () => [...document.querySelectorAll("[data-switcher-hide]")].some((block) => {
+        const box = block.getBoundingClientRect();
+        return box.top < bottom && box.bottom > top;
+      });
+      setVisible(window.scrollY > height * .6 && !covered());
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    schedule();
+    // Also when the page itself changes height (an opened FAQ answer).
+    const resize = new ResizeObserver(schedule);
+    resize.observe(document.body);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [half, current]);
 
   return (
-    <nav ref={navRef} className={`${styles.bar} ${visible ? styles.visible : ""}`} aria-label={label} data-treatment-switcher="">
-      {items.map((item) => item.slug === current
-        ? <span key={item.slug} aria-current="page">{item.label}</span>
-        : <Link key={item.slug} href={item.href}>{item.label}</Link>)}
+    <nav className={`${styles.list} ${visible ? styles.visible : ""}`} aria-label={label} data-treatment-switcher="">
+      {items.map((item) => {
+        const style = { "--c": item.color } as CSSProperties;
+        const inner = <><i aria-hidden="true" /><b>{item.label}</b></>;
+        return item.slug === current
+          ? <span key={item.slug} aria-current="page" style={style}>{inner}</span>
+          : <Link key={item.slug} href={item.href} style={style}>{inner}</Link>;
+      })}
     </nav>
   );
 }
