@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { AdminButton, AdminCard, AdminInput, AdminLabel, AdminLink, AdminSelect, AdminTextarea, PageHeader, StatusBadge } from "@/app/admin/ui";
 import { changePromotion, checkPromotionSlug, savePromotion } from "@/app/admin/promotionActions";
 import { PromotionArtwork, PromotionCard } from "@/components/PromotionCard";
@@ -224,7 +224,7 @@ function PromotionEditor({ row, treatmentOptions, columnOptions, onClose, onSave
   </dialog>;
 }
 
-export function PromotionManager({ promotions, now, treatmentOptions, columnOptions }: Options & { promotions: Promotion[]; now: number }) {
+export function PromotionManager({ promotions, now, treatmentOptions, columnOptions, pageCard }: Options & { promotions: Promotion[]; now: number; pageCard: ReactNode }) {
   const [editor, setEditor] = useState<Promotion | null | undefined>();
   const [feedback, setFeedback] = useState<Message>();
   const [pending, startTransition] = useTransition();
@@ -240,6 +240,7 @@ export function PromotionManager({ promotions, now, treatmentOptions, columnOpti
     <PageHeader title="프로모션" actions={<AdminButton variant="primary" onClick={() => setEditor(null)}>+ 프로모션 추가</AdminButton>}>
       <p>이벤트의 노출 기간, 표시 순서와 예약 링크를 관리합니다.</p>
     </PageHeader>
+    {pageCard}
     {columnOptions === null ? <p role="status" className={styles.error}>칼럼 목록을 불러오지 못했습니다</p> : null}
     {feedback ? <p role="status" className={feedback.ok ? styles.success : styles.error}>{feedback.message}</p> : null}
     {promotions.length ? <ul className={styles.list}>{promotions.map((row, index) => {

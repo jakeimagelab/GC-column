@@ -1,0 +1,32 @@
+/* Editing aids over the patient page (docs/mockups/promotion/04-promo-editor).
+   Only outlines and absolutely placed things: nothing here may take up space. */
+.canvas [data-row] { cursor: pointer; }
+.canvas [data-row] > a { pointer-events: none; }
+.canvas [data-field][contenteditable] { cursor: text; }
+.canvas [data-field]:focus { border-radius: 2px; outline: 2px solid #b4553a; outline-offset: 3px; }
+.canvas [data-field="price"]:focus { background: #fbeee8; caret-color: #b4553a; }
+@media (hover: hover) {
+  .canvas [data-field][contenteditable]:hover:not(:focus) { outline: 1.5px dashed #c98a76; outline-offset: 5px; }
+  .canvas [data-part="name"]:hover { outline: 1.5px dashed #c98a76; outline-offset: 7px; }
+}
+.canvas [data-selected]::before, .canvas [data-dragged]::before { content: ""; position: absolute; inset: 3px -12px; border: 2px solid #b4553a; background: rgba(180, 85, 58, .06); pointer-events: none; }
+.canvas [data-dragged]::before { inset: 0 -12px; border: 0; background: rgba(180, 85, 58, .13); }
+
+.handle { position: absolute; left: -23px; top: 50%; width: 20px; height: 34px; margin-top: -17px; padding: 8px 4px; border: 0; background: radial-gradient(circle, #9a8a7c 1.4px, transparent 1.8px) center / 6px 6px; background-clip: content-box; cursor: grab; opacity: 0; touch-action: none; }
+.canvas [data-row]:hover .handle, .canvas [data-dragged] .handle { opacity: 1; }
+@media (hover: none) { .handle { opacity: 1; } }
+.dragging, .dragging * { cursor: grabbing !important; user-select: none; }
+
+.aid { position: absolute; z-index: 3; height: 28px; padding: 0 13px; border: 1px solid #b4553a; border-radius: 14px; background: #fff; color: #a2482f; font: 700 12.5px/1 var(--font-noto-sans-kr), sans-serif; white-space: nowrap; cursor: pointer; }
+.aid:hover, .aid:focus-visible { background: #b4553a; color: #fff; }
+.canvas summary .aid { left: 50%; top: 50%; margin: -14px 0 0 -26px; }
+.canvas [data-part="hero"] .aid { right: max(20px, calc(50% - 430px)); top: 20px; }
+.below { position: absolute; z-index: 3; left: 0; right: 0; bottom: -21px; display: flex; justify-content: center; gap: 7px; pointer-events: none; }
+.below .aid { position: static; pointer-events: auto; }
+.first { bottom: auto; top: -44px; }
+.canvas details:not([open]) .below { display: none; }
+@media (max-width: 900px) {
+  .handle { left: -15px; width: 14px; padding: 8px 1px; }
+  .canvas summary .aid { left: auto; right: 46px; margin: -14px 0 0; }
+  .canvas [data-part="hero"] .aid { right: 14px; top: 14px; }
+}
