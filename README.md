@@ -84,11 +84,32 @@ Supabase SQL Editor에서 [0007_promotions.sql](supabase/migrations/0007_promoti
 2. 서버 환경변수에 `GA4_PROPERTY_ID`로 숫자 속성 ID를, `GA4_SERVICE_ACCOUNT_JSON`으로 서비스 계정 키 JSON 전체의 Base64 값을 넣습니다. `base64 < service-account.json | tr -d '\n'`으로 인코딩할 수 있습니다. 출력값은 비공개 환경변수에 보관합니다.
 3. 공개 사이트의 측정 ID(`G-`로 시작)는 **관리자 → 사이트 설정 → 검색·분석 연결**에서 같은 GA4 속성의 웹 스트림 값으로 설정합니다. 관리자 경로의 수집은 비활성화합니다.
 
-## 관리자 AI 칼럼 초안
+## 관리자 AI (Claude)
 
-1. Supabase SQL Editor에서 [0009_ai_usage.sql](supabase/migrations/0009_ai_usage.sql)을 적용합니다. 관리자별 호출 횟수는 1분에 3회, 서울 시간으로 하루에 30회입니다. 사용 기록에는 요청 시각, 관리자 ID, 모델과 토큰 수를 저장합니다.
-2. Vercel 서버 환경변수 또는 로컬 `.env.local`에 `OPENAI_API_KEY`를 설정합니다. `OPENAI_MODEL`은 선택 사항이며 기본값은 Structured Outputs를 지원하는 `gpt-6.2-sol`입니다.
-3. **관리자 → 칼럼 → 새 칼럼 쓰기 → AI 초안**에서 질문과 메모를 입력합니다. `ADMIN_PREVIEW=1`인 개발 서버나 키가 없는 환경에서는 샘플 초안이 생성됩니다. 개발 미리보기의 샘플 편집은 OS 임시 폴더에 저장됩니다. 실제 생성 결과는 임시저장 상태로 편집 화면에 열리며 `[원장 확인]` 항목이 남아 있으면 발행할 수 없습니다.
+칼럼 초안, 핵심 문장 추천, 문단·띄어쓰기 제안, 이미지 프롬프트, GEO 질문 다듬기, 병원 이름 추출, GEO 레이더의 Claude 측정이 같은 `ANTHROPIC_API_KEY`를 사용합니다.
+
+1. Supabase SQL Editor에서 아직 적용하지 않은 파일을 번호 순서대로 실행합니다.
+   - [0009_ai_usage.sql](supabase/migrations/0009_ai_usage.sql), [0015_ai_text_provider.sql](supabase/migrations/0015_ai_text_provider.sql): 사용 기록과 호출 제한입니다. 텍스트 AI는 관리자별로 1분에 3회, 서울 시간으로 하루에 30회입니다. 요청 시각, 관리자 ID, 모델과 토큰 수를 저장합니다.
+   - [0011_geo_keywords.sql](supabase/migrations/0011_geo_keywords.sql), [0012_geo_radar_measure.sql](supabase/migrations/0012_geo_radar_measure.sql), [0017_geo_claude_estimate.sql](supabase/migrations/0017_geo_claude_estimate.sql): GEO 측정과 예산입니다. 0017은 Claude 질문 1건의 예상 비용을 약 $0.19로 맞춥니다(입력 30,000토큰, 출력 8,000토큰, 검색 5회 기준). 0012를 다시 실행했다면 0017도 다시 실행합니다.
+2. Vercel 서버 환경변수 또는 로컬 `.env.local`을 설정합니다. 환경변수를 바꾼 뒤에는 다시 배포해야 적용됩니다.
+
+   | 이름 | 필요 여부 | 내용 |
+   | --- | --- | --- |
+   | `ANTHROPIC_API_KEY` | 필수 | Claude Console에서 만든 키 |
+   | `AI_TEXT_PROVIDER` | 선택 | 기본값 `anthropic` |
+   | `AI_TEXT_MODEL` | 선택 | 초안·이미지 프롬프트 모델. 기본값 `claude-sonnet-5-6` |
+   | `AI_TEXT_MODEL_FAST` | 선택 | 추천·제안·추출 모델. 기본값 `claude-haiku-5-5` |
+   | `GEO_ANTHROPIC_MODEL` | GEO Claude 측정에 필수 | 예: `claude-sonnet-5-6`. 비어 있으면 측정하지 않습니다. |
+
+   모델 환경변수에 값이 있으면 코드의 기본값보다 우선합니다. 이전 모델 이름이 남아 있으면 바꾸거나 지워 주세요. 이미지 생성은 별도의 `OPENAI_API_KEY`를 사용합니다.
+3. **관리자 → 칼럼 → 새 칼럼 쓰기 → AI 초안**에서 질문과 메모를 입력합니다. 결과는 임시저장 상태로 편집 화면에 열리며 `[원장 확인]` 항목이 남아 있으면 발행할 수 없습니다. `ADMIN_PREVIEW=1`인 개발 서버나 키가 없는 환경에서는 사용할 수 없습니다.
+
+키 오류, 크레딧 부족, 한도 초과, 모델 오류, 시간 초과는 관리자 화면에 이유를 표시합니다. 이때 초안은 저장하지 않습니다. GEO 측정 오류는 GEO 레이더의 운영 현황에 표시합니다. 키와 원문은 로그에 남기지 않습니다.
+
+```sh
+npm run test:ai
+npm run test:geo
+```
 
 ## 사이트 설정 데이터 이전
 

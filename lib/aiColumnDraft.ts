@@ -4,6 +4,7 @@ import type { Column, Treatment } from "@/content/types";
 import { containsPlaceholder } from "@/content/columns";
 import { newArticleSection, newColumn, numberArticleSections } from "@/lib/adminColumns";
 import { generateJSON, textConfig, DEFAULT_TEXT_MODEL, type TextUsage, type ObjectSchema } from "@/lib/ai/text";
+import type { AiErrorKind } from "@/lib/ai/errors";
 import { findAdRuleWarnings } from "@/lib/adRules";
 
 export const DEFAULT_DRAFT_MODEL = DEFAULT_TEXT_MODEL;
@@ -17,7 +18,7 @@ type DraftContent = {
   metaDescription: string;
 };
 
-type DraftResponse = { draft: DraftContent | null; usage?: TextUsage; timedOut?: boolean; fallback?: boolean };
+type DraftResponse = { draft: DraftContent | null; usage?: TextUsage; error?: AiErrorKind; fallback?: boolean };
 
 export function aiDraftConfig() { return textConfig(); }
 
@@ -97,9 +98,9 @@ export async function requestAiDraft(config: ReturnType<typeof aiDraftConfig>, i
   treatments: string[];
   notes: string;
 }): Promise<DraftResponse> {
-  if (!config.key) return { draft: null };
+  if (!config.key) return { draft: null, error: "key" };
   const result = await generateJSON(config, {
-    schema: draftSchema, instructions, input: JSON.stringify(input), maxTokens: 4000,
+    schema: draftSchema, instructions, input: JSON.stringify(input), maxTokens: 12_000, effort: "medium", timeoutMs: 110_000, totalMs: 160_000,
     parse: value => {
       const draft = parseDraft(value);
       const fields = [draft.title, ...draft.keyPoints, draft.shortAnswer.title, ...draft.shortAnswer.body, ...draft.sections.flatMap(section => [section.heading, ...section.body]), ...draft.faqs.flatMap(faq => [faq.q, faq.a]), draft.metaDescription];
@@ -110,7 +111,9 @@ export async function requestAiDraft(config: ReturnType<typeof aiDraftConfig>, i
     },
     fallback: () => sampleAiDraft(input.question),
   });
-  return { draft: result.value, usage: result.usage, timedOut: result.timedOut, fallback: result.fallback };
+  // The sample only replaces an answer that failed review. When the API itself
+  // failed there is nothing to review, so the caller shows the reason instead.
+  return { draft: result.error ? null : result.value, usage: result.usage, error: result.error, fallback: result.fallback };
 }
 
 export function sampleAiDraft(question: string): DraftContent {

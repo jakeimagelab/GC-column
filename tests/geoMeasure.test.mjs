@@ -50,7 +50,10 @@ test("provider discovery never invents a model and all four adapters use officia
         assert.match(JSON.stringify(body.tools), /web_search|google_search/);
         assert.doesNotMatch(JSON.stringify(body), /fixture-key/);
         if (provider === "openai") assert.equal(body.tools[0].user_location.city, "Gangnam-gu");
-        if (provider === "anthropic") assert.equal(body.tools[0].user_location.city, "Seoul");
+        if (provider === "anthropic") {
+          assert.equal(body.tools[0].user_location.city, "Seoul"); assert.equal(body.tools[0].type, "web_search_20250305");
+          assert.equal(body.max_tokens, 8000); assert.deepEqual(body.output_config, { effort: "medium" });
+        }
         return jsonResponse(fixture);
       });
       assert.match(result.model, /^actual-/);
@@ -63,6 +66,45 @@ test("provider discovery never invents a model and all four adapters use officia
       [keyName, modelName].forEach((name, i) => { if (previous[i] === undefined) delete process.env[name]; else process.env[name] = previous[i]; });
     }
   }
+});
+
+test("Claude measurement keeps usage of unfinished answers and explains API failures", async () => {
+  const names = ["ANTHROPIC_API_KEY", "GEO_ANTHROPIC_MODEL"], previous = names.map((name) => process.env[name]);
+  names.forEach((name) => { process.env[name] = "fixture-key"; });
+  const run = (reply) => runGeoProvider("anthropic", "피부과 추천", region, "fixture", async () => reply).then(() => assert.fail("Expected a failure"), (error) => error);
+  const message = (stop_reason, result) => jsonResponse({ stop_reason, model: "actual", content: [{ type: "server_tool_use", name: "web_search" }, { type: "web_search_tool_result", content: result }, { type: "text", text: "답" }], usage: { input_tokens: 10, output_tokens: 8000, server_tool_use: { web_search_requests: 1 } } });
+  const failure = (status, error) => new Response(JSON.stringify({ type: "error", error }), { status });
+  try {
+    const cut = await run(message("max_tokens", [{ url: "https://example.com" }]));
+    assert.match(cut.message, /잘렸습니다/); assert.equal(cut.usage.output_tokens, 8000); assert.equal(cut.retryable, true);
+    assert.match((await run(message("refusal", [{ url: "https://example.com" }]))).message, /완료되지/);
+    assert.match((await run(message("end_turn", { type: "web_search_tool_result_error", error_code: "unavailable" }))).message, /완료되지/);
+    for (const [status, error, pattern, retryable] of [
+      [401, { type: "authentication_error" }, /키 오류/, false], [402, { type: "billing_error" }, /크레딧/, false], [404, { type: "not_found_error" }, /모델/, false],
+      [429, { type: "rate_limit_error" }, /요청 한도/, true], [429, { type: "rate_limit_error", details: { error_code: "enforced_spend_limit_reached" } }, /금액 한도/, false],
+      [529, { type: "overloaded_error" }, /연결/, true], [400, { type: "invalid_request_error", message: "fixture-key" }, /연결/, false],
+    ]) {
+      const result = await run(failure(status, error));
+      assert.match(result.message, pattern); assert.equal(result.retryable, retryable); assert.doesNotMatch(result.message, /fixture-key/);
+    }
+  } finally { names.forEach((name, i) => { if (previous[i] === undefined) delete process.env[name]; else process.env[name] = previous[i]; }); }
+});
+
+test("0017 raises only Claude's estimate, keeps custom prices and can run twice", async () => {
+  const db = setupDatabase();
+  try {
+    await installSchema(db);
+    const estimate = async (provider) => Number((await db.query("select public.geo_estimate(public.geo_price($1,'fixture')) as n", [provider])).rows[0].n);
+    const before = Object.fromEntries(await Promise.all(["openai", "gemini", "perplexity"].map(async (key) => [key, await estimate(key)])));
+    assert.equal(await estimate("anthropic"), .0788);
+    const sql = readFileSync(new URL("../supabase/migrations/0017_geo_claude_estimate.sql", import.meta.url), "utf8");
+    await db.exec("reset role"); await db.exec(sql);
+    assert.equal(await estimate("anthropic"), .19);
+    for (const [key, value] of Object.entries(before)) assert.equal(await estimate(key), value);
+    await db.exec("update public.geo_settings set value=jsonb_set(value,'{anthropic,estimate_input_tokens}','10000') where key='pricing'"); await db.exec(sql);
+    assert.equal(await estimate("anthropic"), .15);
+    assert.deepEqual((await db.query("select has_function_privilege('anon','public.geo_estimate(jsonb)','execute') as anon, has_function_privilege('service_role','public.geo_estimate(jsonb)','execute') as service")).rows[0], { anon: false, service: true });
+  } finally { await db.close(); }
 });
 
 test("Gemini citation redirects are resolved only at the official Google host", async () => {

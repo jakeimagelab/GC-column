@@ -8,6 +8,7 @@ import { isAdminPreview } from "@/lib/adminPreview";
 import { readAdminColumn, readAdminColumns } from "@/lib/adminColumnStore";
 import { readQuestions } from "@/lib/questionStore";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import type { AiErrorKind } from "@/lib/ai/errors";
 import { generateRootQuestions, mergeKeywords } from "./keywordQuestions";
 import { phraseRootQuestions, validQuestionRewrite } from "./aiText";
 import { buildRecommendations, type ColumnTopic, type ReaderQuestionTopic } from "./recommendQuestions";
@@ -22,7 +23,7 @@ type GeoState = {
   lastCollected: string | null;
   status: "ready" | "migration" | "unavailable";
 };
-export type KeywordImportResult = { imported: number; questions: number; collected_at: string; aiQuestions?: number };
+export type KeywordImportResult = { imported: number; questions: number; collected_at: string; aiQuestions?: number; aiError?: AiErrorKind };
 
 const emptyState: GeoState = { roots: [], variants: [], keywordCount: 0, lastCollected: null, status: "ready" };
 const previewDirectory = join(tmpdir(), `glory-geo-keywords-${createHash("sha256").update(process.cwd()).digest("hex").slice(0, 16)}`);
@@ -123,6 +124,7 @@ export async function saveGeoKeywords(input: KeywordInput[], preview = false, ai
   const client = createSupabaseAdminClient();
   try {
     let phrased: Map<string,string> | undefined;
+    let aiError: AiErrorKind | undefined;
     for (let attempt = 0; attempt < 3; attempt++) {
       const revision = await collectionRevision(client);
       const previous = await allRows<KeywordInput>(client, "geo_keywords", "seed,keyword,pc_volume,mobile_volume,competition,is_low_volume,source", "keyword_key");
@@ -134,6 +136,7 @@ export async function saveGeoKeywords(input: KeywordInput[], preview = false, ai
         const questions = new Set(existing.map(root => root.question));
         const fresh = candidates.filter(candidate => !groups.has(candidate.group_key) && !questions.has(candidate.question));
         const output = await phraseRootQuestions(client, fresh, aiActor);
+        aiError = output.error;
         phrased = new Map(output.questions.filter((candidate, index) => candidate.question !== fresh[index].question && !questions.has(candidate.question)).map(candidate => [candidate.group_key, candidate.question]));
       }
       let aiQuestions = 0;
@@ -150,7 +153,7 @@ export async function saveGeoKeywords(input: KeywordInput[], preview = false, ai
       const { data, error } = await client.rpc("geo_import_keywords", { p_expected_revision: revision, p_rows: incoming, p_questions: candidates });
       if (error?.code === "40001") continue;
       if (error) throw error;
-      return { ...data as KeywordImportResult, ...(aiActor ? { aiQuestions } : {}) };
+      return { ...data as KeywordImportResult, ...(aiActor ? { aiQuestions, aiError } : {}) };
     }
     throw new Error("다른 수집 작업이 진행 중입니다. 다시 시도해 주세요.");
   } catch (error) {
