@@ -8,12 +8,14 @@ import styles from "./ScrollToTopButton.module.css";
 export function ScrollToTopButton() {
   const pathname = usePathname();
   // The column editor (docs/mockups/admin/20-editor-ghost) has no TOP button.
-  const isSiteSettings = pathname === "/admin/settings" || /^\/admin\/columns\/[^/]+\/edit$/.test(pathname);
+  const isSiteSettings = pathname === "/admin/settings" || pathname.startsWith("/admin/promo/") || pathname === "/admin/promo" || /^\/admin\/columns\/[^/]+\/edit$/.test(pathname);
   const [visible, setVisible] = useState(false);
   const visibleRef = useRef(false);
 
   useEffect(() => {
-    if (isSiteSettings) return;
+    // The promo page shows only what its mockup has. Looked up in the page: on
+    // its own host the address is "/", the same as the home page.
+    if (isSiteSettings || document.querySelector("[data-promo-page]")) return;
     const mobileHome = pathname === "/" ? window.matchMedia("(max-width: 767px)") : null;
     let frame = 0;
     const update = () => {

@@ -78,6 +78,23 @@ Supabase SQL Editor에서 [0007_promotions.sql](supabase/migrations/0007_promoti
 
 로컬 개발 서버에서 `ADMIN_PREVIEW=1`이면 샘플 6개를 편집할 수 있습니다. 미리보기 변경사항과 업로드는 임시 폴더에 저장됩니다.
 
+### 프로모션 페이지 (promo 주소)
+
+홈페이지와 분리된 이벤트 금액 페이지입니다. 코드는 `/promo`에 있고 **관리자 → 프로모션 → 편집하기**에서 고칩니다. 환자 페이지와 편집 화면은 `components/promo/PromoPage` 하나로 그립니다.
+
+1. Supabase SQL Editor에서 [0007_promotions.sql](supabase/migrations/0007_promotions.sql)이 적용된 상태인지 확인하고(사진은 `promotion-images` 버킷을 함께 씁니다), [0016_promo_page.sql](supabase/migrations/0016_promo_page.sql) 전체를 한 번 실행합니다. 실행 전에도 사이트와 관리자는 열리며, 저장과 공개만 할 수 없습니다.
+2. Vercel 프로젝트에 `promo.gloryclinic.kr` 도메인을 추가하고, Vercel이 보여 주는 CNAME 값을 도메인 DNS에 등록합니다.
+3. 도메인이 연결되면 Vercel 환경변수 `NEXT_PUBLIC_PROMO_URL`에 `https://promo.gloryclinic.kr`를 넣고 다시 배포합니다. 값을 바꿀 때마다 다시 배포해야 반영됩니다. 비워 두면 `/promo`에서 그대로 열립니다.
+4. **관리자 → 프로모션**에서 편집하기를 눌러 내용을 확인하고 저장한 뒤, 공개로 바꿉니다. 처음에는 비공개이고 "준비 중입니다"만 보입니다.
+
+지난 저장본은 최근 20개가 `promo_page_revisions`에 남습니다. 검색에는 노출하지 않으며 sitemap과 llms.txt에도 넣지 않습니다.
+
+```sh
+npm run test:promo
+ADMIN_PREVIEW=1 npm run dev -- -p 3100   # 다른 터미널에서
+npm run test:promo-parity                # 환자 페이지와 편집 화면의 위치 비교
+```
+
 ## 관리자 5단계 GA4 방문 현황
 
 1. Google Cloud 프로젝트에서 Google Analytics Data API를 활성화합니다. GA4 속성의 **속성 액세스 관리**에서 서비스 계정 이메일을 조회자 권한으로 등록합니다. **속성 설정 → 보고 시간대**를 서울(`Asia/Seoul`)로 확인합니다. 속성 시간대가 달라지면 한국 날짜 기준 집계를 위해 설정을 맞춰야 합니다.

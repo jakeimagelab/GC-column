@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_SITE_URL: resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL) },
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
   devIndicators: false,
+  outputFileTracingIncludes: { "/promo/share.jpg": ["./public/uploads/promotion/promo-*.webp"] },
   skipTrailingSlashRedirect: true,
   images: {
     formats: ["image/avif", "image/webp"],

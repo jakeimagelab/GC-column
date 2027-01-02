@@ -21,7 +21,9 @@
     "test:line-groups": "node --experimental-strip-types --test tests/lineBreakGroups.test.mjs",
     "verify:line-breaks": "node scripts/verify-line-breaks.mjs",
     "test:ai": "node --experimental-strip-types --test tests/aiText.test.mjs",
-    "test:parity": "node tests/columnParity.mjs"
+    "test:parity": "node tests/columnParity.mjs",
+    "test:promo": "node --experimental-strip-types --test tests/promo.test.mjs",
+    "test:promo-parity": "node tests/promoParity.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.24.0",
