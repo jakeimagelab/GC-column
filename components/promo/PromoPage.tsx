@@ -232,8 +232,7 @@ export function PromoPage({ data, contact, tabId, onTab, filters, onFilter, edit
 
   // A new tab or filter starts from the top of the list.
   function toTop() {
-    const element = main.current, view = element?.ownerDocument.defaultView;
-    if (element && view && view.scrollY > element.offsetTop) view.scrollTo(0, element.offsetTop);
+    main.current?.ownerDocument.defaultView?.scrollTo(0, 0);
   }
   function chooseTab(id: string) {
     flushSync(() => (onTab ?? setOwnTab)(id));

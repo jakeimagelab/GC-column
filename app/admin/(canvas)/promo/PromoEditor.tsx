@@ -28,6 +28,8 @@ const isTyping = (target: EventTarget | null) => {
   return Boolean(element?.isContentEditable || element?.matches?.("input, select, textarea"));
 };
 const LIST = "/admin/promotions";
+/** Above this the page's header, tab and filter rows cover it. */
+const UNDER_ROWS = 170;
 const LAST_VISIBLE = "보이는 탭이 하나는 있어야 합니다";
 
 export function PromoEditor({ initial, initialSavedAt, contact }: { initial: PromoData; initialSavedAt: string | null; contact: PromoContact }) {
@@ -130,14 +132,14 @@ export function PromoEditor({ initial, initialSavedAt, contact }: { initial: Pro
     box.style.left = box.style.top = "";
     if (view === "mobile" && !phone) {
       const around = outer.getBoundingClientRect();
-      if (scroll && (rect.top < 110 || rect.bottom > outer.clientHeight - 20)) window_.scrollBy(0, rect.top - 200);
+      if (scroll && (rect.top < UNDER_ROWS || rect.bottom > outer.clientHeight - 20)) window_.scrollBy(0, rect.top - 200);
       const { top } = target.getBoundingClientRect();
       box.style.left = `${Math.min(around.right + 22, window.innerWidth - box.offsetWidth - 14)}px`;
       box.style.top = `${Math.max(112, Math.min(around.top + top - 20, window.innerHeight - box.offsetHeight - 14))}px`;
       return;
     }
     const limit = outer.clientHeight - box.offsetHeight - (phone ? 14 : 32);
-    if (scroll && selection.type !== "tab" && (rect.bottom > limit || rect.top < 110)) window_.scrollBy(0, rect.bottom - limit);
+    if (scroll && selection.type !== "tab" && (rect.bottom > limit || rect.top < UNDER_ROWS)) window_.scrollBy(0, rect.bottom - limit);
   }, [canvas, phone, selection, view]);
   useLayoutEffect(() => place(true), [place, data]);
   useEffect(() => {
