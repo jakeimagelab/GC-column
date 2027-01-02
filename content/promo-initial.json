@@ -330,6 +330,49 @@
  ],
  "tabs": [
   {
+   "id": "c4",
+   "name": "신년 이벤트",
+   "title": "글로리의원 2027 신년 리프팅 이벤트",
+   "note": "",
+   "photo": "promo-lobby.webp",
+   "priceList": false,
+   "groups": [
+    {
+     "id": "s90",
+     "title": "신년 리프팅",
+     "includedServices": [],
+     "rows": [
+      {
+       "id": "r90",
+       "items": [
+        {
+         "option": "t01-3"
+        }
+       ],
+       "price": 1020000,
+       "note": ""
+      },
+      {
+       "id": "r91",
+       "items": [
+        {
+         "option": "t06-1"
+        }
+       ],
+       "price": 790000,
+       "note": ""
+      }
+     ]
+    }
+   ],
+   "layout": "card",
+   "columns": 2,
+   "photoPc": "promo-newyear-pc.webp",
+   "photoMobile": "promo-newyear-mobile.webp",
+   "showDiscount": false,
+   "visible": true
+  },
+  {
    "id": "c1",
    "name": "4주년 이벤트",
    "title": "4주년 기념 이벤트",
@@ -620,7 +663,13 @@
       }
      ]
     }
-   ]
+   ],
+   "layout": "list",
+   "columns": 2,
+   "photoPc": null,
+   "photoMobile": null,
+   "showDiscount": true,
+   "visible": false
   },
   {
    "id": "c2",
@@ -790,7 +839,13 @@
       }
      ]
     }
-   ]
+   ],
+   "layout": "list",
+   "columns": 2,
+   "photoPc": null,
+   "photoMobile": null,
+   "showDiscount": true,
+   "visible": false
   },
   {
    "id": "c3",
@@ -1020,7 +1075,13 @@
       }
      ]
     }
-   ]
+   ],
+   "layout": "list",
+   "columns": 2,
+   "photoPc": null,
+   "photoMobile": null,
+   "showDiscount": true,
+   "visible": false
   }
  ]
 }

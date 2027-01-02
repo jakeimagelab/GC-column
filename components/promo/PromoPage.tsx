@@ -1,16 +1,17 @@
 "use client";
 
-/* The promo page (docs/mockups/promotion/03-promo-page). One component draws
+/* The promo page (docs/mockups/promotion/03-promo-page, and 06-promo-page-types
+   for the card design a tab can have instead). One component draws
    it for patients (/promo) and inside the admin editor's iframe; the editor
    passes `edit` to lay its buttons over the page without taking up space. */
 
-import { useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { montserratMedium, montserratSemibold } from "@/app/fonts";
 import {
-  discountOf, formatWon, groupColor, indexPromo, isOptionItem, itemLabel, itemsLabel, itemTreatment, listPrice,
+  cardPhotos, discountOf, formatWon, groupColor, indexPromo, isOptionItem, itemLabel, itemsLabel, itemTreatment, listPrice,
   PROMO_PLAIN_DOT, promoPhotoSrc, rowFamilies, tabFilters, titleParts,
-  type PromoData, type PromoGroup, type PromoIndex, type PromoRow, type PromoTab,
+  type PromoData, type PromoGroup, type PromoIndex, type PromoItem, type PromoRow, type PromoTab,
 } from "@/lib/promo";
 import styles from "./promo.module.css";
 
@@ -76,19 +77,27 @@ function Dot({ color }: { color?: string | null }) {
   return <i className={styles.dot} style={vars({ "--c": color || PROMO_PLAIN_DOT })} aria-hidden="true" />;
 }
 
-function Row({ index, group, row, hidden, first, reserveUrl, edit }: {
-  index: PromoIndex; group: PromoGroup; row: PromoRow; hidden: boolean; first: boolean; reserveUrl: string; edit?: PromoEdit;
+/** On a card the size is set apart from the treatment's name. */
+function CardItem({ index, item }: { index: PromoIndex; item: PromoItem }) {
+  const found = isOptionItem(item) ? index.options.get(item.option) : undefined;
+  if (!found) return itemLabel(index, item);
+  return <>{found.treatment.name}{found.option.label ? <> <u className={styles.size}>{found.option.label}</u></> : null}</>;
+}
+
+function Row({ index, tab, group, row, hidden = false, first = false, reserveUrl, edit }: {
+  index: PromoIndex; tab: PromoTab; group: PromoGroup; row: PromoRow; hidden?: boolean; first?: boolean; reserveUrl: string; edit?: PromoEdit;
 }) {
   const Text = edit?.Text ?? PlainText;
-  const discount = discountOf(listPrice(index, row.items), row.price);
-  return <li className={`${styles.row} ${hidden ? styles.hidden : ""} ${first ? styles.firstRow : ""}`} data-row={row.id}
+  const card = tab.layout === "card";
+  const discount = tab.showDiscount ? discountOf(listPrice(index, row.items), row.price) : null;
+  return <li className={`${card ? styles.card : styles.row} ${hidden ? styles.hidden : ""} ${first ? styles.firstRow : ""}`} data-row={row.id}
     data-selected={edit?.selectedRow === row.id || undefined} data-dragged={edit?.draggedRow === row.id || undefined}>
     {edit?.handle(group, row)}
     <div className={styles.name} data-part="name">
       {row.items.map((item, position) => <span key={isOptionItem(item) ? item.option : item.service}>
         {position ? <em>+</em> : null}
         {isOptionItem(item) ? <Dot color={itemTreatment(index, item)?.color} /> : null}
-        {itemLabel(index, item)}
+        {card ? <CardItem index={index} item={item} /> : itemLabel(index, item)}
       </span>)}
       {row.note ? <small>{row.note}</small> : null}
     </div>
@@ -96,7 +105,7 @@ function Row({ index, group, row, hidden, first, reserveUrl, edit }: {
       {discount ? <><s>{formatWon(discount.list)}원</s><b className={styles.percent}>{discount.percent}%</b></> : null}
       <span className={styles.amount}><Text as="strong" field="price" id={row.id}>{formatWon(row.price)}</Text><u>원</u></span>
     </div>
-    {reserveUrl ? <a className={styles.book} href={reserveUrl} {...outside} data-contact-type="reservation">예약</a> : null}
+    {reserveUrl ? <a className={styles.book} href={reserveUrl} {...outside} data-contact-type="reservation">{card ? "네이버 예약" : "예약"}</a> : null}
   </li>;
 }
 
@@ -121,10 +130,51 @@ function Group({ index, tab, group, number, family, last, reserveUrl, edit }: {
       {edit?.summary(group)}
     </summary>
     {edit?.below(tab, group, last)}
-    <ul>{rows.map((row) => <Row key={row.id} index={index} group={group} row={row} hidden={!shown.includes(row)} first={row === shown[0]}
+    <ul>{rows.map((row) => <Row key={row.id} index={index} tab={tab} group={group} row={row} hidden={!shown.includes(row)} first={row === shown[0]}
       reserveUrl={reserveUrl} edit={edit} />)}</ul>
-    {group.includedServices.length ? <p className={styles.included}>{group.includedServices.map((id) => index.services.get(id)?.name).join(", ")} 포함</p> : null}
+    <Included index={index} group={group} />
   </details>;
+}
+
+function Included({ index, group }: { index: PromoIndex; group: PromoGroup }) {
+  return group.includedServices.length ? <p className={styles.included}>{group.includedServices.map((id) => index.services.get(id)?.name).join(", ")} 포함</p> : null;
+}
+
+/** A group's cards. Its name is only said when the tab has more than one. */
+function CardGroup({ index, tab, group, named, last, reserveUrl, edit }: {
+  index: PromoIndex; tab: PromoTab; group: PromoGroup; named: boolean; last: boolean; reserveUrl: string; edit?: PromoEdit;
+}) {
+  const Text = edit?.Text ?? PlainText;
+  return <div className={styles.cardGroup} data-group={group.id}>
+    {named ? <div className={styles.cardHead} data-group-head><Text as="h2" field="group" id={group.id}>{group.title}</Text>{edit?.summary(group)}</div> : null}
+    {edit?.below(tab, group, last)}
+    <ul>{group.rows.map((row) => <Row key={row.id} index={index} tab={tab} group={group} row={row} reserveUrl={reserveUrl} edit={edit} />)}</ul>
+    <Included index={index} group={group} />
+  </div>;
+}
+
+function CardTab({ index, tab, active, reserveUrl, edit }: { index: PromoIndex; tab: PromoTab; active: boolean; reserveUrl: string; edit?: PromoEdit }) {
+  const Text = edit?.Text ?? PlainText;
+  const title = titleParts(tab.title), photos = cardPhotos(tab);
+  const groups = edit ? tab.groups : tab.groups.filter((group) => group.rows.length);
+  return <section className={`${styles.cards} ${active ? "" : styles.hidden}`} data-tab={tab.id} data-columns={tab.columns}>
+    <div className={styles.cardHero} data-part="hero">
+      {/* Shown whole, in the photo's own shape. */}
+      <picture>
+        <source media="(max-width: 900px)" srcSet={promoPhotoSrc(photos.mobile)} />
+        <img src={promoPhotoSrc(photos.pc)} alt="" />
+      </picture>
+      <Text as="h1" field="title" id={tab.id}><span>{title.number}{title.first}</span><b>{title.rest}</b></Text>
+      {tab.note ? <Text as="p" field="note" id={tab.id} className={styles.cardNote}>{tab.note}</Text> : null}
+      {edit?.hero(tab)}
+    </div>
+    <div className={styles.cardGroups}>
+      {groups.map((group, position) => <CardGroup key={group.id} index={index} tab={tab} group={group} named={groups.length > 1}
+        last={position === groups.length - 1} reserveUrl={reserveUrl} edit={edit} />)}
+      {edit && !groups.length ? edit.empty(tab) : null}
+      <p className={styles.notice}>1회 금액, 부가세 별도<br />결과는 개인에 따라 다르며,<br />부작용이 있을 수 있습니다.</p>
+    </div>
+  </section>;
 }
 
 function Tab({ data, index, tab, active, filter, onFilter, reserveUrl, edit }: {
@@ -167,12 +217,18 @@ function Tab({ data, index, tab, active, filter, onFilter, reserveUrl, edit }: {
 export function PromoPage({ data, contact, tabId, onTab, filters, onFilter, edit }: Props) {
   const [ownTab, setOwnTab] = useState(data.tabs[0]?.id);
   const [ownFilters, setOwnFilters] = useState<Record<string, string>>({});
-  const main = useRef<HTMLElement>(null);
+  const main = useRef<HTMLElement>(null), tabRow = useRef<HTMLElement>(null);
   const index = indexPromo(data);
   const wanted = tabId ?? ownTab;
   const current = data.tabs.some((tab) => tab.id === wanted) ? wanted : data.tabs[0]?.id;
   const { homeUrl, kakaoUrl, reserveUrl, phone } = contact;
   const phoneHref = phone ? `tel:${phone.replace(/[^0-9+]/g, "")}` : "";
+
+  // The open tab stays in sight when the row is wider than the screen.
+  useEffect(() => {
+    const row = tabRow.current, tab = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && tab) row.scrollLeft = tab.offsetLeft - row.clientWidth / 2 + tab.offsetWidth / 2;
+  }, [current]);
 
   // A new tab or filter starts from the top of the list.
   function toTop() {
@@ -190,7 +246,7 @@ export function PromoPage({ data, contact, tabId, onTab, filters, onFilter, edit
     toTop();
   }
 
-  return <div className={styles.page} style={fonts} data-promo-page>
+  return <div className={`${styles.page} ${data.tabs.length > 1 ? "" : styles.single}`} style={fonts} data-promo-page>
     <header className={styles.header}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <a href={homeUrl}><img src="/uploads/promotion/promo-logo-beige.webp" alt="글로리의원" width={420} height={87} /></a>
@@ -201,10 +257,12 @@ export function PromoPage({ data, contact, tabId, onTab, filters, onFilter, edit
       </nav>
     </header>
     <main ref={main}>
-      <nav className={styles.tabs} aria-label="분류">
-        {data.tabs.map((tab) => <button type="button" key={tab.id} aria-pressed={tab.id === current} onClick={() => chooseTab(tab.id)}>{tab.name}</button>)}
-      </nav>
-      {data.tabs.map((tab) => <Tab key={tab.id} data={data} index={index} tab={tab} active={tab.id === current} filter={(filters ?? ownFilters)[tab.id]}
+      {data.tabs.length > 1 ? <nav ref={tabRow} className={styles.tabs} aria-label="분류">
+        {data.tabs.map((tab) => <button type="button" key={tab.id} className={tab.visible ? undefined : styles.unseen} aria-pressed={tab.id === current}
+          onClick={() => chooseTab(tab.id)}>{tab.name}</button>)}
+      </nav> : null}
+      {data.tabs.map((tab) => tab.layout === "card" ? <CardTab key={tab.id} index={index} tab={tab} active={tab.id === current} reserveUrl={reserveUrl} edit={edit} />
+        : <Tab key={tab.id} data={data} index={index} tab={tab} active={tab.id === current} filter={(filters ?? ownFilters)[tab.id]}
         onFilter={(family, chip) => chooseFilter(tab.id, family, chip)} reserveUrl={reserveUrl} edit={edit} />)}
     </main>
     <section className={styles.closing}><h2>상담부터 시술까지,<b>대표원장이 직접 진행합니다</b></h2></section>

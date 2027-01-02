@@ -1,4 +1,4 @@
-/* Editing aids over the patient page (docs/mockups/promotion/04-promo-editor).
+/* Editing aids over the patient page (docs/mockups/promotion/04-promo-editor, 07-promo-editor-types).
    Only outlines and absolutely placed things: nothing here may take up space. */
 .canvas [data-row] { cursor: pointer; }
 .canvas [data-row] > a { pointer-events: none; }
@@ -15,13 +15,20 @@
 .handle { position: absolute; left: -23px; top: 50%; width: 20px; height: 34px; margin-top: -17px; padding: 8px 4px; border: 0; background: radial-gradient(circle, #9a8a7c 1.4px, transparent 1.8px) center / 6px 6px; background-clip: content-box; cursor: grab; opacity: 0; touch-action: none; }
 .canvas [data-row]:hover .handle, .canvas [data-dragged] .handle { opacity: 1; }
 @media (hover: none) { .handle { opacity: 1; } }
+.canvas [data-columns] [data-selected]::before { inset: 0; border-width: 3px; }
+.canvas [data-columns] [data-dragged]::before { inset: 0; }
+.canvas [data-columns] .handle { left: auto; right: 12px; top: 30px; width: 24px; }
 .dragging, .dragging * { cursor: grabbing !important; user-select: none; }
 
 .aid { position: absolute; z-index: 3; height: 28px; padding: 0 13px; border: 1px solid #b4553a; border-radius: 14px; background: #fff; color: #a2482f; font: 700 12.5px/1 var(--font-noto-sans-kr), sans-serif; white-space: nowrap; cursor: pointer; }
 .aid:hover, .aid:focus-visible { background: #b4553a; color: #fff; }
 .canvas summary .aid { left: 50%; top: 50%; margin: -14px 0 0 -26px; }
+.canvas [data-group-head] .aid { right: 0; top: 50%; margin-top: -14px; }
 .canvas [data-part="hero"] .aid { right: max(20px, calc(50% - 430px)); top: 20px; }
 .below { position: absolute; z-index: 3; left: 0; right: 0; bottom: -21px; display: flex; justify-content: center; gap: 7px; pointer-events: none; }
+.canvas [data-columns] .below:not(.first) { bottom: -29px; }
+/* Clear of the title above it. */
+.canvas [data-columns] .first { margin-top: 20px; }
 .below .aid { position: static; pointer-events: auto; }
 .first { bottom: auto; top: -44px; }
 .canvas details:not([open]) .below { display: none; }

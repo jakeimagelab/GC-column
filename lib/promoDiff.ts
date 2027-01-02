@@ -88,7 +88,11 @@ export function promoDiff(saved: PromoData, data: PromoData): PromoChange[] {
       edited("탭 이름", oldTab.name, tab.name);
       edited("제목", oldTab.title, tab.title);
       edited("기간, 안내 문구", oldTab.note, tab.note);
-      if (oldTab.photo !== tab.photo) add({ name: tab.name, label: "사진 변경" });
+      if (oldTab.layout !== tab.layout) add({ name: tab.name, label: "디자인 변경", after: tab.layout === "card" ? "카드형" : "목록형" });
+      if (oldTab.columns !== tab.columns) add({ name: tab.name, label: "한 줄에 카드 수", after: `${tab.columns}개` });
+      if (oldTab.photo !== tab.photo || oldTab.photoPc !== tab.photoPc || oldTab.photoMobile !== tab.photoMobile) add({ name: tab.name, label: "사진 변경" });
+      if (oldTab.showDiscount !== tab.showDiscount) add({ name: tab.name, label: "정가와 할인율", after: tab.showDiscount ? "보임" : "숨김" });
+      if (oldTab.visible !== tab.visible) add({ name: tab.name, label: tab.visible ? "환자에게 보임" : "환자에게 숨김" });
       if (reordered(oldTab.groups, tab.groups)) add({ name: tab.name, label: "묶음 순서 변경" });
     }
     for (const group of tab.groups) {

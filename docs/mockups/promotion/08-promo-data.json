@@ -1,0 +1,1087 @@
+{
+ "treatments": [
+  {
+   "id": "t01",
+   "name": "울쎄라",
+   "kind": "lifting",
+   "family": "울쎄라",
+   "color": "#F2C12E",
+   "chipText": "#2b2622",
+   "onDark": "#F2C12E",
+   "options": [
+    {
+     "id": "t01-1",
+     "label": "200샷",
+     "price": null
+    },
+    {
+     "id": "t01-2",
+     "label": "300샷",
+     "price": null
+    },
+    {
+     "id": "t01-3",
+     "label": "400샷",
+     "price": 1100000
+    }
+   ]
+  },
+  {
+   "id": "t02",
+   "name": "울쎄라피 프라임",
+   "kind": "lifting",
+   "family": "울쎄라",
+   "color": "#F2C12E",
+   "chipText": "#2b2622",
+   "onDark": "#F2C12E",
+   "options": [
+    {
+     "id": "t02-1",
+     "label": "400샷",
+     "price": 1400000
+    }
+   ]
+  },
+  {
+   "id": "t03",
+   "name": "써마지",
+   "kind": "lifting",
+   "family": "써마지",
+   "color": "#4B2D73",
+   "chipText": "#ffffff",
+   "onDark": "#C6ADEB",
+   "options": [
+    {
+     "id": "t03-1",
+     "label": "600샷",
+     "price": 1990000
+    }
+   ]
+  },
+  {
+   "id": "t04",
+   "name": "아이 써마지",
+   "kind": "lifting",
+   "family": "써마지",
+   "color": "#4B2D73",
+   "chipText": "#ffffff",
+   "onDark": "#C6ADEB",
+   "options": [
+    {
+     "id": "t04-1",
+     "label": "225샷",
+     "price": 990000
+    },
+    {
+     "id": "t04-2",
+     "label": "450샷",
+     "price": 1590000
+    }
+   ]
+  },
+  {
+   "id": "t05",
+   "name": "세르프",
+   "kind": "lifting",
+   "family": "세르프",
+   "color": "#F4ABA2",
+   "chipText": "#2b2622",
+   "onDark": "#F4ABA2",
+   "options": [
+    {
+     "id": "t05-1",
+     "label": "600샷",
+     "price": 1650000
+    }
+   ]
+  },
+  {
+   "id": "t06",
+   "name": "티타늄",
+   "kind": "lifting",
+   "family": "티타늄",
+   "color": "#C9A27E",
+   "chipText": "#2b2622",
+   "onDark": "#DDBB9B",
+   "options": [
+    {
+     "id": "t06-1",
+     "label": "80kJ",
+     "price": 790000
+    },
+    {
+     "id": "t06-2",
+     "label": "100kJ",
+     "price": 990000
+    }
+   ]
+  },
+  {
+   "id": "t07",
+   "name": "온다",
+   "kind": "lifting",
+   "family": "온다",
+   "color": "#A9D3A0",
+   "chipText": "#2b2622",
+   "onDark": "#A9D3A0",
+   "options": [
+    {
+     "id": "t07-1",
+     "label": "60kJ",
+     "price": 550000
+    }
+   ]
+  },
+  {
+   "id": "t08",
+   "name": "바디 온다",
+   "kind": "lifting",
+   "family": "온다",
+   "color": "#A9D3A0",
+   "chipText": "#2b2622",
+   "onDark": "#A9D3A0",
+   "options": [
+    {
+     "id": "t08-1",
+     "label": "300kJ",
+     "price": 1990000
+    }
+   ]
+  },
+  {
+   "id": "t09",
+   "name": "튠페이스",
+   "kind": "lifting",
+   "family": "튠페이스",
+   "color": "#EFB58C",
+   "chipText": "#2b2622",
+   "onDark": "#EFB58C",
+   "options": [
+    {
+     "id": "t09-1",
+     "label": "80kJ",
+     "price": 790000
+    },
+    {
+     "id": "t09-2",
+     "label": "100kJ",
+     "price": 990000
+    }
+   ]
+  },
+  {
+   "id": "t10",
+   "name": "슈링크",
+   "kind": "lifting",
+   "family": "슈링크",
+   "color": "#6FA99A",
+   "chipText": "#1d2b27",
+   "onDark": "#8CC9B9",
+   "options": [
+    {
+     "id": "t10-1",
+     "label": "600샷",
+     "price": 390000
+    }
+   ]
+  },
+  {
+   "id": "t11",
+   "name": "올리지오",
+   "kind": "lifting",
+   "family": "올리지오",
+   "color": "#A9B4D0",
+   "chipText": "#2b2622",
+   "onDark": "#BAC5E0",
+   "options": [
+    {
+     "id": "t11-1",
+     "label": "600샷",
+     "price": 790000
+    }
+   ]
+  },
+  {
+   "id": "t12",
+   "name": "리쥬란힐러",
+   "kind": "other",
+   "family": "리쥬란힐러",
+   "color": null,
+   "chipText": null,
+   "onDark": null,
+   "options": [
+    {
+     "id": "t12-1",
+     "label": "4cc",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "t13",
+   "name": "리쥬란HB",
+   "kind": "other",
+   "family": "리쥬란HB",
+   "color": null,
+   "chipText": null,
+   "onDark": null,
+   "options": [
+    {
+     "id": "t13-1",
+     "label": "4cc",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "t14",
+   "name": "레디어스",
+   "kind": "other",
+   "family": "레디어스",
+   "color": null,
+   "chipText": null,
+   "onDark": null,
+   "options": [
+    {
+     "id": "t14-1",
+     "label": "5cc",
+     "price": null
+    },
+    {
+     "id": "t14-2",
+     "label": "10cc",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "t15",
+   "name": "리투오",
+   "kind": "other",
+   "family": "리투오",
+   "color": null,
+   "chipText": null,
+   "onDark": null,
+   "options": [
+    {
+     "id": "t15-1",
+     "label": "5cc",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "t16",
+   "name": "스킨바이브",
+   "kind": "other",
+   "family": "스킨바이브",
+   "color": null,
+   "chipText": null,
+   "onDark": null,
+   "options": [
+    {
+     "id": "t16-1",
+     "label": "2cc",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "t17",
+   "name": "밀리핏",
+   "kind": "other",
+   "family": "밀리핏",
+   "color": null,
+   "chipText": null,
+   "onDark": null,
+   "options": [
+    {
+     "id": "t17-1",
+     "label": "",
+     "price": null
+    }
+   ]
+  }
+ ],
+ "services": [
+  {
+   "id": "v1",
+   "name": "탄력, 수분 시트팩"
+  },
+  {
+   "id": "v2",
+   "name": "오투덤 산소케어"
+  }
+ ],
+ "filterOrder": [
+  "울쎄라",
+  "써마지",
+  "세르프",
+  "티타늄",
+  "온다",
+  "튠페이스",
+  "슈링크",
+  "올리지오",
+  "리쥬란힐러",
+  "리쥬란HB",
+  "레디어스",
+  "리투오",
+  "스킨바이브"
+ ],
+ "tabs": [
+  {
+   "id": "c4",
+   "name": "신년 이벤트",
+   "title": "글로리의원 2027 신년 리프팅 이벤트",
+   "note": "",
+   "photo": "promo-lobby.webp",
+   "priceList": false,
+   "groups": [
+    {
+     "id": "s90",
+     "title": "신년 리프팅",
+     "includedServices": [],
+     "rows": [
+      {
+       "id": "r90",
+       "items": [
+        {
+         "option": "t01-3"
+        }
+       ],
+       "price": 1020000,
+       "note": ""
+      },
+      {
+       "id": "r91",
+       "items": [
+        {
+         "option": "t06-1"
+        }
+       ],
+       "price": 790000,
+       "note": ""
+      }
+     ]
+    }
+   ],
+   "layout": "card",
+   "columns": 2,
+   "photoPc": "promo-newyear-pc.webp",
+   "photoMobile": "promo-newyear-mobile.webp",
+   "showDiscount": false,
+   "visible": true
+  },
+  {
+   "id": "c1",
+   "name": "4주년 이벤트",
+   "title": "4주년 기념 이벤트",
+   "note": "",
+   "photo": "promo-lobby.webp",
+   "priceList": false,
+   "groups": [
+    {
+     "id": "s1",
+     "title": "울쎄라 + 리프팅",
+     "includedServices": [],
+     "rows": [
+      {
+       "id": "r1",
+       "items": [
+        {
+         "option": "t01-3"
+        },
+        {
+         "option": "t03-1"
+        }
+       ],
+       "price": 2750000,
+       "note": ""
+      },
+      {
+       "id": "r2",
+       "items": [
+        {
+         "option": "t01-3"
+        },
+        {
+         "option": "t05-1"
+        }
+       ],
+       "price": 2490000,
+       "note": ""
+      },
+      {
+       "id": "r3",
+       "items": [
+        {
+         "option": "t01-3"
+        },
+        {
+         "option": "t06-1"
+        }
+       ],
+       "price": 1650000,
+       "note": ""
+      },
+      {
+       "id": "r4",
+       "items": [
+        {
+         "option": "t01-3"
+        },
+        {
+         "option": "t07-1"
+        }
+       ],
+       "price": 1390000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "title": "세르프 + 리프팅",
+     "includedServices": [],
+     "rows": [
+      {
+       "id": "r5",
+       "items": [
+        {
+         "option": "t05-1"
+        },
+        {
+         "option": "t06-1"
+        }
+       ],
+       "price": 2190000,
+       "note": ""
+      },
+      {
+       "id": "r6",
+       "items": [
+        {
+         "option": "t05-1"
+        },
+        {
+         "option": "t07-1"
+        }
+       ],
+       "price": 1890000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "title": "써마지 + 리프팅",
+     "includedServices": [],
+     "rows": [
+      {
+       "id": "r7",
+       "items": [
+        {
+         "option": "t03-1"
+        },
+        {
+         "option": "t06-1"
+        }
+       ],
+       "price": 2390000,
+       "note": ""
+      },
+      {
+       "id": "r8",
+       "items": [
+        {
+         "option": "t03-1"
+        },
+        {
+         "option": "t07-1"
+        }
+       ],
+       "price": 2090000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s4",
+     "title": "티타늄 + 온다",
+     "includedServices": [],
+     "rows": [
+      {
+       "id": "r9",
+       "items": [
+        {
+         "option": "t06-1"
+        },
+        {
+         "option": "t07-1"
+        }
+       ],
+       "price": 1090000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s5",
+     "title": "울쎄라 + 스킨부스터",
+     "includedServices": [],
+     "rows": [
+      {
+       "id": "r10",
+       "items": [
+        {
+         "option": "t01-3"
+        },
+        {
+         "option": "t14-1"
+        }
+       ],
+       "price": 1750000,
+       "note": ""
+      },
+      {
+       "id": "r11",
+       "items": [
+        {
+         "option": "t01-3"
+        },
+        {
+         "option": "t15-1"
+        }
+       ],
+       "price": 1630000,
+       "note": ""
+      },
+      {
+       "id": "r12",
+       "items": [
+        {
+         "option": "t01-3"
+        },
+        {
+         "option": "t16-1"
+        }
+       ],
+       "price": 1630000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s6",
+     "title": "세르프 + 스킨부스터",
+     "includedServices": [],
+     "rows": [
+      {
+       "id": "r13",
+       "items": [
+        {
+         "option": "t05-1"
+        },
+        {
+         "option": "t14-1"
+        }
+       ],
+       "price": 2250000,
+       "note": ""
+      },
+      {
+       "id": "r14",
+       "items": [
+        {
+         "option": "t05-1"
+        },
+        {
+         "option": "t15-1"
+        }
+       ],
+       "price": 2130000,
+       "note": ""
+      },
+      {
+       "id": "r15",
+       "items": [
+        {
+         "option": "t05-1"
+        },
+        {
+         "option": "t16-1"
+        }
+       ],
+       "price": 2130000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s7",
+     "title": "써마지 + 스킨부스터",
+     "includedServices": [],
+     "rows": [
+      {
+       "id": "r16",
+       "items": [
+        {
+         "option": "t03-1"
+        },
+        {
+         "option": "t14-1"
+        }
+       ],
+       "price": 2490000,
+       "note": ""
+      },
+      {
+       "id": "r17",
+       "items": [
+        {
+         "option": "t03-1"
+        },
+        {
+         "option": "t15-1"
+        }
+       ],
+       "price": 2370000,
+       "note": ""
+      },
+      {
+       "id": "r18",
+       "items": [
+        {
+         "option": "t03-1"
+        },
+        {
+         "option": "t16-1"
+        }
+       ],
+       "price": 2370000,
+       "note": ""
+      }
+     ]
+    }
+   ],
+   "layout": "list",
+   "columns": 2,
+   "photoPc": null,
+   "photoMobile": null,
+   "showDiscount": true,
+   "visible": false
+  },
+  {
+   "id": "c2",
+   "name": "첫 시술",
+   "title": "글로리에서의 첫 시술",
+   "note": "신규, 기존 고객 모두",
+   "photo": "promo-reception.webp",
+   "priceList": false,
+   "groups": [
+    {
+     "id": "s8",
+     "title": "리프팅 첫 시술",
+     "includedServices": [
+      "v1",
+      "v2"
+     ],
+     "rows": [
+      {
+       "id": "r19",
+       "items": [
+        {
+         "option": "t01-1"
+        },
+        {
+         "option": "t17-1"
+        }
+       ],
+       "price": 590000,
+       "note": "이중턱, 턱라인"
+      },
+      {
+       "id": "r20",
+       "items": [
+        {
+         "option": "t01-2"
+        }
+       ],
+       "price": 750000,
+       "note": ""
+      },
+      {
+       "id": "r21",
+       "items": [
+        {
+         "option": "t03-1"
+        }
+       ],
+       "price": 1790000,
+       "note": ""
+      },
+      {
+       "id": "r22",
+       "items": [
+        {
+         "option": "t05-1"
+        }
+       ],
+       "price": 1550000,
+       "note": ""
+      },
+      {
+       "id": "r23",
+       "items": [
+        {
+         "option": "t06-1"
+        }
+       ],
+       "price": 690000,
+       "note": ""
+      },
+      {
+       "id": "r24",
+       "items": [
+        {
+         "option": "t07-1"
+        }
+       ],
+       "price": 450000,
+       "note": ""
+      },
+      {
+       "id": "r25",
+       "items": [
+        {
+         "option": "t09-1"
+        }
+       ],
+       "price": 690000,
+       "note": ""
+      },
+      {
+       "id": "r26",
+       "items": [
+        {
+         "option": "t10-1"
+        }
+       ],
+       "price": 350000,
+       "note": ""
+      },
+      {
+       "id": "r27",
+       "items": [
+        {
+         "option": "t11-1"
+        }
+       ],
+       "price": 690000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s9",
+     "title": "스킨부스터 첫 시술",
+     "includedServices": [],
+     "rows": [
+      {
+       "id": "r28",
+       "items": [
+        {
+         "option": "t12-1"
+        }
+       ],
+       "price": 390000,
+       "note": ""
+      },
+      {
+       "id": "r29",
+       "items": [
+        {
+         "option": "t13-1"
+        }
+       ],
+       "price": 660000,
+       "note": ""
+      },
+      {
+       "id": "r30",
+       "items": [
+        {
+         "option": "t14-1"
+        }
+       ],
+       "price": 790000,
+       "note": ""
+      },
+      {
+       "id": "r31",
+       "items": [
+        {
+         "option": "t14-2"
+        }
+       ],
+       "price": 1490000,
+       "note": ""
+      },
+      {
+       "id": "r32",
+       "items": [
+        {
+         "option": "t15-1"
+        }
+       ],
+       "price": 650000,
+       "note": ""
+      }
+     ]
+    }
+   ],
+   "layout": "list",
+   "columns": 2,
+   "photoPc": null,
+   "photoMobile": null,
+   "showDiscount": true,
+   "visible": false
+  },
+  {
+   "id": "c3",
+   "name": "리프팅",
+   "title": "리프팅 금액 안내",
+   "note": "시술별 1회 금액",
+   "photo": "promo-waiting.webp",
+   "priceList": true,
+   "groups": [
+    {
+     "id": "s10",
+     "title": "울쎄라",
+     "includedServices": [
+      "v1",
+      "v2"
+     ],
+     "rows": [
+      {
+       "id": "r35",
+       "items": [
+        {
+         "option": "t01-3"
+        }
+       ],
+       "price": 1100000,
+       "note": ""
+      },
+      {
+       "id": "r36",
+       "items": [
+        {
+         "option": "t02-1"
+        }
+       ],
+       "price": 1400000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s11",
+     "title": "써마지",
+     "includedServices": [
+      "v1",
+      "v2"
+     ],
+     "rows": [
+      {
+       "id": "r37",
+       "items": [
+        {
+         "option": "t03-1"
+        }
+       ],
+       "price": 1990000,
+       "note": ""
+      },
+      {
+       "id": "r38",
+       "items": [
+        {
+         "option": "t04-1"
+        }
+       ],
+       "price": 990000,
+       "note": ""
+      },
+      {
+       "id": "r39",
+       "items": [
+        {
+         "option": "t04-2"
+        }
+       ],
+       "price": 1590000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s12",
+     "title": "세르프",
+     "includedServices": [
+      "v1",
+      "v2"
+     ],
+     "rows": [
+      {
+       "id": "r40",
+       "items": [
+        {
+         "option": "t05-1"
+        }
+       ],
+       "price": 1650000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s13",
+     "title": "티타늄",
+     "includedServices": [
+      "v1",
+      "v2"
+     ],
+     "rows": [
+      {
+       "id": "r41",
+       "items": [
+        {
+         "option": "t06-1"
+        }
+       ],
+       "price": 790000,
+       "note": ""
+      },
+      {
+       "id": "r42",
+       "items": [
+        {
+         "option": "t06-2"
+        }
+       ],
+       "price": 990000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s14",
+     "title": "온다",
+     "includedServices": [
+      "v1",
+      "v2"
+     ],
+     "rows": [
+      {
+       "id": "r43",
+       "items": [
+        {
+         "option": "t07-1"
+        }
+       ],
+       "price": 550000,
+       "note": ""
+      },
+      {
+       "id": "r44",
+       "items": [
+        {
+         "option": "t08-1"
+        }
+       ],
+       "price": 1990000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s15",
+     "title": "튠페이스",
+     "includedServices": [
+      "v1",
+      "v2"
+     ],
+     "rows": [
+      {
+       "id": "r45",
+       "items": [
+        {
+         "option": "t09-1"
+        }
+       ],
+       "price": 790000,
+       "note": ""
+      },
+      {
+       "id": "r46",
+       "items": [
+        {
+         "option": "t09-2"
+        }
+       ],
+       "price": 990000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s16",
+     "title": "슈링크",
+     "includedServices": [
+      "v1",
+      "v2"
+     ],
+     "rows": [
+      {
+       "id": "r47",
+       "items": [
+        {
+         "option": "t10-1"
+        }
+       ],
+       "price": 390000,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "s17",
+     "title": "올리지오",
+     "includedServices": [
+      "v1",
+      "v2"
+     ],
+     "rows": [
+      {
+       "id": "r48",
+       "items": [
+        {
+         "option": "t11-1"
+        }
+       ],
+       "price": 790000,
+       "note": ""
+      }
+     ]
+    }
+   ],
+   "layout": "list",
+   "columns": 2,
+   "photoPc": null,
+   "photoMobile": null,
+   "showDiscount": true,
+   "visible": false
+  }
+ ]
+}

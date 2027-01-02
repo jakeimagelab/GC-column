@@ -30,12 +30,19 @@ body:has(.page) { background: #f3f0eb; }
 .header .headerKakao, .header .home { border: 1px solid rgba(255, 255, 255, .42); color: #fff; }
 .header .headerReserve { background: #b5a595; color: #2b2622; font-weight: 700; }
 
-.tabs { position: sticky; z-index: 5; top: 0; display: flex; justify-content: center; gap: 44px; height: 48px; border-bottom: 1px solid #eee7dd; background: #fff; }
-.tabs button { display: flex; align-items: center; padding: 0; border: 0; background: none; color: #6b5f54; font: 400 13px/1.6 var(--kr), sans-serif; white-space: nowrap; cursor: pointer; }
+/* More tabs than fit are reached by sliding the row; otherwise it is centred. */
+.tabs { position: sticky; z-index: 5; top: 0; display: flex; justify-content: safe center; gap: 44px; height: 48px; padding: 0 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid #eee7dd; background: #fff; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { display: flex; flex: none; align-items: center; padding: 0; border: 0; background: none; color: #6b5f54; font: 400 13px/1.6 var(--kr), sans-serif; white-space: nowrap; cursor: pointer; }
 .tabs button[aria-pressed=true] { box-shadow: inset 0 -2px #2b2622; color: #2b2622; font-weight: 700; }
+/* Only in the editor: a tab patients do not get. */
+.tabs .unseen { opacity: .5; }
+.tabs .unseen::after { content: "숨김"; margin-left: .3em; font-size: 10.5px; font-weight: 500; }
 .tabs button:focus-visible { outline: 2px solid #9a4b2c; outline-offset: -2px; }
 
 .filters { position: sticky; z-index: 4; top: 48px; border-bottom: 1px solid #e4dace; background: #faf7f2; }
+/* No tab row above it to stay below. */
+.page.single .filters { top: 0; }
 .filters div { display: flex; justify-content: center; gap: 7px; padding: 10px 24px; overflow-x: auto; scrollbar-width: none; }
 .filters div::-webkit-scrollbar { display: none; }
 .chip { display: inline-flex; flex: none; align-items: center; height: 32px; padding: 0 14px; border: 1px solid #d5c9ba; border-radius: 16px; background: #fff; color: #4a4038; font: 500 12.5px var(--kr), sans-serif; white-space: nowrap; cursor: pointer; }
@@ -92,6 +99,63 @@ body:has(.page) { background: #f3f0eb; }
 .row .book { display: grid; grid-column: 3; place-items: center; height: 30px; background: #b5a595; color: #2b2622; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .page .included { margin: 0 26px; padding: 11px 0 14px; border-top: 1px solid #ece5dc; color: #3a342e; font-size: 11.2px; font-weight: 500; }
 .notice { padding-top: 18px; color: #5d5146; font-size: 11px; line-height: 1.85; text-align: center; }
+
+/* The card design (docs/mockups/promotion/06-promo-page-types). */
+.cardHero { position: relative; color: #2b2019; text-align: center; }
+.cardHero picture, .cardHero img { display: block; width: 100%; height: auto; }
+.cardHero h1 { width: max-content; max-width: calc(100% - 32px); margin: 64px auto 0; font-size: 34px; font-weight: 300; line-height: 1.3; letter-spacing: -.045em; }
+.cardHero h1 span, .cardHero h1 b { display: block; }
+.cardHero h1 span { color: #8f6a3c; font-size: 19px; letter-spacing: -.02em; }
+.cardHero h1 b { font-weight: 700; }
+.cardHero .cardNote { display: inline-block; width: max-content; max-width: calc(100% - 32px); margin: 10px auto 0; color: #6e6052; font-size: 14px; line-height: 1.5; }
+
+.cards { --n: 2; --wide: 980px; }
+.cards[data-columns="1"] { --n: 1; --wide: 620px; }
+.cards[data-columns="3"] { --n: 3; --wide: 1120px; }
+.cards[data-columns="4"] { --n: 4; --wide: 1240px; }
+.cardGroups { position: relative; z-index: 1; width: min(var(--wide), calc(100% - 48px)); margin: 38px auto 0; padding-bottom: 72px; }
+.cardGroup { position: relative; margin-bottom: 18px; }
+.cardHead { position: relative; padding: 18px 0 14px; }
+.cardHead h2 { display: inline-block; color: #3a2219; font-size: 20px; font-weight: 500; line-height: 1.4; letter-spacing: -.04em; }
+.cardGroup ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.page .card { position: relative; display: flex; flex-direction: column; width: calc((100% - 18px * (var(--n) - 1)) / var(--n) - .01px); min-height: 286px; padding: 30px 32px; background: #fff; box-shadow: 0 14px 40px rgba(58, 34, 25, .09); }
+.page .cards[data-columns="1"] .card { min-height: 0; }
+.card .name { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; color: #2b2019; font-size: 22px; line-height: 1.35; }
+/* A name too long for its card goes on below; every other one stays on one line. */
+.card .name span { display: flex; align-items: center; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.card .name .dot { width: 10px; height: 10px; margin-right: 10px; }
+.card .name em { flex: none; margin: 0 9px 0 1px; color: #a67c45; font-weight: 400; }
+.size { flex: none; margin-left: 7px; font-weight: 400; white-space: nowrap; }
+.card .name small { margin-top: 4px; color: #6e6052; font-size: 14px; }
+.card .price { display: flex; flex-wrap: wrap; justify-content: flex-start; margin-top: auto; padding-top: 26px; text-align: left; }
+.card .price s { color: #857669; font: 400 15px var(--kr), sans-serif; }
+.card .percent { margin-left: 8px; color: #b8321f; font: 700 18px var(--kr), sans-serif; }
+.card .amount { display: flex; flex: 0 0 100%; align-items: baseline; color: #4a2a1d; }
+.card .amount strong { color: inherit; font: 600 50px/1.15 var(--en-semibold), var(--kr), sans-serif; letter-spacing: -.045em; }
+.card .amount u { margin-left: 6px; color: inherit; font: 500 20px var(--kr), sans-serif; }
+.card .book { display: block; width: 100%; height: 50px; margin-top: 22px; background: #e6c894; color: #33211a; font-size: 15.5px; font-weight: 700; line-height: 50px; text-align: center; }
+.card .book:focus-visible { outline: 2px solid #9a4b2c; outline-offset: 2px; }
+.cardGroup .included { margin: 14px 0 0; padding: 0; border: 0; color: #6e6052; font-size: 13.5px; text-align: center; }
+.cardGroups .notice { margin-top: 34px; color: #5e5248; font-size: 13px; line-height: 1.75; }
+
+@media (min-width: 901px) {
+  .page .cards[data-columns="3"] .card { min-height: 264px; padding: 26px; }
+  .cards[data-columns="3"] .name { font-size: 20px; }
+  .cards[data-columns="3"] .amount strong { font-size: 39px; }
+  .cards[data-columns="3"] .amount u { font-size: 18px; }
+  .page .cards[data-columns="4"] .card { min-height: 246px; padding: 22px; }
+  .cards[data-columns="4"] .name { font-size: 17.5px; }
+  .cards[data-columns="4"] .name .dot { width: 8px; height: 8px; margin-right: 8px; }
+  .cards[data-columns="4"] .amount strong { font-size: 33px; }
+  .cards[data-columns="4"] .amount u { margin-left: 4px; font-size: 16px; }
+  .cards[data-columns="4"] .card .book { height: 46px; line-height: 46px; }
+}
+@media (min-width: 901px) and (max-width: 1160px) {
+  .cards[data-columns="4"] { --n: 3; }
+  .cards[data-columns="4"] .name { font-size: 17px; }
+  .cards[data-columns="3"] .name { font-size: 18px; }
+  .cards:is([data-columns="3"], [data-columns="4"]) .amount strong { font-size: 31px; }
+}
 
 .closing { padding: 48px 20px; background: #b5a595; color: #fff; text-align: center; }
 .closing h2 { font-size: 23px; font-weight: 300; line-height: 1.4; letter-spacing: -.03em; }
@@ -157,6 +221,23 @@ body:has(.page) { background: #f3f0eb; }
   .amount u { font-size: 11px; }
   .row .book { grid-column: 2; align-self: end; }
   .page .included { margin: 0 14px; font-size: 11px; }
+
+  .cardHero h1 { margin-top: 38px; font-size: 25px; }
+  .cardHero h1 span { font-size: 15.5px; }
+  .cardHero .cardNote { font-size: 13px; }
+  .page .cards { --n: 1; }
+  .cardGroups { width: calc(100% - 32px); margin-top: 24px; padding-bottom: 44px; }
+  .cardGroup { margin-bottom: 12px; }
+  .cardGroup ul { gap: 12px; }
+  .page .card { min-height: 0; padding: 22px 20px 20px; }
+  .card .name { font-size: 18.5px; }
+  .card .name .dot { width: 9px; height: 9px; }
+  .card .price { gap: 0 6px; padding-top: 8px; }
+  .card .price s { flex: 0 0 100%; font-size: 14px; }
+  .card .amount strong { font-size: 39px; }
+  .card .amount u { font-size: 17px; }
+  .card .book { height: 48px; margin-top: 16px; line-height: 48px; }
+  .cardGroup .included { margin: 14px 0 0; font-size: 13.5px; }
 
   .closing { padding: 38px 20px; }
   .closing h2 { font-size: 18.5px; }

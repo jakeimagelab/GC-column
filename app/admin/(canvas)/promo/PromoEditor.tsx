@@ -1,19 +1,19 @@
 "use client";
 
-/* 프로모션 편집 (docs/mockups/promotion/04-promo-editor). The page in the middle
+/* 프로모션 편집 (docs/mockups/promotion/04-promo-editor, 07-promo-editor-types). The page in the middle
    is PromoPage itself, drawn into an iframe so it has the patient's width. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, useTransition, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { savePromoPage, uploadPromoPhoto } from "@/app/admin/promoActions";
 import type { PromoContact } from "@/components/promo/PromoPage";
-import { indexPromo, itemsLabel, promoPhotos, setRowPrice, type PromoData } from "@/lib/promo";
+import { indexPromo, itemsLabel, promoPhotos, setRowPrice, type PromoData, type PromoLayout } from "@/lib/promo";
 import { promoDiff } from "@/lib/promoDiff";
 import { PROMO_CANVAS_ID, PROMO_FRAME_READY } from "./promoFrameIds";
 import { PromoCanvas } from "./PromoCanvas";
 import { ConfirmDialog, PricesDialog, SaveDialog, type Question } from "./PromoDialogs";
-import { PromoPanel } from "./PromoPanel";
-import { commonItems, editorReducer, findGroup, findRow, newId, type Recipe, type Selection } from "./promoEditorState";
+import { PromoPanel, type PhotoField } from "./PromoPanel";
+import { commonItems, editorReducer, findGroup, findRow, findTab, newId, type Recipe, type Selection } from "./promoEditorState";
 import { shrinkPhoto } from "./promoPhotoFile";
 import styles from "./promoEditor.module.css";
 
@@ -28,6 +28,7 @@ const isTyping = (target: EventTarget | null) => {
   return Boolean(element?.isContentEditable || element?.matches?.("input, select, textarea"));
 };
 const LIST = "/admin/promotions";
+const LAST_VISIBLE = "보이는 탭이 하나는 있어야 합니다";
 
 export function PromoEditor({ initial, initialSavedAt, contact }: { initial: PromoData; initialSavedAt: string | null; contact: PromoContact }) {
   const [{ data, last, history }, dispatch] = useReducer(editorReducer, { data: initial, last: initial, history: [] });
@@ -42,7 +43,7 @@ export function PromoEditor({ initial, initialSavedAt, contact }: { initial: Pro
   const [toast, setToast] = useState<{ text: string; undo: boolean } | null>(null);
   const [saveError, setSaveError] = useState("");
   const [saving, startSaving] = useTransition();
-  const [uploading, setUploading] = useState(false);
+  const [uploading, setUploading] = useState<PhotoField | null>(null);
   const [canvas, setCanvas] = useState<HTMLElement | null>(null);
   const phone = useSyncExternalStore(watchPhone, () => window.matchMedia(PHONE).matches, () => false);
   const shell = useRef<HTMLDivElement>(null);
@@ -120,7 +121,9 @@ export function PromoEditor({ initial, initialSavedAt, contact }: { initial: Pro
     if (!box || !selection || !page || !window_ || !outer) return;
     const target = selection.type === "tab" ? page.querySelector(`[data-tab="${selection.tabId}"] [data-part="hero"]`)
       : selection.type === "row" ? page.querySelector(`[data-row="${selection.rowId}"]`)
-      : page.querySelector(`[data-group="${selection.groupId}"] ${selection.type === "group" ? "summary" : "[data-below]"}`);
+      : page.querySelector(`[data-group="${selection.groupId}"] ${selection.type === "group" ? ":is(summary, [data-group-head])" : "[data-below]"}`)
+        // A card tab's only group has no heading.
+        ?? page.querySelector(`[data-group="${selection.groupId}"]`);
     if (!target) return;
     if (selection.type !== "group") target.closest("details")?.setAttribute("open", "");
     const rect = target.getBoundingClientRect();
@@ -189,7 +192,8 @@ export function PromoEditor({ initial, initialSavedAt, contact }: { initial: Pro
   }
   function newTab() {
     const id = newId("c");
-    update((draft) => { draft.tabs.push({ id, name: "새 탭", title: "새로운 이벤트", note: "기간을 적어 주세요", photo: promoPhotos[0], priceList: false, groups: [] }); });
+    update((draft) => { draft.tabs.push({ id, name: "새 탭", title: "새로운 이벤트", note: "", photo: promoPhotos[0], priceList: false, groups: [],
+      layout: "card", columns: 2, photoPc: null, photoMobile: null, showDiscount: true, visible: true }); });
     commit();
     setTabId(id);
     setSelection({ type: "tab", tabId: id });
@@ -241,24 +245,35 @@ export function PromoEditor({ initial, initialSavedAt, contact }: { initial: Pro
   }
   function deleteTab(id: string) {
     const tab = data.tabs.find((entry) => entry.id === id);
+    if (tab && !data.tabs.some((entry) => entry.visible && entry !== tab)) { say(LAST_VISIBLE); return; }
     if (tab) setQuestion({ title: "이 탭을 삭제할까요?", text: `${tab.name}, 안에 있는 묶음 ${tab.groups.length}개가 함께 삭제됩니다.`, yes: "삭제", run: () => {
       setTabId(data.tabs.find((entry) => entry.id !== id)?.id ?? "");
       remove((draft) => { draft.tabs = draft.tabs.filter((entry) => entry.id !== id); });
     } });
   }
-  async function setPhoto(id: string, file: File) {
-    setUploading(true);
+  function setLayout(id: string, layout: PromoLayout) {
+    update((draft) => { const tab = findTab(draft, id); if (tab) tab.layout = layout; });
+    commit();
+    canvas?.ownerDocument.defaultView?.scrollTo(0, 0);
+  }
+  function setVisible(id: string, visible: boolean) {
+    if (!visible && !data.tabs.some((tab) => tab.visible && tab.id !== id)) { say(LAST_VISIBLE); return; }
+    update((draft) => { const tab = findTab(draft, id); if (tab) tab.visible = visible; });
+    commit();
+  }
+  async function setPhoto(id: string, field: PhotoField, file: File) {
+    setUploading(field);
     try {
       const form = new FormData();
       form.set("photo", await shrinkPhoto(file), "photo.jpg");
       const result = await uploadPromoPhoto(form);
       if (!result.ok) { say(result.message); return; }
-      update((draft) => { const tab = draft.tabs.find((entry) => entry.id === id); if (tab) tab.photo = result.url; });
+      update((draft) => { const tab = findTab(draft, id); if (tab) tab[field] = result.url; });
       commit();
     } catch {
       say("사진을 올리지 못했습니다. 다른 사진으로 다시 시도해 주세요.");
     } finally {
-      setUploading(false);
+      setUploading(null);
     }
   }
 
@@ -309,7 +324,7 @@ export function PromoEditor({ initial, initialSavedAt, contact }: { initial: Pro
       onTab={setTabId} onFilter={(tab, family) => setFilters((before) => ({ ...before, [tab]: family }))}
       onSelect={select} onNewRow={newRow} onNewGroup={newGroup} update={update} commit={commit} />, canvas) : null}
     {selection ? <PromoPanel ref={panel} data={data} selection={selection} phone={phone} freshName={freshName} uploading={uploading} onSelect={select}
-      update={update} commit={commit} onToast={say} onPhoto={setPhoto} onNewTab={newTab} onDeleteTab={deleteTab} onDeleteGroup={deleteGroup}
+      update={update} commit={commit} onToast={say} onPhoto={setPhoto} onLayout={setLayout} onVisible={setVisible} onNewTab={newTab} onDeleteTab={deleteTab} onDeleteGroup={deleteGroup}
       onAddRow={addRow} onCopyRow={copyRow} onDeleteRow={deleteRow} /> : null}
     {dialog === "prices" ? <PricesDialog data={data} update={update} commit={commit} onAsk={setQuestion} onToast={say} onClose={() => setDialog(null)} /> : null}
     {dialog === "save" ? <SaveDialog changes={changes} first={first} saving={saving} error={saveError} onClose={() => setDialog(null)} onSave={save} /> : null}

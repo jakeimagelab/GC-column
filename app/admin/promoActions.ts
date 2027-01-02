@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { adminSession } from "@/lib/adminColumnStore";
 import { prepareAdminWebp } from "@/lib/adminImageUpload";
 import { isAdminPreview } from "@/lib/adminPreview";
-import { readPromoData, type PromoData } from "@/lib/promo";
+import { PROMO_PHOTO_BYTES, PROMO_PHOTO_EDGE, readPromoData, type PromoData } from "@/lib/promo";
 import { isPromoPhoto, PROMO_BUCKET, writePreviewPromo } from "@/lib/promoRepo";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -66,7 +66,7 @@ export async function uploadPromoPhoto(form: FormData): Promise<{ ok: true; url:
   if (!isAdminPreview() && !await adminSession()) return unauthorized;
   const unusable = { ok: false, message: "JPG, PNG, WebP 또는 AVIF 사진인지 확인해 주세요." } as const;
   let image;
-  try { image = await prepareAdminWebp(form, "photo"); } catch { return unusable; }
+  try { image = await prepareAdminWebp(form, "photo", { maxBytes: PROMO_PHOTO_BYTES, maxEdge: PROMO_PHOTO_EDGE }); } catch { return unusable; }
   if (!image) return unusable;
   if (isAdminPreview()) return { ok: true, url: `data:image/webp;base64,${image.toString("base64")}` };
   try {

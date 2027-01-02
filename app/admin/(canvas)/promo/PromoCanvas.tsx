@@ -121,9 +121,22 @@ export function PromoCanvas({ data, contact, phone, tabId, filters, selection, o
     // held by something that stays.
     page.documentElement.setPointerCapture(event.pointerId);
     page.documentElement.classList.add(styles.dragging);
+    // The card the dragged one just passed: cards differ in height, so it can
+    // still be under the pointer, and must be left before it counts again.
+    let passed: Element | undefined;
+    const moveRow = (from: number, to: number) =>
+      flushSync(() => update((draft) => { const found = findRow(draft, rowId); if (found) move(found.group.rows, from, to); }));
     const moveTo = (step: globalThis.PointerEvent) => {
       const row = page.querySelector(`[data-row="${rowId}"]`);
       const rows = [...row?.parentElement?.children ?? []];
+      if (row?.closest("[data-columns]")) {
+        // Cards sit side by side: the dragged one takes the place of the one under the pointer.
+        const over = page.elementsFromPoint(step.clientX, step.clientY).map((element) => element.closest("[data-row]"))
+          .find((entry) => entry && entry !== row && entry.parentElement === row.parentElement) ?? undefined;
+        if (over && over !== passed) moveRow(rows.indexOf(row), rows.indexOf(over));
+        passed = over;
+        return;
+      }
       const shown = rows.filter((entry) => entry.getClientRects().length);
       const at = row ? shown.indexOf(row) : -1;
       for (const [neighbour, up] of [[shown[at - 1], true], [shown[at + 1], false]] as const) {
@@ -131,7 +144,7 @@ export function PromoCanvas({ data, contact, phone, tabId, filters, selection, o
         const { top, height } = neighbour.getBoundingClientRect();
         if (up ? step.clientY >= top + height / 2 : step.clientY <= top + height / 2) continue;
         const from = rows.indexOf(row!), to = rows.indexOf(neighbour);
-        flushSync(() => update((draft) => { const found = findRow(draft, rowId); if (found) move(found.group.rows, from, to); }));
+        moveRow(from, to);
         return;
       }
     };

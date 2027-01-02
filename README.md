@@ -82,6 +82,8 @@ Supabase SQL Editor에서 [0007_promotions.sql](supabase/migrations/0007_promoti
 
 홈페이지와 분리된 이벤트 금액 페이지입니다. 코드는 `/promo`에 있고 **관리자 → 프로모션 → 편집하기**에서 고칩니다. 환자 페이지와 편집 화면은 `components/promo/PromoPage` 하나로 그립니다.
 
+탭마다 카드형과 목록형 중에 고르며, 숨긴 탭은 서버에서 빼고 보냅니다. 프로모션 상단 사진만 긴 쪽 2880px까지 저장합니다.
+
 1. Supabase SQL Editor에서 [0007_promotions.sql](supabase/migrations/0007_promotions.sql)이 적용된 상태인지 확인하고(사진은 `promotion-images` 버킷을 함께 씁니다), [0016_promo_page.sql](supabase/migrations/0016_promo_page.sql) 전체를 한 번 실행합니다. 실행 전에도 사이트와 관리자는 열리며, 저장과 공개만 할 수 없습니다.
 2. Vercel 프로젝트에 `promo.gloryclinic.kr` 도메인을 추가하고, Vercel이 보여 주는 CNAME 값을 도메인 DNS에 등록합니다.
 3. 도메인이 연결되면 Vercel 환경변수 `NEXT_PUBLIC_PROMO_URL`에 `https://promo.gloryclinic.kr`를 넣고 다시 배포합니다. 값을 바꿀 때마다 다시 배포해야 반영됩니다. 비워 두면 `/promo`에서 그대로 열립니다.

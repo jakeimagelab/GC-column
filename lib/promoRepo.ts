@@ -10,7 +10,7 @@ import initialPage from "@/content/promo-initial.json";
 import { getText, type SiteContent } from "@/content/site-content-types";
 import type { PromoContact } from "@/components/promo/PromoPage";
 import { isAdminPreview } from "./adminPreview";
-import type { PromoData } from "./promo";
+import { publicPromo, withTabDefaults, type PromoData } from "./promo";
 import { SITE_URL } from "./site";
 import { getClinicAddress } from "./site-info";
 import { createSupabaseAdminClient } from "./supabase/admin";
@@ -61,18 +61,23 @@ export async function writePreviewPromo(update: (current: PromoRecord | null) =>
   return next;
 }
 
-/** What patients get: the saved page, or null while it is private. */
+function forPatients(saved: PromoRecord): PromoRecord | null {
+  const data = publicPromo(withTabDefaults(saved.data));
+  return data && { ...saved, data };
+}
+
+/** What patients get: the saved page without its hidden tabs, or null while it is private. */
 export const getPublicPromo = cache(async (): Promise<PromoRecord | null> => {
   await connection();
   if (isAdminPreview()) {
     const saved = await readPreview();
-    return saved?.published ? saved : null;
+    return saved?.published ? forPatients(saved) : null;
   }
   const client = createSupabasePublicClient();
   if (!client) return null;
   const { data, error } = await client.from("promo_page").select(columns).eq("id", 1).eq("published", true).maybeSingle<PromoRecord>();
   if (error && !tableMissing(error.code)) console.error("Promo page read failed", error.code);
-  return data ?? null;
+  return data && forPatients(data);
 });
 
 // Callers have checked the current user's admin membership.
@@ -86,7 +91,7 @@ export async function getAdminPromo(): Promise<PromoState> {
     if (error) throw new Error("Could not read the promo page", { cause: error });
     saved = data;
   }
-  return saved ? { data: saved.data, published: saved.published, savedAt: saved.updated_at, ready: true } : { ...first, ready: true };
+  return saved ? { data: withTabDefaults(saved.data), published: saved.published, savedAt: saved.updated_at, ready: true } : { ...first, ready: true };
 }
 
 export function promoContact(content: SiteContent): PromoContact {

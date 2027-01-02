@@ -1,4 +1,4 @@
-// The promo page (docs/mockups/promotion/03~05): its data, the prices worked
+// The promo page (docs/mockups/promotion/03~08): its data, the prices worked
 // out from it and the checks made before saving. Everything refers to
 // everything else by id, never by name or position. Prices are numbers (원).
 
@@ -17,10 +17,30 @@ export type PromoService = { id: string; name: string };
 export type PromoItem = { option: string } | { service: string };
 export type PromoRow = { id: string; items: PromoItem[]; price: number; note: string };
 export type PromoGroup = { id: string; title: string; includedServices: string[]; rows: PromoRow[] };
-export type PromoTab = { id: string; name: string; title: string; note: string; photo: string; priceList: boolean; groups: PromoGroup[] };
+export type PromoLayout = "card" | "list";
+export type PromoTab = {
+  id: string; name: string; title: string; note: string; priceList: boolean; groups: PromoGroup[];
+  layout: PromoLayout;
+  /** Cards in a row on a PC; a phone always has one. */
+  columns: number;
+  /** The list design's photo. */
+  photo: string;
+  /** The card design's photos, each shown whole. Null: see cardPhotos. */
+  photoPc: string | null;
+  photoMobile: string | null;
+  /** 정가 and the discount beside each price. */
+  showDiscount: boolean;
+  /** A hidden tab is only in the editor: publicPromo leaves it out. */
+  visible: boolean;
+};
 export type PromoData = { treatments: PromoTreatment[]; services: PromoService[]; filterOrder: string[]; tabs: PromoTab[] };
 
 export const promoPhotos = ["promo-lobby.webp", "promo-reception.webp", "promo-waiting.webp"] as const;
+const PHOTO_PC = "promo-newyear-pc.webp", PHOTO_MOBILE = "promo-newyear-mobile.webp";
+export const PROMO_COLUMNS = [1, 2, 3, 4] as const;
+/** A photo at the top of the page: its longer side, and the largest upload (server actions take 4MB). */
+export const PROMO_PHOTO_EDGE = 2880;
+export const PROMO_PHOTO_BYTES = 3.5 * 1024 * 1024;
 export const PROMO_MAX_TABS = 8;
 export const PROMO_MAX_PRICE = 999_999_999;
 /** The longest each text may be: in the editor's fields and on the server. */
@@ -33,7 +53,16 @@ export const parseWon = (text: string) => Number(text.replace(/\D/g, "").slice(0
 
 export const isOptionItem = (item: PromoItem): item is { option: string } => "option" in item;
 export const isDefaultPhoto = (photo: string) => (promoPhotos as readonly string[]).includes(photo);
-export const promoPhotoSrc = (photo: string) => isDefaultPhoto(photo) ? `/uploads/promotion/${photo}` : photo;
+/** Any photo that comes with the site, for either design. */
+export const isSitePhoto = (photo: string) => isDefaultPhoto(photo) || photo === PHOTO_PC || photo === PHOTO_MOBILE;
+export const promoPhotoSrc = (photo: string) => isSitePhoto(photo) ? `/uploads/promotion/${photo}` : photo;
+
+/** What the card design shows: a phone without its own photo gets the PC one. */
+export const cardPhotos = (tab: PromoTab) => ({ pc: tab.photoPc ?? PHOTO_PC, mobile: tab.photoMobile ?? tab.photoPc ?? PHOTO_MOBILE });
+
+/** What a tab saved before the card design existed is read as. */
+const tabDefaults = { layout: "list", columns: 2, photoPc: null, photoMobile: null, showDiscount: true, visible: true } satisfies Partial<PromoTab>;
+export const withTabDefaults = (data: PromoData): PromoData => ({ ...data, tabs: data.tabs.map((tab) => ({ ...tabDefaults, ...tab })) });
 
 export type PromoIndex = {
   options: Map<string, { treatment: PromoTreatment; option: PromoOption }>;
@@ -106,6 +135,31 @@ export function titleParts(title: string) {
 
 export function* promoRows(data: PromoData) {
   for (const tab of data.tabs) for (const group of tab.groups) for (const row of group.rows) yield { tab, group, row };
+}
+
+/**
+ * What patients are sent: the visible tabs and only what those need. The
+ * single prices say what a hidden price list or a switched-off 정가 says, so
+ * they stay on the server too. Null when no tab is visible.
+ */
+export function publicPromo(data: PromoData): PromoData | null {
+  const tabs = data.tabs.filter((tab) => tab.visible);
+  if (!tabs.length) return null;
+  const options = new Set<string>(), priced = new Set<string>(), services = new Set<string>();
+  for (const { tab, group, row } of promoRows({ ...data, tabs })) {
+    for (const id of group.includedServices) services.add(id);
+    for (const item of row.items) {
+      if (!isOptionItem(item)) { services.add(item.service); continue; }
+      options.add(item.option);
+      if (tab.showDiscount) priced.add(item.option);
+    }
+  }
+  const treatments = data.treatments.flatMap((treatment) => {
+    const used = treatment.options.filter(({ id }) => options.has(id));
+    return used.length ? [{ ...treatment, options: used.map((option) => priced.has(option.id) ? option : { ...option, price: null }) }] : [];
+  });
+  const families = new Set(treatments.map(({ family }) => family));
+  return { tabs, treatments, services: data.services.filter(({ id }) => services.has(id)), filterOrder: data.filterOrder.filter((family) => families.has(family)) };
 }
 
 // ---- Changes. These write to a copy the caller has already made. ----
@@ -194,11 +248,18 @@ export function readPromoData(value: unknown, { isPhoto }: Check): PromoData {
 
   const tabs = list(root.tabs, PROMO_MAX_TABS, "tabs").map((entry): PromoTab => {
     const tab = object(entry, "tab");
-    const photo = typeof tab.photo === "string" && (isDefaultPhoto(tab.photo) || isPhoto(tab.photo)) ? tab.photo : fail("photo");
+    const photo = (entry: unknown) => typeof entry === "string" && (isSitePhoto(entry) || isPhoto(entry)) ? entry : fail("photo");
+    // Left out by pages saved before the card design; anything else must be right.
+    const { layout, columns, photoPc, photoMobile, showDiscount, visible } = { ...tabDefaults, ...Object.fromEntries(Object.entries(tab).filter(([, entry]) => entry !== undefined)) } as Record<string, unknown>;
+    const flag = (entry: unknown, what: string) => typeof entry === "boolean" ? entry : fail(what);
     return {
       id: id(tab.id, "tab id"), name: text(tab.name, promoLimits.tabName, "tab name", true), title: text(tab.title, promoLimits.title, "title", true),
-      note: text(tab.note, promoLimits.note, "tab note"), photo,
-      priceList: typeof tab.priceList === "boolean" ? tab.priceList : fail("priceList"),
+      note: text(tab.note, promoLimits.note, "tab note"), photo: photo(tab.photo),
+      layout: layout === "card" || layout === "list" ? layout : fail("layout"),
+      columns: PROMO_COLUMNS.find((count) => count === columns) ?? fail("columns"),
+      photoPc: photoPc === null ? null : photo(photoPc), photoMobile: photoMobile === null ? null : photo(photoMobile),
+      showDiscount: flag(showDiscount, "showDiscount"), visible: flag(visible, "visible"),
+      priceList: flag(tab.priceList, "priceList"),
       groups: list(tab.groups, 60, "groups").map((group): PromoGroup => {
         const box = object(group, "group");
         const included = list(box.includedServices, 60, "included services").map((service) =>
@@ -220,7 +281,7 @@ export function readPromoData(value: unknown, { isPhoto }: Check): PromoData {
       }),
     };
   });
-  if (!tabs.length) fail("tabs");
+  if (!tabs.some((tab) => tab.visible)) fail("tabs");
 
   const data: PromoData = {
     treatments, services, tabs,

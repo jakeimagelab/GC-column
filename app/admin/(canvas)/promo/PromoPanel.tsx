@@ -6,28 +6,42 @@
 import { Fragment, useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { montserratSemibold } from "@/app/fonts";
 import {
-  discountOf, formatWon, indexPromo, isDefaultPhoto, isOptionItem, itemTreatment, listPrice, PROMO_MAX_TABS, PROMO_PLAIN_DOT, promoLimits, promoPhotos, promoPhotoSrc,
-  setRowPrice, type PromoData, type PromoItem,
+  cardPhotos, discountOf, formatWon, indexPromo, isDefaultPhoto, isOptionItem, itemTreatment, listPrice, PROMO_COLUMNS, PROMO_MAX_TABS, PROMO_PLAIN_DOT, promoLimits, promoPhotos, promoPhotoSrc,
+  setRowPrice, type PromoData, type PromoItem, type PromoLayout, type PromoTab,
 } from "@/lib/promo";
 import { MoneyField, TextField } from "./PromoFields";
 import { findGroup, findRow, findTab, move, setRowItems, toggleItem, type Recipe, type Selection } from "./promoEditorState";
 import styles from "./promoEditor.module.css";
 
 const DISCOUNTS = [10, 15, 20];
+export type PhotoField = "photo" | "photoPc" | "photoMobile";
 
-export function PromoPanel({ ref, data, selection, phone, freshName, uploading, onSelect, update, commit, onToast, onPhoto, onNewTab, onDeleteTab, onDeleteGroup, onAddRow, onCopyRow, onDeleteRow }: {
+const LAYOUTS: { layout: PromoLayout; name: string; hint: string; drawing: ReactNode }[] = [
+  { layout: "card", name: "카드형", hint: "시술 1~4개", drawing: <>
+    <path fill="#f0e9e0" d="M0 0h120v64H0z" /><path fill="#fff" d="M12 12h45v40H12zM63 12h45v40H63z" />
+    <path fill="#4a2a1d" d="M18 26h28v7H18zM69 26h24v7H69z" /><path fill="#e0bf86" d="M18 41h33v6H18zM69 41h33v6H69z" />
+  </> },
+  { layout: "list", name: "목록형", hint: "시술 5개 이상", drawing: <>
+    <path fill="#eee8e0" d="M0 0h120v64H0z" /><path fill="#3a342e" d="M12 8h96v12H12z" /><path fill="#fff" d="M12 20h96v37H12z" />
+    <path fill="#b9aa9b" d="M18 27h30v3H18zM18 37h36v3H18zM18 47h26v3H18zM74 27h28v3H74zM74 37h28v3H74zM74 47h28v3H74z" />
+  </> },
+];
+
+export function PromoPanel({ ref, data, selection, phone, freshName, uploading, onSelect, update, commit, onToast, onPhoto, onLayout, onVisible, onNewTab, onDeleteTab, onDeleteGroup, onAddRow, onCopyRow, onDeleteRow }: {
   ref: Ref<HTMLElement>;
   data: PromoData;
   selection: Selection;
   phone: boolean;
   /** A tab or group just made: its name is ready to be typed over. */
   freshName: boolean;
-  uploading: boolean;
+  uploading: PhotoField | null;
   onSelect: (selection: Selection | null) => void;
   update: (recipe: Recipe) => void;
   commit: () => void;
   onToast: (text: string) => void;
-  onPhoto: (tabId: string, file: File) => void;
+  onPhoto: (tabId: string, field: PhotoField, file: File) => void;
+  onLayout: (tabId: string, layout: PromoLayout) => void;
+  onVisible: (tabId: string, visible: boolean) => void;
   onNewTab: () => void;
   onDeleteTab: (tabId: string) => void;
   onDeleteGroup: (groupId: string) => void;
@@ -62,24 +76,42 @@ export function PromoPanel({ ref, data, selection, phone, freshName, uploading, 
     if (!tab) return null;
     const own = !isDefaultPhoto(tab.photo);
     const set = (field: "name" | "title" | "note") => (text: string) => update((draft) => { const found = findTab(draft, tab.id); if (found) found[field] = text; });
+    const card = tab.layout === "card", shown = cardPhotos(tab);
+    const changeTab = (fields: Partial<PromoTab>) => { update((draft) => { const found = findTab(draft, tab.id); if (found) Object.assign(found, fields); }); commit(); };
+    const upload = (field: PhotoField, label: string) => <input type="file" aria-label={label} accept="image/jpeg,image/png,image/webp,image/avif" disabled={Boolean(uploading)}
+      onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) onPhoto(tab.id, field, file); }} />;
     return shell("사진, 탭 설정", styles.heroPanel, <>
+      <p className={styles.label}>디자인</p>
+      <div className={styles.layouts}>{LAYOUTS.map(({ layout, name, hint, drawing }) => <button type="button" key={layout} aria-pressed={tab.layout === layout}
+        onClick={() => { if (tab.layout !== layout) onLayout(tab.id, layout); }}>
+        <svg viewBox="0 0 120 64" aria-hidden="true">{drawing}</svg><b>{name}</b><span>{hint}</span>
+      </button>)}</div>
+      {card ? <>
+        <p className={styles.label}>한 줄에 카드 수 <em>PC 기준, 휴대폰은 항상 1개</em></p>
+        <div className={styles.columns}>{PROMO_COLUMNS.map((columns) => <button type="button" key={columns} aria-pressed={tab.columns === columns}
+          onClick={() => changeTab({ columns })}>{columns}개</button>)}</div>
+      </> : null}
       <p className={styles.label}>맨 위 사진</p>
-      <div className={styles.photos}>
+      {card ? <div className={`${styles.photos} ${styles.cardPhotos}`}>
+        {([["photoPc", shown.pc, "PC 사진 바꾸기"], ["photoMobile", shown.mobile, "휴대폰 사진 바꾸기"]] as const).map(([field, photo, label]) =>
+          <label key={field} style={{ backgroundImage: `url("${promoPhotoSrc(photo)}")` }}><em>{uploading === field ? "올리는 중" : label}</em>{upload(field, label)}</label>)}
+      </div> : <div className={styles.photos}>
         {promoPhotos.map((photo, position) => <button type="button" key={photo} aria-label={`병원 사진 ${position + 1}`} aria-pressed={tab.photo === photo}
           style={{ backgroundImage: `url("${promoPhotoSrc(photo)}")` }}
-          onClick={() => change((draft) => { const found = findTab(draft, tab.id); if (found) found.photo = photo; })} />)}
+          onClick={() => changeTab({ photo })} />)}
         <label data-on={own || undefined} style={own ? { backgroundImage: `url("${tab.photo}")` } : undefined}>
-          {uploading ? "올리는 중" : own ? null : <>내 사진<br />올리기</>}
-          <input type="file" aria-label="내 사진 올리기" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading}
-            onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) onPhoto(tab.id, file); }} />
+          {uploading === "photo" ? "올리는 중" : own ? null : <>내 사진<br />올리기</>}
+          {upload("photo", "내 사진 올리기")}
         </label>
-      </div>
+      </div>}
       <label className={styles.label} htmlFor="promo-tab-name">탭 이름</label>
       <TextField ref={firstName} id="promo-tab-name" className={styles.input} maxLength={promoLimits.tabName} value={tab.name} onText={set("name")} onDone={commit} />
       <label className={styles.label} htmlFor="promo-tab-title">제목</label>
       <TextField id="promo-tab-title" className={styles.input} maxLength={promoLimits.title} value={tab.title} onText={set("title")} onDone={commit} />
       <label className={styles.label} htmlFor="promo-tab-note">기간, 안내 문구</label>
-      <TextField id="promo-tab-note" className={styles.input} maxLength={promoLimits.note} value={tab.note} allowEmpty onText={set("note")} onDone={commit} />
+      <TextField id="promo-tab-note" className={styles.input} maxLength={promoLimits.note} placeholder="예: 1월 31일까지" value={tab.note} allowEmpty onText={set("note")} onDone={commit} />
+      <label className={styles.check}><input type="checkbox" checked={tab.showDiscount} onChange={(event) => changeTab({ showDiscount: event.target.checked })} />정가와 할인율 보여주기</label>
+      <label className={styles.check}><input type="checkbox" checked={tab.visible} onChange={(event) => onVisible(tab.id, event.target.checked)} />환자에게 이 탭 보여주기</label>
     </>, <>
       <button type="button" className={styles.plain} disabled={data.tabs.length >= PROMO_MAX_TABS} onClick={onNewTab}>새 탭</button>
       <button type="button" className={`${styles.plain} ${styles.delete}`} disabled={data.tabs.length < 2} onClick={() => onDeleteTab(tab.id)}>탭 삭제</button>
