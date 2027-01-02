@@ -6,7 +6,8 @@ import { adminSession } from "@/lib/adminColumnStore";
 import { allowedQuestion } from "@/lib/geo-radar/keywordClassify";
 import { validateKeywordVolume, validateSeed } from "@/lib/geo-radar/keywordQuestions";
 import { collectNaverKeywords, hasNaverSearchAdKeys } from "@/lib/geo-radar/naverSearchAd";
-import { addGeoVariant, readGeoState, saveGeoKeywords, setGeoRootStatus, setGeoVariantStatus } from "@/lib/geo-radar/store";
+import { addGeoVariant, readGeoState, saveGeoKeywords, setGeoRootStatus, setGeoVariantStatus, type KeywordImportResult } from "@/lib/geo-radar/store";
+import { aiErrorMessage } from "@/lib/ai/errors";
 import { MAX_KEYWORDS_PER_IMPORT, type KeywordInput } from "@/lib/geo-radar/types";
 
 type ActionResult = { ok: boolean; message: string };
@@ -22,6 +23,12 @@ async function geoAccess() {
 function refreshQuestions() {
   revalidatePath("/admin/geo");
   revalidatePath("/admin/columns/new");
+}
+
+function importMessage(result: KeywordImportResult, aiMode: boolean) {
+  const saved = `키워드 ${result.imported.toLocaleString("ko-KR")}개 저장 · 질문 ${result.questions.toLocaleString("ko-KR")}개 집계 완료`;
+  if (!aiMode) return saved;
+  return `${saved} · AI 문장 ${result.aiQuestions ?? 0}개 다듬기 (나머지는 규칙 기반)${result.aiError ? ` · ${aiErrorMessage(result.aiError)}` : ""}`;
 }
 
 function failed(error: unknown): ActionResult {
@@ -42,7 +49,7 @@ export async function importNaverKeywordWorkbooks(files: unknown, aiMode = false
     }
     const result = await saveGeoKeywords(rows, preview, aiMode === true ? actor : undefined);
     refreshQuestions();
-    return { ok: true, message: `키워드 ${result.imported.toLocaleString("ko-KR")}개 저장 · 질문 ${result.questions.toLocaleString("ko-KR")}개 집계 완료${aiMode ? ` · AI 문장 ${result.aiQuestions ?? 0}개 다듬기 (나머지는 규칙 기반)` : ""}` };
+    return { ok: true, message: importMessage(result, aiMode) };
   } catch (error) { return failed(error); }
 }
 
@@ -55,7 +62,7 @@ export async function importNaverSearchAd(aiMode = false): Promise<ActionResult>
     const rows = await collectNaverKeywords();
     const result = await saveGeoKeywords(rows, false, aiMode === true ? actor : undefined);
     refreshQuestions();
-    return { ok: true, message: `키워드 ${result.imported.toLocaleString("ko-KR")}개 저장 · 질문 ${result.questions.toLocaleString("ko-KR")}개 집계 완료${aiMode ? ` · AI 문장 ${result.aiQuestions ?? 0}개 다듬기 (나머지는 규칙 기반)` : ""}` };
+    return { ok: true, message: importMessage(result, aiMode) };
   } catch (error) { return failed(error); }
 }
 

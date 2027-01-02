@@ -1,9 +1,14 @@
 import "server-only";
+import { aiErrorKind, aiErrorMessage, aiErrorRetryable } from "@/lib/ai/errors";
 import { geoProviders, type GeoProvider, type GeoProviderResult, type GeoRegion, type ProviderStatus } from "./measureTypes";
 
 type JsonObject = Record<string, unknown>;
 type Fetcher = typeof fetch;
 const timeoutMs = 60_000;
+// Claude's thinking and its search calls count toward max_tokens, so 2,400 cut
+// answers short. The worker stops starting jobs at 80 s and the route allows
+// 300 s, which leaves room for one request of this length.
+const claude = { maxTokens: 8000, effort: "medium", timeoutMs: 150_000 };
 const seoulLocation = { type: "approximate", country: "KR", city: "Seoul", region: "Seoul", timezone: "Asia/Seoul" };
 
 export function getGeoProviderStatuses(env: NodeJS.ProcessEnv = process.env): ProviderStatus[] {
@@ -53,13 +58,17 @@ function messageParts(output: JsonObject[]) {
   return output.flatMap((item) => item.type === "message" ? records(item.content) : []);
 }
 
-async function requestJson(fetcher: Fetcher, url: string, headers: Record<string, string>, body: JsonObject, label: string) {
+async function requestJson(fetcher: Fetcher, url: string, headers: Record<string, string>, body: JsonObject, label: string, timeout = timeoutMs) {
   let response: Response;
   try {
     response = await fetcher(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers },
-      body: JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
+      body: JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(timeout) });
   } catch {
     throw new GeoProviderError(`${label} 연결 또는 응답 시간 초과`);
+  }
+  if (!response.ok && label === "Claude") {
+    const kind = aiErrorKind(response.status, await response.json().catch(() => null));
+    throw new GeoProviderError(`${label}: ${aiErrorMessage(kind)} (HTTP ${response.status})`, aiErrorRetryable(kind) && (response.status === 408 || response.status === 429 || response.status >= 500));
   }
   if (!response.ok) throw new GeoProviderError(`${label} 요청 실패 (HTTP ${response.status})`, response.status === 408 || response.status === 429 || response.status >= 500);
   try { return object(await response.json()); }
@@ -136,9 +145,9 @@ export async function runGeoProvider(provider: GeoProvider, question: string, re
     result = normalizeResponses(provider, model, data, { ...params, api: "Agent API", max_steps: 5 });
   } else if (provider === "anthropic") {
     data = await requestJson(fetcher, "https://api.anthropic.com/v1/messages", { "x-api-key": key, "anthropic-version": "2023-06-01" }, {
-      model, max_tokens: 2400, messages: [{ role: "user", content: input }],
+      model, max_tokens: claude.maxTokens, output_config: { effort: claude.effort }, messages: [{ role: "user", content: input }],
       tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 5, user_location: seoulLocation }],
-    }, definition.label);
+    }, definition.label, claude.timeoutMs);
     const content = records(data.content);
     const citations = content.flatMap((part) => records(part.citations));
     const sources = content.filter((part) => part.type === "web_search_tool_result").flatMap((part) => records(part.content));
@@ -148,8 +157,9 @@ export async function runGeoProvider(provider: GeoProvider, question: string, re
       citations, citation_urls: citationUrls, source_urls: publicUrls([...citationUrls, ...sources.map((item) => item.url)]),
       input_tokens: number(usage.input_tokens) + number(usage.cache_creation_input_tokens) + number(usage.cache_read_input_tokens), output_tokens: number(usage.output_tokens),
       web_search_count: number(object(usage.server_tool_use).web_search_requests) || content.filter((part) => part.type === "server_tool_use" && part.name === "web_search").length,
-      request_parameters: { ...params, user_location: seoulLocation, tool_version: "web_search_20250305", max_uses: 5 } };
-    if (data.stop_reason === "pause_turn" || data.stop_reason === "max_tokens" || !sources.length) throw new GeoProviderError("Claude 웹 검색 결과가 완료되지 않았습니다.", true, result);
+      request_parameters: { ...params, max_output_tokens: claude.maxTokens, effort: claude.effort, user_location: seoulLocation, tool_version: "web_search_20250305", max_uses: 5 } };
+    if (data.stop_reason === "max_tokens") throw new GeoProviderError("Claude 답변이 길이 한도에서 잘렸습니다.", true, result);
+    if ((data.stop_reason && data.stop_reason !== "end_turn") || !sources.length) throw new GeoProviderError("Claude 웹 검색 결과가 완료되지 않았습니다.", true, result);
   } else {
     data = await requestJson(fetcher, `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.replace(/^models\//, ""))}:generateContent`, { "x-goog-api-key": key }, {
       contents: [{ role: "user", parts: [{ text: input }] }], tools: [{ google_search: {} }], generationConfig: { maxOutputTokens: 2400 },

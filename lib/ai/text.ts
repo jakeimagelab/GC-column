@@ -1,8 +1,10 @@
 import "server-only";
 
 import Anthropic from "@anthropic-ai/sdk";
+import { transformJSONSchema } from "@anthropic-ai/sdk/lib/transform-json-schema";
 import type { ContentBlockParam, Tool, MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/messages/messages";
 import Ajv from "ajv";
+import { aiErrorKind, type AiErrorKind } from "@/lib/ai/errors";
 import { isAdminPreview } from "@/lib/adminPreview";
 
 export type TextProvider = "anthropic" | "openai";
@@ -10,12 +12,18 @@ export type TextTier = "standard" | "fast";
 export type TextConfig = { provider: TextProvider; model: string; key: string };
 export type TextUsage = { provider: TextProvider; model: string; input_tokens: number; output_tokens: number };
 export type ImageInput = { mediaType: "image/jpeg" | "image/png" | "image/webp"; base64: string };
-export type TextRequest = { instructions: string; input: string; maxTokens?: number; image?: ImageInput; timeoutMs?: number };
+export type TextRequest = {
+  instructions: string; input: string; image?: ImageInput;
+  // Claude's thinking counts toward this limit, so leave room beyond the answer.
+  maxTokens?: number;
+  effort?: "low" | "medium" | "high";
+  timeoutMs?: number;
+};
 export type ObjectSchema = Tool.InputSchema;
-export type TextResult<T> = { value: T; usage?: TextUsage; fallback: boolean; timedOut?: boolean };
+export type TextResult<T> = { value: T; usage?: TextUsage; fallback: boolean; error?: AiErrorKind };
 type Dependencies = { fetch?: typeof fetch };
 
-export const DEFAULT_TEXT_MODEL = "claude-sonnet-5-5";
+export const DEFAULT_TEXT_MODEL = "claude-sonnet-5-6";
 export const DEFAULT_FAST_MODEL = "claude-haiku-5-5";
 
 export function textConfig(tier: TextTier = "standard", env: NodeJS.ProcessEnv = process.env): TextConfig {
@@ -37,7 +45,10 @@ export const MEDICAL_TEXT_POLICY = `당신은 글로리의원 관리자용 자�
 요청된 형식만 반환하고, 구조화 출력에서는 정해진 필드 외에 불필요한 설명을 추가하지 마세요.`;
 
 const ajv = new Ajv({ allErrors: true, strict: true });
-const toolName = "return_result";
+const formatName = "return_result";
+const defaultTimeoutMs = 45_000;
+// A second attempt with less time than this would only be cut off.
+const minimumAttemptMs = 15_000;
 const number = (value: unknown) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : 0;
 
 function addUsage(previous: TextUsage | undefined, next: TextUsage | undefined): TextUsage | undefined {
@@ -46,68 +57,82 @@ function addUsage(previous: TextUsage | undefined, next: TextUsage | undefined):
   return { ...next, input_tokens: previous.input_tokens + next.input_tokens, output_tokens: previous.output_tokens + next.output_tokens };
 }
 
-async function invoke(config: TextConfig, request: TextRequest, schema?: ObjectSchema, dependencies: Dependencies = {}) {
+type Invocation = { value?: unknown; usage?: TextUsage; error?: AiErrorKind };
+
+async function invoke(config: TextConfig, request: TextRequest, schema?: ObjectSchema, dependencies: Dependencies = {}): Promise<Invocation> {
   const instructions = `${MEDICAL_TEXT_POLICY}\n\n${request.instructions}`;
-  const signal = AbortSignal.timeout(request.timeoutMs ?? 45_000);
+  const timeout = request.timeoutMs ?? defaultTimeoutMs;
+  const signal = AbortSignal.timeout(timeout);
   let usage: TextUsage | undefined;
   try {
-    if (!config.key) return { value: undefined, usage, failed: true };
+    if (!config.key) return { error: "key" };
     if (config.provider === "anthropic") {
-      const client = new Anthropic({ apiKey: config.key, baseURL: "https://api.anthropic.com", logLevel: "off", maxRetries: 0, timeout: request.timeoutMs ?? 45_000, ...(dependencies.fetch ? { fetch: dependencies.fetch } : {}) });
+      const client = new Anthropic({ apiKey: config.key, baseURL: "https://api.anthropic.com", logLevel: "off", maxRetries: 0, timeout, ...(dependencies.fetch ? { fetch: dependencies.fetch } : {}) });
       const content: ContentBlockParam[] = [{ type: "text", text: request.input }];
       if (request.image) content.push({ type: "image", source: { type: "base64", media_type: request.image.mediaType, data: request.image.base64 } });
       const payload: MessageCreateParamsNonStreaming = {
         model: config.model, max_tokens: request.maxTokens ?? 1200,
         system: [{ type: "text", text: instructions, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content }],
-        ...(schema ? { tools: [{ name: toolName, description: "검증 가능한 구조화 응답을 반환합니다.", input_schema: schema }], tool_choice: { type: "tool", name: toolName, disable_parallel_tool_use: true } } : {}),
+        // The API rejects some constraints (array sizes, number ranges). The SDK
+        // helper moves those into descriptions; generateJSON checks the originals.
+        output_config: { effort: request.effort ?? "low", ...(schema ? { format: { type: "json_schema", schema: transformJSONSchema(schema) } } : {}) },
       };
       const response = await client.messages.create(payload, { signal });
       usage = { provider: config.provider, model: response.model || config.model, input_tokens: number(response.usage.input_tokens) + number(response.usage.cache_creation_input_tokens) + number(response.usage.cache_read_input_tokens), output_tokens: number(response.usage.output_tokens) };
-      if (response.stop_reason === "max_tokens" || response.stop_reason === "refusal") return { value: undefined, usage, failed: false };
-      return { value: schema ? response.content.flatMap(block => block.type === "tool_use" && block.name === toolName ? [block.input] : [])[0] : response.content.flatMap(block => block.type === "text" ? [block.text] : []).join(""), usage, failed: false };
+      // Any other stop reason (max_tokens, refusal, schema_enforcement_failed)
+      // means the answer is incomplete, even though the request succeeded.
+      if (response.stop_reason !== "end_turn") return { usage };
+      const texts = response.content.flatMap(block => block.type === "text" ? [block.text] : []);
+      return { value: schema ? texts.at(-1) : texts.join(""), usage };
     }
     const content = [{ type: "input_text", text: request.input }, ...(request.image ? [{ type: "input_image", image_url: `data:${request.image.mediaType};base64,${request.image.base64}` }] : [])];
     const response = await (dependencies.fetch ?? fetch)("https://api.openai.com/v1/responses", {
       method: "POST", cache: "no-store", signal, headers: { Authorization: `Bearer ${config.key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: config.model, store: false, max_output_tokens: request.maxTokens ?? 1200, instructions, input: [{ role: "user", content }], ...(schema ? { text: { format: { type: "json_schema", name: toolName, strict: true, schema } } } : {}) }),
+      body: JSON.stringify({ model: config.model, store: false, max_output_tokens: request.maxTokens ?? 1200, instructions, input: [{ role: "user", content }], ...(schema ? { text: { format: { type: "json_schema", name: formatName, strict: true, schema } } } : {}) }),
     });
-    if (!response.ok) return { value: undefined, usage, failed: true };
+    if (!response.ok) return { error: aiErrorKind(response.status, await response.json().catch(() => null)) };
     const result = await response.json() as { model?: string; status?: string; usage?: { input_tokens?: number; output_tokens?: number }; output?: { type?: string; content?: { type: string; text?: string }[] }[] };
     if (result.usage) usage = { provider: config.provider, model: result.model || config.model, input_tokens: number(result.usage.input_tokens), output_tokens: number(result.usage.output_tokens) };
-    if (result.status && result.status !== "completed") return { value: undefined, usage, failed: false };
+    if (result.status && result.status !== "completed") return { usage };
     const parts = result.output?.flatMap(item => item.content ?? []) ?? [];
-    if (parts.some(part => part.type === "refusal")) return { value: undefined, usage, failed: false };
+    if (parts.some(part => part.type === "refusal")) return { usage };
     const text = parts.filter(part => part.type === "output_text").map(part => part.text ?? "").join("");
-    return { value: text, usage, failed: false };
-  } catch {
+    return { value: text, usage };
+  } catch (error) {
     // Provider exceptions may contain headers or request body; never log them.
-    return { value: undefined, usage, failed: true, timedOut: signal.aborted };
+    if (signal.aborted || error instanceof Anthropic.APIConnectionTimeoutError) return { usage, error: "timeout" };
+    return { usage, error: error instanceof Anthropic.APIError ? aiErrorKind(error.status, error.error) : "other" };
   }
 }
 
 export async function generateText(config: TextConfig, request: TextRequest, dependencies?: Dependencies): Promise<TextResult<string | null>> {
   const result = await invoke(config, request, undefined, dependencies);
   const value = typeof result.value === "string" ? result.value.trim() || null : null;
-  return { value, usage: result.usage, fallback: !value, timedOut: result.timedOut };
+  return { value, usage: result.usage, fallback: !value, error: result.error };
 }
 
-export async function generateJSON<T>(config: TextConfig, request: TextRequest & { schema: ObjectSchema; fallback: () => T; parse?: (value: unknown) => T }, dependencies?: Dependencies): Promise<TextResult<T>> {
+export async function generateJSON<T>(config: TextConfig, request: TextRequest & { schema: ObjectSchema; fallback: () => T; parse?: (value: unknown) => T; totalMs?: number }, dependencies?: Dependencies): Promise<TextResult<T>> {
   const validate = ajv.compile(request.schema);
   let usage: TextUsage | undefined;
-  let timedOut = false;
+  let error: AiErrorKind | undefined;
+  const timeoutMs = request.timeoutMs ?? defaultTimeoutMs;
+  // Both attempts together must fit in the calling function's time limit.
+  const deadline = Date.now() + (request.totalMs ?? timeoutMs * 2);
   for (let attempt = 0; attempt < 2; attempt++) {
-    const result = await invoke(config, { ...request, input: attempt ? `${request.input}\n\n앞선 응답은 요청 형식과 맞지 않았습니다. 정의된 스키마의 값만 반환하세요.` : request.input }, request.schema, dependencies);
+    const remaining = deadline - Date.now();
+    if (attempt && remaining < minimumAttemptMs) break;
+    const result = await invoke(config, { ...request, timeoutMs: Math.max(1, Math.min(timeoutMs, remaining)), input: attempt ? `${request.input}\n\n앞선 응답은 요청 형식과 맞지 않았습니다. 정의된 스키마의 값만 반환하세요.` : request.input }, request.schema, dependencies);
     usage = addUsage(usage, result.usage);
-    timedOut ||= !!result.timedOut;
-    if (result.failed) break;
+    error = result.error;
+    if (error) break;
     try {
       const parsed: unknown = typeof result.value === "string" ? JSON.parse(result.value) : result.value;
       if (!validate(parsed)) continue;
       return { value: request.parse ? request.parse(parsed) : parsed as T, usage, fallback: false };
     } catch { /* one additional attempt for parsing, shape or content validation */ }
   }
-  return { value: request.fallback(), usage, fallback: true, timedOut };
+  return { value: request.fallback(), usage, fallback: true, error };
 }
 
 export function readImage(config: TextConfig, request: Omit<TextRequest, "image"> & { image: ImageInput }, dependencies?: Dependencies) {

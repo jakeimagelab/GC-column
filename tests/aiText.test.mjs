@@ -23,6 +23,7 @@ registerHooks({ resolve(specifier, context, next) {
 }});
 
 const { textConfig, generateJSON, generateText, readImage, MEDICAL_TEXT_POLICY } = await import("../lib/ai/text.ts");
+const { aiErrorMessage } = await import("../lib/ai/errors.ts");
 const { requestAiDraft } = await import("../lib/aiColumnDraft.ts");
 const { imageApiKey } = await import("../lib/aiColumnImages.ts");
 const { recommendKeySentences, writeColumnImagePrompt, recommendEditSuggestions } = await import("../app/admin/columnAiActions.ts");
@@ -45,11 +46,12 @@ const fixtureFetch = async (url, init) => {
   assert.doesNotMatch(JSON.stringify(body), /fixture-secret/);
   assert.ok(replies.length, "Unexpected model request");
   const value = replies.shift();
+  if (value instanceof Response || value instanceof Error) { if (value instanceof Error) throw value; return value; }
   if (request.url.includes("anthropic.com")) {
     assert.ok(request.headers.get("x-api-key") === "fixture" || request.headers.get("authorization") === "Bearer fixture");
     assert.equal(body.system[0].cache_control.type, "ephemeral");
-    return json({ id: "msg_fixture", type: "message", role: "assistant", model: body.model, stop_reason: body.tools ? "tool_use" : "end_turn", stop_sequence: null,
-      content: body.tools ? [{ type: "tool_use", id: "tool_fixture", name: "return_result", input: value }] : [{ type: "text", text: value }],
+    return json({ id: "msg_fixture", type: "message", role: "assistant", model: body.model, stop_reason: value?.stop ?? "end_turn", stop_sequence: null,
+      content: [{ type: "thinking", thinking: "", signature: "fixture" }, { type: "text", text: typeof value === "string" ? value : JSON.stringify(value?.stop ? value.value : value) }],
       usage: { input_tokens: 10, cache_creation_input_tokens: 20, cache_read_input_tokens: 30, output_tokens: 5 } });
   }
   assert.equal(request.url, "https://api.openai.com/v1/responses");
@@ -86,7 +88,7 @@ test("provider selection and missing keys are independent from the image key", a
   assert.equal(textConfig("standard", { OPENAI_API_KEY: "fixture" }).key, "");
   assert.equal(textConfig("fast", { ANTHROPIC_API_KEY: "fixture" }).model, "claude-haiku-5-5");
   assert.equal(textConfig("standard", { AI_TEXT_PROVIDER: "openai", OPENAI_API_KEY: "fixture", AI_TEXT_MODEL: "fixture-model" }).model, "fixture-model");
-  assert.equal(textConfig("standard", { ANTHROPIC_API_KEY: "fixture" }).model, "claude-sonnet-5-5");
+  assert.equal(textConfig("standard", { ANTHROPIC_API_KEY: "fixture" }).model, "claude-sonnet-5-6");
   const missing = await generateText(textConfig("standard", {}), { instructions: "테스트", input: "자료" }, { fetch: () => { throw Error("Unexpected network call"); } });
   assert.equal(missing.value, null);
 });
@@ -96,7 +98,8 @@ test("the real Claude SDK uses Messages, cached system blocks, schema retry and 
   const result = await generateJSON(config, { instructions: "문장 선택", input: "원문", schema: { type: "object", additionalProperties: false, required: ["indices"], properties: { indices: { type: "array", items: { type: "integer" } } } }, fallback: () => ({ indices: [0] }) }, { fetch: fixtureFetch });
   assert.deepEqual(result.value, { indices: [1] }); assert.equal(requests.length, 2); assert.equal(result.usage.input_tokens, 120); assert.equal(result.usage.output_tokens, 10);
   assert.equal(requests[0].url, "https://api.anthropic.com/v1/messages");
-  assert.equal(requests[0].body.tool_choice.name, "return_result");
+  assert.equal(requests[0].body.tools, undefined); assert.equal(requests[0].body.tool_choice, undefined); assert.equal(requests[0].body.thinking, undefined);
+  assert.equal(requests[0].body.output_config.format.type, "json_schema"); assert.equal(requests[0].body.output_config.effort, "low");
   assert.equal(requests[0].body.system[0].text, requests[1].body.system[0].text);
   replies.push({ missing: true }, { missing: true });
   const fallback = await generateJSON(config, { instructions: "문장 선택", input: "원문", schema: { type: "object", required: ["indices"], properties: { indices: { type: "array", items: { type: "integer" } } } }, fallback: () => ({ indices: [0] }) }, { fetch: fixtureFetch });
@@ -123,7 +126,7 @@ test("draft, confirmed sentence recommendation and both image-prompt entry point
   assert.ok((await writeColumnImagePrompt("fixture", form)).prompt);
   form.set("reference", new File([Buffer.from(image.base64, "base64")], "fixture.png", { type: "image/png" }));
   assert.ok((await writeColumnImagePrompt("fixture", form)).prompt);
-  assert.deepEqual(requests.map(request => request.body.model), ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-sonnet-5-5", "claude-sonnet-5-5"]);
+  assert.deepEqual(requests.map(request => request.body.model), ["claude-sonnet-5-6", "claude-haiku-5-5", "claude-sonnet-5-6", "claude-sonnet-5-6"]);
   assert.equal(requests[3].body.messages[0].content[1].source.data, image.base64);
   assert.equal(records.length, 3); assert.ok(records.every(row => row.provider === "anthropic" && row.input_tokens === 60));
   assert.ok(reservations.every(row => row.p_provider === "anthropic"));
@@ -176,6 +179,86 @@ test("GEO extraction accepts verbatim names, preserves other-branch exclusion, a
   assert.equal(reservations[0].p_admin_user_id, null); assert.equal(records[0].provider, "anthropic");
 }));
 
+// Constraints the API answers with a 400. They may appear in a description only.
+function assertSendable(schema) {
+  if (Array.isArray(schema)) return schema.forEach(assertSendable);
+  if (!schema || typeof schema !== "object") return;
+  for (const key of ["minimum", "maximum", "multipleOf", "maxItems", "minLength", "maxLength", "oneOf", "not"]) assert.ok(!(key in schema), `Unsupported keyword sent: ${key}`);
+  if ("minItems" in schema) assert.ok(schema.minItems <= 1);
+  if (schema.type === "object") assert.equal(schema.additionalProperties, false);
+  for (const [key, value] of Object.entries(schema)) if (key === "properties") Object.values(value).forEach(assertSendable); else assertSendable(value);
+}
+const question = { group_key: "ulthera-prime:effect", question: "울쎄라 효과는 언제 나타나나요?", treatment_slug: "ulthera-prime", treatment_slugs: ["ulthera-prime"], modifier: "effect", search_volume: 1 };
+
+test("all schemas are sent without unsupported constraints, and the full schema still rejects an answer", withFixture(async () => {
+  replies.push(draftFixture, { indices: [0, 1, 2, 3] }, { indices: [0] }, { breaks: [], spacing: [] }, { names: [] }, { questions: [] });
+  await requestAiDraft(textConfig(), { question: "울쎄라 상담", treatments: ["울쎄라"], notes: "" });
+  const picked = await recommendKeySentences("fixture", ["첫 문장입니다.", "둘째 문장입니다.", "셋째 문장입니다.", "넷째 문장입니다."]);
+  assert.deepEqual(picked, { suggestions: ["첫 문장입니다."] });
+  await recommendEditSuggestions("fixture", ["첫 문장입니다."]);
+  await extractClinicsWithTextAI(globalThis.__textFixtureDb, "문클리닉", []);
+  await phraseRootQuestions(globalThis.__textFixtureDb, [question], "fixture-admin");
+  assert.equal(requests.length, 6);
+  for (const { body } of requests) { assertSendable(body.output_config.format.schema); assert.match(body.output_config.effort, /^(low|medium)$/); assert.ok(body.max_tokens >= 2000); }
+  assert.match(requests[1].body.output_config.format.schema.properties.indices.description, /maxItems: 3/);
+}));
+
+test("unfinished answers are never used, even when their JSON is valid", withFixture(async () => {
+  const schema = { type: "object", additionalProperties: false, required: ["indices"], properties: { indices: { type: "array", items: { type: "integer" } } } };
+  for (const stop of ["schema_enforcement_failed", "max_tokens", "refusal"]) {
+    replies.push({ stop, value: { indices: [7] } }, { indices: [1] });
+    const result = await generateJSON(config, { instructions: "문장 선택", input: "원문", schema, fallback: () => ({ indices: [0] }) }, { fetch: fixtureFetch });
+    assert.deepEqual(result.value, { indices: [1] }); assert.equal(result.usage.output_tokens, 10);
+  }
+  // No time left for a useful second attempt: one request, then the fallback.
+  replies.push({ indices: ["bad"] });
+  const late = await generateJSON(config, { instructions: "문장 선택", input: "원문", schema, totalMs: 5_000, fallback: () => ({ indices: [0] }) }, { fetch: fixtureFetch });
+  assert.ok(late.fallback); assert.equal(late.error, undefined);
+}));
+
+test("API failures reach the administrator as a short reason, without a retry, a sample draft or any log of the request", withFixture(async () => {
+  const failure = (status, error) => new Response(JSON.stringify({ type: "error", error }), { status, headers: { "Content-Type": "application/json" } });
+  const cases = [
+    ["key", /키 오류/, () => failure(401, { type: "authentication_error", message: "invalid x-api-key" })],
+    ["key", /키 오류/, () => failure(403, { type: "permission_error", message: "no" })],
+    ["credit", /크레딧이 부족/, () => failure(402, { type: "billing_error", message: "no" })],
+    ["credit", /크레딧이 부족/, () => failure(400, { type: "invalid_request_error", message: "Your credit balance is too low to access the Anthropic API." })],
+    ["limit", /요청 한도/, () => failure(429, { type: "rate_limit_error", message: "slow down" })],
+    ["spend", /사용 금액 한도/, () => failure(429, { type: "rate_limit_error", message: "no", details: { error_code: "enforced_spend_limit_reached" } })],
+    ["spend", /사용 금액 한도/, () => failure(400, { type: "invalid_request_error", message: "You have reached your specified API usage limits." })],
+    ["model", /모델을 사용할 수 없습니다/, () => failure(404, { type: "not_found_error", message: "model: x" })],
+    ["timeout", /시간이 초과/, () => failure(504, { type: "timeout_error", message: "no" })],
+    ["other", /연결에 실패/, () => failure(529, { type: "overloaded_error", message: "busy" })],
+    ["other", /연결에 실패/, () => failure(400, { type: "invalid_request_error", message: "bad field" })],
+    ["other", /연결에 실패/, () => new Error("fixture-secret network failure")],
+  ];
+  const logged = [], original = {};
+  for (const name of ["log", "info", "warn", "error", "debug"]) { original[name] = console[name]; console[name] = (...args) => logged.push(args.join(" ")); }
+  try {
+    for (const [kind, pattern, reply] of cases) {
+      replies.push(reply());
+      const draft = await requestAiDraft(textConfig(), { question: "울쎄라 상담", treatments: ["울쎄라"], notes: "" });
+      assert.equal(draft.draft, null); assert.equal(draft.error, kind); assert.match(aiErrorMessage(kind), pattern);
+    }
+    assert.equal(requests.length, cases.length);
+    const credit = cases[2][2];
+    replies.push(credit(), credit(), credit(), credit(), credit());
+    const key = await recommendKeySentences("fixture", ["원문 문장입니다."]); assert.match(key.message, /크레딧.*원문 문장/); assert.deepEqual(key.suggestions, ["원문 문장입니다."]);
+    assert.match((await recommendEditSuggestions("fixture", ["원문 문장입니다."])).message, /크레딧.*규칙/);
+    const form = new FormData(); form.set("selected", "공간을 안내합니다."); form.set("context", "상담실");
+    assert.match((await writeColumnImagePrompt("fixture", form)).message, /크레딧/);
+    assert.deepEqual(await phraseRootQuestions(globalThis.__textFixtureDb, [question], "fixture-admin"), { questions: [question], aiCount: 0, error: "credit" });
+    await extractClinicsWithTextAI(globalThis.__textFixtureDb, "문클리닉", []);
+  } finally { Object.assign(console, original); }
+  assert.deepEqual(logged, ["GEO clinic name extraction used the rule-based result: credit"]);
+}));
+
+test("a request that outlives its limit is reported as a timeout", withFixture(async () => {
+  const hang = (_url, init) => new Promise((_resolve, reject) => { const hold = setTimeout(() => {}, 5000); init.signal.addEventListener("abort", () => { clearTimeout(hold); reject(init.signal.reason); }); });
+  const result = await generateText(config, { instructions: "자료 설명", input: "자료", timeoutMs: 30 }, { fetch: hang });
+  assert.equal(result.value, null); assert.equal(result.error, "timeout");
+}));
+
 test("0015 keeps the existing quota and image rows, logs provider, and uses a separate cron quota", async () => {
   const db = new PGlite();
   try {
@@ -185,7 +268,7 @@ test("0015 keeps the existing quota and image rows, logs provider, and uses a se
     const reserve = async (id, provider, model) => (await db.query("select public.reserve_ai_text_usage($1,$2,$3) as id", [id, provider, model])).rows[0].id;
     const image = await db.query("select public.reserve_ai_image_usage($1,'image-fixture',12,4) as ok", [actor]); assert.equal(image.rows[0].ok, true);
     await db.query("select public.reserve_ai_usage($1,'old-openai')", [actor]);
-    assert.ok(await reserve(actor, "anthropic", "claude-sonnet-5-5")); assert.ok(await reserve(actor, "anthropic", "claude-haiku-5-5")); assert.equal(await reserve(actor, "anthropic", "claude-haiku-5-5"), null);
+    assert.ok(await reserve(actor, "anthropic", "claude-sonnet-5-6")); assert.ok(await reserve(actor, "anthropic", "claude-haiku-5-5")); assert.equal(await reserve(actor, "anthropic", "claude-haiku-5-5"), null);
     assert.ok(await reserve(null, "anthropic", "claude-haiku-5-5"));
     const rows = (await db.query("select provider, kind, count(*)::int as count from public.ai_usage group by provider, kind order by provider, kind")).rows;
     assert.deepEqual(rows, [{ provider: "anthropic", kind: "draft", count: 3 }, { provider: "openai", kind: "draft", count: 1 }, { provider: "openai", kind: "image", count: 4 }]);

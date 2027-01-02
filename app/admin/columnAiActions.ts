@@ -2,6 +2,7 @@
 
 import { adminSession, readAdminColumn } from "@/lib/adminColumnStore";
 import { generateJSON, generateText, readImage, textConfig, type ImageInput } from "@/lib/ai/text";
+import { aiErrorMessage } from "@/lib/ai/errors";
 import { reserveTextUsage, recordTextUsage } from "@/lib/ai/usage";
 import { findAdRuleWarnings } from "@/lib/adRules";
 import { containsPlaceholder } from "@/content/columns";
@@ -23,7 +24,7 @@ export async function recommendKeySentences(id: string, candidates: string[]): P
   if (!reservation.id) return { message: reservation.message };
   const result = await generateJSON(config, {
     instructions: "주어진 원문 문장 중 글의 질문에 가장 직접 답하는 최대 세 문장의 인덱스를 고르세요. 새 문장을 작성하지 마세요.",
-    input: JSON.stringify(eligible.map((text, index) => ({ index, text }))), maxTokens: 500,
+    input: JSON.stringify(eligible.map((text, index) => ({ index, text }))), maxTokens: 2000, effort: "low", timeoutMs: 30_000,
     schema: { type: "object", additionalProperties: false, required: ["indices"], properties: { indices: { type: "array", maxItems: 3, items: { type: "integer", minimum: 0, maximum: 499 } } } },
     parse: value => {
       const indices = [...new Set((value as { indices: number[] }).indices)];
@@ -33,7 +34,7 @@ export async function recommendKeySentences(id: string, candidates: string[]): P
     fallback: () => eligible.slice(0, 3),
   });
   await recordTextUsage(client, reservation.id, result.usage);
-  return { suggestions: result.value, ...(result.fallback ? { message: "AI 추천을 완료하지 못해 원문 문장으로 추천했습니다." } : {}) };
+  return { suggestions: result.value, ...(result.fallback ? { message: result.error ? `${aiErrorMessage(result.error)} 원문 문장으로 추천했습니다.` : "AI 추천을 완료하지 못해 원문 문장으로 추천했습니다." } : {}) };
 }
 
 export async function generateAiColumnImages(id: string, form: FormData): Promise<{ images?: AiImageCandidate[]; message?: string }> {
@@ -74,13 +75,13 @@ export async function writeColumnImagePrompt(id: string, form: FormData): Promis
   if (!reservation.id) return { message: reservation.message };
   const request = {
     instructions: "글로리의원 웹진 이미지 생성용 상세 프롬프트를 한국어로 작성하세요. 선택 문장과 앞뒤 문단, 참고 이미지에 실제로 표현된 내용만 사용하세요. 참고 이미지가 있다면 먼저 보이는 대상과 구도를 설명하고 이를 바탕으로 프롬프트를 작성하세요. 구도, 스타일, 비율, 베이지·브라운 톤, 부드러운 빛과 여백을 구체적으로 작성하세요. 이미지에 글자, 실제 환자 얼굴, 전후 비교, 의료 장비 및 로고, 효과 과장, 자료에 없는 의학적 내용을 넣지 마세요. 참고 자료의 고유한 표현을 복제하지 마세요. 프롬프트만 반환하세요.",
-    input: JSON.stringify({ selected, context, style: form.get("style"), ratio: form.get("ratio") }), maxTokens: 1200,
+    input: JSON.stringify({ selected, context, style: form.get("style"), ratio: form.get("ratio") }), maxTokens: 6000, effort: "low" as const, timeoutMs: 90_000,
   };
   try {
     const result = reference ? await readImage(config, { ...request, image: { mediaType: reference.type as ImageInput["mediaType"], base64: Buffer.from(await reference.arrayBuffer()).toString("base64") } }) : await generateText(config, request);
     await recordTextUsage(client, reservation.id, result.usage);
     const prompt = result.value?.slice(0, 3000);
-    return prompt ? { prompt } : { message: "이미지 프롬프트를 생성하지 못했습니다." };
+    return prompt ? { prompt } : { message: result.error ? aiErrorMessage(result.error) : "이미지 프롬프트를 생성하지 못했습니다." };
   } catch { return { message: "이미지 프롬프트를 생성하지 못했습니다." }; }
 }
 
@@ -97,7 +98,7 @@ export async function recommendEditSuggestions(id: string, paragraphs: string[])
   const index = { type: "integer", minimum: 0 };
   const result = await generateJSON(config, {
     instructions: "한국어 웹진 원문에 문단 분리와 띄어쓰기만 제안하세요. 원문 글자는 절대 바꾸지 마세요. paragraph는 입력 배열의 0부터 시작하는 번호, offset/start/end는 JavaScript UTF-16 기준 원문 인덱스입니다. breaks는 문장 끝의 마침표, 물음표, 느낌표 뒤 공백 다음에 오는 새 문장의 시작점입니다. 한 문단 5문장 이하와 그런데·하지만·그래서·따라서·예를 들면·물론·결국·사실·여기서 같은 전환어의 문맥을 고려하세요. spacing은 실제 원문 일부에 대해 공백 또는 탭만 추가·삭제할 수 있으며 줄바꿈·숫자·기호·비공백 글자를 바꾸지 마세요. 확실한 제안만 반환하세요.",
-    input: JSON.stringify(paragraphs.map((text, paragraph) => ({ paragraph, text }))), maxTokens: 3000,
+    input: JSON.stringify(paragraphs.map((text, paragraph) => ({ paragraph, text }))), maxTokens: 12_000, effort: "medium", timeoutMs: 110_000, totalMs: 160_000,
     schema: { type: "object", additionalProperties: false, required: ["breaks", "spacing"], properties: {
       breaks: { type: "array", maxItems: 60, items: { type: "object", additionalProperties: false, required: ["paragraph", "offset"], properties: { paragraph: index, offset: index } } },
       spacing: { type: "array", maxItems: 100, items: { type: "object", additionalProperties: false, required: ["paragraph", "start", "end", "replacement"], properties: { paragraph: index, start: index, end: index, replacement: { type: "string", maxLength: 300 } } } },
@@ -106,5 +107,5 @@ export async function recommendEditSuggestions(id: string, paragraphs: string[])
     fallback: () => ruleEditSuggestions(paragraphs),
   });
   await recordTextUsage(client, reservation.id, result.usage);
-  return { suggestions: result.value, ...(result.fallback ? { message: "AI 응답 검증에 실패해 기존 문단·띄어쓰기 규칙을 사용했습니다." } : {}) };
+  return { suggestions: result.value, ...(result.fallback ? { message: result.error ? `${aiErrorMessage(result.error)} 기존 문단·띄어쓰기 규칙을 사용했습니다.` : "AI 응답 검증에 실패해 기존 문단·띄어쓰기 규칙을 사용했습니다." } : {}) };
 }

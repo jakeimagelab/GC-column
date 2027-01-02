@@ -11,6 +11,7 @@ import { columnPublishIssues } from "@/lib/columnPublishCheck";
 import { createPreviewDraft, readPreviewDraft, savePreviewDraft } from "@/lib/adminPreviewDrafts";
 import { isAdminPreview } from "@/lib/adminPreview";
 import { adminSession, readAdminColumn, readNextColumnNumber } from "@/lib/adminColumnStore";
+import { aiErrorMessage } from "@/lib/ai/errors";
 import { aiDraftConfig, aiDraftToColumn, requestAiDraft } from "@/lib/aiColumnDraft";
 import { imageApiKey } from "@/lib/aiColumnImages";
 import { reserveTextUsage, recordTextUsage } from "@/lib/ai/usage";
@@ -128,9 +129,7 @@ export async function createAiDraft(_previous: { message: string }, form: FormDa
       if (!reservation.id) return { message: reservation.message ?? "AI 사용량을 확인할 수 없습니다." };
       const result = await requestAiDraft(config, { question, treatments: selected.map((item) => item.name), notes });
       await recordTextUsage(client, reservation.id, result.usage);
-      if (!result.draft) return { message: result.timedOut
-        ? "초안 작성 시간이 초과됐습니다. 입력한 내용을 확인하고 다시 시도해 주세요."
-        : "AI 초안을 만들지 못했습니다. 잠시 후 다시 시도해 주세요." };
+      if (!result.draft) return { message: aiErrorMessage(result.error ?? "other") };
       id = await insertColumn(aiDraftToColumn(result.draft, selected, author, false), actor);
     }
   } catch {
